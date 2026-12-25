@@ -53,6 +53,9 @@ Devin has several agents, and the choice decides most of the cost.
 | `repo`, when it is small and clear, such as a docs fix | **Free**. Start a session in Devin, choose it there, and write `@skills:andromeda-ticket` with the link to the ticket |
 | Any, when Fusion tried twice and is stuck | **Claude Opus 5.6**. Switch in the same session |
 
+Findings of [CodeRabbit](pull-requests.md#ask-coderabbit-for-a-review) stay in the same session, because it knows the ticket.
+When that session runs on Free and a finding is about code, switch it to Fusion first.
+
 Do not use Ultra, because it uses up the quota fastest.
 Whoever suggests a ticket for Devin also names the agent.
 
