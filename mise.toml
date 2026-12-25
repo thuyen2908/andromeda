@@ -1,0 +1,71 @@
+# Tool versions and every command of this repo. Run `mise tasks` to list them.
+min_version = "2026.12.0"
+
+[tools]
+node = "26.15.0"
+pnpm = "12.29.0"
+hk = "2.17.0" # git hooks
+gh = "2.107.0" # app files in GitHub releases
+lychee = "0.24.2" # broken links in Markdown
+betterleaks = "2.0.3" # secrets that someone left readable
+"github:agent-sh/agnix" = "0.66.1" # AGENTS.md and skill files
+
+[settings]
+minimum_release_age = "7d" # skip versions too new to be trusted
+lockfile = true # mise.lock pins the checksum of every download
+
+[tasks.setup]
+description = "Prepare this checkout. Run it once after cloning, and again when skills change"
+run = [
+  "pnpm install",
+  "node packages/repo-setup/src/sync-skills.ts",
+  "node packages/app-files/src/share-folder.ts",
+  "node packages/repo-setup/src/auto-setup.ts",
+  "hk install --mise",
+]
+
+[tasks.check]
+description = "Everything a pull request must pass"
+depends = ["check:*"]
+
+[tasks."check:code"]
+run = "pnpm exec turbo run typecheck test"
+
+[tasks."check:lint"]
+run = "pnpm exec oxlint --deny-warnings"
+
+[tasks."check:format"]
+run = "pnpm exec oxfmt --check"
+
+[tasks."check:unused"]
+run = "pnpm exec knip --treat-config-hints-as-errors"
+
+[tasks."check:packages"]
+run = "pnpm exec sherif"
+
+[tasks."check:links"]
+run = "lychee --offline --include-fragments --no-progress README.md AGENTS.md docs apps .agents"
+
+[tasks."check:agent-files"]
+run = "agnix --strict ."
+
+[tasks."check:secrets"]
+# The long number is git's empty tree, so this reads every tracked file and nothing that git ignores.
+run = "git diff 4b825dc642cb6eb9a060e54bf8d69288fbee4904 --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ | betterleaks stdin --git-diff --redact --no-banner"
+
+[tasks.fix]
+description = "Format the code and fix simple lint problems"
+run = ["pnpm exec oxlint --fix", "pnpm exec oxfmt"]
+
+[tasks."app:list"]
+description = "Show the app versions we test and the app files on this machine"
+run = "node packages/app-files/src/cli.ts list"
+
+[tasks."app:download"]
+description = "Download an app version for local tests. The default one, or --version 2.1.0"
+run = "node packages/app-files/src/cli.ts download"
+
+[tasks."app:upload"]
+description = "Check app files and upload them as a new version to GitHub releases"
+interactive = true
+run = "node packages/app-files/src/cli.ts upload"

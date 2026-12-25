@@ -1,0 +1,111 @@
+---
+title: Joining this repo
+type: guide
+---
+
+# Joining this repo
+
+For a tester or developer who is new here, guided by an AI agent.
+
+## How the agent guides
+
+1. Run every check in the table that you can run, before you ask anything.
+2. Show a short list: ready, missing, and not needed yet.
+3. Fix the missing ones one at a time, in the order of the table. Say why each is needed, and check it again before the next one.
+4. The person creates accounts, signs in, and types passwords. Do not ask for a password or a private key, and do not open a file that holds one.
+5. When you cannot check something, ask. Do not guess that it works.
+
+Steps marked "later" cannot be done yet, because the repo does not use the tool so far.
+Say so and go on.
+
+## Steps
+
+| Step | How to check | What to do when it is missing |
+| --- | --- | --- |
+| Computer | A Mac with Apple silicon, or Windows with Git Bash | Other systems are not supported. On Windows, keep the repo out of WSL |
+| Git | `git --version` is at least 2.54, and `git config user.name` and `user.email` have a value | See [first installs](#first-installs), and set both with `git config --global user.name "..."` and `user.email`. Also when it is set: show the email and ask if it is the right one, because it is public in every commit |
+| Signed commits | `git config commit.gpgsign` says `true`, and `git config user.signingkey` has a value | See [signed commits](#signed-commits). GitHub refuses other commits on `main` |
+| mise | `mise --version` is at least the `min_version` in `mise.toml` | See [first installs](#first-installs) |
+| The repo and its tools | `mise run check` passes | Follow "Start" in the [README](../README.md#start). This also installs `gh`, for the next step |
+| GitHub | `gh repo view --json viewerPermission` says `WRITE`, `MAINTAIN` or `ADMIN` | Run `gh auth login`. `gh auth status` shows which accounts are signed in. Ask which one is for this repo, and let the person run `gh auth switch`. If the permission is still missing, ask the owner of the repo for access |
+| Linear, later | The Linear MCP server can list the tickets of the team | Ask the owner for an invitation. Then connect the agent, as described in [the board](board.md#access) |
+| Your key for secrets, later | `fnox provider test age` passes | See [your key](#your-key-for-secrets) |
+| Android emulator, only for Android tests, later | `adb version` answers, and `emulator -list-avds` shows a device | Install [Android Studio](https://developer.android.com/studio), and create a phone in its Device Manager. See [where tests run](decisions/where-tests-run.md) |
+| App files, only for Android and Windows tests | `mise run app:list` shows files on this machine | `mise run app:download`, when a version exists |
+
+## First installs
+
+Only Git and mise. mise installs everything else, at the right version.
+
+On a Mac, in the terminal:
+
+```sh
+brew install git mise
+echo 'eval "$(mise activate zsh)"' >> ~/.zshrc
+```
+
+On Windows, first in PowerShell:
+
+```powershell
+winget install --id Git.Git -e --source winget
+irm https://mise.run/powershell | iex
+```
+
+Then in a new Git Bash window, which you use for everything after this:
+
+```sh
+echo 'eval "$(mise activate bash)"' >> ~/.bashrc
+```
+
+Then open a new terminal, and run `mise doctor` there. It must say `activated: yes`.
+An agent asks the person to run it, because it can say `no` in the shell of an agent.
+When it says `no` in Git Bash, run `echo '. ~/.bashrc' >> ~/.bash_profile` and open it again.
+
+- **Git is too old:** `brew upgrade git`, or `winget upgrade --id Git.Git -e --source winget`. Our own git hook, and its tests, need 2.54.
+- **No Homebrew, or a company manages the computer:** use the installers of [Git](https://git-scm.com) and [mise](https://mise.jdx.dev/installing-mise.html), or ask the IT team.
+
+## Signed commits
+
+When you already sign commits, only check that the newest one has the mark **Verified** on GitHub.
+Otherwise use an SSH key, which works the same on a Mac and in Git Bash.
+The person runs these in their own terminal, because the first one asks for a passphrase:
+
+```sh
+ssh-keygen -t ed25519 -f ~/.ssh/github_signing
+git config --global gpg.format ssh
+git config --global user.signingkey ~/.ssh/github_signing.pub
+git config --global commit.gpgsign true
+cat ~/.ssh/github_signing.pub
+```
+
+Then add the last line that it printed on GitHub, under **Settings, SSH and GPG keys, New SSH key**, with the type **Signing Key**.
+The email in `git config user.email` must be a verified email of that GitHub account.
+
+An agent cannot type the passphrase. On a Mac, `ssh-add ~/.ssh/github_signing` in your terminal unlocks the key until you restart. Elsewhere, commit yourself when the agent cannot.
+
+## Your key for secrets
+
+Not set up yet, see [tools](tools.md). The commands come here when it is.
+
+Everyone has a pair of keys.
+The **public key** locks a secret, and everyone may see it.
+The **private key** opens it, and never leaves your computer.
+
+1. **New developer:** creates the pair, in their own terminal and not through the agent, and adds the public key to `fnox.toml` with a pull request.
+2. **Someone who already has access:** checks that the key is really theirs, and locks all secrets again on that branch, now also for the new key.
+3. **New developer:** pulls, and can open the secrets.
+
+Nobody can do step 2 for themselves, because only someone who can open the secrets can lock them again.
+
+## After the setup
+
+Explain the way of working in a few sentences, from [the workflow](workflow.md): ticket, claim, worktree, pull request, and a person merges.
+Then offer a small ticket from Todo as a first one.
+When the board is not connected yet, offer to explain [Galaxy Access](../apps/galaxy-access/overview.md) instead.
+
+If a step was wrong or missing, fix this page in the first pull request.
+
+## For the owner
+
+- **Someone joins:** give write access on GitHub, invite them to the Linear team, and do step 2 above.
+- **Someone leaves:** remove both, remove their public key from `fnox.toml`, and lock all secrets again. Then change the passwords and keys themselves, because the old versions in git still open with the old key.

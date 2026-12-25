@@ -1,0 +1,28 @@
+node_modules/
+.turbo/
+
+# Test reports and evidence
+reports/
+
+# App files, kept in GitHub releases
+# No slash at the end, because in a worktree it is a link
+apps/*/builds
+
+# Copied from .agents/skills by `mise run setup`
+.claude/skills/
+.claude/settings.local.json
+
+# Worktrees that Claude Code makes
+.claude/worktrees/
+
+# Secrets and personal overrides
+.env
+.env.*
+fnox.local.toml
+mise.local.toml
+hk.local.pkl
+
+# Temporary files of people and agents, only for this worktree
+.scratch/
+
+.DS_Store

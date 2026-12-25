@@ -1,0 +1,106 @@
+---
+title: From idea to done
+type: guide
+---
+
+# From idea to done
+
+```mermaid
+flowchart TD
+  A["Idea: talk it through with Devin or Claude Code, or write a ticket by hand"] --> R{"Ready?"}
+  R -->|"Yes"| B["Todo"]
+  R -->|"Not yet"| L["Backlog"]
+  L -->|"A person claims it, and answers the open questions"| B
+  B --> C{"Who is assigned?"}
+  C -->|"Devin"| D["Cloud: Devin runs tickets-claim"]
+  C -->|"A person"| E["Local: that person runs tickets-claim"]
+  D --> F["Pull request, ticket in In Review"]
+  E --> F
+  F --> G["A person reviews and merges"]
+  G --> H["Ticket moves to Done"]
+```
+
+Linear and Devin are not connected yet, see [tools](tools.md).
+How to reach the board, and when a ticket is ready, is in [board](board.md).
+
+## Labels
+
+A ticket has exactly one label.
+
+| Label | The work |
+| --- | --- |
+| `ai-test` | Write a test case that AI runs. It does not mean a test of an AI |
+| `coded-test` | Write a coded test, or the code for a case that AI runs |
+| `repo` | Anything else: setup, docs, skills |
+
+## Rules
+
+- **The assignee does the work.** Assigning Devin starts Devin. Claiming a ticket locally assigns that person.
+- **Only ready tickets are built.** Claiming one from Backlog starts a talk to make it ready, not the work.
+- **A claimed ticket is not free.** Ask before taking it over.
+- **One ticket, one worktree, one branch, one pull request.** Do several tickets one after another.
+- **The pull request explains itself.** See [pull requests](pull-requests.md) for the title and the description.
+- **Only a person merges.** The merge moves the ticket to Done.
+- **Columns only show progress.** Moving a card by hand starts nothing. When a card and its pull request disagree, the pull request is right, so fix the card.
+
+## Worktrees
+
+A worktree is a second folder of the same repo, with its own branch.
+Several tickets can be open at once, and the main checkout stays on a clean `main`.
+
+The agent starts one without asking, unless the person wants something else:
+
+1. **Already in a worktree, with no other work in it?** Use it. `git worktree list` shows them, with the main checkout first.
+2. **Does your tool make worktrees?** Use its own way, such as `EnterWorktree` in Claude Code, so that the tool shows the worktree and can clean it up. If only the person can do that, ask them to, and stop there.
+3. **Otherwise** run `git fetch`, then `git worktree add ../<repo>-worktrees/<branch> -b <branch> origin/main`, and work in that folder.
+
+Some tools choose the branch name themselves.
+If the ticket ID is not in it, rename the branch with `git branch -m <name>` before the first push.
+
+A git hook runs `mise run setup` in a new worktree and after a pull, so no tool needs its own setup script.
+It does so only when the code is already in `main` on GitHub.
+For a branch with other commits, or with changes that are not committed, run `mise run setup` yourself.
+
+> [!WARNING]
+> Setup and checks run code from the branch.
+> Read the changes of a person you do not know on GitHub first, before you run or commit anything on their branch.
+
+Files that git ignores are not copied. On macOS the `builds` folders with app files are links to the main checkout. On Windows, run `mise run app:download` when you need them.
+
+After the merge, remove the worktree in the tool that made it, or with `git worktree remove <folder>`.
+
+Devin needs none of this, because every session has its own computer.
+The [decision](decisions/worktrees.md) has the reason.
+
+## Temporary files
+
+Agents put every temporary file into `.scratch/`, in the top folder of the worktree they work in.
+Not into `/tmp`, the home folder or the repo itself, and also not into another folder that their own rules or skills name, such as `.worktrees/`.
+Git ignores `.scratch/`, and it disappears with the worktree.
+
+| Place in `.scratch/` | What goes there |
+| --- | --- |
+| `handoff.md` | Where the work stands: the goal, what is done, the next step, open questions. Rewrite it before you stop |
+| `progress.md` | One dated entry per step or decision. Only add, never change old ones |
+| `plans/` | Plans and drafts, also the text of a pull request |
+| `evidence/` | Screenshots, videos and logs that show a result |
+| `tmp/` | Everything else: downloads, scripts and output that you need once. Empty it when the ticket is done |
+
+- When `handoff.md` exists at the start of a session, read it first.
+- Create a folder when you need it, and give files a name that says what they are.
+- What others need goes into a page, the ticket or the pull request, because nobody else sees `.scratch/`.
+- A saved sign-in of a browser is a secret. Remove it when you are done.
+- App files go into `apps/galaxy-access/builds`, and test reports into `reports/`.
+
+## From AI to code
+
+A [test case](writing-tests.md) is a scenario in Gherkin.
+With AI it is quick to finish, but costs a little on every run.
+With code it is free to run.
+
+1. An `ai-test` ticket adds the scenario, with tags such as `@android-ai`.
+2. The same work creates a `coded-test` ticket for that case in Backlog, for later.
+3. That ticket adds the code for its phrases, and changes the tag to `@android`. The text stays the same.
+
+The runner and the report are not built yet.
+See [AI first, code later](decisions/ai-specs-first.md) for the reason.

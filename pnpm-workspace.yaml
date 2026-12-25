@@ -1,0 +1,8 @@
+packages:
+  - packages/*
+
+# Do not install a version published less than 7 days ago (in minutes).
+minimumReleaseAge: 10080
+
+# Stop when a package is suddenly published in a less trusted way than before.
+trustPolicy: no-downgrade

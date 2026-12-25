@@ -1,0 +1,40 @@
+---
+title: Writing code
+type: guide
+---
+
+# Writing code
+
+Tools check what they can: formatting, types, the type `any`, forgotten `await`, import cycles, and unused code.
+`mise run fix` repairs the simple ones.
+This page holds what tools cannot check.
+
+## Before you write
+
+1. Read the code around your change and follow its style.
+2. Look for something that already does it: a function in this repo, then Node or the platform, then a package we have.
+3. Look up the current docs of the library at the version in `package.json`. Do not trust your memory for options and names.
+
+## How we write
+
+- **Smallest change that fully works.** No option, layer or helper that nobody needs yet.
+- **Keep code next to its use.** Share it when a second place really needs it.
+- **Let types say what is allowed.** Prefer a union such as `"web" | "android" | "ios"` over a plain string.
+- **Check data when it enters:** files, command line, API replies. Inside, trust the types.
+- **Errors say what to do next.** Name the file or value, and the fix. Never swallow an error.
+- **Comments say why**, not what. Remove a comment that repeats the code.
+- **Works on Windows too:** build paths with `node:path`, and start programs without a shell.
+- **Never switch off a rule** for a whole file. For one line, add the reason.
+
+## Tests of our own code
+
+- Test what the code does for its caller, not how it does it.
+- See the test fail once before you trust it.
+- One behaviour per test, with a name that reads as a sentence.
+
+Tests of the apps have their own page: [writing tests](writing-tests.md).
+
+## Adding a package
+
+Ask whether ten lines of our own code would do.
+If not, pin the exact version, and add it to [tools](tools.md) when people should know about it.

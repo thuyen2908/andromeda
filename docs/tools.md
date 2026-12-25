@@ -1,0 +1,66 @@
+---
+title: Tools
+type: guide
+---
+
+# Tools
+
+Every tool we chose, why, and whether it is set up.
+Versions are in `mise.toml` and the `package.json` files.
+
+## Set up
+
+| Tool | Job | Why this one | Where |
+| --- | --- | --- | --- |
+| mise | Installs tools and runs commands | One tool for both, on Mac and Windows. `mise.lock` pins checksums, refresh it with `mise lock` | `mise.toml` |
+| pnpm | Installs packages, none younger than 7 days | Strict, with good protection against bad packages | `pnpm-workspace.yaml` |
+| TypeScript | Our scripts, run directly by Node | No build step, and works on Windows | `tsconfig.base.json` |
+| Turborepo | Skips work that did not change | Keeps checks fast as packages grow | `turbo.json` |
+| oxlint with tsgolint, oxfmt | Lint, also with types, and format | Fast enough to run before every commit | `.oxlintrc.json`, `.oxfmtrc.json` |
+| hk | Git hook: checks before a commit. The hook that runs setup is our own, see [worktrees](decisions/worktrees.md) | Same author as mise, and works on Windows | `hk.pkl` |
+| knip | Finds unused files, code and packages | Agents leave unused code behind | `mise run check` |
+| sherif | Finds messy package settings | No configuration | `mise run check` |
+| lychee | Finds broken links between pages | Our knowledge is linked pages | `mise run check` |
+| agnix | Checks `AGENTS.md` and the skills | A broken skill fails silently | `mise run check` |
+| Vitest | Tests our own scripts | Runs TypeScript as it is | `packages/` |
+| Betterleaks | Stops a commit that has a readable password or key in it | Follows Gitleaks, by the same author. See [the decision](decisions/encrypted-secrets.md#nothing-readable-gets-in) | `hk.pkl`, `mise run check` |
+| execa, fflate | Run other programs, and look inside app files | Small, and safe on Windows | `packages/app-files` |
+| grill-me, grilling | Skills that question a person until a plan is clear. Used for tickets in Backlog | By [Matt Pocock](https://github.com/mattpocock/skills), MIT. Copied unchanged from commit `688f28b`. To update, copy both folders again | `.agents/skills` |
+| gh | Opens pull requests, and stores app files in GitHub Releases | GitHub's own tool | `mise.toml` |
+| GitHub Actions | Runs the checks on Linux, Windows and macOS | Free for public repos | `.github/workflows/checks.yml` |
+| Claude Code | Local agent | See [the decision](decisions/devin-and-claude-code.md) | `AGENTS.md`, `.mcp.json` |
+
+## Next steps
+
+1. Linear: the board.
+2. fnox: the first secrets.
+3. Playwright, playwright-bdd and Allure: one coded web test.
+4. The report on GitHub Pages, with a start page that lists the runs, see [the design](decisions/evidence-and-reports.md#how-the-report-will-look). Remind the owner of this one.
+5. Midscene: the same case with AI, in the same report.
+6. Android: Maestro and the emulator, in the "Tests" workflow.
+7. Windows: find out how the `.exe` is built, and start it on GitHub.
+
+## Chosen, not set up yet
+
+| Tool | Job | Why |
+| --- | --- | --- |
+| Linear, Devin | Board, and cloud agent | See [the board](decisions/linear-board.md) and [the agents](decisions/devin-and-claude-code.md) |
+| fnox | Keeps secrets encrypted in the repo | See [the decision](decisions/encrypted-secrets.md) |
+| Playwright, playwright-cli | Runs all tests, drives the browser, and gives agents a browser | One maker for all |
+| playwright-bdd | Lets Playwright run Gherkin files | One text for all platforms, see [the decision](decisions/one-spec-for-all-platforms.md) |
+| Midscene, OpenRouter | Does the steps with AI on web, Android, iOS and Windows, and pays for the AI model | See [the decision](decisions/ai-specs-first.md) |
+| Maestro | Coded tests for Android, later iOS | One simple format for both |
+| Playwright or Appium with WinCore | Coded Windows tests | Depends on the app, see [the decision](decisions/windows-tool.md) |
+| android-emulator-runner | Android in GitHub Actions | See [the decision](decisions/where-tests-run.md) |
+| Allure Report 3, GitHub Pages | One report for all tests, on a web page | Reads results of every test tool here |
+| axe-core | Accessibility checks | Runs inside the web tests |
+| Argos | Screenshot comparison | Free plan, and a page to approve changes |
+| CodeRabbit | Comments on pull requests, after the comment `@coderabbitai review` | A second opinion, free for public repos. It starts by itself only from 10 stars |
+| Renovate | Opens pull requests for library updates | Also updates mise tools and GitHub actions |
+| Safe Chain | Blocks malicious packages in GitHub Actions | Checks each download |
+
+Move a tool to the first table when it has one working example.
+
+## Decided against
+
+See [tools we left out](decisions/tools-we-left-out.md).

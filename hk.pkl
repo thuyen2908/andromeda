@@ -1,0 +1,20 @@
+amends "package://github.com/jdx/hk/releases/download/v2.17.0/hk@2.17.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.17.0/hk@2.17.0#/Builtins.pkl"
+
+hooks {
+  // Setup after a checkout or a pull is not here, see packages/repo-setup/src/auto-setup.ts.
+  // Quick checks on the staged files. `mise run check` does the full set.
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    steps {
+      ["oxlint"] = (Builtins.ox_lint) { prefix = List("pnpm", "exec") }
+      ["oxfmt"] = (Builtins.oxfmt) { prefix = List("pnpm", "exec") }
+      // Reads what will be committed, not the files on disk, which can already look clean.
+      // Not Builtins.betterleaks: it calls a command that betterleaks 2 no longer has.
+      ["betterleaks"] {
+        check = "git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ | betterleaks stdin --git-diff --redact --no-banner"
+      }
+    }
+  }
+}

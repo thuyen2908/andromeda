@@ -1,0 +1,32 @@
+---
+title: Tools we left out
+type: decision
+date: 2026-12-23
+---
+
+# Tools we left out
+
+Read this before suggesting one of them again.
+
+| Tool | Reason |
+| --- | --- |
+| OpenSpec | Describes how your own app should behave. The developers of Galaxy Access do that elsewhere |
+| Jev | Picks an AI model per ticket. The assignee already decides |
+| Paseo | Runs local agents. A personal choice, not part of the repo |
+| Shannon | Looks for security holes, and needs WSL on Windows |
+| cubic, open-code-review | CodeRabbit is enough |
+| Codex, pi, Crush | One local agent is enough for now |
+| Graphify | Our pages are Markdown, and it needs an AI run to refresh those |
+| promptfoo, Ollama, Inspect AI | They test AI features. Galaxy Access has none that we know of |
+| k6 | A load test on a server of the company needs their yes first |
+| XState | Was only for practice |
+| Docker | The app does not run on our machines, so there is nothing to start |
+| Gitleaks | Betterleaks took over from it |
+| WinAppDriver | Microsoft stopped working on it |
+| Windows in Docker | Needs a feature of Linux that Docker on a Mac does not have |
+| Other Android emulators | Google's own one is light enough, see [where tests run](where-tests-run.md) |
+| MSW | Playwright can fake API replies itself |
+| agent-browser | playwright-cli does the job |
+| Socket | Safe Chain does the job |
+| docker-android | android-emulator-runner is simpler in GitHub Actions |
+| Testomat.io | Test cases live in the repo. Its Linear link is not in the free plan |

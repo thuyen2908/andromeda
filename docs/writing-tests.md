@@ -1,0 +1,85 @@
+---
+title: Writing tests
+type: guide
+---
+
+# Writing tests
+
+The runner is not built yet, so nothing on this page can run today.
+It describes what the first tests must follow.
+The reasons are in [one Gherkin spec for all platforms](decisions/one-spec-for-all-platforms.md).
+
+## Where files go
+
+All in `apps/galaxy-access`:
+
+| What | Path |
+| --- | --- |
+| Test cases, one file per feature | `specs/<feature>.feature` |
+| Code for `Given` steps, for all platforms | `shared/` |
+| Code for `When` and `Then` steps | `web/`, `mobile/`, `windows/` |
+
+`<feature>` is a name from the [overview](../apps/galaxy-access/overview.md#features).
+When a file gets long, split it: `tickets-refund.feature`.
+
+## A test case
+
+```gherkin
+Feature: Tickets
+
+  Background:
+    Given a receptionist is signed in
+    And technician "Freya" is clocked in
+
+  @web @android @windows-ai
+  Scenario: Close a $0.00 ticket
+    Given a new ticket for "Freya"
+    When I add the service "Supper combo" to the ticket
+    And I pay the ticket
+    And I close the ticket
+    Then I see the "Home" screen
+    And "Freya" has no open ticket
+```
+
+## Tags
+
+| Tag | Meaning |
+| --- | --- |
+| `@web`, `@android`, `@windows`, later `@ios` | Runs there, and our code does the steps |
+| `@web-ai`, `@android-ai`, `@windows-ai`, later `@ios-ai` | Runs there, and AI does the `When` and `Then` steps |
+
+A scenario has at least one of them, and never two for the same platform.
+To turn an AI test into a coded one, write the code for its phrases and change the tag. Do not change the text.
+
+## Phrases
+
+- **Look for an existing phrase first.** Write a new one only when none fits.
+- **Say what the user wants, not where the button is.** "I pay the ticket", not "I click on the "Pay" button at the top right". Then the same text fits a phone and a large screen.
+- **Each step makes sense alone.** "I close the ticket", not "I click it", because AI sees one step at a time.
+- **No waiting steps.** The code waits.
+- **A name of a role or a technician, never a username, password or PIN.**
+- **`Then` is something a person can see.** Each one is checked separately.
+
+## When platforms differ
+
+| Difference | What to do |
+| --- | --- |
+| The way to do it, such as dragging or a long press | One scenario. The code of each platform does it its own way |
+| The steps, such as an extra screen on a phone | Two scenarios with the same title and the platform behind it, each with its own tag |
+| Only one platform has it | One scenario with one tag |
+| The result | First ask whether that is a bug |
+
+## All tests
+
+- A test creates the data it needs and does not depend on another test. Code cleans up afterwards, also when the test failed, because the test stores are shared.
+- Check what a user sees, not how the app is built.
+- Before a test relies on a business rule, check [where the rule comes from](writing-pages.md#business-rules).
+
+## Moving a case from the old repos
+
+Two older repos, `x-test` and `salon-auto`, test Galaxy Access on the web, also in Gherkin.
+`salon-auto` started as a copy of `x-test`, and has the most cases, in `e2e/galaxy-web-v3`.
+
+- **Use them to find out** the steps, the expected results, and how to find a button on the page.
+- **Do not copy their phrases or code.** Many phrases name buttons and waiting, and some hold a PIN. Write the case new, with the rules on this page.
+- **Check each expected result** against the app or a business rule. An old test can be wrong, or skipped for a reason.

@@ -1,0 +1,17 @@
+{
+  "name": "vibe-universe",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "knip": "6.56.2",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.0.2009",
+    "sherif": "1.13.0",
+    "turbo": "2.11.16"
+  },
+  "packageManager": "pnpm@12.29.0",
+  "sherif": {
+    "failOnWarnings": true
+  }
+}

@@ -1,0 +1,63 @@
+# vibe-universe
+
+## Project overview
+
+People and AI agents write end-to-end tests here for Galaxy Access, the salon app of XSofts, on web, Android and Windows. iOS and iPadOS come later.
+The code of the app is not here. We get an address, an `.apk` and an `.exe`.
+No test of the app can run yet, see [tools](docs/tools.md).
+
+## Where things are
+
+| Question | Read |
+| --- | --- |
+| I am new, "onboard me" | [docs/onboarding.md](docs/onboarding.md) |
+| How does work go from idea to done? | [docs/workflow.md](docs/workflow.md) |
+| How do I read or change a ticket? | [docs/board.md](docs/board.md) |
+| Which tools do we use, and which are not set up yet? | [docs/tools.md](docs/tools.md) |
+| How is the GitHub repo configured? | [docs/setup/github.md](docs/setup/github.md) |
+| Which services are connected, and how do I connect one? | [docs/setup/services.md](docs/setup/services.md) |
+| Why was something chosen? | [docs/decisions/](docs/decisions/index.md) |
+| "Ask CodeRabbit for a review" | [docs/pull-requests.md](docs/pull-requests.md#ask-coderabbit-for-a-review) |
+| How do I write code? | [docs/writing-code.md](docs/writing-code.md) |
+| How do I write a test? | [docs/writing-tests.md](docs/writing-tests.md) |
+| How do I get, add or choose an `.apk` or `.exe`? | [docs/app-files.md](docs/app-files.md) |
+| How do I write a page? | [docs/writing-pages.md](docs/writing-pages.md) |
+| How do I add, change or remove a rule? | [docs/writing-rules.md](docs/writing-rules.md) |
+| What is Galaxy Access, and what do its words mean? | [apps/galaxy-access](apps/galaxy-access/overview.md) |
+
+Skills are in `.agents/skills`: `tickets-new`, `tickets-update` and `tickets-claim`, and `grill-me` to question a plan.
+Do not edit `grill-me` and `grilling`, because they are [copies](docs/tools.md#set-up).
+Never edit `.claude/skills`, because `mise run setup` overwrites it.
+
+## Commands
+
+- `mise run setup` prepares the checkout.
+- `mise run check` must pass before a pull request.
+- `mise run fix` formats the code.
+
+## Rules
+
+- Everything must work on macOS and on native Windows. No WSL, no symlinks in git, no bash-only scripts. Write scripts in TypeScript and run them with `node`.
+- Change files in a [worktree](docs/workflow.md#worktrees), not in the main checkout, unless the person asks for something else.
+- When docs and code disagree, the code wins. Fix the docs in the same change.
+- Never weaken a test or change its expected result to make it pass.
+- Do not change tests and agent instructions in the same pull request. Otherwise nobody can tell whether the new instructions work.
+- Run tests only against the test stores in the [overview of the app](apps/galaxy-access/overview.md#test-environment), never against the store of a real salon. Tests create tickets and payments, and can send messages.
+- Usernames, passwords, PINs, activation codes and keys are all secrets. Never write one readable in a file, a ticket or a report. They will be kept [encrypted](docs/decisions/encrypted-secrets.md), which is not set up yet.
+- The repo is public, and XSofts agreed to that. Store names, business rules and business words are not secret.
+- Put temporary files into [`.scratch/`](docs/workflow.md#temporary-files) in your worktree, never into `/tmp` or another folder. When `.scratch/handoff.md` exists, read it first.
+- Before you open a pull request, read [pull requests](docs/pull-requests.md) for its title and description.
+- Never merge a pull request. A person does that.
+- Read [writing code](docs/writing-code.md) before you change code. Keep it simple, and check library docs instead of your memory.
+
+## Changing the setup
+
+You may be asked to swap a tool, move to another board, or look for better tools.
+
+1. Read [docs/tools.md](docs/tools.md) and the matching page in [docs/decisions/](docs/decisions/index.md), if there is one. They say why things are as they are.
+2. Make the change work on macOS and Windows.
+3. Add or replace the decision file, with the reason.
+4. Update [docs/tools.md](docs/tools.md) and every page that names the old tool.
+
+Shared instructions live in this file and in `.agents/skills`, so Codex can replace Claude Code later.
+A file for one AI tool only connects that tool to them.

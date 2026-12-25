@@ -1,0 +1,26 @@
+---
+title: Decisions
+type: guide
+---
+
+# Decisions
+
+One page per choice, with the reason.
+Replace a page when the choice changes. Git keeps the old one.
+
+These pages say what we chose, not what is ready.
+[Tools](../tools.md) says what is set up.
+
+- [Linear is the board](linear-board.md)
+- [Devin in the cloud, Claude Code locally](devin-and-claude-code.md)
+- [Each ticket gets a worktree](worktrees.md)
+- [One Gherkin spec for all platforms](one-spec-for-all-platforms.md)
+- [AI first, code later](ai-specs-first.md)
+- [Evidence stays out of git](evidence-and-reports.md)
+- [Heavy tests run on GitHub](where-tests-run.md)
+- [Secrets are encrypted in the repo](encrypted-secrets.md)
+- [Knowledge is linked Markdown](linked-markdown.md)
+- [One folder for Galaxy Access](one-product-folder.md)
+- [The Windows tool depends on how the app is built](windows-tool.md)
+- [App files are in GitHub Releases](app-files-in-releases.md)
+- [Tools we left out](tools-we-left-out.md)
