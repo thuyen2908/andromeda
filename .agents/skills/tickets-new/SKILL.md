@@ -31,7 +31,7 @@ An AI test costs money on every run, and a coded test does not. So over time, AI
 
 ## What a ticket says
 
-- **Title:** the result, such as "Test: close a $0.00 ticket".
+- **Title:** the area and the result, such as "tickets: close a $0.00 ticket". It starts with a small letter, like the [title of a pull request](../../../docs/pull-requests.md#title).
 - **Why:** one or two sentences.
 - **Done when:** a short list that someone can check.
 - **Open questions**, only in Backlog: what a person still has to decide.
