@@ -31,9 +31,23 @@ Messages of single commits in the branch do not matter.
 Fill in every part of `.github/pull_request_template.md`.
 
 - **Short.** The reviewer can read the diff, so do not describe it line by line. Aim for less than 20 lines.
-- **Proof, not claims.** "`mise run check`: all 7 checks pass" helps. "Everything works" does not. Say what you did not run.
+- **Proof, not claims.** "`mise run check`: all 8 checks pass" helps. "Everything works" does not. Say what you did not run. What a test needs is under [evidence](#evidence).
 - **Honest.** "Not sure about" is the most useful part. Name the file, and what could be wrong.
 - **No secrets** in the text, in output that you paste, or in screenshots.
+
+## Evidence
+
+It goes under "How I checked it".
+
+| The work | Evidence |
+| --- | --- |
+| Docs, setup, skills | The result of `mise run check`, as text |
+| A test of the app | Also the result of its runs, as text, and one screenshot of the last screen. A new coded test runs three times |
+| A test that fails because of the app | Also the video and the trace of that run |
+
+- **The test runner makes the evidence.** Do not click through the app again to record it, because that costs a lot of AI usage and proves less than the test.
+- **Never commit evidence.** Upload the screenshot to the pull request, or link to the run that holds it.
+- **Never show a username, a password, a PIN or an activation code.** The repo is public. A trace also stores what was typed, so start it after the sign-in.
 
 ## Draft or ready
 
@@ -64,7 +78,7 @@ When the work changes after a review, update the description too.
 
 ## Ask CodeRabbit for a review
 
-CodeRabbit is not connected yet, see [services](setup/services.md).
+CodeRabbit is installed, but has not reviewed anything yet.
 
 It reviews a small public repo like this one only when someone asks.
 When a person says "ask CodeRabbit for a review", that is the yes to post this comment:

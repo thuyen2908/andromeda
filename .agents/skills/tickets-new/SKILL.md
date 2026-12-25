@@ -13,7 +13,7 @@ A ticket here is work on our board. The app also has tickets, which are the bill
 4. If one short question would make a ticket ready, ask it. Ask only what changes the ticket.
 5. For more than one ticket, first show the list: title, status, what it delivers, and which ticket it has to wait for. Create them after a yes. For more than ten, first count the tickets on the board and follow its [limits](../../../docs/board.md#limits).
 6. Create the tickets with exactly one label each. When one has to wait for another, create the other one first, and set "blocked by" on the board. A new test gets `ai-test`, unless the person asks for code. Use Todo when the ticket is ready, as described in [the board](../../../docs/board.md#statuses). Otherwise use Backlog: it is only an idea, still unclear, or too big to split without decisions. When still in doubt, use Backlog.
-7. Reply with a link to each ticket and its status. For one in Backlog, say what is missing, and that claiming it starts the talk to clear it up.
+7. Reply with a link to each ticket and its status. When a person wants Devin to do it, name the [agent](../../../docs/workflow.md#which-agent-in-devin) that fits. For one in Backlog, say what is missing, and that claiming it starts the talk to clear it up.
 
 ## Suggest AI tests to convert
 

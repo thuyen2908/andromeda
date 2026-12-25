@@ -20,7 +20,7 @@ flowchart TD
   G --> H["Ticket moves to Done"]
 ```
 
-Devin is not connected yet, see [tools](tools.md).
+Devin is connected, but cannot finish a ticket yet, see [setting up Devin](setup/devin.md).
 How to reach the board, and when a ticket is ready, is in [board](board.md).
 
 ## Labels
@@ -42,6 +42,19 @@ A ticket has exactly one label.
 - **The pull request explains itself.** See [pull requests](pull-requests.md) for the title and the description.
 - **Only a person merges.** The merge moves the ticket to Done.
 - **Columns only show progress.** Moving a card by hand starts nothing. When a card and its pull request disagree, the pull request is right, so fix the card.
+
+## Which agent in Devin
+
+Devin has several agents, and the choice decides most of the cost.
+
+| The ticket | Agent |
+| --- | --- |
+| `ai-test`, `coded-test` | **Fusion**. It is the default, so assigning the ticket in Linear is enough |
+| `repo`, when it is small and clear, such as a docs fix | **Free**. Start a session in Devin, choose it there, and write `@skills:andromeda-ticket` with the link to the ticket |
+| Any, when Fusion tried twice and is stuck | **Claude Opus 5.6**. Switch in the same session |
+
+Do not use Ultra, because it uses up the quota fastest.
+Whoever suggests a ticket for Devin also names the agent.
 
 ## Worktrees
 

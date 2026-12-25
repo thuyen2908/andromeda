@@ -1,0 +1,15 @@
+# Prepares the computer of Devin, our agent in the cloud. How to use it: docs/setup/devin.md
+# Rules for the work do not belong here. They are in AGENTS.md, so that every agent reads the same ones.
+
+initialize:
+  - name: Install mise
+    run: |
+      curl -fsSL https://mise.run | sh
+      echo 'export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"' >> "$ENVRC"
+
+maintenance:
+  - name: Install the tools and packages of the repo
+    run: |
+      mise trust
+      mise install
+      mise run setup
