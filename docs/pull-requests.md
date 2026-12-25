@@ -78,7 +78,7 @@ When the work changes after a review, update the description too.
 
 ## Ask CodeRabbit for a review
 
-CodeRabbit is installed, but has not reviewed anything yet.
+CodeRabbit is not connected yet, see [services](setup/services.md).
 
 It reviews a small public repo like this one only when someone asks.
 When a person says "ask CodeRabbit for a review", that is the yes to post this comment:
