@@ -1,0 +1,6 @@
+# The rest of the config is agnix's default.
+
+[[overrides]]
+# A copy that we do not edit. It is a little over the recommended size, and is only loaded to write a text.
+paths = [".agents/skills/humanizer/SKILL.md"]
+disabled_rules = ["AS-021"]

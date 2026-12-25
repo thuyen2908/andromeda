@@ -25,6 +25,33 @@ People and agents both read these pages, and agents write many of them.
 - **Outside lists and tables, put each sentence on its own line**, so a review can comment on it.
 - **Say only what is true now.** Mark what is planned as "not built yet".
 
+## Our voice
+
+Clear first, then warm.
+Many readers are not native speakers, so use short sentences and everyday words, also when a text is meant to be fun.
+
+| Text | How it sounds |
+| --- | --- |
+| README, descriptions on GitHub, news for the team | Warm and a little playful. One or two emoji in a text |
+| Pages, tickets, pull requests | Calm and direct. No jokes |
+| Comments in code | One plain sentence with the reason. No jokes, no emoji |
+
+Warmth comes from real things, not from big words:
+
+- **Show something from the app.** A person can picture "from a salon's first appointment to the last receipt", and nobody can picture "comprehensive test coverage".
+- **Talk to the reader**, and say what they can do now.
+- **Be honest.** Say what does not work yet, in the same friendly tone.
+- **One surprising detail is enough.** Leave it out when someone would need a dictionary for it.
+
+| Flat | Ours |
+| --- | --- |
+| The home of end-to-end tests for all XSofts products | End-to-end tests for every XSofts product, from a salon's first appointment to the last receipt |
+| This tool facilitates the management of application files | `mise run app:download` gets you the app version that we test |
+| `// check if ticket is empty` | `// A $0.00 ticket has no payment, so there is nothing to refund` |
+
+Agents use the skill `humanizer` on every README, description or new page before they show it, with this part as the sample of our voice.
+When the skill and this page disagree, this page wins.
+
 ## Business rules
 
 A rule page says where the rule comes from:

@@ -28,8 +28,8 @@ No test of the app can run yet, see [tools](docs/tools.md).
 | What is Galaxy Access, and what do its words mean? | [apps/galaxy-access](apps/galaxy-access/overview.md) |
 | How do I add another product? | [docs/decisions/one-product-folder.md](docs/decisions/one-product-folder.md#another-product) |
 
-Skills are in `.agents/skills`: `tickets-new`, `tickets-update` and `tickets-claim`, and `grill-me` to question a plan.
-Do not edit `grill-me` and `grilling`, because they are [copies](docs/tools.md#set-up).
+Skills are in `.agents/skills`: `tickets-new`, `tickets-update` and `tickets-claim`, `grill-me` to question a plan, and `humanizer` to give a text [our voice](docs/writing-pages.md#our-voice).
+Do not edit `grill-me`, `grilling` and `humanizer`, because they are [copies](docs/tools.md#set-up).
 Never edit `.claude/skills`, because `mise run setup` overwrites it.
 
 ## Commands
