@@ -5,18 +5,45 @@ type: guide
 
 # Setting up Devin
 
-Nobody has followed this page yet.
-Correct it while you do.
-Do it when the first tests run, because Devin costs money from the first day.
+Followed on 2026-12-26 up to step 5. Step 6 was tried with the same commands, typed into Devin's editor.
+Nobody has assigned a ticket to Devin yet, so that part is not proven.
+Correct these lines when more is done.
 
 Devin is an AI developer with its own computer in the cloud.
 One conversation with it is a **session**.
-A **blueprint** is the file that tells Devin how to prepare its computer.
+Its **blueprint** is the file that prepares that computer, and ours is `.devin/blueprint.yaml`.
+One account needs only one **workspace**, also for several GitHub accounts. A second workspace is billed on its own.
 
-1. **Person:** sign up at [app.devin.ai](https://app.devin.ai) and choose the Pro plan, for one person.
-2. **Person:** in **Settings, Connections**, connect GitHub for this repo only, and Linear for this team only.
-3. **Agent:** write `.devin/blueprint.yaml`, which installs mise and runs `mise run setup`.
-4. **Together:** set the default skill for Linear to `tickets-claim`. If Devin does not offer skills from the repo there, create a Devin skill with one line: "Follow the skill `tickets-claim` in the repo."
-5. **Person:** give Devin its own private key for the secrets, when they are set up.
-6. **Together:** let Devin sign its commits, because `main` accepts no others. It needs a GPG key in its environment, on a GitHub account of its own, see [commit signing](https://docs.devin.ai/integrations/gh#commit-signing).
-7. **Together:** assign one small ticket to Devin. Check that it works on a branch, runs `mise run check`, opens a pull request whose commits are **Verified**, and does not merge.
+1. **Person:** sign up at [app.devin.ai](https://app.devin.ai) and choose the Pro plan, for one person. The link with Linear needs it.
+2. **Person:** in **Settings, Connections**, connect GitHub for this repo only, and Linear for this team only. Then choose **Link user profile** on the page of Linear.
+3. **Agent:** set the [settings](#settings).
+4. **Agent:** on the **Customize** page, create the skill `andromeda-ticket` for everyone, with one line: "Work in the repo thuyen2908/andromeda. Read its AGENTS.md, then follow the skill .agents/skills/tickets-claim/SKILL.md for this ticket." Linear cannot choose a skill from a repo, so this one points to ours.
+5. **Agent:** in **Settings, Connections, Linear**, add that skill and make it the default. Without it, Devin only writes a plan.
+6. **Agent:** in **Settings, Environment**, add this repo. Devin finds the blueprint on `main` by itself. Check that the build is green. After a later change of the file, choose **Sync** there.
+7. **Together:** let Devin sign its commits, because `main` accepts no others. It needs a GPG key on a GitHub account of its own, see [commit signing](https://docs.devin.ai/integrations/gh#commit-signing).
+8. **Person:** give Devin its own private key for the secrets, when they are set up.
+9. **Together:** assign one small ticket to Devin. Check that it works on a branch, runs `mise run check`, opens a pull request whose commits are **Verified**, and does not merge.
+
+## Settings
+
+The rest stays as Devin sets it.
+
+| Page | Setting | Why |
+| --- | --- | --- |
+| General | Allow training: off | Our data is not used to train models |
+| Devin | Native deployments, Local Hands: off | Devin does not put anything on the internet, and does not use a person's computer |
+| Devin | Memory: off | What Devin should know is in the repo. Notes from other repos of the account must not end up here |
+| Devin | Batch limit: 3 | Devin asks before it starts more sessions at once |
+| Devin | Open pull requests as drafts: on | See [draft or ready](../pull-requests.md#draft-or-ready) |
+| Devin | Restrict pull request comments: on | The repo is public, and a stranger's comment must not give Devin work |
+| Devin | Session details in pull requests: off | The description becomes the commit message |
+| Devin | Pull request author: Devin | The owner can approve it, because nobody can approve their own |
+| Review | Let Devin Review edit the description: off | Same reason as above. [CodeRabbit](../pull-requests.md#ask-coderabbit-for-a-review) does our reviews |
+| Preferences | Auto-approve child sessions, workflows and actions: off | Devin asks before it spends more or changes a setting |
+| Preferences | Pre-approve testing: off | Our tests make the [evidence](../pull-requests.md#evidence) |
+
+## Cost
+
+- The plan has a daily and a weekly limit. Leave automatic top-up off in **Usage & Limits**, and Devin pauses at the limit and costs nothing extra.
+- Most of the cost is the AI, not the computer. So [choose the right agent](../workflow.md#which-agent-in-devin), and keep one ticket per session.
+- A sleeping session costs nothing. Devin sleeps after about five minutes without work.

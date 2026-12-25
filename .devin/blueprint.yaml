@@ -1,0 +1,25 @@
+# Prepares the computer of Devin, our agent in the cloud. How to use it: docs/setup/devin.md
+# Rules for the work do not belong here. They are in AGENTS.md, so that every agent reads the same ones.
+
+# The same Ubuntu as in GitHub Actions. Our tools do not run on Devin's default, which is older.
+runs-on: ubuntu:24.04
+
+initialize:
+  # Our git hooks need Git 2.54, and Ubuntu 24.04 has 2.43. Without them, nothing looks for secrets before a commit.
+  - name: Install a new Git, and a library that Node needs
+    run: |
+      sudo apt-get update
+      sudo apt-get install -y software-properties-common
+      sudo add-apt-repository -y ppa:git-core/ppa
+      sudo apt-get install -y git libatomic1
+  - name: Install mise
+    run: |
+      curl -fsSL https://mise.run | sh
+      echo 'export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"' >> "$ENVRC"
+
+maintenance:
+  - name: Install the tools and packages of the repo
+    run: |
+      mise trust
+      mise install
+      mise run setup

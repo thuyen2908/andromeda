@@ -29,11 +29,12 @@ Versions are in `mise.toml` and the `package.json` files.
 | grill-me, grilling | Skills that question a person until a plan is clear. Used for tickets in Backlog | By [Matt Pocock](https://github.com/mattpocock/skills), MIT. Copied unchanged from commit `688f28b`. To update, copy both folders again | `.agents/skills` |
 | gh | Opens pull requests, and stores app files in GitHub Releases | GitHub's own tool | `mise.toml` |
 | GitHub Actions | Runs the checks on Linux and Windows | Free for public repos. [Why not macOS](decisions/where-tests-run.md#the-checks-skip-macos) | `.github/workflows/checks.yml` |
+| Linear | Board | See [the decision](decisions/linear-board.md) | `.mcp.json`, [board](board.md) |
 | Claude Code | Local agent | See [the decision](decisions/devin-and-claude-code.md) | `AGENTS.md`, `.mcp.json` |
 
 ## Next steps
 
-1. Linear: test it with one small ticket.
+1. Devin: its signing key, then one small ticket.
 2. fnox: the first secrets.
 3. Playwright, playwright-bdd and Allure: one coded web test.
 4. The report on GitHub Pages, with a start page that lists the runs, see [the design](decisions/evidence-and-reports.md#how-the-report-will-look). Remind the owner of this one.
@@ -45,7 +46,7 @@ Versions are in `mise.toml` and the `package.json` files.
 
 | Tool | Job | Why |
 | --- | --- | --- |
-| Linear, Devin | Board, and cloud agent | See [the board](decisions/linear-board.md) and [the agents](decisions/devin-and-claude-code.md) |
+| Devin | Cloud agent | See [the decision](decisions/devin-and-claude-code.md) and [its setup](setup/devin.md) |
 | fnox | Keeps secrets encrypted in the repo | See [the decision](decisions/encrypted-secrets.md) |
 | Playwright, playwright-cli | Runs all tests, drives the browser, and gives agents a browser | One maker for all |
 | playwright-bdd | Lets Playwright run Gherkin files | One text for all platforms, see [the decision](decisions/one-spec-for-all-platforms.md) |
