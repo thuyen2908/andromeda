@@ -2,15 +2,14 @@
   <img src="docs/assets/logo.webp" alt="Andromeda" width="640">
 </h1>
 
-The home of the end-to-end tests for all products of XSofts 🌌
+End-to-end tests for every XSofts product, from a salon's first appointment to the last receipt 🔭
 
-An end-to-end test uses an app like a person does: it taps, types, and checks what is on the screen.
-Many people think that such tests are hard to write and take days to set up.
-We build this repo to change that:
+These tests use an app the way people do. They book the appointment, take the payment, and check that the receipt is right.
 
-- 💬 **Say what should happen, in plain English.** One text is the test for web, Android and Windows.
-- 🤖 **Let AI do the heavy work.** It writes tests with you, does the steps of a new test by itself, and can take a ticket all the way to a pull request.
-- 🚀 **Start with one sentence.** Your AI agent checks your computer and helps with what is missing.
+Most teams know such tests as slow to set up and hard to write, so only one brave person touches them.
+Here, a new teammate should write their first one on day one.
+You describe the case in plain English, and that one text is the test for web, Android and Windows.
+An AI agent writes it with you, runs the steps that have no code yet, and can take a ticket all the way to a pull request.
 
 ## Products
 
@@ -24,7 +23,7 @@ Every product gets its own folder, see [how to add one](docs/decisions/one-produ
 
 The repo is new.
 Its tools, checks, docs and agent skills are in place, so you can start and work on tickets.
-There are no tests of an app yet, so nothing runs in plain English or with AI today.
+The first test of an app is still to come, so nothing runs in plain English or with AI today.
 [docs/tools.md](docs/tools.md) shows which tools are set up and which come next.
 
 ## New here? 👋
@@ -69,4 +68,4 @@ To work through a ticket, see [docs/workflow.md](docs/workflow.md).
 ## Licence
 
 [All rights reserved](LICENSE): you can read the code, but not reuse it.
-The products belong to XSofts, and the skills `grill-me` and `grilling` have their own licences.
+The products belong to XSofts, and the skills `grill-me`, `grilling` and `humanizer` have their own licences.

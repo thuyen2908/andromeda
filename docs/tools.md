@@ -27,6 +27,7 @@ Versions are in `mise.toml` and the `package.json` files.
 | CodeRabbit | Reviews pull requests, and may approve them | Free for public repos, see [the decision](decisions/coderabbit-approves.md) | `.coderabbit.yaml` |
 | execa, fflate | Run other programs, and look inside app files | Small, and safe on Windows | `packages/app-files` |
 | grill-me, grilling | Skills that question a person until a plan is clear. Used for tickets in Backlog | By [Matt Pocock](https://github.com/mattpocock/skills), MIT. Copied unchanged from commit `688f28b`. To update, copy both folders again | `.agents/skills` |
+| humanizer | A skill that makes a text sound like its writer, without changing the facts | By [Siqi Chen](https://github.com/blader/humanizer), MIT. Copied unchanged from version 5.0.2, commit `0c6cec5`. It knows no style of its own, so it uses [our voice](writing-pages.md#our-voice) | `.agents/skills` |
 | gh | Opens pull requests, and stores app files in GitHub Releases | GitHub's own tool | `mise.toml` |
 | GitHub Actions | Runs the checks on Linux and Windows | Free for public repos. [Why not macOS](decisions/where-tests-run.md#the-checks-skip-macos) | `.github/workflows/checks.yml` |
 | Linear | Board | See [the decision](decisions/linear-board.md) | `.mcp.json`, [board](board.md) |
