@@ -87,6 +87,7 @@ Never write `@coderabbitai approve` or `@coderabbitai resolve`.
 Stop and call the person who gave you the ticket when one of these is true:
 
 - Two rounds are over, and a finding is still open.
+- You explained why a finding is wrong, CodeRabbit does not agree, and there is nothing else to fix.
 - A finding would change the expected result of a test, a business rule, or something the ticket does not ask for.
 - CodeRabbit does not approve although nothing is open. The change is too risky for it, or touches a file that guards the repo.
 - There is no answer after 15 minutes.
