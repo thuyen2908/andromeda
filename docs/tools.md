@@ -24,6 +24,7 @@ Versions are in `mise.toml` and the `package.json` files.
 | agnix | Checks `AGENTS.md` and the skills | A broken skill fails silently | `mise run check` |
 | Vitest | Tests our own scripts | Runs TypeScript as it is | `packages/` |
 | Betterleaks | Stops a commit that has a readable password or key in it | Follows Gitleaks, by the same author. See [the decision](decisions/encrypted-secrets.md#nothing-readable-gets-in) | `hk.pkl`, `mise run check` |
+| CodeRabbit | Reviews pull requests, and may approve them | Free for public repos, see [the decision](decisions/coderabbit-approves.md) | `.coderabbit.yaml` |
 | execa, fflate | Run other programs, and look inside app files | Small, and safe on Windows | `packages/app-files` |
 | grill-me, grilling | Skills that question a person until a plan is clear. Used for tickets in Backlog | By [Matt Pocock](https://github.com/mattpocock/skills), MIT. Copied unchanged from commit `688f28b`. To update, copy both folders again | `.agents/skills` |
 | gh | Opens pull requests, and stores app files in GitHub Releases | GitHub's own tool | `mise.toml` |
@@ -55,7 +56,6 @@ Versions are in `mise.toml` and the `package.json` files.
 | Allure Report 3, GitHub Pages | One report for all tests, on a web page | Reads results of every test tool here |
 | axe-core | Accessibility checks | Runs inside the web tests |
 | Argos | Screenshot comparison | Free plan, and a page to approve changes |
-| CodeRabbit | Comments on pull requests, after the comment `@coderabbitai review` | A second opinion, free for public repos. It starts by itself only from 10 stars |
 | Renovate | Opens pull requests for library updates | Also updates mise tools and GitHub actions, see [the decision](decisions/library-updates.md) |
 | Safe Chain | Blocks malicious packages in GitHub Actions | Checks each download |
 

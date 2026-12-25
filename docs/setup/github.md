@@ -45,19 +45,20 @@ When a workflow needs a new action, add it to the list on the Actions page and t
 | File in `.github/rulesets/` | Rules | Who can bypass it |
 | --- | --- | --- |
 | `main-history.json` | Nobody deletes or overwrites `main`, and every commit is signed | Nobody |
-| `main.json` | Changes come through a pull request with one approval, only squash merges, and the two checks must pass | Admins of the repo |
+| `main.json` | Changes come through a pull request with one approval, which new commits remove, only squash merges, and the two checks must pass | Admins of the repo |
 
 **Signed commits** prove who made a commit.
 The rule also looks at the branch of a pull request: one commit without a signature can block the merge.
 So everyone sets up [signing](../onboarding.md#signed-commits) before their first commit, and [Devin](devin.md) needs its own key.
 
 A pull request needs one approval from someone else, because GitHub does not let people approve their own.
+[CodeRabbit](../decisions/coderabbit-approves.md) can give it.
 The owner can merge without one, through the bypass.
 
 The admins' bypass lets the owner push straight to `main` while the setup still changes a lot.
 It includes the checks: GitHub runs them only after a push, so requiring them would block every direct push.
 An agent that uses the owner's account can bypass `main.json` too, but not `main-history.json`.
-The owner wants to keep it. Without it, a second person would have to approve every pull request of the owner.
+The owner wants to keep it. Without it, a second person would have to approve every pull request of the owner that CodeRabbit does not approve.
 
 Go to **Settings, Rules, Rulesets, New ruleset, Import a ruleset**, and import both files.
 When you removed the bypass, push the first commit before you import `main.json`. It would block that push.
