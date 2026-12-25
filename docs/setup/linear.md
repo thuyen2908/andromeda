@@ -5,21 +5,56 @@ type: guide
 
 # Setting up Linear
 
-Nobody has followed this page yet.
-Correct it while you do.
+Followed on 2026-12-26 up to step 7. Steps 1, 8 and 9 are open.
+Correct these two lines when they are done.
 
 | Word | Meaning |
 | --- | --- |
-| Workspace | The space of your account |
-| Team | One board. This repo needs one |
+| Workspace | The space of the company or person. Ours is called Thylia |
+| Team | One board. Ours is Andromeda, with the key `AND` that starts every ticket ID |
 | Issue | A ticket |
 | Label | The kind of work |
 
-1. **Person:** sign up at [linear.app](https://linear.app) and create a workspace. Start with the free plan, which has no limit on people and holds 250 tickets.
-2. **Person:** create a team for this repo. Its short key, such as `AND`, starts every ticket ID.
-3. **Person:** in Claude Code, run `/mcp`, choose `linear`, and sign in.
-4. **Agent:** compare the statuses with [the board](../board.md), and the labels with [the workflow](../workflow.md). Create the missing labels. Ask the person to add missing statuses in the team's settings.
-5. **Person:** in Linear's settings, open **Integrations, GitHub**, and connect this repo only.
-6. **Person:** in the team's workflow settings, set: pull request opened to In Review, and merged to Done.
-7. **Together:** create a small ticket with `tickets-new`, do it, and see it move to Done after the merge.
-8. **Person:** before the board reaches 250 tickets, change to the Basic plan. It cost USD 10 per person a month, paid yearly, in December 2026, and has no limit on tickets.
+## The workspace and the team
+
+1. **Person:** in Claude Code, run `/mcp`, choose `linear`, and sign in. This is separate from signing in on the website. When the sign-in page opens inside the Claude app and says that it cannot verify you, open the same address in your normal browser.
+2. **Person:** sign up at [linear.app](https://linear.app) and create a workspace. Start with the free plan, which has no limit on people, but holds 250 tickets and 2 teams.
+3. **Together:** a new workspace already has one team. Rename it and change its key, in the team's settings under **General**. A second team would use up the limit.
+4. **Together:** compare the team's **Statuses** with [the board](../board.md). Linear's own ones are the same.
+5. **Together:** under the team's **Labels**, create the three labels in [the workflow](../workflow.md#labels). Delete Linear's own labels Bug, Feature and Improvement in the workspace settings, so that nobody picks one by mistake.
+6. **Together:** set the team's **Rules**:
+
+   | Rule | Setting | Why |
+   | --- | --- | --- |
+   | On PR open | In Review | Linear starts with In Progress, but now a person has to look |
+   | On PR merge | Done | The merge ends the work |
+   | Auto-close stale issues | Off | Linear cancels a ticket after 6 quiet months. Many test cases wait longer |
+
+   Leave cycles, triage, estimates and email intake off.
+
+7. **Person:** in the workspace settings under **Integrations, GitHub**, connect the GitHub account, and choose **Only select repositories** with this repo. Linear asks to read and write code. It needs that only to show changes inside Linear, and moving tickets works without it.
+8. **Together:** create a small ticket with `tickets-new`, do it, and see it move to Done after the merge.
+9. **Person:** before the board reaches 250 tickets, change to the Basic plan. It cost USD 10 per person a month, paid yearly, in December 2026, and has no limit on tickets.
+
+## Your own settings
+
+Everyone sets these once, under **Preferences**:
+
+| Page | Setting | Why |
+| --- | --- | --- |
+| Reviews & Git | Both "move issue to started status": off | They move a ticket when you only copy its name. The skill `tickets-claim` moves it when the work really starts |
+| Reviews & Git | Open review links in Linear: off | Pull requests then open on GitHub, where the code is |
+| Reviews & Git, External coding tools | Claude Code desktop: on | Adds a button to each ticket that opens it in Claude |
+
+In the same place, change the **prompt template**, so that the button starts our own way of working:
+
+```text
+Claim the ticket {{issue.identifier}} by following the skill tickets-claim.
+
+Suggested branch name: {{issue.branchName}}
+```
+
+## See the board as columns
+
+Open the team's **Issues**, choose **All issues**, and press `Cmd B`, or `Ctrl B` on Windows.
+The button for display options, at the top right, has **Board** too, and **Show empty columns**.

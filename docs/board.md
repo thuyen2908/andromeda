@@ -9,11 +9,12 @@ The board is in Linear.
 How to use Linear is described only here.
 Moving to another board means changing this page, `.mcp.json`, the [decision](decisions/linear-board.md) and the few pages that name Linear.
 
-Not created yet: the team, its labels and the GitHub integration.
+The team is [Andromeda](https://linear.app/thylia/team/AND/all), and GitHub is connected.
+Moving a ticket by a pull request is not tested yet, see [setting up Linear](setup/linear.md).
 
 ## Access
 
-- **Claude Code:** the Linear MCP server in `.mcp.json`. Sign in once with `/mcp`.
+- **Claude Code:** the Linear MCP server in `.mcp.json`. Sign in once with `/mcp`. Signing in on the website is not enough.
 - **Devin:** its own Linear integration.
 
 If neither works, stop and say so.
@@ -29,6 +30,7 @@ Do not keep tickets anywhere else.
 | In Review | A pull request waits for a person |
 | Done | Merged |
 | Canceled | We will not do it |
+| Duplicate | Another ticket already covers it. Linear links the two |
 
 Labels are in [workflow](workflow.md).
 

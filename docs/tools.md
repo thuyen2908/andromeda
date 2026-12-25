@@ -32,7 +32,7 @@ Versions are in `mise.toml` and the `package.json` files.
 
 ## Next steps
 
-1. Linear: the board.
+1. Linear: test it with one small ticket.
 2. fnox: the first secrets.
 3. Playwright, playwright-bdd and Allure: one coded web test.
 4. The report on GitHub Pages, with a start page that lists the runs, see [the design](decisions/evidence-and-reports.md#how-the-report-will-look). Remind the owner of this one.
@@ -56,7 +56,7 @@ Versions are in `mise.toml` and the `package.json` files.
 | axe-core | Accessibility checks | Runs inside the web tests |
 | Argos | Screenshot comparison | Free plan, and a page to approve changes |
 | CodeRabbit | Comments on pull requests, after the comment `@coderabbitai review` | A second opinion, free for public repos. It starts by itself only from 10 stars |
-| Renovate | Opens pull requests for library updates | Also updates mise tools and GitHub actions |
+| Renovate | Opens pull requests for library updates | Also updates mise tools and GitHub actions, see [the decision](decisions/library-updates.md) |
 | Safe Chain | Blocks malicious packages in GitHub Actions | Checks each download |
 
 Move a tool to the first table when it has one working example.

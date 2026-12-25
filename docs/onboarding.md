@@ -28,7 +28,7 @@ Say so and go on.
 | mise | `mise --version` is at least the `min_version` in `mise.toml` | See [first installs](#first-installs) |
 | The repo and its tools | `mise run check` passes | Follow "Start" in the [README](../README.md#start). This also installs `gh`, for the next step |
 | GitHub | `gh repo view --json viewerPermission` says `WRITE`, `MAINTAIN` or `ADMIN` | Run `gh auth login`. `gh auth status` shows which accounts are signed in. Ask which one is for this repo, and let the person run `gh auth switch`. If the permission is still missing, ask the owner of the repo for access |
-| Linear, later | The Linear MCP server can list the tickets of the team | Ask the owner for an invitation. Then connect the agent, as described in [the board](board.md#access) |
+| Linear | The Linear MCP server can list the tickets of the team | Ask the owner for an invitation. Then connect the agent, as described in [the board](board.md#access), and set [your own settings](setup/linear.md#your-own-settings) |
 | Your key for secrets, later | `fnox provider test age` passes | See [your key](#your-key-for-secrets) |
 | Android emulator, only for Android tests, later | `adb version` answers, and `emulator -list-avds` shows a device | Install [Android Studio](https://developer.android.com/studio), and create a phone in its Device Manager. See [where tests run](decisions/where-tests-run.md) |
 | App files, only for Android and Windows tests | `mise run app:list` shows files on this machine | `mise run app:download`, when a version exists |

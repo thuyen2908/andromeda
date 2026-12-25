@@ -1,0 +1,44 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Why it is set up like this: docs/decisions/library-updates.md",
+  "extends": ["config:best-practices"],
+  "timezone": "Asia/Ho_Chi_Minh",
+  "schedule": ["before 9am on monday"],
+  "semanticCommits": "disabled",
+  "commitMessagePrefix": "Dependencies:",
+  "commitMessageAction": "update",
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^hk\\.pkl$/"],
+      "matchStrings": ["releases/download/v(?<currentValue>[^/]+)/hk@[^#]+#"],
+      "depNameTemplate": "hk",
+      "packageNameTemplate": "jdx/hk",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$",
+      "autoReplaceStringTemplate": "releases/download/v{{{newValue}}}/hk@{{{newValue}}}#"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "The preset waits only 3 days for npm packages. mise and pnpm wait 7 days too",
+      "matchUpdateTypes": ["major", "minor", "patch"],
+      "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "One pull request a week for all small updates",
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
+      "groupName": "small updates"
+    },
+    {
+      "description": "These versions stand in two files, which must change together",
+      "matchPackageNames": ["jdx/hk"],
+      "groupName": "hk"
+    },
+    {
+      "description": "These versions stand in two files, which must change together",
+      "matchPackageNames": ["pnpm", "pnpm/pnpm"],
+      "groupName": "pnpm"
+    }
+  ]
+}

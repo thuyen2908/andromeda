@@ -15,7 +15,7 @@ Messages of single commits in the branch do not matter.
 
 `<Area>: <what changed>`, in up to 70 characters.
 
-- **Area** is the part that a reader would search for: the feature of the app, such as `Tickets` or `Payroll`, or `App files`, `Skills`, `Docs`, `Checks` or `Setup`.
+- **Area** is the part that a reader would search for: the feature of the app, such as `Tickets` or `Payroll`, or `App files`, `Skills`, `Docs`, `Checks` or `Setup`. Renovate uses `Dependencies`.
 - Say what is different now, not what you did.
 - No types such as `feat:` or `fix:`, and no ticket ID.
 

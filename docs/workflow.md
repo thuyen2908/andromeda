@@ -20,7 +20,7 @@ flowchart TD
   G --> H["Ticket moves to Done"]
 ```
 
-Linear and Devin are not connected yet, see [tools](tools.md).
+Devin is not connected yet, see [tools](tools.md).
 How to reach the board, and when a ticket is ready, is in [board](board.md).
 
 ## Labels
