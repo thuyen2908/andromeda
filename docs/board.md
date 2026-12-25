@@ -9,8 +9,7 @@ The board is in Linear.
 How to use Linear is described only here.
 Moving to another board means changing this page, `.mcp.json`, the [decision](decisions/linear-board.md) and the few pages that name Linear.
 
-The team is [Andromeda](https://linear.app/thylia/team/AND/all), and GitHub is connected.
-Moving a ticket by a pull request is not tested yet, see [setting up Linear](setup/linear.md).
+The team is [Andromeda](https://linear.app/thylia/team/AND/all), and GitHub is connected, see [setting up Linear](setup/linear.md).
 
 ## Access
 

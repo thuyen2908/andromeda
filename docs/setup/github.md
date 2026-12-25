@@ -45,7 +45,7 @@ When a workflow needs a new action, add it to the list on the Actions page and t
 | File in `.github/rulesets/` | Rules | Who can bypass it |
 | --- | --- | --- |
 | `main-history.json` | Nobody deletes or overwrites `main`, and every commit is signed | Nobody |
-| `main.json` | Changes come through a pull request with one approval, only squash merges, and the three checks must pass | Admins of the repo |
+| `main.json` | Changes come through a pull request with one approval, only squash merges, and the two checks must pass | Admins of the repo |
 
 **Signed commits** prove who made a commit.
 The rule also looks at the branch of a pull request: one commit without a signature can block the merge.

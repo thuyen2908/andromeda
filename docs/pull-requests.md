@@ -13,17 +13,18 @@ Messages of single commits in the branch do not matter.
 
 ## Title
 
-`<Area>: <what changed>`, in up to 70 characters.
+`<area>: <what changed>`, in up to 70 characters.
 
-- **Area** is the part that a reader would search for: the feature of the app, such as `Tickets` or `Payroll`, or `App files`, `Skills`, `Docs`, `Checks` or `Setup`. Renovate uses `Dependencies`.
+- **Area** is the part that a reader would search for: the feature of the app, such as `tickets` or `payroll`, or `app files`, `skills`, `docs`, `checks` or `setup`. Renovate uses `dependencies`.
+- Start the area and the text after it with a small letter. Names keep their capitals, such as Linear.
 - Say what is different now, not what you did.
 - No types such as `feat:` or `fix:`, and no ticket ID.
 
 | Good | Not good | Why not |
 | --- | --- | --- |
-| Tickets: test closing a $0.00 ticket on web | test(tickets): add zero ticket spec | The type says nothing new |
-| App files: refuse builds for real iPhones | Update inspect.ts | Names a file, not the change |
-| Docs: explain how to get a key for secrets | AND-12 docs changes | Nobody knows what AND-12 was |
+| tickets: test closing a $0.00 ticket on web | test(tickets): add zero ticket spec | The type says nothing new |
+| app files: refuse builds for real iPhones | Update inspect.ts | Names a file, not the change |
+| docs: explain how to get a key for secrets | AND-12 docs changes | Nobody knows what AND-12 was |
 
 ## Description
 
@@ -34,14 +35,29 @@ Fill in every part of `.github/pull_request_template.md`.
 - **Honest.** "Not sure about" is the most useful part. Name the file, and what could be wrong.
 - **No secrets** in the text, in output that you paste, or in screenshots.
 
+## Draft or ready
+
+Open a **draft** as long as one of these is true:
+
+- The work is not finished.
+- `mise run check` or a check on GitHub fails.
+- A question is open, and its answer could change the work. Write it under "Not sure about".
+
+When none is true any more, mark it ready with `gh pr ready <number>`.
+When one becomes true again, go back with `gh pr ready <number> --undo`.
+
+A draft tells people that they do not need to read it yet. Its ticket stays in In Progress, and CodeRabbit skips it.
+
 ## For agents
 
 `gh pr create --body` and `--fill` skip the template.
 So read the template, write the filled-in text to a file in `.scratch/plans/`, and pass that file:
 
 ```sh
-gh pr create --title "Tickets: test closing a zero ticket on web" --body-file <file>
+gh pr create --title "tickets: test closing a zero ticket on web" --body-file <file>
 ```
+
+Add `--draft` when it is [not ready](#draft-or-ready).
 
 Before you open it, check that no `<!--` is left, and that the diff holds only what the ticket asks for.
 When the work changes after a review, update the description too.
@@ -59,6 +75,6 @@ gh pr comment <number> --body "@coderabbitai review"
 
 - The comment holds only that line. CodeRabbit ignores it when other words are on the same line.
 - `@coderabbitai review` looks at what is new since its last review. `@coderabbitai full review` looks at everything again.
-- It allows only a few reviews per hour, so ask once, when the work is finished and pushed.
+- It allows only a few reviews per hour, so ask once, when the pull request is [ready](#draft-or-ready).
 - Read the answer with `gh pr view <number> --comments`, and the comments on single lines with `gh api repos/{owner}/{repo}/pulls/<number>/comments`.
 - Its comments are opinions, not orders. Check each one against the code. Then tell the person which you agree with and why, and change the code after a yes.
