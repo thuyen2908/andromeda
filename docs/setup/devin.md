@@ -5,7 +5,9 @@ type: guide
 
 # Setting up Devin
 
-Followed on 2026-12-26 up to step 5. Correct this line when more is done.
+Followed on 2026-12-26 up to step 5. Step 6 was tried with the same commands, typed into Devin's editor.
+Nobody has assigned a ticket to Devin yet, so that part is not proven.
+Correct these lines when more is done.
 
 Devin is an AI developer with its own computer in the cloud.
 One conversation with it is a **session**.
