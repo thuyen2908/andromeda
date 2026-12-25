@@ -18,12 +18,31 @@ The person signs up, pays and enters passwords. You explain each click.
 | GitHub Actions | Checks on every push | The "Checks" workflow has a green run on `main` | Push. The checks start by themselves |
 | Linear | The board | The agent can list a team with the statuses in [board](../board.md) and the labels in [workflow](../workflow.md) | Follow [setting up Linear](linear.md) |
 | Linear's GitHub integration | Moving tickets with pull requests | A test pull request moves its ticket | Part of the same page |
-| CodeRabbit | Comments on pull requests | It answers on a pull request | Install the GitHub app for this repo only. Keep automatic fixes off. It is free for public repos, but under 10 stars it starts only [when someone asks](../pull-requests.md#ask-coderabbit-for-a-review) |
+| CodeRabbit | Reviews and approvals of pull requests | It answers on a pull request, and the settings of [CodeRabbit](#coderabbit) are right | Install the GitHub app for this repo only, then follow [CodeRabbit](#coderabbit) |
 | Renovate | Library updates | A pull request or issue from Renovate exists | Install the GitHub app for this repo only. Our config is in `renovate.json`, see [the decision](../decisions/library-updates.md) |
 | Devin | Doing tickets in the cloud | Devin can be picked as assignee in Linear | Follow [setting up Devin](devin.md). Needs a paid plan |
 
 Come back later for GitHub Pages, keys for secrets, OpenRouter and Argos.
 The repo cannot use them yet, see [tools](../tools.md).
 
-When you cannot check something, ask the person.
+## CodeRabbit
+
+Its config is in `.coderabbit.yaml`, see [the decision](../decisions/coderabbit-approves.md).
+Three settings are not in that file:
+
+| Where | Setting | Why |
+| --- | --- | --- |
+| CodeRabbit, **Review**, the repo, **Configuration source** | The default branch | A pull request cannot loosen the rules for its own review |
+| CodeRabbit, **Review, PR Automations** | None | They could merge or change code |
+| Devin, **Settings, Devin, Responding to bots** | Only `coderabbitai[bot]` | Devin sees the findings, and answers no other bot |
+
+An answer does not prove that approvals work. Check these once, and again after a change of the rules on GitHub:
+
+- [ ] GitHub counts an approval of CodeRabbit
+- [ ] A new commit removes that approval
+- [ ] CodeRabbit does not approve a change of the files that guard the repo, also when it has no findings
+
+## When you cannot check something
+
+Ask the person.
 Do not guess that it works.

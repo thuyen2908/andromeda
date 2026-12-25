@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=https://docs.coderabbit.ai/schema/schema.v3.json
+# CodeRabbit reviews and approves our pull requests. Why it is set up like this: docs/decisions/coderabbit-approves.md
+version: 3
+
+reviews:
+  behavior:
+    profile: chill
+    auto_approvals:
+      enabled: true
+      max_merge_risk: low
+      # Agents may use the account of the author, so they could approve their own work with a comment.
+      allow_author_approval: false
+      overrides:
+        # These files guard the repo. A person has to approve a change of them.
+        - enabled: false
+          paths:
+            - .coderabbit.yaml
+            - .github/**
+            - .devin/**
+            - hk.pkl
+    merge_risk_instructions: |
+      High risk: a test could run against the store of a real salon.
+      High risk: a username, password, PIN, activation code or key could end up in the repo, a log, a report or a screenshot.
+      High risk: a test is weakened, skipped, or its expected result changes without a reason in the pull request.
+      Low risk: changes of docs only, and new tests that follow docs/writing-tests.md.
+  output:
+    summary:
+      # Our description becomes the commit message, so nothing may be added to it.
+      placement: walkthrough
+    chat:
+      allow_non_org_members: false

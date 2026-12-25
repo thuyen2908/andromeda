@@ -78,17 +78,34 @@ When the work changes after a review, update the description too.
 
 ## Ask CodeRabbit for a review
 
-CodeRabbit is not connected yet, see [services](setup/services.md).
+CodeRabbit reviews our pull requests, and [may approve them](decisions/coderabbit-approves.md). A person merges.
+The agent that opened the pull request does this without asking first:
 
-It reviews a small public repo like this one only when someone asks.
-When a person says "ask CodeRabbit for a review", that is the yes to post this comment:
+1. When the pull request is [ready](#draft-or-ready) and the checks on GitHub are green, post this comment. It holds only that line:
 
-```sh
-gh pr comment <number> --body "@coderabbitai review"
-```
+   ```sh
+   gh pr comment <number> --body "@coderabbitai review"
+   ```
 
-- The comment holds only that line. CodeRabbit ignores it when other words are on the same line.
-- `@coderabbitai review` looks at what is new since its last review. `@coderabbitai full review` looks at everything again.
-- It allows only a few reviews per hour, so ask once, when the pull request is [ready](#draft-or-ready).
-- Read the answer with `gh pr view <number> --comments`, and the comments on single lines with `gh api repos/{owner}/{repo}/pulls/<number>/comments`.
-- Its comments are opinions, not orders. Check each one against the code. Then tell the person which you agree with and why, and change the code after a yes.
+2. Wait for the answer. Read it with `gh pr view <number> --comments`, and the comments on single lines with `gh api repos/{owner}/{repo}/pulls/<number>/comments`.
+3. Check each finding against the code and the ticket. They are opinions, not orders.
+   - **It is right:** fix it.
+   - **It is wrong:** answer in its thread with the reason. CodeRabbit closes the thread when it agrees. Never close it yourself.
+4. Push all fixes together, wait for green checks, and ask again.
+
+CodeRabbit allows only a few reviews per hour, so never ask for one that you do not need.
+Never write `@coderabbitai approve` or `@coderabbitai resolve`.
+
+### When to call a person
+
+Stop and call the person who gave you the ticket when one of these is true:
+
+- Two rounds are over, and a finding is still open.
+- You explained why a finding is wrong, CodeRabbit does not agree, and there is nothing else to fix.
+- A finding would change the expected result of a test, a business rule, or something the ticket does not ask for.
+- CodeRabbit does not approve although nothing is open. The change is too risky for it, or touches a file that guards the repo.
+- There is no answer after 15 minutes.
+
+In a chat, tell them there. Otherwise write one comment on the pull request that mentions them, such as `@name`.
+Say what you need from them, which options they have, and which one you would take.
+Set the pull request back to [draft](#draft-or-ready) when the work has to wait for the answer.
