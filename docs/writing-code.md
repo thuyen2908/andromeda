@@ -14,10 +14,14 @@ This page holds what tools cannot check.
 1. Read the code around your change and follow its style.
 2. Look for something that already does it: a function in this repo, then Node or the platform, then a package we have.
 3. Look up the current docs of the library at the version in `package.json`. Do not trust your memory for options and names.
+4. List what your change must reach: callers, tests, config and pages. All of that belongs to the change.
 
 ## How we write
 
-- **Smallest change that fully works.** No option, layer or helper that nobody needs yet.
+- **Smallest change that fully works.** No option, layer or helper that nobody needs yet. Deleting code is better than adding some.
+- **Touch only what the ticket needs.** When you see another problem, name it in the pull request and leave it.
+- **Fix the cause, once.** Look at every caller before you change a function, and fix the shared place, not each place where the problem shows.
+- **Mark a shortcut** that has a known limit: `// shortcut: reads the whole file, change it when files get over 100 MB`.
 - **Keep code next to its use.** Share it when a second place really needs it.
 - **Let types say what is allowed.** Prefer a union such as `"web" | "android" | "ios"` over a plain string.
 - **Check data when it enters:** files, command line, API replies. Inside, trust the types.
@@ -29,7 +33,7 @@ This page holds what tools cannot check.
 ## Tests of our own code
 
 - Test what the code does for its caller, not how it does it.
-- See the test fail once before you trust it.
+- See the test fail once before you trust it. For a bug, write the failing test first.
 - One behaviour per test, with a name that reads as a sentence.
 
 Tests of the apps have their own page: [writing tests](writing-tests.md).

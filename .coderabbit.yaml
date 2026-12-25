@@ -18,6 +18,15 @@ reviews:
             - .github/**
             - .devin/**
             - hk.pkl
+    code_guidelines:
+      # CodeRabbit finds AGENTS.md by itself. These are the pages that AGENTS.md links to.
+      filePatterns:
+        - files: docs/writing-code.md
+          applyTo: "**/*.ts"
+        - files: docs/writing-tests.md
+          applyTo: apps/**
+        - files: docs/writing-pages.md
+          applyTo: "**/*.md"
     merge_risk_instructions: |
       High risk: a test could run against the store of a real salon.
       High risk: a username, password, PIN, activation code or key could end up in the repo, a log, a report or a screenshot.

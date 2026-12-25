@@ -19,7 +19,8 @@ The owner of the repo asked for this on 2026-12-26.
 | It does not merge, and does not change code | Merging stays with a person. The agent that wrote the change also fixes it, because it knows the ticket |
 | Two rounds at most | Two AI tools can go on forever, and use up our limits |
 
-It reads `AGENTS.md` as its guideline, so our rules are written only once.
+It reviews with our own rules, so they are written only once: `AGENTS.md`, and our pages about code, tests and writing.
+Add an extra instruction for it only when it misses the same thing twice.
 
 ## Cost
 
