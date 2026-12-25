@@ -32,6 +32,7 @@ When a ticket in Todo turns out to be unclear, tell the person and offer the sam
 6. **Run `mise run check`** and the tests you touched. Fix what fails. Never weaken a test.
 7. **Compare with the ticket.** Read it again, and check each point under "Done when" against the work. Tick only what you checked yourself, on the board. An open point means that the work is not ready.
 8. **Open a pull request**, with the title and description from [pull requests](../../../docs/pull-requests.md). If it is [not ready](../../../docs/pull-requests.md#draft-or-ready), open a draft and leave the ticket in In Progress. Move the ticket to In Review when the pull request is ready.
+9. **Ask CodeRabbit for a review** when the pull request is ready, and deal with the answer, following [these steps](../../../docs/pull-requests.md#ask-coderabbit-for-a-review). They also say when to call a person.
 
 Never merge.
 
