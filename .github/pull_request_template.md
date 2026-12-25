@@ -1,6 +1,6 @@
 <!-- How to fill this in: docs/pull-requests.md. Replace every comment, because this text becomes the commit message. -->
 
-Closes <!-- ticket ID, such as VU-7. Remove this line when there is no ticket -->
+Closes <!-- ticket ID, such as AND-7. Remove this line when there is no ticket -->
 
 ## Why
 

@@ -7,8 +7,7 @@ type: guide
 
 The settings of the GitHub repo, and why.
 They are not part of the code, and were not copied from the repo that this one started from.
-Set on 2026-12-25: everything under "Before the first push", except the description and topics.
-Not set yet: those two, the rules for `main`, and CodeQL. Correct these two lines when they are.
+Everything on this page was set on 2026-12-25, except Pages.
 
 1. **Agent:** open each settings page with the person in a browser, and compare it with the tables here.
 2. **Agent:** show what differs, and change it after a yes. When there is no browser that you can use, name the click and let the person do it.
@@ -46,18 +45,19 @@ When a workflow needs a new action, add it to the list on the Actions page and t
 | File in `.github/rulesets/` | Rules | Who can bypass it |
 | --- | --- | --- |
 | `main-history.json` | Nobody deletes or overwrites `main`, and every commit is signed | Nobody |
-| `main.json` | Changes come through a pull request, only squash merges, and the three checks must pass | Admins of the repo |
+| `main.json` | Changes come through a pull request with one approval, only squash merges, and the three checks must pass | Admins of the repo |
 
 **Signed commits** prove who made a commit.
 The rule also looks at the branch of a pull request: one commit without a signature can block the merge.
 So everyone sets up [signing](../onboarding.md#signed-commits) before their first commit, and [Devin](devin.md) needs its own key.
 
-There is no required approval, because GitHub does not let people approve their own pull request.
+A pull request needs one approval from someone else, because GitHub does not let people approve their own.
+The owner can merge without one, through the bypass.
 
 The admins' bypass lets the owner push straight to `main` while the setup still changes a lot.
 It includes the checks: GitHub runs them only after a push, so requiring them would block every direct push.
 An agent that uses the owner's account can bypass `main.json` too, but not `main-history.json`.
-Remove the bypass when the setup is stable. With a team, also set `required_approving_review_count` to 1.
+The owner wants to keep it. Without it, a second person would have to approve every pull request of the owner.
 
 Go to **Settings, Rules, Rulesets, New ruleset, Import a ruleset**, and import both files.
 When you removed the bypass, push the first commit before you import `main.json`. It would block that push.

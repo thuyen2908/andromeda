@@ -16,7 +16,7 @@ Correct it while you do.
 | Label | The kind of work |
 
 1. **Person:** sign up at [linear.app](https://linear.app) and create a workspace. Start with the free plan, which has no limit on people and holds 250 tickets.
-2. **Person:** create a team for this repo. Its short key, such as `VU`, starts every ticket ID.
+2. **Person:** create a team for this repo. Its short key, such as `AND`, starts every ticket ID.
 3. **Person:** in Claude Code, run `/mcp`, choose `linear`, and sign in.
 4. **Agent:** compare the statuses with [the board](../board.md), and the labels with [the workflow](../workflow.md). Create the missing labels. Ask the person to add missing statuses in the team's settings.
 5. **Person:** in Linear's settings, open **Integrations, GitHub**, and connect this repo only.

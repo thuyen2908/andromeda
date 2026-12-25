@@ -28,6 +28,39 @@ flowchart TD
 - **Preparing data is shared.** Many cases need the [Galaxy Portal](../../apps/galaxy-access/overview.md#galaxy-portal) first, which is a website. Android and Windows cases can use the same code for it.
 - **The old web tests are already Gherkin**, and use the same add-on.
 
+## Who does what
+
+Playwright is the **runner**: it reads the files, chooses the scenarios, starts them, tries again after a failure, and writes the report.
+For each platform another tool is the **hands**, which tap and look.
+
+| Could be the runner | Why not |
+| --- | --- |
+| Maestro | Does not run Windows apps, and its web part is still being built. It reads only its own YAML, no Gherkin |
+| WebdriverIO | The best other choice: one runner for web, Android and iOS, and it reads Gherkin. But phones and Windows go through Appium, which needs more setup, and it is used far less than Playwright |
+| Cypress | Browsers only |
+| Cucumber | Reads Gherkin very well, but drives nothing itself, and has no traces |
+
+Look at WebdriverIO again if Windows needs Appium and the two do not work well together.
+
+## Maestro starts once
+
+Starting Maestro for every step is slow, so one Maestro keeps running for the whole test run.
+`maestro mcp` does that: our code starts it once, and sends it each step as a small piece of YAML.
+
+We measured 5 steps in the settings app of the Android emulator, once each, on an M1 with 16 GB and Maestro 2.14.0:
+
+| Way | Time |
+| --- | --- |
+| Start Maestro for every step | 98 seconds |
+| All steps in one file, one start | 25 seconds |
+| One Maestro that keeps running | 19 seconds |
+
+A step with a wrong expectation failed as it should.
+All steps in one file is also quick, but then the report cannot show each step as it happens, and a `Given` in code cannot run in between.
+
+`maestro mcp` is made for AI agents, so its commands may change with a new version.
+Pin the version of Maestro, and keep the code that talks to it in one file.
+
 ## What it costs
 
 Gherkin adds a layer: every phrase needs code on each platform where code runs it.

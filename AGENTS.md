@@ -1,4 +1,4 @@
-# vibe-universe
+# andromeda
 
 ## Project overview
 
@@ -45,7 +45,7 @@ Never edit `.claude/skills`, because `mise run setup` overwrites it.
 - Run tests only against the test stores in the [overview of the app](apps/galaxy-access/overview.md#test-environment), never against the store of a real salon. Tests create tickets and payments, and can send messages.
 - Usernames, passwords, PINs, activation codes and keys are all secrets. Never write one readable in a file, a ticket or a report. They will be kept [encrypted](docs/decisions/encrypted-secrets.md), which is not set up yet.
 - The repo is public, and XSofts agreed to that. Store names, business rules and business words are not secret.
-- Put temporary files into [`.scratch/`](docs/workflow.md#temporary-files) in your worktree, never into `/tmp` or another folder. When `.scratch/handoff.md` exists, read it first.
+- Put temporary files into [`.scratch/`](docs/workflow.md#temporary-files) in your worktree, never into `/tmp` or another folder. When that folder has a handoff note, read it first.
 - Before you open a pull request, read [pull requests](docs/pull-requests.md) for its title and description.
 - Never merge a pull request. A person does that.
 - Read [writing code](docs/writing-code.md) before you change code. Keep it simple, and check library docs instead of your memory.

@@ -23,7 +23,7 @@ Messages of single commits in the branch do not matter.
 | --- | --- | --- |
 | Tickets: test closing a $0.00 ticket on web | test(tickets): add zero ticket spec | The type says nothing new |
 | App files: refuse builds for real iPhones | Update inspect.ts | Names a file, not the change |
-| Docs: explain how to get a key for secrets | VU-12 docs changes | Nobody knows what VU-12 was |
+| Docs: explain how to get a key for secrets | AND-12 docs changes | Nobody knows what AND-12 was |
 
 ## Description
 

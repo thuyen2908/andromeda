@@ -49,7 +49,7 @@ Versions are in `mise.toml` and the `package.json` files.
 | Playwright, playwright-cli | Runs all tests, drives the browser, and gives agents a browser | One maker for all |
 | playwright-bdd | Lets Playwright run Gherkin files | One text for all platforms, see [the decision](decisions/one-spec-for-all-platforms.md) |
 | Midscene, OpenRouter | Does the steps with AI on web, Android, iOS and Windows, and pays for the AI model | See [the decision](decisions/ai-specs-first.md) |
-| Maestro | Coded tests for Android, later iOS | One simple format for both |
+| Maestro | Coded tests for Android, later iOS | One simple format for both. One Maestro keeps running for a whole test run, see [the decision](decisions/one-spec-for-all-platforms.md#maestro-starts-once) |
 | Playwright or Appium with WinCore | Coded Windows tests | Depends on the app, see [the decision](decisions/windows-tool.md) |
 | android-emulator-runner | Android in GitHub Actions | See [the decision](decisions/where-tests-run.md) |
 | Allure Report 3, GitHub Pages | One report for all tests, on a web page | Reads results of every test tool here |

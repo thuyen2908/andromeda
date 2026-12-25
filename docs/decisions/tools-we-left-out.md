@@ -21,6 +21,8 @@ Read this before suggesting one of them again.
 | k6 | A load test on a server of the company needs their yes first |
 | XState | Was only for practice |
 | Docker | The app does not run on our machines, so there is nothing to start |
+| Appium, for phones | More to install and to write than Maestro. Look again when a test needs two devices at once or a real iPhone. For Windows it is [still possible](windows-tool.md) |
+| Mobilewright | TypeScript for phones, made for Playwright's runner. But it only exists since March 2026. Look again when Maestro gets in the way |
 | Gitleaks | Betterleaks took over from it |
 | WinAppDriver | Microsoft stopped working on it |
 | Windows in Docker | Needs a feature of Linux that Docker on a Mac does not have |

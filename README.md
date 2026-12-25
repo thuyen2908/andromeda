@@ -1,4 +1,4 @@
-# vibe-universe
+# andromeda
 
 End-to-end tests for Galaxy Access, the front desk and back office of nail and beauty salons, by XSofts.
 People and AI agents write the tests together, for web, Android and Windows. iOS and iPadOS come later.
@@ -13,7 +13,7 @@ Its tools, checks, docs and agent skills are in place, and there are no tests of
 
 Tell your AI agent:
 
-> Read https://github.com/thuyen2908/vibe-universe/blob/main/docs/onboarding.md and onboard me.
+> Read https://github.com/thuyen2908/andromeda/blob/main/docs/onboarding.md and onboard me.
 
 It checks your computer, helps with what is missing, and explains how we work.
 When you already have the repo, say "onboard me" in its folder.
@@ -26,8 +26,8 @@ On Windows, use Git Bash.
 WSL is not supported for development.
 
 ```sh
-git clone https://github.com/thuyen2908/vibe-universe.git
-cd vibe-universe
+git clone https://github.com/thuyen2908/andromeda.git
+cd andromeda
 mise trust
 mise install
 mise run setup
