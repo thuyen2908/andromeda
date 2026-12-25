@@ -14,7 +14,7 @@ Moving a ticket by a pull request is not tested yet, see [setting up Linear](set
 
 ## Access
 
-- **Claude Code:** the Linear MCP server in `.mcp.json`. Sign in once with `/mcp`. Signing in on the website is not enough.
+- **Claude Code:** the Linear plugin in the desktop app, or the Linear MCP server in `.mcp.json` in the terminal, see [setting up Linear](setup/linear.md). One of them is enough. Signing in on the website is not.
 - **Devin:** its own Linear integration.
 
 If neither works, stop and say so.
@@ -54,7 +54,14 @@ By default Linear uses In Progress for an open pull request, so In Review needs 
 
 ## Limits
 
-One test case is one ticket, so that each has its own status.
-There are more than 370 manual test cases, and Linear's free plan holds only 250 tickets, with files of up to 10 MB.
-So we move to the paid Basic plan before we reach that number.
-The steps of a test case live in the repo, not only in the ticket.
+Linear's free plan holds 250 tickets, and files of up to 10 MB.
+Archived tickets do not count.
+There are more than 370 manual test cases, so we keep the board small:
+
+- **One test case is one ticket**, so that each has its own status. Its steps live in the repo, not only in the ticket.
+- **Create tickets in small groups**, only for work of the next weeks. The other cases wait in the list of the owner, not in Backlog.
+- **At 200 tickets, stop** and ask the owner: finish or cancel some first, or pay for the Basic plan. An agent counts them before it creates more than ten.
+- **Finished tickets leave by themselves.** Linear archives a ticket that was Done, Canceled or Duplicate for a month without changes. It can still be read and restored, under the menu of the team or with `G`, then `X`.
+- **Do not put tickets into a Linear project or under a parent ticket.** They would stay until the whole project or parent is finished.
+
+Linear has no button to archive a ticket earlier.

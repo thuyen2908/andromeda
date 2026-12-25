@@ -99,8 +99,16 @@ With AI it is quick to finish, but costs a little on every run.
 With code it is free to run.
 
 1. An `ai-test` ticket adds the scenario, with tags such as `@android-ai`.
-2. The same work creates a `coded-test` ticket for that case in Backlog, for later.
-3. That ticket adds the code for its phrases, and changes the tag to `@android`. The text stays the same.
+2. The tag says that the code is missing. Nobody creates a ticket for later, because it would wait on the [board](board.md#limits) for months.
+3. The agent that finishes an `ai-test` ticket says how many cases still run with AI. From ten on, it offers to suggest which ones should get code. A person can also ask for that at any time.
+4. The agent suggests up to five cases with the skill `tickets-new`. A person chooses, and only those get a `coded-test` ticket.
+5. That ticket adds the code for the phrases of the case, and changes the tag to `@android`. The text stays the same.
+
+To see all cases that still run with AI:
+
+```sh
+git grep -nE -A1 "@(web|android|windows|ios)-ai" -- "*.feature"
+```
 
 The runner and the report are not built yet.
 See [AI first, code later](decisions/ai-specs-first.md) for the reason.
