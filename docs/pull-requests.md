@@ -39,7 +39,7 @@ Fill in every part of `.github/pull_request_template.md`.
 
 Open a **draft** as long as one of these is true:
 
-- The work is not finished.
+- The work is not finished, or a point under "Done when" in the ticket is open.
 - `mise run check` or a check on GitHub fails.
 - A question is open, and its answer could change the work. Write it under "Not sure about".
 
