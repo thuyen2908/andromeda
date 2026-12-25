@@ -12,12 +12,13 @@ The owner of the repo asked for this on 2026-12-26.
 
 | Choice | Why |
 | --- | --- |
+| The agent that made the change decides [whether it needs a review](../pull-requests.md#does-it-need-a-review) | Reviews are scarce, and CodeRabbit names the risk only after it used one. The owner trusts the agent with this, with clear questions to answer |
 | It approves only up to **low** risk | A riskier change needs the eyes of a person. The config tells it what is risky here |
 | It never approves a change of the files that guard the repo | Otherwise a pull request could loosen the rules and get approved by them. They are listed in `.coderabbit.yaml` |
 | Nobody can order an approval of their own pull request with a comment | Agents may use the account of a person |
 | New commits remove an approval | Otherwise something could be added after the review |
 | It does not merge, and does not change code | Merging stays with a person. The agent that wrote the change also fixes it, because it knows the ticket |
-| At most three reviews: one, one after the fixes, and one more for new findings | Two AI tools can go on forever, and use up our limits. The owner chose three |
+| At most three reviews: one, one after the fixes, and one more when something is still open | Two AI tools can go on forever, and use up our limits. The owner chose three |
 
 It reads `AGENTS.md` as its guideline, so our rules are written only once.
 
