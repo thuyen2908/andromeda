@@ -76,35 +76,65 @@ Add `--draft` when it is [not ready](#draft-or-ready).
 Before you open it, check that no `<!--` is left, and that the diff holds only what the ticket asks for.
 When the work changes after a review, update the description too.
 
+## Does it need a review?
+
+CodeRabbit reviews only a few pull requests per hour, so keep its reviews for changes that need one.
+The agent that made the change decides, when the work is finished.
+
+Read the whole diff first, with `git diff origin/main...HEAD`. Judge what is in it, not what you meant to do.
+Ask for a review when one answer is yes:
+
+| Question | Yes, for example |
+| --- | --- |
+| Could it reach a real salon, or send something to a real customer? | Another address or store, a new way to clean up data |
+| Could it show a secret? | Signing in, logs, reports, screenshots |
+| Could a test now pass although the app is wrong? | A new or changed check, a skipped test, a longer wait, another try |
+| Does other work depend on code or settings that it changes? | Shared steps, scripts, GitHub Actions, the files that guard the repo |
+| Does it change what an agent may do? | A rule in `AGENTS.md` about merging, secrets or stores |
+| Are you unsure about one of these? | |
+
+When every answer is no, the risk is low, and it needs no review. A clearer sentence or a new link are such changes.
+A small diff is no reason to skip the review, because one changed line can make a test useless.
+
+Write the decision under "How I checked it", with the reason:
+
+- "Risk: low, only the wording of two pages. No review."
+- "Risk: a shared step changed. CodeRabbit reviews it."
+
+Without a review there is no approval of CodeRabbit, so the person who merges also approves.
+A person can always ask for a review.
+
 ## Ask CodeRabbit for a review
 
-CodeRabbit reviews our pull requests, and [may approve them](decisions/coderabbit-approves.md). A person merges.
+CodeRabbit reviews the pull requests that [need it](#does-it-need-a-review), and [may approve them](decisions/coderabbit-approves.md). A person merges.
 The agent that opened the pull request does this without asking first:
 
-1. When the pull request is [ready](#draft-or-ready) and the checks on GitHub are green, post this comment. It holds only that line:
+1. Read your whole change once more, like a reviewer would. Fix what you find, because a review is too scarce for simple mistakes.
+2. When the pull request is [ready](#draft-or-ready) and the checks on GitHub are green, post this comment. It holds only that line:
 
    ```sh
    gh pr comment <number> --body "@coderabbitai review"
    ```
 
-2. Wait for the answer. Read it with `gh pr view <number> --comments`, and the comments on single lines with `gh api repos/{owner}/{repo}/pulls/<number>/comments`.
-3. Check each finding against the code and the ticket. They are opinions, not orders.
+3. Wait for the answer. Read it with `gh pr view <number> --comments`, and the comments on single lines with `gh api repos/{owner}/{repo}/pulls/<number>/comments`.
+4. Check each finding against the code and the ticket. They are opinions, not orders.
    - **It is right:** fix it.
    - **It is wrong:** answer in its thread with the reason. CodeRabbit closes the thread when it agrees. Never close it yourself.
-4. Push all fixes together, wait for green checks, and ask again.
+5. Push all fixes together, wait for green checks, and ask again. A pull request gets at most **three** reviews: one, one after the fixes, and one more when something is still open after that.
 
-CodeRabbit allows only a few reviews per hour, so never ask for one that you do not need.
+The free limit is small: two reviews used it up for about an hour.
+When CodeRabbit answers "Review limit reached", wait for the time it names, then ask again. That does not count as a review.
 Never write `@coderabbitai approve` or `@coderabbitai resolve`.
 
 ### When to call a person
 
 Stop and call the person who gave you the ticket when one of these is true:
 
-- Two rounds are over, and a finding is still open.
+- All three reviews are used, and a finding is still open.
 - You explained why a finding is wrong, CodeRabbit does not agree, and there is nothing else to fix.
 - A finding would change the expected result of a test, a business rule, or something the ticket does not ask for.
 - CodeRabbit does not approve although nothing is open. The change is too risky for it, or touches a file that guards the repo.
-- There is no answer after 15 minutes.
+- There is no answer at all after 15 minutes.
 
 In a chat, tell them there. Otherwise write one comment on the pull request that mentions them, such as `@name`.
 Say what you need from them, which options they have, and which one you would take.

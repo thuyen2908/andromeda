@@ -32,7 +32,7 @@ Three settings are not in that file:
 
 | Where | Setting | Why |
 | --- | --- | --- |
-| CodeRabbit, **Review**, the repo, **Configuration source** | The default branch | A pull request cannot loosen the rules for its own review |
+| CodeRabbit, **Review**, the repo, **Configuration source** | The default branch, and **Allow configuration changes from trusted PRs** off | A pull request cannot loosen the rules for its own review. The switch only shows up after choosing the branch, and is on at first |
 | CodeRabbit, **Review, PR Automations** | None | They could merge or change code |
 | Devin, **Settings, Devin, Responding to bots** | Only `coderabbitai[bot]` | Devin sees the findings, and answers no other bot |
 
@@ -40,7 +40,7 @@ An answer does not prove that approvals work. Check these once, and again after 
 
 - [ ] GitHub counts an approval of CodeRabbit
 - [ ] A new commit removes that approval
-- [ ] CodeRabbit does not approve a change of the files that guard the repo, also when it has no findings
+- [x] CodeRabbit does not approve a change of the files that guard the repo, also when it has no findings. Seen on 2026-12-26
 
 ## When you cannot check something
 

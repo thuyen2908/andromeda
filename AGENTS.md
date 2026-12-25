@@ -19,7 +19,7 @@ No test of the app can run yet, see [tools](docs/tools.md).
 | How is the GitHub repo configured? | [docs/setup/github.md](docs/setup/github.md) |
 | Which services are connected, and how do I connect one? | [docs/setup/services.md](docs/setup/services.md) |
 | Why was something chosen? | [docs/decisions/](docs/decisions/index.md) |
-| "Ask CodeRabbit for a review" | [docs/pull-requests.md](docs/pull-requests.md#ask-coderabbit-for-a-review) |
+| Does my change need a review by CodeRabbit, and how do I ask? | [docs/pull-requests.md](docs/pull-requests.md#does-it-need-a-review) |
 | How do I write code? | [docs/writing-code.md](docs/writing-code.md) |
 | How do I write a test? | [docs/writing-tests.md](docs/writing-tests.md) |
 | How do I get, add or choose an `.apk` or `.exe`? | [docs/app-files.md](docs/app-files.md) |

@@ -5,7 +5,7 @@ type: guide
 
 # Setting up Devin
 
-Followed on 2026-12-26 up to step 5. Step 6 was tried with the same commands, typed into Devin's editor.
+Followed on 2026-12-26 up to step 6.
 Nobody has assigned a ticket to Devin yet, so that part is not proven.
 Correct these lines when more is done.
 
@@ -19,7 +19,7 @@ One account needs only one **workspace**, also for several GitHub accounts. A se
 3. **Agent:** set the [settings](#settings).
 4. **Agent:** on the **Customize** page, create the skill `andromeda-ticket` for everyone, with one line: "Work in the repo thuyen2908/andromeda. Read its AGENTS.md, then follow the skill .agents/skills/tickets-claim/SKILL.md for this ticket." Linear cannot choose a skill from a repo, so this one points to ours.
 5. **Agent:** in **Settings, Connections, Linear**, add that skill and make it the default. Without it, Devin only writes a plan.
-6. **Agent:** in **Settings, Environment**, add this repo. Devin finds the blueprint on `main` by itself. Check that the build is green. After a later change of the file, choose **Sync** there.
+6. **Agent:** in **Settings, Environment**, add this repo. Devin finds the blueprint on `main` by itself. Check that the source is **GitHub**, not **Database**, and that the build is green. After a later change of the file, choose **Sync** there.
 7. **Together:** let Devin sign its commits, because `main` accepts no others. It needs a GPG key on a GitHub account of its own, see [commit signing](https://docs.devin.ai/integrations/gh#commit-signing).
 8. **Person:** give Devin its own private key for the secrets, when they are set up.
 9. **Together:** assign one small ticket to Devin. Check that it works on a branch, runs `mise run check`, opens a pull request whose commits are **Verified**, and does not merge.
@@ -37,6 +37,7 @@ The rest stays as Devin sets it.
 | Devin | Open pull requests as drafts: on | See [draft or ready](../pull-requests.md#draft-or-ready) |
 | Devin | Restrict pull request comments: on | The repo is public, and a stranger's comment must not give Devin work |
 | Devin | Session details in pull requests: off | The description becomes the commit message |
+| Devin | Responding to bots: only `coderabbitai[bot]` | Devin sees the findings of CodeRabbit, and never talks to another bot |
 | Devin | Pull request author: Devin | The owner can approve it, because nobody can approve their own |
 | Review | Let Devin Review edit the description: off | Same reason as above. [CodeRabbit](../pull-requests.md#ask-coderabbit-for-a-review) does our reviews |
 | Preferences | Auto-approve child sessions, workflows and actions: off | Devin asks before it spends more or changes a setting |
