@@ -11,7 +11,7 @@ Read this before suggesting one of them again.
 | Tool | Reason |
 | --- | --- |
 | OpenSpec | Describes how your own app should behave. The developers of Galaxy Access do that elsewhere |
-| Jev | Picks an AI model per ticket. The assignee already decides |
+| Jev, to pick an AI model per ticket | The assignee already decides. Jev could still make AI tests faster, because Midscene supports it as an experiment. Try that when the first AI test works |
 | Paseo | Runs local agents. A personal choice, not part of the repo |
 | Shannon | Looks for security holes, and needs WSL on Windows |
 | cubic, open-code-review | CodeRabbit is enough |

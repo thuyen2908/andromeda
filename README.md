@@ -1,4 +1,6 @@
-# andromeda
+<h1 align="center">
+  <img src="docs/assets/logo.webp" alt="Andromeda" width="640">
+</h1>
 
 End-to-end tests for Galaxy Access, the front desk and back office of nail and beauty salons, by XSofts.
 People and AI agents write the tests together, for web, Android and Windows. iOS and iPadOS come later.
