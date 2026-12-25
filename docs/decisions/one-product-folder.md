@@ -24,7 +24,15 @@ Android and iOS share `mobile/`, because Maestro runs the same file on both.
 Windows has its own folder, because Maestro does not run Windows apps.
 Web steps are TypeScript and Maestro files are YAML, so they cannot share the code that taps a button. They share everything else.
 
-Another XSofts product gets its own folder next to `galaxy-access`.
+## Another product
+
+This repo is for all products of XSofts, and Galaxy Access is the first.
+
+1. Create `apps/<product>/overview.md`, like the one of [Galaxy Access](../../apps/galaxy-access/overview.md): what the product is, its platforms, words and features, and its test environment.
+2. Use the same folders as above, when their first file exists.
+3. Add the product to the table in the [README](../../README.md#products).
+
+The tools, rules, skills and board are shared.
 
 ## Tools and packages
 
