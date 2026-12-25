@@ -16,6 +16,13 @@ So that one only needs to run the test you work on.
 | Windows | Windows, [not tried yet](windows-tool.md) | A Windows computer. Not in a virtual machine on a small Mac |
 | iOS, later | Simulator on macOS | A Mac with Xcode |
 
+## The checks skip macOS
+
+`mise run check` runs on GitHub on Linux and Windows only.
+Our scripts treat only Windows differently, so Linux runs the same code as a Mac.
+GitHub often had no free Mac within 15 minutes, and then the check failed and blocked the merge.
+Bring macOS back when the iOS tests start, or when a script does something only on a Mac.
+
 ## The emulator on a small Mac
 
 Android's own emulator runs phone images for Apple silicon directly, so another emulator is not needed.

@@ -9,8 +9,7 @@ The board is in Linear.
 How to use Linear is described only here.
 Moving to another board means changing this page, `.mcp.json`, the [decision](decisions/linear-board.md) and the few pages that name Linear.
 
-The team is [Andromeda](https://linear.app/thylia/team/AND/all), and GitHub is connected.
-Moving a ticket by a pull request is not tested yet, see [setting up Linear](setup/linear.md).
+The team is [Andromeda](https://linear.app/thylia/team/AND/all), and GitHub is connected, see [setting up Linear](setup/linear.md).
 
 ## Access
 
@@ -48,7 +47,8 @@ It can still be in Todo, but nobody claims it before the other one is Done.
 
 ## Pull requests
 
-Put the ticket ID in the branch name, and `Closes <ticket ID>` in the [pull request](pull-requests.md) text.
+Put the ticket ID in the branch name, and `Closes <link to the ticket>` in the [pull request](pull-requests.md) text.
+Use the full link, because GitHub makes a link out of a bare ID only on a paid plan.
 Linear's GitHub integration then moves the ticket when the pull request opens and when it is merged.
 By default Linear uses In Progress for an open pull request, so In Review needs a [setting](setup/linear.md).
 

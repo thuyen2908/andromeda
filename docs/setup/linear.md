@@ -5,8 +5,7 @@ type: guide
 
 # Setting up Linear
 
-Followed on 2026-12-26, except step 8, the test ticket.
-Correct this line when it is done.
+Followed on 2026-12-26.
 
 | Word | Meaning |
 | --- | --- |
@@ -28,6 +27,7 @@ Correct this line when it is done.
 
    | Rule | Setting | Why |
    | --- | --- | --- |
+   | On draft PR open | No action | The work is not ready, so the ticket stays in In Progress |
    | On PR open | In Review | Linear starts with In Progress, but now a person has to look |
    | On PR merge | Done | The merge ends the work |
    | Auto-archive closed items | 1 month, the shortest | Archived tickets do not count for the limit of the free plan |

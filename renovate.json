@@ -5,7 +5,7 @@
   "timezone": "Asia/Ho_Chi_Minh",
   "schedule": ["before 9am on monday"],
   "semanticCommits": "disabled",
-  "commitMessagePrefix": "Dependencies:",
+  "commitMessagePrefix": "dependencies:",
   "commitMessageAction": "update",
   "customManagers": [
     {
