@@ -92,7 +92,7 @@ The agent that opened the pull request does this without asking first:
 4. Check each finding against the code and the ticket. They are opinions, not orders.
    - **It is right:** fix it.
    - **It is wrong:** answer in its thread with the reason. CodeRabbit closes the thread when it agrees. Never close it yourself.
-5. Push all fixes together, wait for green checks, and ask a second time. That is the last review of this pull request.
+5. Push all fixes together, wait for green checks, and ask again. A pull request gets at most **three** reviews: one, one after the fixes, and one more when that review finds something new.
 
 The free limit is small: two reviews used it up for about an hour.
 When CodeRabbit answers "Review limit reached", wait for the time it names, then ask again. That does not count as a review.
@@ -102,7 +102,7 @@ Never write `@coderabbitai approve` or `@coderabbitai resolve`.
 
 Stop and call the person who gave you the ticket when one of these is true:
 
-- Both reviews are used, and a finding is still open.
+- All three reviews are used, and a finding is still open.
 - You explained why a finding is wrong, CodeRabbit does not agree, and there is nothing else to fix.
 - A finding would change the expected result of a test, a business rule, or something the ticket does not ask for.
 - CodeRabbit does not approve although nothing is open. The change is too risky for it, or touches a file that guards the repo.
