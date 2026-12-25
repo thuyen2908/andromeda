@@ -2,16 +2,32 @@
   <img src="docs/assets/logo.webp" alt="Andromeda" width="640">
 </h1>
 
-End-to-end tests for Galaxy Access, the front desk and back office of nail and beauty salons, by XSofts.
-People and AI agents write the tests together, for web, Android and Windows. iOS and iPadOS come later.
+The home of the end-to-end tests for all products of XSofts 🌌
 
-## What works today
+An end-to-end test uses an app like a person does: it taps, types, and checks what is on the screen.
+Many people think that such tests are hard to write and take days to set up.
+We build this repo to change that:
+
+- 💬 **Say what should happen, in plain English.** One text is the test for web, Android and Windows.
+- 🤖 **Let AI do the heavy work.** It writes tests with you, does the steps of a new test by itself, and can take a ticket all the way to a pull request.
+- 🚀 **Start with one sentence.** Your AI agent checks your computer and helps with what is missing.
+
+## Products
+
+| Product | What it is | Platforms |
+| --- | --- | --- |
+| [Galaxy Access](apps/galaxy-access/overview.md) | The front desk and back office of nail and beauty salons | Web, Android and Windows. iOS and iPadOS come later |
+
+Every product gets its own folder, see [how to add one](docs/decisions/one-product-folder.md#another-product).
+
+## What works today 🚧
 
 The repo is new.
-Its tools, checks, docs and agent skills are in place, and there are no tests of the app yet.
+Its tools, checks, docs and agent skills are in place, so you can start and work on tickets.
+There are no tests of an app yet, so nothing runs in plain English or with AI today.
 [docs/tools.md](docs/tools.md) shows which tools are set up and which come next.
 
-## New here?
+## New here? 👋
 
 Tell your AI agent:
 
@@ -53,4 +69,4 @@ To work through a ticket, see [docs/workflow.md](docs/workflow.md).
 ## Licence
 
 [All rights reserved](LICENSE): you can read the code, but not reuse it.
-Galaxy Access belongs to XSofts, and the skills `grill-me` and `grilling` have their own licences.
+The products belong to XSofts, and the skills `grill-me` and `grilling` have their own licences.

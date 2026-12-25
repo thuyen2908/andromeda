@@ -2,8 +2,10 @@
 
 ## Project overview
 
-People and AI agents write end-to-end tests here for Galaxy Access, the salon app of XSofts, on web, Android and Windows. iOS and iPadOS come later.
-The code of the app is not here. We get an address, an `.apk` and an `.exe`.
+This is the home of the end-to-end tests for all products of XSofts, written by people and AI agents together.
+The first product is Galaxy Access, a salon app on web, Android and Windows. iOS and iPadOS come later.
+The goal is that writing such a test is quick and easy, so prefer what saves the next person time and setup.
+The code of the apps is not here. We get an address, an `.apk` and an `.exe`.
 No test of the app can run yet, see [tools](docs/tools.md).
 
 ## Where things are
@@ -24,6 +26,7 @@ No test of the app can run yet, see [tools](docs/tools.md).
 | How do I write a page? | [docs/writing-pages.md](docs/writing-pages.md) |
 | How do I add, change or remove a rule? | [docs/writing-rules.md](docs/writing-rules.md) |
 | What is Galaxy Access, and what do its words mean? | [apps/galaxy-access](apps/galaxy-access/overview.md) |
+| How do I add another product? | [docs/decisions/one-product-folder.md](docs/decisions/one-product-folder.md#another-product) |
 
 Skills are in `.agents/skills`: `tickets-new`, `tickets-update` and `tickets-claim`, and `grill-me` to question a plan.
 Do not edit `grill-me` and `grilling`, because they are [copies](docs/tools.md#set-up).
