@@ -27,8 +27,6 @@ suggestionControl:
 # An agent such as Devin answers every finding. Without this, two agents would talk to each other on our money.
 conversation:
   implicitReplies: false
-# Rules are in .kody/rules, and nothing else may invent one.
-kodyRulesGeneratorEnabled: false
 
 # This list replaces the one of Kodus, which skips every JSON file, also the rules of GitHub in .github/rulesets.
 ignorePaths:

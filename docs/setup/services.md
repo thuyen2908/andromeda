@@ -53,6 +53,8 @@ These settings are not in the file:
 | --- | --- | --- |
 | **Repositories** | Only `andromeda` | It needs no other repo |
 | **Code review, General**, for this repo | **Prefer kodus-config.yml settings**: on | Otherwise it never reads the file |
+| **Code review, Kody Rules, Configuration**, for this repo | **Generate from past reviews**: off | Otherwise Kodus writes rules of its own from old review comments. It cannot be set in the file |
+| **Code review, General** and **What Kody writes**, for all repos | **Automated code review** and **Write a summary on every pull request**: off | When Kodus cannot read the file, it must not review every push or replace our descriptions |
 | **AI providers** | OpenRouter, with a key of its own that has a limit | Another company holds this key, and it pays every review |
 | **Code review, Routing** | Balanced model: Mistral 5 Flash. Heavy model: Kimi K3.1 Pro | A stronger model for high risk. Only in the trial and in the Teams plan |
 | **Repositories, PR author filters** | Devin is not excluded | Kodus excludes bots by itself, and Devin opens pull requests |
