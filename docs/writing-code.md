@@ -13,7 +13,7 @@ This page holds what tools cannot check.
 
 1. Read the code around your change and follow its style.
 2. Look for something that already does it: a function in this repo, then Node or the platform, then a package we have.
-3. Look up the current docs of the library at the version in `package.json`. Do not trust your memory for options and names.
+3. Look up the current docs of the library at the version in `package.json`. Do not trust your memory for options and names. Start with the official docs. For a public project on GitHub, DeepWiki can answer questions about its code. Never send it anything about our app or our secrets.
 4. List what your change must reach: callers, tests, config and pages. All of that belongs to the change.
 
 ## How we write

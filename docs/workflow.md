@@ -16,7 +16,7 @@ flowchart TD
   C -->|"A person"| E["Local: that person runs tickets-claim"]
   D --> F["Pull request, ticket in In Review"]
   E --> F
-  F --> G["A person reviews and merges"]
+  F --> G["A person decides, and an agent may merge"]
   G --> H["Ticket moves to Done"]
 ```
 
@@ -40,8 +40,26 @@ A ticket has exactly one label.
 - **A claimed ticket is not free.** Ask before taking it over.
 - **One ticket, one worktree, one branch, one pull request.** Do several tickets one after another.
 - **The pull request explains itself.** See [pull requests](pull-requests.md) for the title and the description.
-- **Only a person merges.** The merge moves the ticket to Done.
+- **A person decides what is merged, and an agent may do it.** See [merge](pull-requests.md#merge). The merge moves the ticket to Done.
 - **Columns only show progress.** Moving a card by hand starts nothing. When a card and its pull request disagree, the pull request is right, so fix the card.
+
+## What an agent may do
+
+This repo is made for agents, so they run the workflow themselves. Asking for small things costs a person more time than fixing a small mistake.
+
+| An agent does it without asking | Only after a yes |
+| --- | --- |
+| Branches, worktrees, commits and pushes, but not to `main` | Merging, see [merge](pull-requests.md#merge) |
+| Opening, changing, closing and reopening its own pull requests, asking for reviews, answering them | Closing the work of someone else |
+| Creating, changing, moving and closing tickets | Creating more than one ticket: first the list, then the tickets |
+| Starting, repeating and cancelling runs on GitHub | Deleting releases, secrets or branches of others, and the settings of GitHub, Linear or Devin |
+| Adding and updating packages and tools, with the [rules for them](writing-code.md) | Spending money, except the AI of a test that the ticket asks for |
+| Browsers, emulators that it started, and tests on staging with our test stores | An emulator that was already running, because `mise run android:open` empties the app in it. Anything on production, or that reaches a real salon |
+| Moving files that it made to the trash | Deleting anything that it did not make |
+
+One yes lasts for the whole task or [night](../.agents/skills/night-run/SKILL.md) that it was given for.
+Signing in, paying, and creating keys stay with a person, always.
+Afterwards the agent says what it did, with the links.
 
 ## Which agent in Devin
 
@@ -53,7 +71,7 @@ Devin has several agents, and the choice decides most of the cost.
 | `repo`, when it is small and clear, such as a docs fix | **Free**. Start a session in Devin, choose it there, and write `@skills:andromeda-ticket` with the link to the ticket |
 | Any, when Fusion tried twice and is stuck | **Claude Opus 5.6**. Switch in the same session |
 
-Findings of [CodeRabbit](pull-requests.md#ask-coderabbit-for-a-review) stay in the same session, because it knows the ticket.
+Findings of a [review](pull-requests.md#ask-for-a-review) stay in the same session, because it knows the ticket.
 When that session runs on Free and a finding is about code, switch it to Fusion first.
 
 Do not use Ultra, because it uses up the quota fastest.

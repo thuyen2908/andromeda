@@ -15,6 +15,8 @@ Do not add one for a mistake that only might happen.
 
 When you find one while working on another ticket, do not add it there.
 Create a `repo` ticket in Backlog that names the two cases, so that a person decides.
+The new rule then gets a pull request of its own, which a person approves.
+Agents that add rules by themselves soon leave more rules than anyone reads.
 
 ## Where it goes
 

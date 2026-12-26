@@ -24,5 +24,5 @@ These pages say what we chose, not what is ready.
 - [The Windows tool depends on how the app is built](windows-tool.md)
 - [App files are in GitHub Releases](app-files-in-releases.md)
 - [Renovate updates our libraries once a week](library-updates.md)
-- [CodeRabbit may approve, a person merges](coderabbit-approves.md)
+- [An AI tool reviews our code](code-review.md)
 - [Tools we left out](tools-we-left-out.md)

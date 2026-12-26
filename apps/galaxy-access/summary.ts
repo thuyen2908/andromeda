@@ -7,7 +7,8 @@ const files = globSync("reports/web/files/*/what-happened.txt", {
 });
 /** Shows text as it is, also when it holds Markdown. Its frame has to be longer than every frame inside. */
 function asText(text: string): string {
-  const longest = Math.max(2, ...[...text.matchAll(/`+/g)].map(([ticks]) => ticks.length));
+  let longest = 2;
+  for (const [ticks] of text.matchAll(/`+/g)) longest = Math.max(longest, ticks.length);
   const frame = "`".repeat(longest + 1);
   return `${frame}text\n${text}\n${frame}`;
 }
