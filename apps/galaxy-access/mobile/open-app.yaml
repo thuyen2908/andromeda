@@ -3,10 +3,10 @@ appId: app.xsofts.pos.staging
 ---
 # Right after Android has started, it sometimes ignores the first try.
 - retry:
-    maxRetries: 2
+    maxRetries: 1
     commands:
       - launchApp:
           clearState: true
       - extendedWaitUntil:
           visible: "ACTIVATE"
-          timeout: 40000
+          timeout: 90000

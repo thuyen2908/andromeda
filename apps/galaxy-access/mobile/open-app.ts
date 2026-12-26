@@ -27,6 +27,13 @@ async function setTimeZone(device: string): Promise<void> {
     throw new Error(`The emulator has the time zone ${now}, but the test store has ${timeZone}.`);
 }
 
+/** On a slow machine, messages of Android itself cover the app. */
+async function hideSystemMessages(device: string): Promise<void> {
+  const put = (...setting: string[]) => adb("-s", device, "shell", "settings", "put", ...setting);
+  await put("global", "hide_error_dialogs", "1"); // "Pixel Launcher isn't responding"
+  await put("secure", "immersive_mode_confirmations", "confirmed"); // "Viewing full screen"
+}
+
 async function openApp(device: string): Promise<void> {
   const flow = join(import.meta.dirname, "open-app.yaml");
   const { failed } = await execa("maestro", ["--device", device, "test", flow], {
@@ -45,6 +52,7 @@ async function run(): Promise<void> {
   const { device, stop } = await timed("Emulator is ready", useEmulator);
   try {
     await setTimeZone(device);
+    await hideSystemMessages(device);
     await timed(`Installed ${file}`, () => adb("-s", device, "install", "-r", join(filesFolder(app), file)));
     await timed("The app is open", () => openApp(device));
   } finally {
