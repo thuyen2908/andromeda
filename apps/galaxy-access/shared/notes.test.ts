@@ -6,6 +6,13 @@ import { expect, test } from "vitest";
 
 import { Notes } from "./notes.ts";
 
+test("hides a secret that starts with another one", () => {
+  const notes = new Notes(["owner", "owner and more"]);
+  const file = join(mkdtempSync(join(tmpdir(), "notes-")), "what-happened.txt");
+  notes.save(file, "A case", "Typed: owner and more");
+  expect(readFileSync(file, "utf8")).toContain("Typed: <secret>\n");
+});
+
 test("keeps the messages, and hides addresses and logins", () => {
   const notes = new Notes(["staging.example.com", "owner@example.com", "made up"]);
   notes.add("step", "I open the appointment book");

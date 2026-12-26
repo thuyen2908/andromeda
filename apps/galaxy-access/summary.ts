@@ -5,12 +5,18 @@ import { resolve } from "node:path";
 const files = globSync("reports/web/files/*/what-happened.txt", {
   cwd: resolve(import.meta.dirname, "../.."),
 });
+/** Shows text as it is, also when it holds Markdown. Its frame has to be longer than every frame inside. */
+function asText(text: string): string {
+  const longest = Math.max(2, ...[...text.matchAll(/`+/g)].map(([ticks]) => ticks.length));
+  const frame = "`".repeat(longest + 1);
+  return `${frame}text\n${text}\n${frame}`;
+}
+
 for (const file of files) {
   const [title, ...notes] = readFileSync(resolve(import.meta.dirname, "../..", file), "utf8").split("\n");
-  console.log(`## ❌ ${title}\n\n\`\`\`\`text\n${notes.join("\n").trim()}\n\`\`\`\`\n`);
+  console.log(`## ❌ ${title?.replaceAll(/[<>[\]`]/g, "")}\n\n${asText(notes.join("\n").trim())}\n`);
 }
-if (files.length === 0)
-  console.log("No case left notes, so the tests did not start. See the log of the job.\n");
+if (files.length === 0) console.log("No case left notes. The log of the job says what failed.\n");
 console.log(
   `Video, screenshots and the text of the page: \`mise run evidence:download ${process.env["RUN"] ?? "<run>"}\``,
 );

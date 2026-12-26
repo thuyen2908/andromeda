@@ -16,11 +16,13 @@ Store names, business rules and business words do not.
 
 Two places still show some of them, and the owner accepted that on 2026-12-26: the history of this repo has the address of the portal, and anyone can look inside an `.apk` in our releases.
 
-A run can show one too, and everybody can see the runs of a public repo. So `tests.yml` does three things:
+A run can show one too, and everybody can see the runs of a public repo. So the web job in `tests.yml` does three things:
 
 - `fnox ci-redact` hides our values in the log.
 - `fnox scan --values` searches the report and the evidence before the upload.
 - The tests write no trace there, and make no video or uncovered picture of the sign-in, see [what a failed test leaves](evidence-and-reports.md#what-a-failed-web-test-leaves).
+
+The Android job does not sign in yet, and uploads only a picture of the first screen. It needs the same when it signs in.
 
 The history of a public repo cannot be taken back.
 When a private key leaks, change the real passwords and keys, not only the encryption.

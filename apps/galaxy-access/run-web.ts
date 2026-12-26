@@ -12,8 +12,10 @@ const run = (program: string, ...args: string[]) =>
 
 // Keeps the run before this one, because running a failed test again must not delete what it showed.
 const before = `${reports}-before`;
-rmSync(before, { recursive: true, force: true });
-if (existsSync(reports)) renameSync(reports, before);
+if (existsSync(reports)) {
+  rmSync(before, { recursive: true, force: true });
+  renameSync(reports, before);
+}
 
 // Everyone can read the log on GitHub. `fnox ci-redact` hides our values there, but not the address without https.
 const address = process.env["STAGING_WEB_URL"];

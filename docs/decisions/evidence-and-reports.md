@@ -25,7 +25,7 @@ Reports are public, because the repo is. So tests use only test stores with made
 
 - **Start with the notes.** A message of the app is gone after about 6 seconds, but a check waits 30. So the screenshot often misses it.
 - **When the sign-in fails**, the folder is `sign-in`, and its screenshot covers the fields. There is no video.
-- **The run before** is in `reports/web-before`, so running a failed case again deletes nothing.
+- **Only one run before is kept**, in `reports/web-before`. To run a failed case more than once, first copy its folder to another place in `reports/`.
 - **On GitHub**, a run uploads the files only after a search found none of our secrets in them. The search cannot read pictures, so nothing may film or photograph a login.
 
 | Command | What it does |

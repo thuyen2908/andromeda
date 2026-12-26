@@ -4,13 +4,16 @@ import type { Notes } from "../shared/notes.ts";
 
 declare global {
   interface Window {
-    noteMessage: (what: string, text: string) => Promise<void>;
+    noteMessage: (isPageName: boolean, text: string) => Promise<void>;
   }
 }
 
 /** Notes every message that the app shows, and errors of the server and the browser. Call it before the page opens. */
 export async function watch(page: Page, notes: Notes): Promise<void> {
-  await page.exposeFunction("noteMessage", (what: string, text: string) => notes.add(what, text));
+  // The page only says yes or no here. So its text can never look like a step of the test.
+  await page.exposeFunction("noteMessage", (isPageName: boolean, text: string) =>
+    notes.add(isPageName ? "page" : "message of the app", text),
+  );
   await page.addInitScript(() => {
     const seen = new WeakMap<Element, string>();
     const look = () => {
@@ -19,8 +22,7 @@ export async function watch(page: Page, notes: Notes): Promise<void> {
         if (!text || seen.get(alert) === text) continue;
         seen.set(alert, text);
         // Next.js tells screen readers in the same way which page is open.
-        const what = alert.id === "__next-route-announcer__" ? "page" : "message of the app";
-        void window.noteMessage(what, text);
+        void window.noteMessage(alert.id === "__next-route-announcer__", text);
       }
     };
     new MutationObserver(look).observe(document, { childList: true, characterData: true, subtree: true });
