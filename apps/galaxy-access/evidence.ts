@@ -1,6 +1,6 @@
 // Gets, reads and cleans up what failed tests leave in reports/. `mise tasks` lists the commands.
-import { existsSync, globSync, mkdirSync, statSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { existsSync, globSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 
 import { execa } from "execa";
@@ -18,13 +18,19 @@ async function gh(...args: string[]): Promise<string> {
 async function download(which?: string): Promise<void> {
   const isRun = which !== undefined && which.length > 6;
   const run = isRun ? which : await lastFailedRun(which);
-  const folder = join(reports, "github", run);
+  // A repeated run keeps its number, so the attempt tells whether these are the newest files.
+  const attempt = await gh("run", "view", run, "--json", "attempt", "--jq", ".attempt");
+  const folder = join(reports, "github", `${run}-${attempt}`);
   if (existsSync(folder)) {
     console.log(`Already here: ${folder}`);
     return;
   }
-  mkdirSync(folder, { recursive: true });
-  await execa("gh", ["run", "download", run, "--dir", folder], { cwd: root, stdio: "inherit" });
+  // Under another name first, so that a download that stops halfway never counts as done.
+  const unfinished = `${folder}-unfinished`;
+  rmSync(unfinished, { recursive: true, force: true });
+  mkdirSync(unfinished, { recursive: true });
+  await execa("gh", ["run", "download", run, "--dir", unfinished], { cwd: root, stdio: "inherit" });
+  renameSync(unfinished, folder);
   const files = globSync("**/*", { cwd: folder }).filter((file) => statSync(join(folder, file)).isFile());
   console.log(`${folder}\n${files.map((file) => `  ${file}`).join("\n")}`);
 }
@@ -33,6 +39,7 @@ async function lastFailedRun(pullRequest?: string): Promise<string> {
   const branch = pullRequest
     ? await gh("pr", "view", pullRequest, "--json", "headRefName", "--jq", ".headRefName")
     : (await execa("git", ["branch", "--show-current"], { cwd: root })).stdout.trim();
+  if (!branch) throw new Error("This folder is on no branch. Pass the number of a pull request or a run.");
   const options = ["--workflow", "Tests", "--branch", branch, "--status", "failure", "--limit", "1"];
   const run = await gh("run", "list", ...options, "--json", "databaseId", "--jq", ".[].databaseId");
   if (!run) throw new Error(`No run of the workflow "Tests" failed on the branch ${branch}.`);
@@ -52,6 +59,7 @@ function newestTrace(): string {
 }
 
 async function playwright(...args: string[]): Promise<void> {
+  mkdirSync(reports, { recursive: true });
   // It unpacks a trace into the current folder, so it runs in reports/, which git ignores.
   const options = {
     cwd: reports,
@@ -69,7 +77,9 @@ async function trace(args: string[]): Promise<void> {
     await playwright("trace", ...args);
     return;
   }
-  await playwright("trace", "open", newestTrace());
+  const newest = newestTrace();
+  console.log(`From this computer, not from GitHub, where no run keeps a trace: ${relative(root, newest)}`);
+  await playwright("trace", "open", newest);
   await playwright("trace", "actions", "--errors-only");
   console.log(
     "Ask more with `mise run evidence:trace actions`, `console`, `requests --failed` or `screenshot <action>`.\nIt can show addresses and logins of staging, so never copy its output anywhere.",
@@ -106,7 +116,9 @@ async function clean(yes: boolean): Promise<void> {
 }
 
 function measure(folder: string): { folder: string; count: number; bytes: number } {
-  const files = globSync("**/*", { cwd: folder, withFileTypes: true }).filter((entry) => entry.isFile());
+  const files = readdirSync(folder, { recursive: true, withFileTypes: true }).filter((entry) =>
+    entry.isFile(),
+  );
   const bytes = files.reduce((sum, file) => sum + statSync(join(file.parentPath, file.name)).size, 0);
   return { folder, count: files.length, bytes };
 }

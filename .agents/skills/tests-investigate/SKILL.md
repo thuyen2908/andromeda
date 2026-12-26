@@ -41,8 +41,10 @@ Run the command for the person, and do not explain it. They never have to type o
 
 Copy the evidence of a run on this computer first, because only one run before is kept.
 
-1. Run only this case, up to three times: `mise run test:web --grep "<words of its name>"`. Every run signs in to staging, so do not run it more often without asking.
-2. When it fails here, read the trace: `mise run evidence:trace`. It shows every click, server call and message of the browser. A person can open the same in a window with `mise run evidence:show`.
+1. Run only what failed, up to three times. More often only after asking:
+   - **Web:** `mise run test:web --grep "<words of its name>"`. Every run signs in to staging.
+   - **Android:** `mise run android:open`. When an emulator is already running, ask first, because the command empties the staging app in it. The machine of GitHub is slower, so a failure there may not happen here. Then say so, and look at its log with `gh run view <run> --log-failed`.
+2. When a web test fails here, read the trace: `mise run evidence:trace`. It shows every click, server call and message of the browser. A person can open the same in a window with `mise run evidence:show`.
 3. For a bug without a test, write a temporary case with the steps, and do not commit it.
 4. When it happens each time, leave out one step at a time, and stop when every step that is left is needed.
 
