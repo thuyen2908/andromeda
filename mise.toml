@@ -58,6 +58,12 @@ run = "git diff 4b825dc642cb6eb9a060e54bf8d69288fbee4904 --no-ext-diff --no-text
 description = "Format the code and fix simple lint problems"
 run = ["pnpm exec oxlint --fix", "pnpm exec oxfmt"]
 
+[tasks."android:open"]
+description = "Open the Android app in an emulator, the first step of every Android test"
+depends = ["app:download"]
+tools = { java = "temurin-21.0.13+9.0.LTS", maestro = "cli-2.14.0" }
+run = "node apps/galaxy-access/mobile/open-app.ts"
+
 [tasks."app:list"]
 description = "Show the app versions we test and the app files on this machine"
 run = "node packages/app-files/src/cli.ts list"

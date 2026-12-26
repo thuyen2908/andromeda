@@ -1,4 +1,5 @@
 packages:
+  - apps/*
   - packages/*
 
 # Do not install a version published less than 7 days ago (in minutes).

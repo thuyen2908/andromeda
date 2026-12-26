@@ -1,0 +1,64 @@
+// Installs the default version of the app in an emulator, and opens it. `mise run android:open` runs this.
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+
+import { filesFolder, findBuild, readBuilds } from "@repo/app-files/builds";
+import { execa } from "execa";
+
+import { adb, screenshot, useEmulator } from "./emulator.ts";
+
+const app = "galaxy-access";
+// The app refuses to sign in when the device has another time zone than the test store.
+const timeZone = "America/Phoenix";
+const reports = resolve(import.meta.dirname, "../../../reports/android");
+
+async function timed<T>(what: string, work: () => Promise<T>): Promise<T> {
+  const start = Date.now();
+  const result = await work();
+  console.log(`${what}: ${Math.round((Date.now() - start) / 1000)} s`);
+  return result;
+}
+
+async function setTimeZone(device: string): Promise<void> {
+  await adb("-s", device, "shell", "settings", "put", "global", "auto_time_zone", "0");
+  await adb("-s", device, "shell", "cmd", "alarm", "set-timezone", timeZone);
+  const now = await adb("-s", device, "shell", "getprop", "persist.sys.timezone");
+  if (now !== timeZone)
+    throw new Error(`The emulator has the time zone ${now}, but the test store has ${timeZone}.`);
+}
+
+async function openApp(device: string): Promise<void> {
+  const flow = join(import.meta.dirname, "open-app.yaml");
+  const { failed } = await execa("maestro", ["--device", device, "test", flow], {
+    env: { MAESTRO_CLI_NO_ANALYTICS: "1" },
+    reject: false,
+    stdio: "inherit",
+  });
+  if (failed) throw new Error("The app did not open. The screenshot shows what was there instead.");
+}
+
+async function run(): Promise<void> {
+  const known = readBuilds(app);
+  const file = findBuild(known, known.default).android?.file;
+  if (!file) throw new Error(`Version ${known.default} has no file for Android in builds.json.`);
+
+  const { device, stop } = await timed("Emulator is ready", useEmulator);
+  try {
+    await setTimeZone(device);
+    await timed(`Installed ${file}`, () => adb("-s", device, "install", "-r", join(filesFolder(app), file)));
+    await timed("The app is open", () => openApp(device));
+  } finally {
+    // Shows what was there, also when the app did not open.
+    mkdirSync(reports, { recursive: true });
+    writeFileSync(join(reports, "open-app.png"), await screenshot(device));
+    console.log(`Screenshot: ${join(reports, "open-app.png")}`);
+    await stop();
+  }
+}
+
+try {
+  await run();
+} catch (error) {
+  console.error(error instanceof Error ? error.message : error);
+  process.exitCode = 1;
+}

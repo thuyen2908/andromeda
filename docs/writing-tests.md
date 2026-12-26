@@ -77,6 +77,7 @@ To turn an AI test into a coded one, write the code for its phrases and change t
 
 - A test creates the data it needs and does not depend on another test. Code cleans up afterwards, also when the test failed, because the test stores are shared.
 - Check what a user sees, not how the app is built.
+- A check of our own setup is not a test case, such as "the app opens". It is a step that real cases start with, so it gets no file in `specs/`.
 - Before a test relies on a business rule, check [where the rule comes from](writing-pages.md#business-rules).
 
 ## Moving a case from the old repos

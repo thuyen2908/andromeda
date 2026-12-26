@@ -26,6 +26,8 @@ Versions are in `mise.toml` and the `package.json` files.
 | Betterleaks | Stops a commit that has a readable password or key in it | Follows Gitleaks, by the same author. See [the decision](decisions/encrypted-secrets.md#nothing-readable-gets-in) | `hk.pkl`, `mise run check` |
 | fnox | Keeps secrets encrypted in the repo | One file for people, GitHub and Devin, see [the decision](decisions/encrypted-secrets.md) | `fnox.toml`, `hk.pkl` |
 | CodeRabbit | Reviews pull requests, and may approve them | Free for public repos, see [the decision](decisions/coderabbit-approves.md) | `.coderabbit.yaml` |
+| Maestro, with Java | Coded tests for Android, later iOS. So far it only opens the app | One simple format for both. Installed by the task that needs it, see [the decision](decisions/one-spec-for-all-platforms.md#maestro-starts-once) | `mise run android:open` |
+| android-emulator-runner | Android in GitHub Actions | See [the decision](decisions/where-tests-run.md) | `.github/workflows/tests.yml` |
 | execa, fflate | Run other programs, and look inside app files | Small, and safe on Windows | `packages/app-files` |
 | grill-me, grilling | Skills that question a person until a plan is clear. Used for tickets in Backlog | By [Matt Pocock](https://github.com/mattpocock/skills), MIT. Copied unchanged from commit `688f28b`. To update, copy both folders again | `.agents/skills` |
 | humanizer | A skill that makes a text sound like its writer, without changing the facts | By [Siqi Chen](https://github.com/blader/humanizer), MIT. Copied unchanged from version 5.0.2, commit `0c6cec5`. It knows no style of its own, so it uses [our voice](writing-pages.md#our-voice) | `.agents/skills` |
@@ -40,7 +42,7 @@ Versions are in `mise.toml` and the `package.json` files.
 2. Playwright, playwright-bdd and Allure: one coded web test.
 3. The report on GitHub Pages, with a start page that lists the runs, see [the design](decisions/evidence-and-reports.md#how-the-report-will-look). Remind the owner of this one.
 4. Midscene: the same case with AI, in the same report.
-5. Android: Maestro and the emulator, in the "Tests" workflow.
+5. Android: the first full test case. The app already opens on a Mac and in the "Tests" workflow.
 6. Windows: wait for the new app, find out how it is built, and start it on GitHub.
 
 ## Chosen, not set up yet
@@ -51,9 +53,7 @@ Versions are in `mise.toml` and the `package.json` files.
 | Playwright, playwright-cli | Runs all tests, drives the browser, and gives agents a browser | One maker for all |
 | playwright-bdd | Lets Playwright run Gherkin files | One text for all platforms, see [the decision](decisions/one-spec-for-all-platforms.md) |
 | Midscene, OpenRouter | Does the steps with AI on web, Android, iOS and Windows, and pays for the AI model | See [the decision](decisions/ai-specs-first.md) |
-| Maestro | Coded tests for Android, later iOS | One simple format for both. One Maestro keeps running for a whole test run, see [the decision](decisions/one-spec-for-all-platforms.md#maestro-starts-once) |
 | Playwright or Appium with WinCore | Coded Windows tests | Depends on the app, see [the decision](decisions/windows-tool.md) |
-| android-emulator-runner | Android in GitHub Actions | See [the decision](decisions/where-tests-run.md) |
 | Allure Report 3, GitHub Pages | One report for all tests, on a web page | Reads results of every test tool here |
 | axe-core | Accessibility checks | Runs inside the web tests |
 | Argos | Screenshot comparison | Free plan, and a page to approve changes |

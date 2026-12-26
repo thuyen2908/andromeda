@@ -1,0 +1,95 @@
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { setTimeout as wait } from "node:timers/promises";
+
+import { execa } from "execa";
+
+const defaultFolders: Partial<Record<NodeJS.Platform, string>> = {
+  darwin: join(homedir(), "Library", "Android", "sdk"),
+  win32: join(process.env["LOCALAPPDATA"] ?? homedir(), "Android", "Sdk"),
+};
+const sdk =
+  process.env["ANDROID_HOME"] ?? defaultFolders[process.platform] ?? join(homedir(), "Android", "Sdk");
+
+const adbProgram = join(sdk, "platform-tools", "adb");
+
+export async function adb(...args: string[]): Promise<string> {
+  const { stdout } = await execa(adbProgram, args);
+  return stdout.trim();
+}
+
+export async function screenshot(device: string): Promise<Uint8Array> {
+  const args = ["-s", device, "exec-out", "screencap", "-p"];
+  const { stdout } = await execa(adbProgram, args, { encoding: "buffer" });
+  return stdout;
+}
+
+/** Never picks a real phone, because tests install an app and change settings. */
+export function findEmulator(devices: string): string | undefined {
+  return /^(emulator-\d+)\s+device$/m.exec(devices)?.[1];
+}
+
+/** Uses the emulator that is running, or starts the first one of this computer, without a window. */
+export async function useEmulator(): Promise<{ device: string; stop: () => Promise<void> }> {
+  const running = findEmulator(await adb("devices").catch(explainMissingSdk));
+  if (running) {
+    await waitForBoot(running);
+    return { device: running, stop: async () => {} };
+  }
+
+  const program = join(sdk, "emulator", "emulator");
+  const { stdout } = await execa(program, ["-list-avds"]).catch(explainMissingSdk);
+  // The emulator can print notes before the names, and a name has no spaces.
+  const name = stdout.split(/\r?\n/).find((line) => /^[\w.-]+$/.test(line));
+  if (!name) {
+    throw new Error(
+      "This computer has no Android emulator. Create a phone in Android Studio, Device Manager.",
+    );
+  }
+
+  console.log(`Starting the emulator ${name}. It has no window.`);
+  const options = ["-no-window", "-no-audio", "-no-boot-anim", "-no-snapshot-save"];
+  // Without a window, the emulator draws with the processor. On a small Mac, Android then stops responding.
+  if (process.platform === "darwin") options.push("-gpu", "host");
+  const emulator = execa(program, ["-avd", name, ...options], { reject: false, stdio: "ignore" });
+  const stop = async () => {
+    emulator.kill();
+    await emulator;
+  };
+  try {
+    const device = await waitFor("The emulator did not start", async () =>
+      findEmulator(await adb("devices")),
+    );
+    await waitForBoot(device);
+    return { device, stop };
+  } catch (error) {
+    await stop();
+    throw error;
+  }
+}
+
+async function waitForBoot(device: string): Promise<void> {
+  await waitFor("Android did not finish starting", async () => {
+    const done = await adb("-s", device, "shell", "getprop", "sys.boot_completed").catch(() => "");
+    return done === "1" || undefined;
+  });
+}
+
+async function waitFor<T>(problem: string, look: () => Promise<T | undefined>): Promise<T> {
+  const seconds = 240;
+  const end = Date.now() + seconds * 1000;
+  while (Date.now() < end) {
+    // oxlint-disable-next-line no-await-in-loop -- looks again and again until it is there
+    const found = await look();
+    if (found) return found;
+    // oxlint-disable-next-line no-await-in-loop
+    await wait(1000);
+  }
+  throw new Error(`${problem} within ${seconds} seconds.`);
+}
+
+function explainMissingSdk(error: unknown): never {
+  throw new Error(`Cannot use the Android tools in ${sdk}. Install Android Studio, or set ANDROID_HOME.`, {
+    cause: error,
+  });
+}
