@@ -158,6 +158,7 @@ gh pr merge <number> --squash --match-head-commit <commit>
 ```
 
 GitHub asks for an approval first. When only that is missing, the owner's agent adds `--admin`. Nobody else can.
+`--admin` switches off every other rule too, so look at the checks and the open threads right before, with `gh pr checks <number>` and `mise run review:show <number>`.
 
 **Some pull requests need a person who has seen the change.** A yes for the whole night does not cover them:
 

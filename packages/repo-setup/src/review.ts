@@ -20,7 +20,6 @@ export function minutesToWait(text: string): number | undefined {
 interface PullRequest {
   isDraft: boolean;
   headRefOid: string;
-  commits: { nodes: { commit: { oid: string } }[] };
   reviews: {
     nodes: {
       author: { login: string } | null;
@@ -53,7 +52,6 @@ async function read(number: string): Promise<PullRequest> {
     repository(owner: $owner, name: $repo) { pullRequest(number: $number) {
       isDraft
       headRefOid
-      commits(last: 100) { nodes { commit { oid } } }
       reviews(last: 50) { nodes { author { login } submittedAt state bodyText commit { oid } } }
       comments(last: 50) { nodes { author { login } updatedAt body } }
       reviewThreads(last: 100) { totalCount nodes { id isResolved path line comments(first: 1) { nodes { bodyText } } } }
@@ -160,8 +158,10 @@ async function close(number: string, commit = "", threads: string[] = []): Promi
   if (commit.length < 7 || threads.length === 0) {
     throw new Error("Pass the pull request, the commit with the fix, and then the threads.");
   }
-  const { commits, reviewThreads } = await read(number);
-  if (!commits.nodes.some((node) => node.commit.oid.startsWith(commit))) {
+  const { reviewThreads } = await read(number);
+  const path = `repos/{owner}/{repo}/pulls/${number}/commits`;
+  const commits = await gh("api", path, "--paginate", "--jq", ".[].sha");
+  if (!commits.split("\n").some((sha) => sha.startsWith(commit))) {
     throw new Error(
       `Nothing was closed, because pull request ${number} has no commit ${commit}. Is it pushed?`,
     );
@@ -178,8 +178,8 @@ async function close(number: string, commit = "", threads: string[] = []): Promi
   for (const thread of threads) {
     const values = ["-f", `id=${thread}`, "-f", `body=Fixed in ${commit}.`, "-f", `query=${query}`];
     // oxlint-disable-next-line no-await-in-loop -- one after another, because GitHub slows down many writes at once
-    const path = await gh("api", "graphql", ...values, "--jq", ".data.resolveReviewThread.thread.path");
-    console.log(`Closed: ${path}`);
+    const file = await gh("api", "graphql", ...values, "--jq", ".data.resolveReviewThread.thread.path");
+    console.log(`Closed: ${file}`);
   }
 }
 
