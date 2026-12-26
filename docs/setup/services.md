@@ -23,7 +23,7 @@ The person signs up, pays and enters passwords. You explain each click.
 | Renovate | Library updates | A pull request or issue from Renovate exists | Install the GitHub app for this repo only. Our config is in `renovate.json`, see [the decision](../decisions/library-updates.md) |
 | Devin | Doing tickets in the cloud | Devin can be picked as assignee in Linear | Follow [setting up Devin](devin.md). Needs a paid plan |
 
-Come back later for GitHub Pages, keys for secrets, OpenRouter and Argos.
+Come back later for GitHub Pages, keys for secrets, OpenRouter for the tests with AI, and Argos.
 The repo cannot use them yet, see [tools](../tools.md).
 
 ## CodeRabbit
@@ -62,11 +62,14 @@ These settings are not in the file:
 ## Who may write in the repo
 
 The repo is public, and Kodus lets everyone who can comment start a review on our money.
-So GitHub allows only collaborators to comment, and to open issues and pull requests. Bots such as CodeRabbit still can.
-GitHub allows this for 6 months at most. It ends on 2027-06-26, and then the owner's agent renews it:
+So GitHub allows only collaborators to comment, and to open issues and pull requests.
+Bots such as CodeRabbit still can.
+GitHub allows this for 6 months at most, and it ends on 2027-06-26.
+The owner's agent renews it a week earlier, so that there is no day without it.
+The 6 months then start again:
 
 ```sh
-gh api -X PUT repos/{owner}/{repo}/interaction-limits -f limit=collaborators_only -f expiry=six_months
+gh api -X PUT "repos/{owner}/{repo}/interaction-limits" -f limit=collaborators_only -f expiry=six_months
 ```
 
 ## When you cannot check something

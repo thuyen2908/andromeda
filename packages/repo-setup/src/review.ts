@@ -57,7 +57,7 @@ async function read(number: string): Promise<PullRequest> {
     repository(owner: $owner, name: $repo) { pullRequest(number: $number) {
       isDraft
       headRefOid
-      reviews(last: 50) { nodes { author { login } submittedAt state bodyText commit { oid } } }
+      reviews(last: 100) { nodes { author { login } submittedAt state bodyText commit { oid } } }
       comments(last: 50) { nodes { author { login } updatedAt body } }
       reviewThreads(last: 100) { totalCount nodes { id isResolved path line comments(first: 1) { nodes { bodyText } } } }
     } } }`;
