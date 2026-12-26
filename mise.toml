@@ -86,5 +86,5 @@ description = "Show the open findings of a pull request"
 run = "node packages/repo-setup/src/review.ts show"
 
 [tasks."review:close"]
-description = "Close fixed findings: the commit with the fix, then the threads from review:show"
+description = "Close fixed findings: the pull request, the commit with the fix, then the threads from review:show"
 run = "node packages/repo-setup/src/review.ts close"

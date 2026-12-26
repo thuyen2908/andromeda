@@ -122,7 +122,7 @@ identity = { provider = "op", value = "op://<vault>/<item>/password" }
 
 ## After the setup
 
-Explain the way of working in a few sentences, from [the workflow](workflow.md): ticket, claim, worktree, pull request, and a person merges.
+Explain the way of working in a few sentences, from [the workflow](workflow.md): ticket, claim, worktree, pull request, and a person who decides what is merged.
 Then offer a small ticket from Todo as a first one.
 When the board is not connected yet, offer to explain [Galaxy Access](../apps/galaxy-access/overview.md) instead.
 

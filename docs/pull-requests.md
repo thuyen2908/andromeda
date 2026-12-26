@@ -118,10 +118,11 @@ The agent that opened the pull request does this without asking first:
    ```
 
 3. Check each finding against the code and the ticket. They are opinions, not orders.
+   Read the text of the review too, because its findings about the whole design have no thread. Say in the pull request what you did about them.
    - **It is right:** fix it. After the push, close it, so that an open one always means there is something left to do. `mise run review:show <number>` lists the threads:
 
      ```sh
-     mise run review:close <commit> <thread> <thread>
+     mise run review:close <number> <commit> <thread> <thread>
      ```
 
    - **It is wrong:** answer in its thread on GitHub with the reason. The tool closes it when it agrees. Never close this one yourself, so that a person can see it.
@@ -157,5 +158,14 @@ gh pr merge <number> --squash --match-head-commit <commit>
 ```
 
 GitHub asks for an approval first. When only that is missing, the owner's agent adds `--admin`. Nobody else can.
+
+**Some pull requests need a person who has seen the change.** A yes for the whole night does not cover them:
+
+- It changes a file that guards the repo: `.github/`, `.devin/`, `.coderabbit.yaml`, `hk.pkl` or `AGENTS.md`.
+- The review tool does not approve it, although nothing is open. Then it finds the change too risky.
+
+Show the person what changes, in a few sentences and with the link.
+Merge after a yes that names this pull request.
+
 When another pull request starts from this branch, first give that one the base `main`, or GitHub closes it.
 Then move on: the ticket goes to Done by itself, and the worktree can go.

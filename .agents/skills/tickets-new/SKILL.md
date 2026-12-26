@@ -65,6 +65,7 @@ Each ticket of a group has the label `ai-test`, the names of its cases, and this
 - **Why:** one or two sentences.
 - **Done when:** a short list that someone can check.
 - **Open questions**, only in Backlog: what a person still has to decide.
+- **A case from a list:** open the source and copy the case into the ticket. A link or a number alone is not enough, because Devin cannot open these. The owner's list is a Google Sheet, `fnox get TEST_CASES_SHEET_URL` gives its address, and the person needs access to it. The [older repos](../../../docs/writing-tests.md#moving-a-case-from-the-old-repos) hold more.
 - **Test case**, for `ai-test` and `coded-test`: the feature, the platforms, the role of the user, the steps and the expected results.
 
 Describe the result, not the files or the code, because those change before someone starts.

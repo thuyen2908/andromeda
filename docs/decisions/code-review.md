@@ -37,11 +37,13 @@ A new account also starts with a trial of the paid plan, ours until 2027-01-08. 
 ## Others we looked at
 
 Prices from their own pages on 2026-12-26.
-"Useful" and "found" are from the [Martian benchmark](https://codereview.withmartian.com/) of real public pull requests in the last month: how many of the comments led to a change, and how many of the needed changes the tool found.
+The numbers are from the two tests of the [Martian benchmark](https://codereview.withmartian.com/): real public pull requests of the last month, and 50 bugs that are hard to find.
+The first number says how many of the comments were useful, the second how many of the problems the tool found.
 
-| Tool | Price | Useful | Found | For us |
+| Tool | Price | Real pull requests | Hard bugs | For us |
 | --- | --- | --- | --- | --- |
-| CodeRabbit | Free for public repos. Paid: $1 per 25 files, up to $5 per review | 73% | 68% | Best result, and free |
-| [GitHub Copilot](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing) | $10 a month with $15 of use. About $0.25 for a light review, $1.50 for a normal one | 78% | 62% | The best second tool: no waiting, and one switch in GitHub |
-| [Qodo](https://www.qodo.ai/pricing/) | $30 a month for about 19 reviews, then about $1.55 each. Public projects can apply for free use | 75% | 51% | More expensive, and it finds less |
-| [PR-Agent](https://github.com/The-PR-Agent/pr-agent) | The program is free, we pay the AI model | Not tested | Not tested | Cheap, but we would run and tune it ourselves. It started at Qodo, and volunteers keep it going |
+| CodeRabbit | Free for public repos. Paid: $1 per 25 files, up to $5 per review | 73%, 68% | 33%, 60% | Free, and it finds the most in real pull requests |
+| [Kodus](https://kodus.io/en/pricing/) | Free, without a limit, when we pay the AI model with our own key, also from OpenRouter. About $0.10 per review with DeepSeek Flash, $0.85 with Claude Sonnet | 76%, 63% | 59%, 39% | The first one to try for more reviews. Another company would hold our key, so give it one with a small limit |
+| [GitHub Copilot](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing) | $10 a month with $15 of use. About $0.25 for a light review, $1.50 for a normal one | 78%, 62% | 39%, 67% | No waiting, and one switch in GitHub |
+| [Qodo](https://www.qodo.ai/pricing/) | $30 a month for about 19 reviews, then about $1.55 each | 75%, 51% | 55%, 62% | Good with hard bugs, but the most expensive of these |
+| [PR-Agent](https://github.com/The-PR-Agent/pr-agent) | The program is free, we pay the AI model with our own key | Not tested | Not tested | The key stays in our own GitHub secrets. It sees little more than the change itself, and we would tune it ourselves |

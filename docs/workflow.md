@@ -16,7 +16,7 @@ flowchart TD
   C -->|"A person"| E["Local: that person runs tickets-claim"]
   D --> F["Pull request, ticket in In Review"]
   E --> F
-  F --> G["A person reviews and merges"]
+  F --> G["A person decides, and an agent may merge"]
   G --> H["Ticket moves to Done"]
 ```
 
@@ -54,7 +54,7 @@ This repo is made for agents, so they run the workflow themselves. Asking for sm
 | Creating, changing, moving and closing tickets | Creating more than one ticket: first the list, then the tickets |
 | Starting, repeating and cancelling runs on GitHub | Deleting releases, secrets or branches of others, and the settings of GitHub, Linear or Devin |
 | Adding and updating packages and tools, with the [rules for them](writing-code.md) | Spending money, except the AI of a test that the ticket asks for |
-| Emulators, browsers, and tests on staging with our test stores | Anything on production, or that reaches a real salon |
+| Browsers, emulators that it started, and tests on staging with our test stores | An emulator that was already running, because `mise run android:open` empties the app in it. Anything on production, or that reaches a real salon |
 | Moving files that it made to the trash | Deleting anything that it did not make |
 
 One yes lasts for the whole task or [night](../.agents/skills/night-run/SKILL.md) that it was given for.

@@ -19,9 +19,20 @@ export function minutesToWait(text: string): number | undefined {
 
 interface PullRequest {
   isDraft: boolean;
-  reviews: { nodes: { author: { login: string } | null; submittedAt: string; state: string }[] };
+  headRefOid: string;
+  commits: { nodes: { commit: { oid: string } }[] };
+  reviews: {
+    nodes: {
+      author: { login: string } | null;
+      submittedAt: string;
+      state: string;
+      bodyText: string;
+      commit: { oid: string } | null;
+    }[];
+  };
   comments: { nodes: { author: { login: string } | null; updatedAt: string; body: string }[] };
   reviewThreads: {
+    totalCount: number;
     nodes: {
       id: string;
       isResolved: boolean;
@@ -41,9 +52,11 @@ async function read(number: string): Promise<PullRequest> {
   const query = `query($owner: String!, $repo: String!, $number: Int!) {
     repository(owner: $owner, name: $repo) { pullRequest(number: $number) {
       isDraft
-      reviews(last: 50) { nodes { author { login } submittedAt state } }
+      headRefOid
+      commits(last: 100) { nodes { commit { oid } } }
+      reviews(last: 50) { nodes { author { login } submittedAt state bodyText commit { oid } } }
       comments(last: 50) { nodes { author { login } updatedAt body } }
-      reviewThreads(last: 100) { nodes { id isResolved path line comments(first: 1) { nodes { bodyText } } } }
+      reviewThreads(last: 100) { totalCount nodes { id isResolved path line comments(first: 1) { nodes { bodyText } } } }
     } } }`;
   const names = ["-F", "owner={owner}", "-F", "repo={repo}", "-F", `number=${number}`];
   const pullRequest = await gh(
@@ -77,7 +90,8 @@ async function checksAreGreen(number: string): Promise<void> {
   if (failed) throw new Error(`Not asked, because a check fails. Fix it first:\n${stdout}`);
 }
 
-async function ask(number: string): Promise<void> {
+/** Stops when a review would be wasted. It runs before every request, because much can change while we wait for the limit. */
+async function mayAsk(number: string): Promise<void> {
   const before = await read(number);
   if (before.isDraft)
     throw new Error(`Not asked, because it is a draft. When it is ready: gh pr ready ${number}`);
@@ -87,7 +101,10 @@ async function ask(number: string): Promise<void> {
     );
   }
   await checksAreGreen(number);
+}
 
+async function ask(number: string): Promise<void> {
+  await mayAsk(number);
   let asked = await post(number);
   let end = Date.now() + 25 * 60_000;
   while (Date.now() < end) {
@@ -98,6 +115,9 @@ async function ask(number: string): Promise<void> {
     const review = byTool(now.reviews.nodes).find(({ submittedAt }) => submittedAt > asked);
     if (review) {
       console.log(`${tool.name} answered: ${review.state}.`);
+      if (review.commit?.oid !== now.headRefOid) {
+        console.log("It looked at an older version, so the newest commits have no review yet.");
+      }
       show(now);
       return;
     }
@@ -110,6 +130,8 @@ async function ask(number: string): Promise<void> {
       // oxlint-disable-next-line no-await-in-loop
       await wait(minutes * 60_000);
       // oxlint-disable-next-line no-await-in-loop
+      await mayAsk(number);
+      // oxlint-disable-next-line no-await-in-loop
       asked = await post(number);
       end = Date.now() + 25 * 60_000;
     }
@@ -117,18 +139,39 @@ async function ask(number: string): Promise<void> {
   throw new Error(`${tool.name} did not answer within 25 minutes. Call a person, see docs/pull-requests.md.`);
 }
 
-function show({ reviewThreads }: PullRequest): void {
+function show({ reviews, reviewThreads }: PullRequest): void {
+  // Some findings are only in the text of the review and have no thread, so nobody can close them.
+  const text = byTool(reviews.nodes).at(-1)?.bodyText.trim();
+  if (text) console.log(`\n=== The last review says:\n${text}`);
+
   const open = reviewThreads.nodes.filter(({ isResolved }) => !isResolved);
   for (const { id, path, line, comments } of open) {
     console.log(`\n=== ${id}  ${path}${line ? `:${line}` : ""}\n${comments.nodes[0]?.bodyText ?? ""}`);
   }
-  console.log(open.length === 0 ? "Nothing is open." : `\n${open.length} open.`);
+  console.log(open.length === 0 ? "\nNo thread is open." : `\n${open.length} threads are open.`);
+  if (reviewThreads.totalCount > reviewThreads.nodes.length) {
+    console.log(
+      `This looked only at the newest ${reviewThreads.nodes.length} of ${reviewThreads.totalCount}. See the others on GitHub.`,
+    );
+  }
 }
 
-async function close(commit: string, threads: string[]): Promise<void> {
-  if (!commit || threads.length === 0) throw new Error("Pass the commit with the fix, then the threads.");
-  // Fails for a commit that GitHub does not have, because then nobody could look at the fix.
-  await gh("api", `repos/{owner}/{repo}/commits/${commit}`, "--silent");
+async function close(number: string, commit = "", threads: string[] = []): Promise<void> {
+  if (commit.length < 7 || threads.length === 0) {
+    throw new Error("Pass the pull request, the commit with the fix, and then the threads.");
+  }
+  const { commits, reviewThreads } = await read(number);
+  if (!commits.nodes.some((node) => node.commit.oid.startsWith(commit))) {
+    throw new Error(
+      `Nothing was closed, because pull request ${number} has no commit ${commit}. Is it pushed?`,
+    );
+  }
+  const unknown = threads.filter((thread) => !reviewThreads.nodes.some(({ id }) => id === thread));
+  if (unknown.length > 0) {
+    throw new Error(
+      `Nothing was closed, because these are not in pull request ${number}: ${unknown.join(", ")}`,
+    );
+  }
   const query = `mutation($id: ID!, $body: String!) {
     addPullRequestReviewThreadReply(input: { pullRequestReviewThreadId: $id, body: $body }) { clientMutationId }
     resolveReviewThread(input: { threadId: $id }) { thread { path isResolved } } }`;
@@ -143,10 +186,10 @@ async function close(commit: string, threads: string[]): Promise<void> {
 if (import.meta.main) {
   const [command, first = "", ...rest] = process.argv.slice(2);
   try {
-    if (command === "close") await close(first, rest);
-    else if (!/^\d+$/.test(first)) throw new Error("Pass the number of the pull request.");
+    if (!/^\d+$/.test(first)) throw new Error("Pass the number of the pull request.");
     else if (command === "ask") await ask(first);
     else if (command === "show") show(await read(first));
+    else if (command === "close") await close(first, rest[0], rest.slice(1));
     else throw new Error("Use one of: ask, show, close.");
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);

@@ -21,7 +21,7 @@ Run one harmless call of each kind that the night needs, so that a question appe
 
 - GitHub with the account of this repo, a push to your own branch
 - the board
-- a secret: `fnox exec -- node --version`
+- a secret: `fnox exec -- node --version`. When 1Password asks for a fingerprint, it will ask again after some minutes. Then the key has to be in a place that does not ask, or the work with secrets waits for the morning
 - a test on staging, and the Android emulator
 - adding a package, and a page on the web
 
@@ -34,7 +34,7 @@ Keep it to one screen, and leave out what you may do anyway:
 | Part | What goes in |
 | --- | --- |
 | Tonight | The plan, one line per step |
-| I need your yes for | Each action with its exact target, what cannot be undone, and what it costs. Usually: which pull requests may be merged, and how much AI money the tests may use |
+| I need your yes for | Each action with its exact target, what cannot be undone, and what it costs. Usually: which pull requests may be merged, and how much AI money the tests may use. Name the ones that change [files that guard the repo](../../../docs/pull-requests.md#merge), and say what changes there |
 | Only you can do, now | Signing in, keys, passwords, plugging in the computer and keeping it awake |
 | I will not do | What stays for the morning, and why |
 
@@ -48,7 +48,7 @@ A simple "yes" is enough for you. But a tool that checks each command, such as a
 
 ## 4. Before you start
 
-1. Write the approved list with the date into the handoff note, word for word. A long conversation gets shortened, and the yes would be lost.
+1. Write the approved list into the handoff note, word for word, and until when it counts, such as "until 2026-12-27 08:00". A long conversation gets shortened, and the yes would be lost.
 2. Start what can run at the same time, such as a review that waits for its limit.
 3. Say good night in one line, with what is there in the morning.
 
@@ -61,7 +61,7 @@ A simple "yes" is enough for you. But a tool that checks each command, such as a
 - When staging refuses a sign-in, stop everything that signs in.
 - Update the handoff note after each step.
 
-The yes ends when the person writes again.
+The yes ends when the person writes again, or at the time in the note. When you start again from the note and cannot tell whether it still counts, it does not: do not merge.
 
 ## 6. In the morning
 
