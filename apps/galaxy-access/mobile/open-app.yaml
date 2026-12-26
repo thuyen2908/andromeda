@@ -1,0 +1,19 @@
+# The app is open: every Android test starts here. The activation screen has the only text that Maestro can see.
+appId: app.xsofts.pos.staging
+---
+# Right after Android has started, it sometimes ignores the first try.
+- retry:
+    maxRetries: 1
+    commands:
+      - launchApp:
+          clearState: true
+      # On a slow machine, this message of Android can be open since before we switched them off. Only this one:
+      # when our app does not respond, the test has to fail.
+      - runFlow:
+          when:
+            visible: "Pixel Launcher isn't responding"
+          commands:
+            - tapOn: "Close app"
+      - extendedWaitUntil:
+          visible: "ACTIVATE"
+          timeout: 90000

@@ -2,6 +2,9 @@
   "name": "@repo/app-files",
   "private": true,
   "type": "module",
+  "exports": {
+    "./builds": "./src/builds.ts"
+  },
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc"

@@ -28,6 +28,14 @@ Bring macOS back when the iOS tests start, or when a script does something only 
 Android's own emulator runs phone images for Apple silicon directly, so another emulator is not needed.
 On an M1 with 16 GB it started in 37 seconds without a window, and used about 1.6 GB of memory of its own, and 3.5 GB together with shared memory. That was without an app, so expect more in a test.
 It runs only 64-bit ARM apps, so an `.apk` must contain `arm64-v8a`.
+
+Without a window, the emulator draws with the processor instead of the graphics chip.
+On that Mac, Android then stopped responding, and the app never showed its first screen.
+So `mise run android:open` tells it to use the graphics chip, with `-gpu host`. From nothing to the open app took about 50 seconds, on 2026-12-26.
+
+GitHub's machines have no graphics chip, but more power, and the app opens there too. The whole job takes about 2.5 minutes.
+There, messages of Android itself covered the app, such as "Pixel Launcher isn't responding", so the command switches them off.
+
 Google also makes smaller images for tests, called ATD.
 They leave out apps and services that tests do not need. We have not tried them yet.
 
