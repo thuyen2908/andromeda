@@ -32,6 +32,7 @@ Fill in every part of `.github/pull_request_template.md`.
 
 - **Short.** The reviewer can read the diff, so do not describe it line by line. Aim for less than 20 lines.
 - **Proof, not claims.** "`mise run check`: all 8 checks pass" helps. "Everything works" does not. Say what you did not run. What a test needs is under [evidence](#evidence).
+- **What we learned** names the new facts and their pages, see [what you learn while working](writing-pages.md#what-you-learn-while-working).
 - **Honest.** "Not sure about" is the most useful part. Name the file, and what could be wrong.
 - **No secrets** in the text, in output that you paste, or in screenshots.
 
@@ -60,7 +61,7 @@ Open a **draft** as long as one of these is true:
 When none is true any more, mark it ready with `gh pr ready <number>`.
 When one becomes true again, go back with `gh pr ready <number> --undo`.
 
-A draft tells people that they do not need to read it yet. Its ticket stays in In Progress, and CodeRabbit skips it.
+A draft tells people that they do not need to read it yet. Its ticket stays in In Progress, and the review tool skips it.
 
 ## For agents
 
@@ -78,7 +79,7 @@ When the work changes after a review, update the description too.
 
 ## Does it need a review?
 
-CodeRabbit reviews only a few pull requests per hour, so keep its reviews for changes that need one.
+The [review tool](decisions/code-review.md) reviews only a few pull requests per hour, so keep its reviews for changes that need one.
 The agent that made the change decides, when the work is finished.
 
 Read the whole diff first, with `git diff origin/main...HEAD`. Judge what is in it, not what you meant to do.
@@ -99,45 +100,73 @@ A small diff is no reason to skip the review, because one changed line can make 
 Write the decision under "How I checked it", with the reason:
 
 - "Risk: low, only the wording of two pages. No review."
-- "Risk: a shared step changed. CodeRabbit reviews it."
+- "Risk: a shared step changed. It gets a review."
 
-Without a review there is no approval of CodeRabbit, so the person who merges also approves.
+Without a review there is no approval of the tool, so the person who allows the merge also approves.
 A person can always ask for a review.
 
-## Ask CodeRabbit for a review
+## Ask for a review
 
-CodeRabbit reviews the pull requests that [need it](#does-it-need-a-review), and [may approve them](decisions/coderabbit-approves.md). A person merges.
+An AI tool reviews the pull requests that [need it](#does-it-need-a-review), and [may approve them](decisions/code-review.md). Now it is CodeRabbit.
 The agent that opened the pull request does this without asking first:
 
 1. Read your whole change once more, like a reviewer would. Fix what you find, because a review is too scarce for simple mistakes.
-2. When the pull request is [ready](#draft-or-ready) and the checks on GitHub are green, post this comment. It holds only that line:
+2. When the pull request is [ready](#draft-or-ready), run this in the background. It waits for green checks, asks, waits when the limit is used up, and shows the findings. That can take more than an hour, so go on with other work:
 
    ```sh
-   gh pr comment <number> --body "@coderabbitai review"
+   mise run review:ask <number>
    ```
 
-3. Wait for the answer. Read it with `gh pr view <number> --comments`, and the comments on single lines with `gh api repos/{owner}/{repo}/pulls/<number>/comments`.
-4. Check each finding against the code and the ticket. They are opinions, not orders.
-   - **It is right:** fix it.
-   - **It is wrong:** answer in its thread with the reason. CodeRabbit closes the thread when it agrees. Never close it yourself.
-5. Push all fixes together, wait for green checks, and ask again. A pull request gets at most **three** reviews: one, one after the fixes, and one more when something is still open after that.
+3. Check each finding against the code and the ticket. They are opinions, not orders.
+   Read the text of the review too, because its findings about the whole design have no thread. Say in the pull request what you did about them.
+   - **It is right:** fix it. After the push, close it, so that an open one always means there is something left to do. `mise run review:show <number>` lists the threads:
 
-In the Claude desktop app, a developer can turn on **Auto-fix** for a pull request. A finding then wakes the session that made the change, as long as that session is open. Nobody has tried it here yet.
+     ```sh
+     mise run review:close <number> <commit> <thread> <thread>
+     ```
 
-The free limit is small: two reviews used it up for about an hour.
-When CodeRabbit answers "Review limit reached", wait for the time it names, then ask again. That does not count as a review.
-Never write `@coderabbitai approve` or `@coderabbitai resolve`.
+   - **It is wrong:** answer in its thread on GitHub with the reason. The tool closes it when it agrees. Never close this one yourself, so that a person can see it.
+4. Push all fixes together, and ask again. A pull request gets at most **three** reviews: one, one after the fixes, and one more when something is still open after that.
+
+Never write a comment that orders an approval, such as `@coderabbitai approve`, or that closes everything, such as `@coderabbitai resolve`.
 
 ### When to call a person
 
 Stop and call the person who gave you the ticket when one of these is true:
 
 - All three reviews are used, and a finding is still open.
-- You explained why a finding is wrong, CodeRabbit does not agree, and there is nothing else to fix.
+- You explained why a finding is wrong, the tool does not agree, and there is nothing else to fix.
 - A finding would change the expected result of a test, a business rule, or something the ticket does not ask for.
-- CodeRabbit does not approve although nothing is open. The change is too risky for it, or touches a file that guards the repo.
-- There is no answer at all after 15 minutes.
+- `mise run review:ask` says that there was no answer.
 
 In a chat, tell them there. Otherwise write one comment on the pull request that mentions them, such as `@name`.
 Say what you need from them, which options they have, and which one you would take.
 Set the pull request back to [draft](#draft-or-ready) when the work has to wait for the answer.
+
+## Merge
+
+A pull request is ready to merge when all of this is true:
+
+- the checks on GitHub are green
+- no thread is open, and it got a review if it [needs one](#does-it-need-a-review)
+- a person said that it may be merged. One yes counts for every pull request that it names, or for the whole [night](../.agents/skills/night-run/SKILL.md)
+
+Then the agent merges it, always as one commit, and only the version that was checked:
+
+```sh
+gh pr merge <number> --squash --match-head-commit <commit>
+```
+
+GitHub asks for an approval first. When only that is missing, the owner's agent adds `--admin`. Nobody else can.
+`--admin` switches off every other rule too, so look at the checks and the open threads right before, with `gh pr checks <number>` and `mise run review:show <number>`.
+
+**Some pull requests need a person who has seen the change.** A yes for the whole night does not cover them:
+
+- It changes a file that guards the repo: `.github/`, `.devin/`, `.coderabbit.yaml`, `hk.pkl` or `AGENTS.md`.
+- The review tool does not approve it, although nothing is open. Then it finds the change too risky.
+
+Show the person what changes, in a few sentences and with the link.
+Merge after a yes that names this pull request.
+
+When another pull request starts from this branch, first give that one the base `main`, or GitHub closes it.
+Then move on: the ticket goes to Done by itself, and the worktree can go.

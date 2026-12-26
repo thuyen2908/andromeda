@@ -27,7 +27,7 @@ The repo cannot use them yet, see [tools](../tools.md).
 
 ## CodeRabbit
 
-Its config is in `.coderabbit.yaml`, see [the decision](../decisions/coderabbit-approves.md).
+Its config is in `.coderabbit.yaml`, see [the decision](../decisions/code-review.md).
 Three settings are not in that file:
 
 | Where | Setting | Why |

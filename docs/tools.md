@@ -25,7 +25,7 @@ Versions are in `mise.toml` and the `package.json` files.
 | Vitest | Tests our own scripts | Runs TypeScript as it is | `packages/` |
 | Betterleaks | Stops a commit that has a readable password or key in it | Follows Gitleaks, by the same author. See [the decision](decisions/encrypted-secrets.md#nothing-readable-gets-in) | `hk.pkl`, `mise run check` |
 | fnox | Keeps secrets encrypted in the repo | One file for people, GitHub and Devin, see [the decision](decisions/encrypted-secrets.md) | `fnox.toml`, `hk.pkl` |
-| CodeRabbit | Reviews pull requests, and may approve them | Free for public repos, see [the decision](decisions/coderabbit-approves.md) | `.coderabbit.yaml` |
+| CodeRabbit | Reviews pull requests, and may approve them | Free for public repos. [Others we looked at](decisions/code-review.md#others-we-looked-at) | `.coderabbit.yaml` |
 | Maestro, with Java | Coded tests for Android, later iOS. So far it only opens the app | One simple format for both. Installed by the task that needs it, see [the decision](decisions/one-spec-for-all-platforms.md#maestro-starts-once) | `mise run android:open` |
 | android-emulator-runner | Android in GitHub Actions | See [the decision](decisions/where-tests-run.md) | `.github/workflows/tests.yml` |
 | execa, fflate | Run other programs, and look inside app files | Small, and safe on Windows | `packages/app-files` |
@@ -34,6 +34,7 @@ Versions are in `mise.toml` and the `package.json` files.
 | gh | Opens pull requests, and stores app files in GitHub Releases | GitHub's own tool | `mise.toml` |
 | GitHub Actions | Runs the checks on Linux and Windows | Free for public repos. [Why not macOS](decisions/where-tests-run.md#the-checks-skip-macos) | `.github/workflows/checks.yml` |
 | Linear | Board | See [the decision](decisions/linear-board.md) | `.mcp.json`, [board](board.md) |
+| DeepWiki | Answers questions of agents about public projects on GitHub | Free, and needs no account | `.mcp.json` |
 | Claude Code | Local agent | See [the decision](decisions/devin-and-claude-code.md) | `AGENTS.md`, `.mcp.json` |
 
 ## Next steps

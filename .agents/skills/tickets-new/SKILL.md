@@ -9,7 +9,7 @@ A ticket here is work on our board. The app also has tickets, which are the bill
 
 1. Read [docs/board.md](../../../docs/board.md) for how to reach the board, and [docs/workflow.md](../../../docs/workflow.md) for the labels.
 2. Search the board for a ticket that already covers the request. If there is one, say so and offer to update it.
-3. Split the request into tickets that each fit in one pull request, and that each deliver something a person can see or check. One test case with its page is such a ticket, and never several cases in one ticket, except for a [new platform](#support-a-new-platform). "All the pages first" and "part 1 of 3" are not.
+3. Split the request into tickets that each fit in one pull request, and that each deliver something a person can see or check. One test case with its page is such a ticket, and never several cases in one ticket, except for a [new platform](#support-a-new-platform). "All the pages first" and "part 1 of 3" are not. The first ticket for something new runs from start to end with one real case, and we keep it and build on it.
 4. If one short question would make a ticket ready, ask it. Ask only what changes the ticket.
 5. For more than one ticket, first show the list: title, status, what it delivers, and which ticket it has to wait for. Create them after a yes. For more than ten, first count the tickets on the board and follow its [limits](../../../docs/board.md#limits).
 6. Create the tickets with exactly one label each. When one has to wait for another, create the other one first, and set "blocked by" on the board. A new test gets `ai-test`, unless the person asks for code. Use Todo when the ticket is ready, as described in [the board](../../../docs/board.md#statuses). Otherwise use Backlog: it is only an idea, still unclear, or too big to split without decisions. When still in doubt, use Backlog.
@@ -65,6 +65,7 @@ Each ticket of a group has the label `ai-test`, the names of its cases, and this
 - **Why:** one or two sentences.
 - **Done when:** a short list that someone can check.
 - **Open questions**, only in Backlog: what a person still has to decide.
+- **A case from a list:** open the source and copy the case into the ticket. A link or a number alone is not enough, because Devin cannot open these. The owner's list is a Google Sheet, `fnox get TEST_CASES_SHEET_URL` gives its address, and the person needs access to it. The [older repos](../../../docs/writing-tests.md#moving-a-case-from-the-old-repos) hold more.
 - **Test case**, for `ai-test` and `coded-test`: the feature, the platforms, the role of the user, the steps and the expected results.
 
 Describe the result, not the files or the code, because those change before someone starts.
