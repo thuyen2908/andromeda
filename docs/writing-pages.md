@@ -63,7 +63,7 @@ So what the next person or agent should know goes into the repo, also when nobod
 | A fact about a tool or this repo | The page or the decision about it |
 | How agents should work from now on | Not into this pull request. It is a rule, so follow [writing rules](writing-rules.md) |
 
-Every pull request says under "What we learned" what it was, or "Nothing new". A check on GitHub fails when that part is empty.
+Every pull request says under "What we learned" what it was, or "Nothing new".
 
 ## Business rules
 

@@ -39,7 +39,7 @@ The rest stays as Devin sets it.
 | Devin | Session details in pull requests: off | The description becomes the commit message |
 | Devin | Responding to bots: only `coderabbitai[bot]` | Devin sees the findings of CodeRabbit, and never talks to another bot |
 | Devin | Pull request author: Devin | The owner can approve it, because nobody can approve their own |
-| Review | Let Devin Review edit the description: off | Same reason as above. [CodeRabbit](../pull-requests.md#ask-coderabbit-for-a-review) does our reviews |
+| Review | Let Devin Review edit the description: off | Same reason as above. Our [review tool](../pull-requests.md#ask-for-a-review) does that |
 | Preferences | Auto-approve child sessions, workflows and actions: off | Devin asks before it spends more or changes a setting |
 | Preferences | Pre-approve testing: off | Our tests make the [evidence](../pull-requests.md#evidence) |
 
