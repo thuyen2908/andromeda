@@ -17,13 +17,14 @@ export const reports = resolve(import.meta.dirname, "../../../reports/android");
 const adbProgram = join(sdk, "platform-tools", "adb");
 
 export async function adb(...args: string[]): Promise<string> {
-  const { stdout } = await execa(adbProgram, args);
+  // An emulator that hangs must not keep us waiting forever. Installing the app can take a minute on a busy computer.
+  const { stdout } = await execa(adbProgram, args, { timeout: 300_000 });
   return stdout.trim();
 }
 
 export async function screenshot(device: string): Promise<Uint8Array> {
   const args = ["-s", device, "exec-out", "screencap", "-p"];
-  const { stdout } = await execa(adbProgram, args, { encoding: "buffer" });
+  const { stdout } = await execa(adbProgram, args, { encoding: "buffer", timeout: 30_000 });
   return stdout;
 }
 
@@ -65,21 +66,23 @@ export async function useEmulator(): Promise<{ device: string; stop: () => Promi
   });
   let stopped = false;
   void emulator.then(() => (stopped = true));
+  const failWhenStopped = () => {
+    if (!stopped) return;
+    const lastLines = readFileSync(log.file, "utf8").trim().split(/\r?\n/).slice(-5).join("\n");
+    throw new Error(
+      `The emulator ${name} stopped while it was starting. Start it in Android Studio, Device Manager, to repair it. Its last lines, all are in ${log.file}:\n${lastLines}`,
+    );
+  };
   const stop = async () => {
     emulator.kill();
     await emulator;
   };
   try {
     const device = await waitFor("The emulator did not start", async () => {
-      if (stopped) {
-        const lastLines = readFileSync(log.file, "utf8").trim().split(/\r?\n/).slice(-5).join("\n");
-        throw new Error(
-          `The emulator ${name} stopped while it was starting. Start it in Android Studio, Device Manager, to repair it. Its last lines, all are in ${log.file}:\n${lastLines}`,
-        );
-      }
+      failWhenStopped();
       return findEmulator(await adb("devices"));
     });
-    await waitForBoot(device);
+    await waitForBoot(device, failWhenStopped);
     return { device, stop };
   } catch (error) {
     await stop();
@@ -87,8 +90,9 @@ export async function useEmulator(): Promise<{ device: string; stop: () => Promi
   }
 }
 
-async function waitForBoot(device: string): Promise<void> {
+async function waitForBoot(device: string, failWhenStopped = () => {}): Promise<void> {
   await waitFor("Android did not finish starting", async () => {
+    failWhenStopped();
     const done = await adb("-s", device, "shell", "getprop", "sys.boot_completed").catch(() => "");
     return done === "1" || undefined;
   });
