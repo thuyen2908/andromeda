@@ -56,6 +56,17 @@ To get one, open the profile in the portal and look at **Device ID**:
 So tests that run at the same time on two devices probably need a profile each. Nobody has tried it yet.
 The code is a secret, like a PIN.
 
+## How the app behaves
+
+We saw this while testing. It helps to write a test, but it is not a [rule](../../docs/writing-pages.md#business-rules) that a test may check.
+
+| Where | What it does |
+| --- | --- |
+| Web | A message, such as an error, disappears by itself after about 6 seconds |
+| Web | The home page shows its menu about 2 seconds before its data. It is ready when the technicians are there, and `waitForHome()` waits for them |
+| Android | It opens on its side, like a tablet, and first asks for the activation code. That field takes only digits |
+| Android | Buttons can be found by their text. Text fields have no name for tests yet, and the owner asks the developers for one |
+
 ## Words
 
 | Word | Meaning |
@@ -73,4 +84,8 @@ These are the names to use for `feature` in a test, and for the pages in `featur
 
 `appointments`, `check-in`, `queue`, `tickets`, `payments`, `gift-cards`, `loyalty`, `membership`, `referral`, `timesheet`, `payroll`, `reports`, `back-office`, `multi-station`.
 
-Not built yet: feature pages and rules. The first test case is in `specs/appointments.feature`.
+| Page | What it holds |
+| --- | --- |
+| [Appointments](features/appointments.md) | The book, its first rule, and probable bugs |
+
+The other features have no page yet. Write one with the first test of a feature.
