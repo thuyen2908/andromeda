@@ -31,7 +31,10 @@ It runs only 64-bit ARM apps, so an `.apk` must contain `arm64-v8a`.
 
 Without a window, the emulator draws with the processor instead of the graphics chip.
 On that Mac, Android then stopped responding, and the app never showed its first screen.
-So `mise run android:open` tells it to use the graphics chip, with `-gpu host`. From nothing to the open app took about 50 seconds, twice, on 2026-12-26.
+So `mise run android:open` tells it to use the graphics chip, with `-gpu host`. From nothing to the open app took about 50 seconds, on 2026-12-26.
+
+GitHub's machines have no graphics chip, but more power, and the app opens there too. The whole job takes about 2.5 minutes.
+There, messages of Android itself covered the app, such as "Pixel Launcher isn't responding", so the command switches them off.
 
 Google also makes smaller images for tests, called ATD.
 They leave out apps and services that tests do not need. We have not tried them yet.
