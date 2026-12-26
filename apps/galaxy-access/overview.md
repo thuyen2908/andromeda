@@ -16,7 +16,7 @@ Screens differ a little, for example to fit a phone.
 | Platform | What we get | Status |
 | --- | --- | --- |
 | Web | An address, for Chrome, Edge, Safari and Firefox | We have the address on staging, see [test environment](#test-environment) |
-| Android, tablet and phone | An `.apk` file | We have staging builds, get one with `mise run app:download` |
+| Android 8 or newer, tablet and phone | An `.apk` file | We have staging builds, get one with `mise run app:download` |
 | Windows | An `.exe` file | Later. The developers are building it again with other technology |
 | iOS and iPadOS | Nothing yet | Later, the developers promised it |
 

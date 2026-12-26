@@ -19,7 +19,7 @@ The first web test runs on staging with `mise run test:web`. What works so far i
 | How is the GitHub repo configured? | [docs/setup/github.md](docs/setup/github.md) |
 | Which services are connected, and how do I connect one? | [docs/setup/services.md](docs/setup/services.md) |
 | Why was something chosen? | [docs/decisions/](docs/decisions/index.md) |
-| Does my change need a review by CodeRabbit, and how do I ask? | [docs/pull-requests.md](docs/pull-requests.md#does-it-need-a-review) |
+| Does my change need a review, and how do I ask for it? | [docs/pull-requests.md](docs/pull-requests.md#does-it-need-a-review) |
 | How do I write code? | [docs/writing-code.md](docs/writing-code.md) |
 | How do I write a test? | [docs/writing-tests.md](docs/writing-tests.md) |
 | How do I get, add or choose an `.apk` or `.exe`? | [docs/app-files.md](docs/app-files.md) |
@@ -29,7 +29,7 @@ The first web test runs on staging with `mise run test:web`. What works so far i
 | "Support Windows", or another new platform for the tests we have | [tickets-new](.agents/skills/tickets-new/SKILL.md#support-a-new-platform) |
 | How do I add another product? | [docs/decisions/one-product-folder.md](docs/decisions/one-product-folder.md#another-product) |
 
-Skills are in `.agents/skills`: `tickets-new`, `tickets-update` and `tickets-claim`, `grill-me` to question a plan, and `humanizer` to give a text [our voice](docs/writing-pages.md#our-voice).
+Skills are in `.agents/skills`: `tickets-new`, `tickets-update` and `tickets-claim`, `night-run` to work alone while the person is away, `grill-me` to question a plan, and `humanizer` to give a text [our voice](docs/writing-pages.md#our-voice).
 Do not edit `grill-me`, `grilling` and `humanizer`, because they are [copies](docs/tools.md#set-up).
 Never edit `.claude/skills`, because `mise run setup` overwrites it.
 
@@ -51,8 +51,9 @@ Never edit `.claude/skills`, because `mise run setup` overwrites it.
 - The repo is public, and XSofts agreed to that. Store names, business rules and business words are not secret.
 - Talk to the person in their language, but write everything in the repo, on GitHub and on the board in English: code, comments, pages, pull requests and tickets. Text of the app stays as the app shows it, such as a Vietnamese button in a test step.
 - Put temporary files into [`.scratch/`](docs/workflow.md#temporary-files) in your worktree, never into `/tmp` or another folder. When that folder has a handoff note, read it first.
+- When you learn something about an app or this repo that a page does not say, write it on [the page where it belongs](docs/writing-pages.md#what-you-learn-while-working), in the same pull request. Your own memory stays on this computer, and the next agent starts without it.
 - Before you open a pull request, read [pull requests](docs/pull-requests.md) for its title and description.
-- Never merge a pull request. A person does that.
+- You run the workflow: branches, pull requests, tickets, reviews and test runs need no permission. [What an agent may do](docs/workflow.md#what-an-agent-may-do) lists the few things that need a yes, such as merging.
 - Read [writing code](docs/writing-code.md) before you change code. Keep it simple, and check library docs instead of your memory.
 
 ## Changing the setup
