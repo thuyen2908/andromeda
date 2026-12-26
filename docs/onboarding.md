@@ -136,5 +136,5 @@ If a step was wrong or missing, fix this page in the first pull request.
 
 ## For the owner
 
-- **Someone joins:** give write access on GitHub, invite them to the Linear team, and do step 3 above.
-- **Someone leaves:** remove both, remove their public key from `fnox.toml`, and lock all secrets again. Then change the passwords and keys themselves, because the old versions in git still open with the old key.
+- **Someone joins:** go through the table under [get access](../README.md#get-access-) in the README, from the top.
+- **Someone leaves:** remove them from every tool in that table, remove their public key from both lists in `fnox.toml`, and lock all secrets again. Then change the passwords and keys themselves, because the old versions in git still open with the old key.
