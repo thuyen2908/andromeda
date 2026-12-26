@@ -17,16 +17,6 @@ export function minutesToWait(text: string): number | undefined {
   return hours * 60 + minutes + 1;
 }
 
-/** The finding as a person reads it, without the pictures, folded parts and notes for other programs. */
-export function plainText(comment: string): string {
-  return comment
-    .replaceAll(/<!--[\s\S]*?-->/g, "")
-    .replaceAll(/<details>[\s\S]*<\/details>/g, "")
-    .replaceAll(/<[^>]+>/g, "")
-    .replaceAll(/\n{3,}/g, "\n\n")
-    .trim();
-}
-
 interface PullRequest {
   isDraft: boolean;
   reviews: { nodes: { author: { login: string } | null; submittedAt: string; state: string }[] };
@@ -37,7 +27,7 @@ interface PullRequest {
       isResolved: boolean;
       path: string;
       line: number | null;
-      comments: { nodes: { body: string }[] };
+      comments: { nodes: { bodyText: string }[] };
     }[];
   };
 }
@@ -53,7 +43,7 @@ async function read(number: string): Promise<PullRequest> {
       isDraft
       reviews(last: 50) { nodes { author { login } submittedAt state } }
       comments(last: 50) { nodes { author { login } updatedAt body } }
-      reviewThreads(last: 100) { nodes { id isResolved path line comments(first: 1) { nodes { body } } } }
+      reviewThreads(last: 100) { nodes { id isResolved path line comments(first: 1) { nodes { bodyText } } } }
     } } }`;
   const names = ["-F", "owner={owner}", "-F", "repo={repo}", "-F", `number=${number}`];
   const pullRequest = await gh(
@@ -130,7 +120,7 @@ async function ask(number: string): Promise<void> {
 function show({ reviewThreads }: PullRequest): void {
   const open = reviewThreads.nodes.filter(({ isResolved }) => !isResolved);
   for (const { id, path, line, comments } of open) {
-    console.log(`\n=== ${id}  ${path}${line ? `:${line}` : ""}\n${plainText(comments.nodes[0]?.body ?? "")}`);
+    console.log(`\n=== ${id}  ${path}${line ? `:${line}` : ""}\n${comments.nodes[0]?.bodyText ?? ""}`);
   }
   console.log(open.length === 0 ? "Nothing is open." : `\n${open.length} open.`);
 }
