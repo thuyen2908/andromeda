@@ -51,15 +51,20 @@ async function run(): Promise<void> {
 
   const { device, stop } = await timed("Emulator is ready", useEmulator);
   try {
-    await setTimeZone(device);
-    await hideSystemMessages(device);
-    await timed(`Installed ${file}`, () => adb("-s", device, "install", "-r", join(filesFolder(app), file)));
-    await timed("The app is open", () => openApp(device));
+    try {
+      await setTimeZone(device);
+      await hideSystemMessages(device);
+      await timed(`Installed ${file}`, () =>
+        adb("-s", device, "install", "-r", join(filesFolder(app), file)),
+      );
+      await timed("The app is open", () => openApp(device));
+    } finally {
+      // Shows what was there, also when the app did not open.
+      mkdirSync(reports, { recursive: true });
+      writeFileSync(join(reports, "open-app.png"), await screenshot(device));
+      console.log(`Screenshot: ${join(reports, "open-app.png")}`);
+    }
   } finally {
-    // Shows what was there, also when the app did not open.
-    mkdirSync(reports, { recursive: true });
-    writeFileSync(join(reports, "open-app.png"), await screenshot(device));
-    console.log(`Screenshot: ${join(reports, "open-app.png")}`);
     await stop();
   }
 }

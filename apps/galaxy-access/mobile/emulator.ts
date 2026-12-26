@@ -33,6 +33,9 @@ export function findEmulator(devices: string): string | undefined {
 export async function useEmulator(): Promise<{ device: string; stop: () => Promise<void> }> {
   const running = findEmulator(await adb("devices").catch(explainMissingSdk));
   if (running) {
+    console.log(
+      `Using ${running}, which is already running. Its time zone changes, and the staging app starts empty.`,
+    );
     await waitForBoot(running);
     return { device: running, stop: async () => {} };
   }
