@@ -21,14 +21,35 @@ Every product gets its own folder, see [how to add one](docs/decisions/one-produ
 
 ## What works today 🚧
 
-The repo is new.
-Its tools, checks, docs and agent skills are in place, so you can start and work on tickets.
-The first test of an app is still to come, so nothing runs in plain English or with AI today.
+The repo is new, and its first test runs: on the web, Galaxy Access refuses an appointment on a past date.
+It is written in plain English and runs on every pull request that changes a test.
+The Android app opens in an emulator, so its first real test is next. Tests that AI runs come after that.
 [docs/tools.md](docs/tools.md) shows which tools are set up and which come next.
+
+## Get access 🔑
+
+Anyone can read this repo, but to work on it you need to be on the team.
+Write to the owner, [thuyen2908](https://github.com/thuyen2908), and send your GitHub username and your email address.
+Use a private chat for that, because everything here is public.
+
+| Tool | What you do with it | What the owner does | What you do |
+| --- | --- | --- | --- |
+| GitHub | Push branches and open pull requests | Adds you as a **collaborator** | Accept the invitation in your email |
+| [Linear](docs/board.md) | Find, claim and write tickets | Invites you to the team Andromeda | Accept it, and [connect your agent](docs/board.md#access) |
+| [fnox](docs/onboarding.md#your-key-for-secrets) | Sign in to the test store on staging | Lets your key open our secrets | Create your key, and open a pull request with the public part |
+| The list of test cases | Pick the next case to automate | Shares the Google Sheet with you | Open it once with your Google account |
+
+These work without an account of your own:
+
+| Tool | Why you need nothing |
+| --- | --- |
+| [CodeRabbit](docs/pull-requests.md#ask-for-a-review) | It reviews your pull requests right on GitHub, and your agent asks it |
+| [Devin](docs/setup/devin.md) | Our plan is for one person, so the owner starts it for now |
+| [OpenRouter](docs/tools.md) | It will pay for the AI in our tests, and its key is one of our secrets |
 
 ## New here? 👋
 
-Tell your AI agent:
+Once you have access, tell your AI agent:
 
 > Read https://github.com/thuyen2908/andromeda/blob/main/docs/onboarding.md and onboard me.
 
@@ -55,6 +76,7 @@ mise installs every other tool at the right version.
 | Command | What it does |
 | --- | --- |
 | `mise run setup` | Prepares the checkout. Run it again when skills change |
+| `mise run test:web` | Runs the web tests on staging. Needs your key for the secrets |
 | `mise run check` | Runs everything a pull request must pass |
 | `mise run fix` | Formats the code and fixes simple lint problems |
 
