@@ -41,6 +41,7 @@ Never merge.
 ### ai-test
 
 Write the test case as a scenario with an AI tag, following [docs/writing-tests.md](../../../docs/writing-tests.md), and run it once on each platform it names.
+A ticket with a list of existing cases is for a [new platform](../tickets-new/SKILL.md#support-a-new-platform). Run each case there once, and change only its tags, as the ticket says.
 Do not create a `coded-test` ticket for later. The tag already says that the code is missing.
 Instead, count the cases that still run with AI, with the command in [From AI to code](../../../docs/workflow.md#from-ai-to-code), and name the number in your last message.
 From ten on, offer to suggest which ones should get code, by following "Suggest AI tests to convert" in [tickets-new](../tickets-new/SKILL.md).
