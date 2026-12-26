@@ -31,8 +31,7 @@ The addresses and logins are [encrypted](../../docs/decisions/encrypted-secrets.
 | --- | --- | --- | --- |
 | PINK TESTING NATIVE | Mesa, Arizona | Mountain Standard Time, `America/Phoenix` | The merchant |
 
-- **The time zone must match.** The app compares the time zone of the browser or device with the one of the store, and refuses the sign-in when they differ. We heard this from the owner and did not try it yet.
-- **Arizona has no summer time.** The portal says only "Mountain Standard Time (MST)", so check in summer that `America/Phoenix` is still right. `America/Denver` is one hour ahead then.
+- **The time zone must match.** The server refuses the sign-in from another one: "Invalid time zone. Please adjust current POS timezone from Asia/Saigon to America/Phoenix". Seen on the web on 2026-12-26.
 - **There is one store, made by hand.** Tests that change its data can disturb each other when they run at the same time. Later each worker should get a store of its own.
 
 > [!WARNING]
@@ -74,4 +73,4 @@ These are the names to use for `feature` in a test, and for the pages in `featur
 
 `appointments`, `check-in`, `queue`, `tickets`, `payments`, `gift-cards`, `loyalty`, `membership`, `referral`, `timesheet`, `payroll`, `reports`, `back-office`, `multi-station`.
 
-Not built yet: tests, feature pages and rules.
+Not built yet: feature pages and rules. The first test case is in `specs/appointments.feature`.

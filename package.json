@@ -17,6 +17,15 @@
         "entry": [
           "src/scan-secrets.ts"
         ]
+      },
+      "apps/galaxy-access": {
+        "entry": [
+          "run-web.ts",
+          "web/*.steps.ts"
+        ],
+        "ignoreDependencies": [
+          "allure"
+        ]
       }
     },
     "ignoreBinaries": [

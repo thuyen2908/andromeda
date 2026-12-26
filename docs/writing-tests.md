@@ -5,8 +5,9 @@ type: guide
 
 # Writing tests
 
-The runner is not built yet, so nothing on this page can run today.
-It describes what the first tests must follow.
+`mise run test:web` runs the web tests on staging, and makes a report in `reports/web`. It needs [your key for secrets](onboarding.md#your-key-for-secrets).
+Add `--grep "past date"` to run only the cases with these words in their name.
+Tests with AI, on Android and on Windows cannot run yet, see [tools](tools.md).
 The reasons are in [one Gherkin spec for all platforms](decisions/one-spec-for-all-platforms.md).
 
 ## Where files go
@@ -16,8 +17,8 @@ All in `apps/galaxy-access`:
 | What | Path |
 | --- | --- |
 | Test cases, one file per feature | `specs/<feature>.feature` |
-| Code for `Given` steps, for all platforms | `shared/` |
-| Code for `When` and `Then` steps | `web/`, `mobile/`, `windows/` |
+| Code that all platforms use, such as the test store and preparing data | `shared/` |
+| Code for the steps on one platform. On the web in files named `<feature>.steps.ts` | `web/`, `mobile/`, `windows/` |
 
 `<feature>` is a name from the [overview](../apps/galaxy-access/overview.md#features).
 When a file gets long, split it: `tickets-refund.feature`.
@@ -75,6 +76,8 @@ To turn an AI test into a coded one, write the code for its phrases and change t
 
 ## All tests
 
+- A test asks `testStore()` for its store, and never names one itself. Later each worker gets a store of its own.
+- A day such as "today" is the day in the store, see `storeDay()`. It is often another day than on your computer.
 - A test creates the data it needs and does not depend on another test. Code cleans up afterwards, also when the test failed, because the test stores are shared.
 - Check what a user sees, not how the app is built.
 - A check of our own setup is not a test case, such as "the app opens". It is a step that real cases start with, so it gets no file in `specs/`.

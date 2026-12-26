@@ -4,6 +4,9 @@ node_modules/
 # Test reports and evidence
 reports/
 
+# Tests that playwright-bdd writes from the .feature files
+.features-gen/
+
 # App files, kept in GitHub releases
 # No slash at the end, because in a worktree it is a link
 apps/*/builds

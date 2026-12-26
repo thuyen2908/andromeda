@@ -1,4 +1,4 @@
-# Runs the tests of the apps. So far it only opens the Android app, the first step of every Android test.
+# Runs the tests of the apps on staging. On Android it only opens the app so far, the first step of every test there.
 name: Tests
 
 on:
@@ -6,8 +6,8 @@ on:
   pull_request:
     paths:
       - .github/workflows/tests.yml
-      - apps/galaxy-access/builds.json
-      - apps/galaxy-access/mobile/**
+      - apps/galaxy-access/**
+      - "!**/*.md"
 
 permissions:
   contents: read
@@ -17,6 +17,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      - run: mise run setup
+      - run: mise run test:web
+        env:
+          FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
+      # Anyone can download the report, so it must not hold a login or an address of staging.
+      - name: Search the report for our secrets
+        id: search
+        if: ${{ !cancelled() }}
+        run: fnox scan --values --include-ignored reports/web
+        env:
+          FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() && steps.search.outcome == 'success' }}
+        with:
+          name: web
+          path: reports/web/report/index.html
+
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 30

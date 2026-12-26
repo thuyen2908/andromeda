@@ -58,6 +58,10 @@ run = "git diff 4b825dc642cb6eb9a060e54bf8d69288fbee4904 --no-ext-diff --no-text
 description = "Format the code and fix simple lint problems"
 run = ["pnpm exec oxlint --fix", "pnpm exec oxfmt"]
 
+[tasks."test:web"]
+description = "Run the web tests on staging. Needs your key for the secrets"
+run = "fnox exec -- node apps/galaxy-access/run-web.ts"
+
 [tasks."android:open"]
 description = "Open the Android app in an emulator, the first step of every Android test"
 depends = ["app:download"]
