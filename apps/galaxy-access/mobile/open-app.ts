@@ -1,16 +1,15 @@
 // Installs the default version of the app in an emulator, and opens it. `mise run android:open` runs this.
 import { mkdirSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 
 import { filesFolder, findBuild, readBuilds } from "@repo/app-files/builds";
 import { execa } from "execa";
 
-import { adb, screenshot, useEmulator } from "./emulator.ts";
+import { adb, reports, screenshot, useEmulator } from "./emulator.ts";
 
 const app = "galaxy-access";
 // The app refuses to sign in when the device has another time zone than the test store.
 const timeZone = "America/Phoenix";
-const reports = resolve(import.meta.dirname, "../../../reports/android");
 
 async function timed<T>(what: string, work: () => Promise<T>): Promise<T> {
   const start = Date.now();
@@ -44,6 +43,22 @@ async function openApp(device: string): Promise<void> {
   if (failed) throw new Error("The app did not open. The screenshot shows what was there instead.");
 }
 
+/** Shows what was there, also when the app did not open. Its own error must not hide the one before it. */
+async function saveScreenshot(device: string): Promise<void> {
+  try {
+    mkdirSync(reports, { recursive: true });
+    writeFileSync(join(reports, "open-app.png"), await screenshot(device));
+    console.log(`Screenshot: ${join(reports, "open-app.png")}`);
+  } catch (error) {
+    fail("Could not save the screenshot", error);
+  }
+}
+
+function fail(what: string, error: unknown): void {
+  console.error(`${what}: ${error instanceof Error ? error.message : String(error)}`);
+  process.exitCode = 1;
+}
+
 async function run(): Promise<void> {
   const known = readBuilds(app);
   const file = findBuild(known, known.default).android?.file;
@@ -51,20 +66,12 @@ async function run(): Promise<void> {
 
   const { device, stop } = await timed("Emulator is ready", useEmulator);
   try {
-    try {
-      await setTimeZone(device);
-      await hideSystemMessages(device);
-      await timed(`Installed ${file}`, () =>
-        adb("-s", device, "install", "-r", join(filesFolder(app), file)),
-      );
-      await timed("The app is open", () => openApp(device));
-    } finally {
-      // Shows what was there, also when the app did not open.
-      mkdirSync(reports, { recursive: true });
-      writeFileSync(join(reports, "open-app.png"), await screenshot(device));
-      console.log(`Screenshot: ${join(reports, "open-app.png")}`);
-    }
+    await setTimeZone(device);
+    await hideSystemMessages(device);
+    await timed(`Installed ${file}`, () => adb("-s", device, "install", "-r", join(filesFolder(app), file)));
+    await timed("The app is open", () => openApp(device));
   } finally {
+    await saveScreenshot(device);
     await stop();
   }
 }
@@ -72,6 +79,5 @@ async function run(): Promise<void> {
 try {
   await run();
 } catch (error) {
-  console.error(error instanceof Error ? error.message : error);
-  process.exitCode = 1;
+  fail("Could not open the app", error);
 }
