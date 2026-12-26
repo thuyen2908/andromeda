@@ -1,12 +1,23 @@
 ---
 name: tests-investigate
-description: Finds out why a test of an app failed, and writes a bug report with evidence and short steps. Use when someone asks why a test or a run on GitHub failed, wants evidence or steps to reproduce, asks whether a test is flaky, or reports a bug of an app that has to be confirmed.
+description: Finds out why a test of an app failed, and writes a bug report with evidence and short steps. Use when someone asks why a test or a run on GitHub failed, wants evidence or steps to reproduce, asks whether a test is flaky, or reports a bug of an app that has to be confirmed. Also when someone only wants to see, download, open or clean up evidence, traces, videos or reports.
 ---
 
 # Investigate a failed test
 
 The result is one answer: is it the app, the test, or staging, with proof that a person can look at.
 Do not change a test or the app's data before that answer.
+
+## Only a small wish?
+
+Run the command for the person, and do not explain it. They never have to type one.
+
+| They say | You do |
+| --- | --- |
+| "Show me the video", "open the report" | Find the newest file in `reports/`, or download it first, and open it. When you can show files in the chat, show it there |
+| "Open the trace" | `mise run evidence:show` opens a window on their screen |
+| "What does the trace say about ...?" | `mise run evidence:trace`, then the part they ask for, and `mise run evidence:trace close` at the end. Answer in your own words |
+| "Clean up the evidence", "free some space" | `mise run evidence:clean` lists the folders with their size, and stops without a person. Show the list, ask for a yes, then run it with `--yes`. Say that the space is free only when they empty the trash |
 
 ## 1. Get the evidence
 
