@@ -2,13 +2,13 @@ import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 
 import { storeDay } from "../shared/store.ts";
-import { test } from "./fixtures.ts";
+import { test, waitForHome } from "./fixtures.ts";
 
 const { Given, When, Then } = createBdd(test);
 
 Given("the merchant is signed in", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText("APPT BOOK")).toBeVisible();
+  await waitForHome(page);
 });
 
 When("I open the appointment book", async ({ page }) => {

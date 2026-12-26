@@ -18,6 +18,8 @@ concurrency:
 
 jobs:
   web:
+    # Only when a person starts it, until the owner says that pull requests may use staging.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
