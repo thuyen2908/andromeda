@@ -40,5 +40,3 @@ Someone who only tests the web must not install the Android tools.
 
 - One `package.json` for the whole folder, because one runner starts every platform. npm packages are small, so everyone gets them all.
 - The large tools are not npm packages: Maestro, Java and the browsers. They belong to the [task](https://mise.jdx.dev/tasks/task-configuration.html#tools) that needs them in `mise.toml`, not to `[tools]`. mise then installs them the first time someone runs that task.
-
-Not built yet. Add `apps/*` to `packages` in `pnpm-workspace.yaml` with the first `package.json`.

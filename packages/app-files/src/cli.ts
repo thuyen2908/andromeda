@@ -92,13 +92,14 @@ function list(): void {
 
 async function fetchFile(source: BuildFile, target: string): Promise<void> {
   const partial = `${target}.partial`;
-  if ("url" in source) {
-    const response = await fetch(source.url);
-    if (!response.ok || !response.body) throw new Error(`${source.url} answered ${response.status}.`);
-    await writeFile(partial, response.body);
-  } else {
-    await execa("gh", ["release", "download", source.release, "-p", source.file, "-O", partial, "--clobber"]);
-  }
+  // Without `gh`, so that nobody has to sign in for it, for example on the computer of Devin.
+  const address =
+    "url" in source
+      ? source.url
+      : `${await repoAddress()}/releases/download/${source.release}/${source.file}`;
+  const response = await fetch(address);
+  if (!response.ok || !response.body) throw new Error(`${address} answered ${response.status}.`);
+  await writeFile(partial, response.body);
   const actual = await sha256(partial);
   if (actual !== source.sha256) {
     rmSync(partial);
