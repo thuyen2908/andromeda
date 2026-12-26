@@ -26,6 +26,7 @@ No test of the app can run yet, see [tools](docs/tools.md).
 | How do I write a page? | [docs/writing-pages.md](docs/writing-pages.md) |
 | How do I add, change or remove a rule? | [docs/writing-rules.md](docs/writing-rules.md) |
 | What is Galaxy Access, and what do its words mean? | [apps/galaxy-access](apps/galaxy-access/overview.md) |
+| "Support Windows", or another new platform for the tests we have | [tickets-new](.agents/skills/tickets-new/SKILL.md#support-a-new-platform) |
 | How do I add another product? | [docs/decisions/one-product-folder.md](docs/decisions/one-product-folder.md#another-product) |
 
 Skills are in `.agents/skills`: `tickets-new`, `tickets-update` and `tickets-claim`, `grill-me` to question a plan, and `humanizer` to give a text [our voice](docs/writing-pages.md#our-voice).

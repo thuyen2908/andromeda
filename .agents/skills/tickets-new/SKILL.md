@@ -1,6 +1,6 @@
 ---
 name: tickets-new
-description: Creates one or more tickets on the project board from a request or a discussion. Use when someone asks to create, add or write a ticket, or to turn an idea or a conversation into tickets, or asks which AI tests should be converted to coded tests.
+description: Creates one or more tickets on the project board from a request or a discussion. Use when someone asks to create, add or write a ticket, or to turn an idea or a conversation into tickets, or asks which AI tests should be converted to coded tests, or wants the existing tests to support a new platform, such as "support Windows".
 ---
 
 # Create tickets
@@ -9,7 +9,7 @@ A ticket here is work on our board. The app also has tickets, which are the bill
 
 1. Read [docs/board.md](../../../docs/board.md) for how to reach the board, and [docs/workflow.md](../../../docs/workflow.md) for the labels.
 2. Search the board for a ticket that already covers the request. If there is one, say so and offer to update it.
-3. Split the request into tickets that each fit in one pull request, and that each deliver something a person can see or check. One test case with its page is such a ticket, and never several cases in one ticket. "All the pages first" and "part 1 of 3" are not.
+3. Split the request into tickets that each fit in one pull request, and that each deliver something a person can see or check. One test case with its page is such a ticket, and never several cases in one ticket, except for a [new platform](#support-a-new-platform). "All the pages first" and "part 1 of 3" are not.
 4. If one short question would make a ticket ready, ask it. Ask only what changes the ticket.
 5. For more than one ticket, first show the list: title, status, what it delivers, and which ticket it has to wait for. Create them after a yes. For more than ten, first count the tickets on the board and follow its [limits](../../../docs/board.md#limits).
 6. Create the tickets with exactly one label each. When one has to wait for another, create the other one first, and set "blocked by" on the board. A new test gets `ai-test`, unless the person asks for code. Use Todo when the ticket is ready, as described in [the board](../../../docs/board.md#statuses). Otherwise use Backlog: it is only an idea, still unclear, or too big to split without decisions. When still in doubt, use Backlog.
@@ -28,6 +28,36 @@ An AI test costs money on every run, and a coded test does not. So over time, AI
    - The AI gave different results for the same app version.
 4. Say when a case should wait, such as a screen that the developers are changing.
 5. Create `coded-test` tickets only for the ones that the person chooses, following the steps above.
+
+## Support a new platform
+
+For "support Windows", "run our tests on iOS too" and the like.
+The text of a case is the same on every platform, so most cases only need a tag. The work is to find the ones that need more.
+
+1. **Is the platform connected?** It is when [tools](../../../docs/tools.md) lists its tool as set up, and one case runs there. If not, suggest only one `repo` ticket: connect it, with the simplest existing case as proof. Stop here. Groups planned before that are guesses.
+2. **List the cases that say nothing about it.** This shows the tags and the name of every case. Leave out those with `@<platform>`, `@<platform>-ai` or `@no-<platform>`:
+
+   ```sh
+   git grep -nE -A1 "^ *@" -- "*.feature"
+   ```
+
+   Say how many there are, per feature.
+3. **Read them, and sort out what cannot work there**, such as a feature that the app does not have on this platform. A business page or the person must say so, not your feeling. Those get `@no-<platform>` with the reason, in the first ticket.
+4. **Try about five with AI**, simple ones from different features. AI costs money, so first say which ones and ask. What breaks in all of them, such as the sign-in, gets its own ticket that comes before the groups.
+5. **Suggest groups**, one ticket per feature, up to ten cases each. Put the features first that a salon needs every day. They go to Backlog, because the person chooses which group comes first. Then go on with step 5 of [Create tickets](#create-tickets): show the list, and create the tickets after a yes.
+
+Each ticket of a group has the label `ai-test`, the names of its cases, and this under "Done when":
+
+- Every case in the list says something about the platform:
+
+  | What happened | What to do |
+  | --- | --- |
+  | It works | Add `@<platform>-ai` |
+  | The steps differ | A second scenario, see [when platforms differ](../../../docs/writing-tests.md#when-platforms-differ) |
+  | The feature is missing there | `@no-<platform>`, with the reason |
+  | The result is wrong | Ask the person if it is a bug. Never change the expected result |
+
+- The pull request names the cases in each row.
 
 ## What a ticket says
 

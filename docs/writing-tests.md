@@ -31,7 +31,8 @@ Feature: Tickets
     Given a receptionist is signed in
     And technician "Freya" is clocked in
 
-  @web @android @windows-ai
+  # no-windows: the reason stands here
+  @web @android-ai @no-windows
   Scenario: Close a $0.00 ticket
     Given a new ticket for "Freya"
     When I add the service "Supper combo" to the ticket
@@ -47,8 +48,11 @@ Feature: Tickets
 | --- | --- |
 | `@web`, `@android`, `@windows`, later `@ios` | Runs there, and our code does the steps |
 | `@web-ai`, `@android-ai`, `@windows-ai`, later `@ios-ai` | Runs there, and AI does the `When` and `Then` steps |
+| `@no-web`, `@no-android`, `@no-windows`, later `@no-ios` | Cannot work there. A comment above the tags says why |
 
-A scenario has at least one of them, and never two for the same platform.
+A scenario runs on at least one platform, and never has two tags for the same one.
+When it says nothing about a platform, nobody has checked it there yet. That is fine, but do not guess: use `@no-` only when you know the reason.
+Write all tags of a scenario on one line, directly above it, and none above `Feature`. Then a search finds what is [missing for a platform](../.agents/skills/tickets-new/SKILL.md#support-a-new-platform).
 To turn an AI test into a coded one, write the code for its phrases and change the tag. Do not change the text.
 
 ## Phrases
@@ -66,7 +70,7 @@ To turn an AI test into a coded one, write the code for its phrases and change t
 | --- | --- |
 | The way to do it, such as dragging or a long press | One scenario. The code of each platform does it its own way |
 | The steps, such as an extra screen on a phone | Two scenarios with the same title and the platform behind it, each with its own tag |
-| Only one platform has it | One scenario with one tag |
+| Only one platform has it | One scenario with one tag, and `@no-` for the others |
 | The result | First ask whether that is a bug |
 
 ## All tests

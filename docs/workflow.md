@@ -29,7 +29,7 @@ A ticket has exactly one label.
 
 | Label | The work |
 | --- | --- |
-| `ai-test` | Write a test case that AI runs. It does not mean a test of an AI |
+| `ai-test` | Write a test case that AI runs, or let AI run existing cases on a [new platform](../.agents/skills/tickets-new/SKILL.md#support-a-new-platform). It does not mean a test of an AI |
 | `coded-test` | Write a coded test, or the code for a case that AI runs |
 | `repo` | Anything else: setup, docs, skills |
 
