@@ -13,7 +13,8 @@ export class Notes {
   readonly #secrets: string[];
 
   constructor(secrets: string[]) {
-    this.#secrets = secrets;
+    // The longest first, because a password can start with the username, and then its end would stay readable.
+    this.#secrets = secrets.toSorted((a, b) => b.length - a.length);
   }
 
   add(what: string, text: string): void {

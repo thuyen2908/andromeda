@@ -9,8 +9,7 @@ for (const file of files) {
   const [title, ...notes] = readFileSync(resolve(import.meta.dirname, "../..", file), "utf8").split("\n");
   console.log(`## ❌ ${title}\n\n\`\`\`\`text\n${notes.join("\n").trim()}\n\`\`\`\`\n`);
 }
-if (files.length === 0)
-  console.log("No case left notes, so the tests did not start. See the log of the job.\n");
+if (files.length === 0) console.log("No case left notes. The log of the job says what failed.\n");
 console.log(
   `Video, screenshots and the text of the page: \`gh run download ${process.env["RUN"] ?? "<run>"} --name web --dir reports/github\``,
 );
