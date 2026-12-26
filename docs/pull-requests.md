@@ -43,11 +43,11 @@ It goes under "How I checked it".
 | --- | --- |
 | Docs, setup, skills | The result of `mise run check`, as text |
 | A test of the app | Also the result of its runs, as text, and one screenshot of the last screen. A new coded test runs three times |
-| A test that fails because of the app | Also the video and the trace of that run |
+| A test that fails because of the app | Also the video and `what-happened.txt` of that run, see [what a failed test leaves](decisions/evidence-and-reports.md#what-a-failed-web-test-leaves) |
 
 - **The test runner makes the evidence.** Do not click through the app again to record it, because that costs a lot of AI usage and proves less than the test.
 - **Never commit evidence.** Upload the screenshot to the pull request, or link to the run that holds it.
-- **Never show a username, a password, a PIN or an activation code.** The repo is public. A trace also stores what was typed, so start it after the sign-in.
+- **Never show a username, a password, a PIN or an activation code.** The repo is public. A trace stores what was typed, so never upload one.
 
 ## Draft or ready
 

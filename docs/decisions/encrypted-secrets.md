@@ -16,8 +16,11 @@ Store names, business rules and business words do not.
 
 Two places still show some of them, and the owner accepted that on 2026-12-26: the history of this repo has the address of the portal, and anyone can look inside an `.apk` in our releases.
 
-A run can show an address too: a trace, a video or a screenshot with the address bar, and the log of GitHub Actions.
-Everybody can see those in a public repo, so check them before the first test runs there.
+A run can show one too, and everybody can see the runs of a public repo. So `tests.yml` does three things:
+
+- `fnox ci-redact` hides our values in the log.
+- `fnox scan --values` searches the report and the evidence before the upload.
+- The tests write no trace there, and make no video or uncovered picture of the sign-in, see [what a failed test leaves](evidence-and-reports.md#what-a-failed-web-test-leaves).
 
 The history of a public repo cannot be taken back.
 When a private key leaks, change the real passwords and keys, not only the encryption.

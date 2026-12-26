@@ -3,6 +3,8 @@ node_modules/
 
 # Test reports and evidence
 reports/
+# What `playwright trace open` unpacks. It holds a login of staging
+.playwright-cli/
 
 # Tests that playwright-bdd writes from the .feature files
 .features-gen/

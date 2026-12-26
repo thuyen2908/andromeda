@@ -18,8 +18,8 @@ concurrency:
 
 jobs:
   web:
-    # Only when a person starts it, until the owner says that pull requests may use staging.
-    if: github.event_name == 'workflow_dispatch'
+    # GitHub gives no secrets to a pull request from a copy of this repo, so the test could not sign in there.
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -28,6 +28,10 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
       - run: mise run setup
+      - name: Hide our secrets in this log
+        run: fnox ci-redact
+        env:
+          FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
       - run: mise run test:web
         env:
           FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
@@ -42,7 +46,14 @@ jobs:
         if: ${{ !cancelled() && steps.search.outcome == 'success' }}
         with:
           name: web
-          path: reports/web/report/index.html
+          path: |
+            reports/web/report/index.html
+            reports/web/files
+      - name: Show what happened in failed cases on the page of this run
+        if: ${{ failure() && steps.search.outcome == 'success' }}
+        run: node apps/galaxy-access/summary.ts >> "$GITHUB_STEP_SUMMARY"
+        env:
+          RUN: ${{ github.run_id }}
 
   android:
     runs-on: ubuntu-latest

@@ -1,5 +1,6 @@
+import { mkdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 
 import { execa } from "execa";
@@ -10,6 +11,8 @@ const defaultFolders: Partial<Record<NodeJS.Platform, string>> = {
 };
 const sdk =
   process.env["ANDROID_HOME"] ?? defaultFolders[process.platform] ?? join(homedir(), "Android", "Sdk");
+
+export const reports = resolve(import.meta.dirname, "../../../reports/android");
 
 const adbProgram = join(sdk, "platform-tools", "adb");
 
@@ -33,6 +36,9 @@ export function findEmulator(devices: string): string | undefined {
 export async function useEmulator(): Promise<{ device: string; stop: () => Promise<void> }> {
   const running = findEmulator(await adb("devices").catch(explainMissingSdk));
   if (running) {
+    console.log(
+      `Using ${running}, which is already running. Its time zone changes, and the staging app starts empty.`,
+    );
     await waitForBoot(running);
     return { device: running, stop: async () => {} };
   }
@@ -51,15 +57,28 @@ export async function useEmulator(): Promise<{ device: string; stop: () => Promi
   const options = ["-no-window", "-no-audio", "-no-boot-anim", "-no-snapshot-save"];
   // Without a window, the emulator draws with the processor. On a small Mac, Android then stops responding.
   if (process.platform === "darwin") options.push("-gpu", "host");
-  const emulator = execa(program, ["-avd", name, ...options], { reject: false, stdio: "ignore" });
+  mkdirSync(reports, { recursive: true });
+  const log = { file: join(reports, "emulator.log") };
+  const emulator = execa(program, ["-avd", name, ...options], {
+    reject: false,
+    stdio: ["ignore", log, log],
+  });
+  let stopped = false;
+  void emulator.then(() => (stopped = true));
   const stop = async () => {
     emulator.kill();
     await emulator;
   };
   try {
-    const device = await waitFor("The emulator did not start", async () =>
-      findEmulator(await adb("devices")),
-    );
+    const device = await waitFor("The emulator did not start", async () => {
+      if (stopped) {
+        const lastLines = readFileSync(log.file, "utf8").trim().split(/\r?\n/).slice(-5).join("\n");
+        throw new Error(
+          `The emulator ${name} stopped while it was starting. Start it in Android Studio, Device Manager, to repair it. Its last lines, all are in ${log.file}:\n${lastLines}`,
+        );
+      }
+      return findEmulator(await adb("devices"));
+    });
     await waitForBoot(device);
     return { device, stop };
   } catch (error) {

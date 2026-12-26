@@ -2,6 +2,8 @@ export interface Store {
   address: string;
   username: string;
   password: string;
+  /** What must never appear in notes that others can read. */
+  secrets: string[];
   timeZone: string;
 }
 
@@ -10,12 +12,10 @@ export const timeZone = "America/Phoenix";
 
 /** The only place that says which store a test uses. So each worker can get a store of its own later. */
 export function testStore(): Store {
-  return {
-    address: secret("STAGING_WEB_URL"),
-    username: secret("STAGING_WEB_USERNAME"),
-    password: secret("STAGING_WEB_PASSWORD"),
-    timeZone,
-  };
+  const address = secret("STAGING_WEB_URL");
+  const username = secret("STAGING_WEB_USERNAME");
+  const password = secret("STAGING_WEB_PASSWORD");
+  return { address, username, password, timeZone, secrets: [new URL(address).host, username, password] };
 }
 
 function secret(name: string): string {

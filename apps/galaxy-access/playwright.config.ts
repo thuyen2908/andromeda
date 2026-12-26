@@ -22,7 +22,10 @@ export default defineConfig({
   use: {
     ...devices["Desktop Chrome"],
     viewport: { width: 1920, height: 1080 },
-    // No trace: it would hold the login and the address of staging.
     screenshot: "on",
+    // Starts after the sign-in, so it never shows the login.
+    video: "retain-on-failure",
+    // It holds the login and the address of staging, so it never leaves your own computer.
+    trace: process.env["CI"] ? "off" : "retain-on-failure",
   },
 });

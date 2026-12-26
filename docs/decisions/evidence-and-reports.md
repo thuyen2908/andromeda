@@ -7,11 +7,30 @@ date: 2026-12-23
 # Evidence stays out of git
 
 - Each run gets its own Allure report, with both kinds of test in it.
-- In the cloud, reports go to GitHub Pages. Videos and traces are kept with the run in GitHub Actions, for 90 days at most.
+- In the cloud, reports will go to GitHub Pages. Until then, the report and the evidence are files of the run in GitHub Actions, for 90 days at most.
 - Locally, everything goes into `reports/`, which git ignores.
 
 Evidence in git would make the repo huge, and Linear [limits the size of files](../board.md#limits).
 Reports are public, because the repo is. So tests use only test stores with made-up customers, and a report never shows a password or a PIN.
+
+## What a failed web test leaves
+
+| File in `reports/web/files/<case>` | What it shows | On GitHub too? |
+| --- | --- | --- |
+| `what-happened.txt` | The steps, and between them the messages of the app and the errors of the server and the browser. No addresses and no logins | Yes, and on the page of the run |
+| `video.webm` | Everything after the sign-in | Yes |
+| `test-failed-1.png` | The screen at the end | Yes |
+| `error-context.md` | The text of the page at the end, for agents | Yes |
+| `trace.zip` | Every click, server call and message of the browser | **Never**. It holds the login |
+
+- **Start with the notes.** A message of the app is gone after about 6 seconds, but a check waits 30. So the screenshot often misses it.
+- **When the sign-in fails**, the folder is `sign-in`, and its screenshot covers the fields. There is no video.
+- **The run before** is in `reports/web-before`, so running a failed case again deletes nothing.
+- **On GitHub**, a run uploads the files only after a search found none of our secrets in them. The search cannot read pictures, so nothing may film or photograph a login.
+
+Get the files of a run on GitHub with `gh run download <run> --name web --dir reports/github`.
+
+Everything is in the one folder `reports/`, whichever tool made it. Tools suggest a folder each, such as `test-results`, `playwright-report` or `allure-results`, and then git, uploads and cleaning up need to know all of them.
 
 ## How the report will look
 

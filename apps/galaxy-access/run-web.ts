@@ -1,6 +1,6 @@
 // Runs the web tests and makes the report, also when a test fails. `mise run test:web` starts it with the logins.
 // It is not in web/, because the runner loads files from there and would start itself again and again.
-import { rmSync } from "node:fs";
+import { existsSync, renameSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 import { execa } from "execa";
@@ -10,7 +10,15 @@ const reports = resolve(app, "../../reports/web");
 const run = (program: string, ...args: string[]) =>
   execa(program, args, { cwd: app, preferLocal: true, reject: false, stdio: "inherit" });
 
-rmSync(reports, { recursive: true, force: true });
+// Keeps the run before this one, because running a failed test again must not delete what it showed.
+const before = `${reports}-before`;
+rmSync(before, { recursive: true, force: true });
+if (existsSync(reports)) renameSync(reports, before);
+
+// Everyone can read the log on GitHub. `fnox ci-redact` hides our values there, but not the address without https.
+const address = process.env["STAGING_WEB_URL"];
+if (process.env["GITHUB_ACTIONS"] && address) console.log(`::add-mask::${new URL(address).host}`);
+
 const steps = [
   () => run("playwright", "install", "chromium", "--only-shell"),
   () => run("bddgen"),
