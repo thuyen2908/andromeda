@@ -10,6 +10,17 @@ fnox keeps every secret in one committed file, encrypted.
 Each developer, GitHub Actions and Devin has its own private key.
 One change in git then reaches all of them.
 
+`fnox.toml` has two lists of keys:
+
+| List | Who can open the value | For |
+| --- | --- | --- |
+| `age`, used when nothing else is said | People and Devin | Everything, such as the admin login of the portal |
+| `github` | People, Devin and GitHub Actions | Only the values that a test on GitHub needs |
+
+A pull request can change a test, and the packages it uses, before anyone has looked at it. Then it runs on GitHub with the key of GitHub.
+So that key must not open the portal, where one login can change every store on staging.
+For the same reason, a command takes only its own values, with `fnox exec --only <NAME>`.
+
 Test usernames, the PINs of technicians, and every address of staging count as secrets too.
 With a public address, a stranger could flood staging with requests.
 Store names, business rules and business words do not.
@@ -18,7 +29,7 @@ Two places still show some of them, and the owner accepted that on 2026-12-26: t
 
 A run can show one too, and everybody can see the runs of a public repo. So the web job in `tests.yml` does three things:
 
-- `fnox ci-redact` hides our values in the log.
+- `fnox ci-redact` hides our values in the log. It skips those that GitHub cannot open, and no test there has them.
 - `fnox scan --values` searches the report and the evidence before the upload.
 - The tests write no trace there, and make no video or uncovered picture of the sign-in, see [what a failed test leaves](evidence-and-reports.md#what-a-failed-web-test-leaves).
 
