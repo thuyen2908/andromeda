@@ -7,3 +7,7 @@ minimumReleaseAge: 10080
 
 # Stop when a package is suddenly published in a less trusted way than before.
 trustPolicy: no-downgrade
+
+# 4.0.3 was published without the proof of origin that 4.0.1 has, so pnpm refuses it. Remove this when playwright-bdd uses a newer one.
+overrides:
+  playwright-bdd>chokidar: 4.0.1

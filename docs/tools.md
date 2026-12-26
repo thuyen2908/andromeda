@@ -26,6 +26,8 @@ Versions are in `mise.toml` and the `package.json` files.
 | Betterleaks | Stops a commit that has a readable password or key in it | Follows Gitleaks, by the same author. See [the decision](decisions/encrypted-secrets.md#nothing-readable-gets-in) | `hk.pkl`, `mise run check` |
 | fnox | Keeps secrets encrypted in the repo | One file for people, GitHub and Devin, see [the decision](decisions/encrypted-secrets.md) | `fnox.toml`, `hk.pkl` |
 | CodeRabbit | Reviews pull requests, and may approve them | Free for public repos. [Others we looked at](decisions/code-review.md#others-we-looked-at) | `.coderabbit.yaml` |
+| Playwright with playwright-bdd | Runs the test cases, and drives the browser | One text for all platforms, see [the decision](decisions/one-spec-for-all-platforms.md) | `mise run test:web`, `apps/galaxy-access/playwright.config.ts` |
+| Allure Report 3 | One report for all tests | Reads the results of every test tool here | `reports/web/report` |
 | Maestro, with Java | Coded tests for Android, later iOS. So far it only opens the app | One simple format for both. Installed by the task that needs it, see [the decision](decisions/one-spec-for-all-platforms.md#maestro-starts-once) | `mise run android:open` |
 | android-emulator-runner | Android in GitHub Actions | See [the decision](decisions/where-tests-run.md) | `.github/workflows/tests.yml` |
 | execa, fflate | Run other programs, and look inside app files | Small, and safe on Windows | `packages/app-files` |
@@ -40,22 +42,20 @@ Versions are in `mise.toml` and the `package.json` files.
 ## Next steps
 
 1. Devin: its signing key, then one small ticket.
-2. Playwright, playwright-bdd and Allure: one coded web test.
-3. The report on GitHub Pages, with a start page that lists the runs, see [the design](decisions/evidence-and-reports.md#how-the-report-will-look). Remind the owner of this one.
-4. Midscene: the same case with AI, in the same report.
-5. Android: the first full test case. The app already opens on a Mac and in the "Tests" workflow.
-6. Windows: wait for the new app, find out how it is built, and start it on GitHub.
+2. The report on GitHub Pages, with a start page that lists the runs, see [the design](decisions/evidence-and-reports.md#how-the-report-will-look). Remind the owner of this one.
+3. Midscene: the same case with AI, in the same report.
+4. Android: the first full test case. The app already opens on a Mac and in the "Tests" workflow.
+5. Windows: wait for the new app, find out how it is built, and start it on GitHub.
 
 ## Chosen, not set up yet
 
 | Tool | Job | Why |
 | --- | --- | --- |
 | Devin | Cloud agent | See [the decision](decisions/devin-and-claude-code.md) and [its setup](setup/devin.md) |
-| Playwright, playwright-cli | Runs all tests, drives the browser, and gives agents a browser | One maker for all |
-| playwright-bdd | Lets Playwright run Gherkin files | One text for all platforms, see [the decision](decisions/one-spec-for-all-platforms.md) |
+| playwright-cli | Gives agents a browser | From the makers of Playwright |
 | Midscene, OpenRouter | Does the steps with AI on web, Android, iOS and Windows, and pays for the AI model | See [the decision](decisions/ai-specs-first.md) |
 | Playwright or Appium with WinCore | Coded Windows tests | Depends on the app, see [the decision](decisions/windows-tool.md) |
-| Allure Report 3, GitHub Pages | One report for all tests, on a web page | Reads results of every test tool here |
+| GitHub Pages | Shows the reports on a web page | See [the design](decisions/evidence-and-reports.md#how-the-report-will-look) |
 | axe-core | Accessibility checks | Runs inside the web tests |
 | Argos | Screenshot comparison | Free plan, and a page to approve changes |
 | Renovate | Opens pull requests for library updates | Also updates mise tools and GitHub actions, see [the decision](decisions/library-updates.md) |

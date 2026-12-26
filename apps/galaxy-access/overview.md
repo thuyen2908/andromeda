@@ -31,8 +31,7 @@ The addresses and logins are [encrypted](../../docs/decisions/encrypted-secrets.
 | --- | --- | --- | --- |
 | PINK TESTING NATIVE | Mesa, Arizona | Mountain Standard Time, `America/Phoenix` | The merchant |
 
-- **The time zone must match.** The app compares the time zone of the browser or device with the one of the store, and refuses the sign-in when they differ. We heard this from the owner and did not try it yet.
-- **Arizona has no summer time.** The portal says only "Mountain Standard Time (MST)", so check in summer that `America/Phoenix` is still right. `America/Denver` is one hour ahead then.
+- **The time zone must match.** The server refuses the sign-in from another one: "Invalid time zone. Please adjust current POS timezone from Asia/Saigon to America/Phoenix". Seen on the web on 2026-12-26.
 - **There is one store, made by hand.** Tests that change its data can disturb each other when they run at the same time. Later each worker should get a store of its own.
 
 > [!WARNING]
@@ -57,6 +56,17 @@ To get one, open the profile in the portal and look at **Device ID**:
 So tests that run at the same time on two devices probably need a profile each. Nobody has tried it yet.
 The code is a secret, like a PIN.
 
+## How the app behaves
+
+We saw this while testing. It helps to write a test, but it is not a [rule](../../docs/writing-pages.md#business-rules) that a test may check.
+
+| Where | What it does |
+| --- | --- |
+| Web | A message, such as an error, disappears by itself after about 6 seconds |
+| Web | The home page shows its menu about 2 seconds before its data. It is ready when the technicians are there, and `waitForHome()` waits for them |
+| Android | It opens on its side, like a tablet, and first asks for the activation code. That field takes only digits |
+| Android | Buttons can be found by their text. Text fields have no name for tests yet, and the owner asks the developers for one |
+
 ## Words
 
 | Word | Meaning |
@@ -74,4 +84,8 @@ These are the names to use for `feature` in a test, and for the pages in `featur
 
 `appointments`, `check-in`, `queue`, `tickets`, `payments`, `gift-cards`, `loyalty`, `membership`, `referral`, `timesheet`, `payroll`, `reports`, `back-office`, `multi-station`.
 
-Not built yet: tests, feature pages and rules.
+| Page | What it holds |
+| --- | --- |
+| [Appointments](features/appointments.md) | The book, its first rule, and probable bugs |
+
+The other features have no page yet. Write one with the first test of a feature.

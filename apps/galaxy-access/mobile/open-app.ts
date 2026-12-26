@@ -5,11 +5,10 @@ import { join } from "node:path";
 import { filesFolder, findBuild, readBuilds } from "@repo/app-files/builds";
 import { execa } from "execa";
 
+import { timeZone } from "../shared/store.ts";
 import { adb, reports, screenshot, useEmulator } from "./emulator.ts";
 
 const app = "galaxy-access";
-// The app refuses to sign in when the device has another time zone than the test store.
-const timeZone = "America/Phoenix";
 
 async function timed<T>(what: string, work: () => Promise<T>): Promise<T> {
   const start = Date.now();
