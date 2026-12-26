@@ -1,5 +1,5 @@
 // Gets, reads and cleans up what failed tests leave in reports/. `mise tasks` lists the commands.
-import { existsSync, globSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
+import { existsSync, globSync, mkdirSync, mkdtempSync, readdirSync, renameSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 
@@ -26,9 +26,8 @@ async function download(which?: string): Promise<void> {
     return;
   }
   // Under another name first, so that a download that stops halfway never counts as done.
-  const unfinished = `${folder}-unfinished`;
-  rmSync(unfinished, { recursive: true, force: true });
-  mkdirSync(unfinished, { recursive: true });
+  mkdirSync(join(reports, "github"), { recursive: true });
+  const unfinished = mkdtempSync(`${folder}-unfinished-`);
   await execa("gh", ["run", "download", run, "--dir", unfinished], { cwd: root, stdio: "inherit" });
   renameSync(unfinished, folder);
   const files = globSync("**/*", { cwd: folder }).filter((file) => statSync(join(folder, file)).isFile());
@@ -74,7 +73,8 @@ async function playwright(...args: string[]): Promise<void> {
 /** Without arguments it opens the newest trace. With arguments, `playwright trace` answers them. */
 async function trace(args: string[]): Promise<void> {
   if (args.length > 0) {
-    await playwright("trace", ...args);
+    // Playwright runs in reports/, where a path from the folder of the repo would not work.
+    await playwright("trace", ...args.map((arg) => (arg.endsWith(".zip") ? resolve(arg) : arg)));
     return;
   }
   const newest = newestTrace();

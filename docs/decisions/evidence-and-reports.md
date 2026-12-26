@@ -32,7 +32,7 @@ Reports are public, because the repo is. So tests use only test stores with made
 | --- | --- |
 | `mise run evidence:download 14` | Gets the files of the last failed run of pull request 14 into `reports/github`. It also takes the number of a run |
 | `mise run evidence:trace` | Reads the newest trace as text, for agents. Add `console` or `requests --failed` for more |
-| `mise run evidence:show` | Opens the newest trace in a window |
+| `mise run evidence:show` | Opens the newest trace in a window. Needs Chrome or Edge on the computer |
 | `mise run evidence:clean` | Shows how much space all evidence takes, in all worktrees, and moves it to the trash after a yes. The space is free when you empty the trash |
 
 The skill [tests-investigate](../../.agents/skills/tests-investigate/SKILL.md) says how to get from these files to the reason.
