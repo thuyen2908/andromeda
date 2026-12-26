@@ -118,7 +118,7 @@ The agent that opened the pull request does this without asking first:
    ```
 
 3. Check each finding against the code and the ticket. They are opinions, not orders.
-   Read the text of the review too, because its findings about the whole design have no thread. Say in the pull request what you did about them.
+   Read [every part of the answer](#read-the-answer), not only the open threads.
    - **It is right:** fix it. After the push, close it, so that an open one always means there is something left to do. `mise run review:show <number>` lists the threads:
 
      ```sh
@@ -129,6 +129,23 @@ The agent that opened the pull request does this without asking first:
 4. Push all fixes together, and ask again. A pull request gets at most **three** reviews: one, one after the fixes, and one more when something is still open after that.
 
 Never write a comment that orders an approval, such as `@coderabbitai approve`, or that closes everything, such as `@coderabbitai resolve`.
+
+### Read the answer
+
+A tool writes its findings in more than one place. "No thread is open" does not mean that nothing was found.
+We merged pull request 13 like that, and missed six findings.
+`mise run review:show <number>` prints all of them, except where the table says so.
+
+| CodeRabbit writes | What it holds | What to do |
+| --- | --- | --- |
+| Threads at lines of the code | Single mistakes | Fix, or answer. Close it when it is fixed |
+| The text of the review, under "Architecture findings" | Problems of the whole design. Often the most important ones | Nobody can close them. Write one comment in the pull request that says for each one what you did, or why not |
+| The text of the review, under "Minor comments" | Small mistakes without a thread | The same comment |
+| Its first comment in the pull request, which it changes again and again | The summary, and "Review limit reached" | `mise run review:ask` reads the limit. The summary is not a finding |
+| The check "CodeRabbit" | Only whether a review ran. "Skipping" is normal until we ask | Nothing |
+
+A review counts only for the version that it looked at. `review:ask` says when that was an older one.
+When we add another tool, it gets its own table here, before anyone relies on it.
 
 ### When to call a person
 

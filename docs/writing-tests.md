@@ -84,7 +84,7 @@ To turn an AI test into a coded one, write the code for its phrases and change t
 ## Moving a case from the old repos
 
 Two older repos, `x-test` and `salon-auto`, test Galaxy Access on the web, also in Gherkin.
-`salon-auto` started as a copy of `x-test`, and has the most cases, in `e2e/galaxy-web-v3`.
+`salon-auto` started as a copy of `x-test`, and has the most cases, in `e2e/galaxy-web-v3`. It is private, and `fnox get SALON_AUTO_URL` gives its address.
 
 - **Use them to find out** the steps, the expected results, and how to find a button on the page.
 - **Do not copy their phrases or code.** Many phrases name buttons and waiting, and some hold a PIN. Write the case new, with the rules on this page.
