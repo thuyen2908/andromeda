@@ -35,14 +35,26 @@ Then("the book shows yesterday", async ({ page }) => {
 });
 
 When("I try to book {string} at {string}", async ({ page }, column: string, time: string) => {
-  // The times, the names and the slots are three tables, so a slot is found by its row and column.
-  const names = await page.locator(".e-date-header-wrap .e-resource-cells").allInnerTexts();
-  const times = await page.locator(".e-time-cells-wrap tr").allInnerTexts();
+  // The names, the times and the slots are three tables, so a slot is found by its row and column.
+  const name = page.locator(".e-date-header-wrap").getByRole("cell", { name: column, exact: true });
+  const times = page.locator(".e-time-cells-wrap tr").filter({ visible: true });
+  const names = page.locator(".e-date-header-wrap .e-resource-cells").filter({ visible: true });
   const slot = page
     .locator(".e-content-wrap tr")
-    .nth(position(times, time))
+    .filter({ visible: true }) // The table starts with invisible rows.
+    .nth(position(await times.allInnerTexts(), time))
     .getByRole("gridcell")
-    .nth(position(names, column));
+    .nth(position(await names.allInnerTexts(), column));
+  await slot.scrollIntoViewIfNeeded();
+
+  // On a past day every slot is refused, so a click on the wrong one would not be noticed.
+  const [row, head, cell] = await Promise.all([
+    times.filter({ hasText: time }).boundingBox(),
+    name.boundingBox(),
+    slot.boundingBox(),
+  ]);
+  expect(cell?.y, `the slot is next to ${time}`).toBeCloseTo(row?.y ?? Number.NaN, 0);
+  expect(cell?.x, `the slot is under ${column}`).toBeCloseTo(head?.x ?? Number.NaN, 0);
   await slot.dblclick();
 });
 
