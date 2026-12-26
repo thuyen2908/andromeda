@@ -8,6 +8,7 @@ hk = "2.17.0" # git hooks
 gh = "2.107.0" # app files in GitHub releases
 lychee = "0.24.2" # broken links in Markdown
 betterleaks = "2.0.3" # secrets that someone left readable
+fnox = "1.53.0" # encrypted secrets
 "github:agent-sh/agnix" = "0.66.1" # AGENTS.md and skill files
 
 [settings]

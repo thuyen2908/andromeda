@@ -15,6 +15,10 @@ hooks {
       ["betterleaks"] {
         check = "git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ | betterleaks stdin --git-diff --redact --no-banner"
       }
+      // Finds the real values of our secrets, such as a username, which no pattern can recognize.
+      ["our-secrets"] {
+        check = "node packages/repo-setup/src/scan-secrets.ts"
+      }
     }
   }
 }

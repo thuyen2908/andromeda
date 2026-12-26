@@ -15,18 +15,25 @@ Screens differ a little, for example to fit a phone.
 
 | Platform | What we get | Status |
 | --- | --- | --- |
-| Web | An address, for Chrome, Edge, Safari and Firefox | The address of the test environment is not written down yet |
+| Web | An address, for Chrome, Edge, Safari and Firefox | We have the address on staging, see [test environment](#test-environment) |
 | Android, tablet and phone | An `.apk` file | No version added yet |
-| Windows | An `.exe` file | No version added yet |
+| Windows | An `.exe` file | Later. The developers are building it again with other technology |
 | iOS and iPadOS | Nothing yet | Later, the developers promised it |
 
 [App files](../../docs/app-files.md) explains how to add an `.apk` or `.exe`.
 
 ## Test environment
 
-Not written down yet: the address, the test stores, and the roles that can sign in.
-Add them here before the first test.
-Usernames, passwords and PINs do not belong here, see [secrets](../../docs/decisions/encrypted-secrets.md).
+We test only **staging**, never production.
+The addresses and logins are [encrypted](../../docs/decisions/encrypted-secrets.md) in `fnox.toml`, because anyone can read this repo.
+
+| Test store | Place | Time zone | Who can sign in |
+| --- | --- | --- | --- |
+| PINK TESTING NATIVE | Mesa, Arizona | Mountain Standard Time, `America/Phoenix` | The merchant |
+
+- **The time zone must match.** The app compares the time zone of the browser or device with the one of the store, and refuses the sign-in when they differ. We heard this from the owner and did not try it yet.
+- **Arizona has no summer time.** The portal says only "Mountain Standard Time (MST)", so check in summer that `America/Phoenix` is still right. `America/Denver` is one hour ahead then.
+- **There is one store, made by hand.** Tests that change its data can disturb each other when they run at the same time. Later each worker should get a store of its own.
 
 > [!WARNING]
 > Tests create tickets, payments and appointments, and the app can send SMS and email.
@@ -34,13 +41,19 @@ Usernames, passwords and PINs do not belong here, see [secrets](../../docs/decis
 
 ## Galaxy Portal
 
-The website for the admins of a salon, at `https://zportal.galaxyaccess.us`.
+The internal website of XSofts, where QA and tech support set up stores for customers.
+We use the one of staging, with an admin login, so it can change every store there. Tests change only our own test stores.
 We do not test it, but tests may need it before and after:
 
-- **Before:** settings, employees and services. The Android and Windows apps also need an **activation code** to start. It is in the portal under Settings, Device Profiles, POS.
+- **Before:** stores, merchants, settings, employees and services. The Android and Windows apps also need an **activation code** to start. It is in the portal under Settings, Device Profiles, POS.
 - **After:** clean up what the test created.
 
 An activation code belongs to one POS profile and one device.
+To get one, open the profile in the portal and look at **Device ID**:
+
+- **It is empty:** copy the activation code, and do not save.
+- **It has a value:** choose **Clear**, copy the new activation code, and save. Do not use the code that was there before.
+
 So tests that run at the same time on two devices probably need a profile each. Nobody has tried it yet.
 The code is a secret, like a PIN.
 

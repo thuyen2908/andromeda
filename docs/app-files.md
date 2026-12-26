@@ -53,7 +53,7 @@ The upload stops when:
 
 > [!WARNING]
 > Anyone can download release files of a public repo.
-> XSofts agreed to that on 2026-12-25. GitHub cannot limit who downloads from a public repo. A second, private repo could, but then every tester and every run on GitHub needs an extra key.
+> XSofts agreed to that on 2026-12-25. The `.apk` holds some addresses of staging in readable form, and the owner accepted that on 2026-12-26. GitHub cannot limit who downloads from a public repo. A second, private repo could, but then every tester and every run on GitHub needs an extra key.
 
 ## Which versions we support
 

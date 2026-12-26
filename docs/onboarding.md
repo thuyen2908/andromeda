@@ -29,7 +29,7 @@ Say so and go on.
 | The repo and its tools | `mise run check` passes | Follow "Start" in the [README](../README.md#start). This also installs `gh`, for the next step |
 | GitHub | `gh repo view --json viewerPermission` says `WRITE`, `MAINTAIN` or `ADMIN` | Run `gh auth login`. `gh auth status` shows which accounts are signed in. Ask which one is for this repo, and let the person run `gh auth switch`. If the permission is still missing, ask the owner of the repo for access |
 | Linear | The agent can list the tickets of the team | Ask the owner for an invitation. Then connect the agent, as described in [the board](board.md#access), and set [your own settings](setup/linear.md#your-own-settings) |
-| Your key for secrets, later | `fnox provider test age` passes | See [your key](#your-key-for-secrets) |
+| Your key for secrets | `fnox exec -- node --version` prints a version. `fnox provider test age` also passes without a key, so it proves nothing | See [your key](#your-key-for-secrets) |
 | Android emulator, only for Android tests, later | `adb version` answers, and `emulator -list-avds` shows a device | Install [Android Studio](https://developer.android.com/studio), and create a phone in its Device Manager. See [where tests run](decisions/where-tests-run.md) |
 | App files, only for Android and Windows tests | `mise run app:list` shows files on this machine | `mise run app:download`, when a version exists |
 
@@ -85,17 +85,40 @@ An agent cannot type the passphrase. On a Mac, `ssh-add ~/.ssh/github_signing` i
 
 ## Your key for secrets
 
-Not set up yet, see [tools](tools.md). The commands come here when it is.
-
 Everyone has a pair of keys.
 The **public key** locks a secret, and everyone may see it.
 The **private key** opens it, and never leaves your computer.
 
-1. **New developer:** creates the pair, in their own terminal and not through the agent, and adds the public key to `fnox.toml` with a pull request.
-2. **Someone who already has access:** checks that the key is really theirs, and locks all secrets again on that branch, now also for the new key.
-3. **New developer:** pulls, and can open the secrets.
+1. **New developer:** creates the pair, in their own terminal and not through the agent. The second command prints the public key:
 
-Nobody can do step 2 for themselves, because only someone who can open the secrets can lock them again.
+   ```sh
+   mkdir -p ~/.config/fnox
+   mise x age -- age-keygen -pq=false -o ~/.config/fnox/age.txt
+   ```
+
+   In Git Bash on Windows, the folder is `~/AppData/Local/fnox`.
+2. **New developer:** adds the public key with their name under `[providers.age.recipients]` in `fnox.toml`, and opens a pull request.
+3. **Someone who already has access:** checks that the key is really theirs, and locks all secrets again on that branch, now also for the new key: `fnox reencrypt -p age`.
+4. **New developer:** pulls, and can open the secrets.
+
+Nobody can do step 3 for themselves, because only someone who can open the secrets can lock them again.
+
+To add or change a secret, run `fnox set <NAME>` in your own terminal. It asks for the value and does not show it.
+
+### The private key in 1Password
+
+Then no file on the computer holds it, but 1Password can ask for your fingerprint when a command needs a secret, also before a commit.
+Put this into `~/.config/fnox/config.toml`, with the item that holds your key:
+
+```toml
+[providers.op]
+type = "1password"
+
+[providers.age]
+type = "age"
+merge = true
+identity = { provider = "op", value = "op://<vault>/<item>/password" }
+```
 
 ## After the setup
 
@@ -107,5 +130,5 @@ If a step was wrong or missing, fix this page in the first pull request.
 
 ## For the owner
 
-- **Someone joins:** give write access on GitHub, invite them to the Linear team, and do step 2 above.
+- **Someone joins:** give write access on GitHub, invite them to the Linear team, and do step 3 above.
 - **Someone leaves:** remove both, remove their public key from `fnox.toml`, and lock all secrets again. Then change the passwords and keys themselves, because the old versions in git still open with the old key.

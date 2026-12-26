@@ -6,7 +6,7 @@ date: 2026-12-25
 
 # The Windows tool depends on how the app is built
 
-Not decided yet, because nobody has looked inside the `.exe` so far.
+Not decided yet. On 2026-12-26 we heard that the developers are building the Windows app again with other technology, so we wait for it.
 
 | The app is built with | Tool for coded tests | Why |
 | --- | --- | --- |

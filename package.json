@@ -11,6 +11,18 @@
     "turbo": "2.11.16"
   },
   "packageManager": "pnpm@12.29.0",
+  "knip": {
+    "workspaces": {
+      "packages/repo-setup": {
+        "entry": [
+          "src/scan-secrets.ts"
+        ]
+      }
+    },
+    "ignoreBinaries": [
+      "fnox"
+    ]
+  },
   "sherif": {
     "failOnWarnings": true
   }
