@@ -108,7 +108,7 @@ To add or change a secret, run `fnox set <NAME>` in your own terminal. It asks f
 ### The private key in 1Password
 
 Then no file on the computer holds it, but 1Password can ask for your fingerprint when a command needs a secret, also before a commit.
-Put this into `~/.config/fnox/config.toml`, with the item that holds your key:
+Put this into `~/.config/fnox/config.toml`, or `~/AppData/Local/fnox/config.toml` on Windows, with the item that holds your key:
 
 ```toml
 [providers.op]
