@@ -22,6 +22,19 @@ export function isReview({ state, bodyText }: { state: string; bodyText: string 
   return state !== "COMMENTED" || bodyText.trim() !== "";
 }
 
+interface Check {
+  name: string;
+  state: string;
+  completedAt: string;
+}
+
+/** A review that finds nothing new, but may not approve, writes no review on GitHub. Only the check of the tool tells that it ran. */
+export function hasFinished(checks: Check[], asked: string): boolean {
+  return checks.some(
+    ({ name, state, completedAt }) => name === tool.name && state === "SUCCESS" && completedAt > asked,
+  );
+}
+
 interface PullRequest {
   isDraft: boolean;
   headRefOid: string;
@@ -93,6 +106,15 @@ async function checksAreGreen(number: string): Promise<void> {
   if (failed) throw new Error(`Not asked, because a check fails. Fix it first:\n${stdout}`);
 }
 
+async function readChecks(number: string): Promise<Check[]> {
+  // It exits with an error while a check is running or has failed, but prints all of them.
+  const { stdout } = await execa("gh", ["pr", "checks", number, "--json", "name,state,completedAt"], {
+    reject: false,
+  });
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the fields above are exactly these
+  return JSON.parse(stdout || "[]") as Check[];
+}
+
 /** Stops when a review would be wasted. It runs before every request, because much can change while we wait for the limit. */
 async function mayAsk(number: string): Promise<void> {
   const before = await read(number);
@@ -113,6 +135,9 @@ async function ask(number: string): Promise<void> {
   while (Date.now() < end) {
     // oxlint-disable-next-line no-await-in-loop -- looks again and again until the review is there
     await wait(30_000);
+    // Before the reviews, because the tool finishes its check after it has written its review.
+    // oxlint-disable-next-line no-await-in-loop
+    const finished = hasFinished(await readChecks(number), asked);
     // oxlint-disable-next-line no-await-in-loop
     const now = await read(number);
     const review = byTool(now.reviews.nodes)
@@ -123,6 +148,11 @@ async function ask(number: string): Promise<void> {
       if (review.commit?.oid !== now.headRefOid) {
         console.log("It looked at an older version, so the newest commits have no review yet.");
       }
+      show(now);
+      return;
+    }
+    if (finished) {
+      console.log(`${tool.name} found nothing new. Everything below is from before.`);
       show(now);
       return;
     }
