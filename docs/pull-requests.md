@@ -179,7 +179,7 @@ GitHub asks for an approval first. When only that is missing, the owner's agent 
 
 **Some pull requests need a person who has seen the change.** A yes for the whole night does not cover them:
 
-- It changes a file that guards the repo: `.github/`, `.devin/`, `.coderabbit.yaml`, `hk.pkl` or `AGENTS.md`.
+- It changes a file that guards the repo: `.github/`, `.devin/`, `.kody/`, `.coderabbit.yaml`, `kodus-config.yml`, `hk.pkl` or `AGENTS.md`.
 - The review tool does not approve it, although nothing is open. Then it finds the change too risky.
 
 Show the person what changes, in a few sentences and with the link.
