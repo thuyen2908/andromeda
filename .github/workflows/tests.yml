@@ -29,7 +29,8 @@ jobs:
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
       - run: mise run setup
       - name: Hide our secrets in this log
-        run: fnox ci-redact
+        # The key of GitHub opens only the values of the web test, so the others are skipped.
+        run: fnox ci-redact --if-missing ignore
         env:
           FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
       - run: mise run test:web
@@ -39,7 +40,7 @@ jobs:
       - name: Search the report for our secrets
         id: search
         if: ${{ !cancelled() }}
-        run: fnox scan --values --include-ignored reports/web
+        run: fnox scan --values --include-ignored --if-missing ignore reports/web
         env:
           FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
