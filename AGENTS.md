@@ -45,8 +45,8 @@ Never edit `.claude/skills`, because `mise run setup` overwrites it.
 - When docs and code disagree, the code wins. Fix the docs in the same change.
 - Never weaken a test or change its expected result to make it pass.
 - Do not change tests and agent instructions in the same pull request. Otherwise nobody can tell whether the new instructions work.
-- Run tests only against the test stores in the [overview of the app](apps/galaxy-access/overview.md#test-environment), never against the store of a real salon. Tests create tickets and payments, and can send messages.
-- Usernames, passwords, PINs, activation codes and keys are all secrets. Never write one readable in a file, a ticket or a report. They will be kept [encrypted](docs/decisions/encrypted-secrets.md), which is not set up yet.
+- Test only on staging, never on production, and only with the test stores in the [overview of the app](apps/galaxy-access/overview.md#test-environment). Tests create tickets and payments, and can send messages.
+- Usernames, passwords, PINs, activation codes, keys and every address of staging are secrets. Never write one readable in a file, a ticket, a pull request or a report. They are [encrypted](docs/decisions/encrypted-secrets.md) in `fnox.toml`. Run a command that needs them with `fnox exec -- <command>`, and never print them.
 - The repo is public, and XSofts agreed to that. Store names, business rules and business words are not secret.
 - Talk to the person in their language, but write everything in the repo, on GitHub and on the board in English: code, comments, pages, pull requests and tickets. Text of the app stays as the app shows it, such as a Vietnamese button in a test step.
 - Put temporary files into [`.scratch/`](docs/workflow.md#temporary-files) in your worktree, never into `/tmp` or another folder. When that folder has a handoff note, read it first.

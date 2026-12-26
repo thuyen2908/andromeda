@@ -24,6 +24,7 @@ Versions are in `mise.toml` and the `package.json` files.
 | agnix | Checks `AGENTS.md` and the skills | A broken skill fails silently | `mise run check` |
 | Vitest | Tests our own scripts | Runs TypeScript as it is | `packages/` |
 | Betterleaks | Stops a commit that has a readable password or key in it | Follows Gitleaks, by the same author. See [the decision](decisions/encrypted-secrets.md#nothing-readable-gets-in) | `hk.pkl`, `mise run check` |
+| fnox | Keeps secrets encrypted in the repo | One file for people, GitHub and Devin, see [the decision](decisions/encrypted-secrets.md) | `fnox.toml`, `hk.pkl` |
 | CodeRabbit | Reviews pull requests, and may approve them | Free for public repos, see [the decision](decisions/coderabbit-approves.md) | `.coderabbit.yaml` |
 | execa, fflate | Run other programs, and look inside app files | Small, and safe on Windows | `packages/app-files` |
 | grill-me, grilling | Skills that question a person until a plan is clear. Used for tickets in Backlog | By [Matt Pocock](https://github.com/mattpocock/skills), MIT. Copied unchanged from commit `688f28b`. To update, copy both folders again | `.agents/skills` |
@@ -36,19 +37,17 @@ Versions are in `mise.toml` and the `package.json` files.
 ## Next steps
 
 1. Devin: its signing key, then one small ticket.
-2. fnox: the first secrets.
-3. Playwright, playwright-bdd and Allure: one coded web test.
-4. The report on GitHub Pages, with a start page that lists the runs, see [the design](decisions/evidence-and-reports.md#how-the-report-will-look). Remind the owner of this one.
-5. Midscene: the same case with AI, in the same report.
-6. Android: Maestro and the emulator, in the "Tests" workflow.
-7. Windows: find out how the `.exe` is built, and start it on GitHub.
+2. Playwright, playwright-bdd and Allure: one coded web test.
+3. The report on GitHub Pages, with a start page that lists the runs, see [the design](decisions/evidence-and-reports.md#how-the-report-will-look). Remind the owner of this one.
+4. Midscene: the same case with AI, in the same report.
+5. Android: Maestro and the emulator, in the "Tests" workflow.
+6. Windows: wait for the new app, find out how it is built, and start it on GitHub.
 
 ## Chosen, not set up yet
 
 | Tool | Job | Why |
 | --- | --- | --- |
 | Devin | Cloud agent | See [the decision](decisions/devin-and-claude-code.md) and [its setup](setup/devin.md) |
-| fnox | Keeps secrets encrypted in the repo | See [the decision](decisions/encrypted-secrets.md) |
 | Playwright, playwright-cli | Runs all tests, drives the browser, and gives agents a browser | One maker for all |
 | playwright-bdd | Lets Playwright run Gherkin files | One text for all platforms, see [the decision](decisions/one-spec-for-all-platforms.md) |
 | Midscene, OpenRouter | Does the steps with AI on web, Android, iOS and Windows, and pays for the AI model | See [the decision](decisions/ai-specs-first.md) |

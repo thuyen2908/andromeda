@@ -122,6 +122,8 @@ The agent that opened the pull request does this without asking first:
    - **It is wrong:** answer in its thread with the reason. CodeRabbit closes the thread when it agrees. Never close it yourself.
 5. Push all fixes together, wait for green checks, and ask again. A pull request gets at most **three** reviews: one, one after the fixes, and one more when something is still open after that.
 
+In the Claude desktop app, a developer can turn on **Auto-fix** for a pull request. A finding then wakes the session that made the change, as long as that session is open. Nobody has tried it here yet.
+
 The free limit is small: two reviews used it up for about an hour.
 When CodeRabbit answers "Review limit reached", wait for the time it names, then ask again. That does not count as a review.
 Never write `@coderabbitai approve` or `@coderabbitai resolve`.
