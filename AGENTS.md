@@ -6,7 +6,7 @@ This is the home of the end-to-end tests for all products of XSofts, written by 
 The first product is Galaxy Access, a salon app on web, Android and Windows. iOS and iPadOS come later.
 The goal is that writing such a test is quick and easy, so prefer what saves the next person time and setup.
 The code of the apps is not here. We get an address, an `.apk` and an `.exe`.
-No test of the app can run yet, see [tools](docs/tools.md).
+The first web test runs on staging with `mise run test:web`. What works so far is in [tools](docs/tools.md).
 
 ## Where things are
 

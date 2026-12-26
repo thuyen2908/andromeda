@@ -97,13 +97,14 @@ The **private key** opens it, and never leaves your computer.
    ```
 
    In Git Bash on Windows, the folder is `~/AppData/Local/fnox`.
-2. **New developer:** adds the public key with their name under `[providers.age.recipients]` in `fnox.toml`, and opens a pull request.
-3. **Someone who already has access:** checks that the key is really theirs, and locks all secrets again on that branch, now also for the new key: `fnox reencrypt -p age`.
+2. **New developer:** adds the public key with their name to **both** lists in `fnox.toml`, `[providers.age.recipients]` and `[providers.github.recipients]`, and opens a pull request.
+3. **Someone who already has access:** checks that the key is really theirs, and locks all secrets again on that branch, now also for the new key: `fnox reencrypt -p age`, then `fnox reencrypt -p github`.
 4. **New developer:** pulls, and can open the secrets.
 
 Nobody can do step 3 for themselves, because only someone who can open the secrets can lock them again.
 
 To add or change a secret, run `fnox set <NAME>` in your own terminal. It asks for the value and does not show it.
+GitHub cannot open it. Add `-p github` only when a test on GitHub needs it, see [who can open what](decisions/encrypted-secrets.md).
 
 ### The private key in 1Password
 
@@ -115,6 +116,11 @@ Put this into `~/.config/fnox/config.toml`, or `~/AppData/Local/fnox/config.toml
 type = "1password"
 
 [providers.age]
+type = "age"
+merge = true
+identity = { provider = "op", value = "op://<vault>/<item>/password" }
+
+[providers.github]
 type = "age"
 merge = true
 identity = { provider = "op", value = "op://<vault>/<item>/password" }
