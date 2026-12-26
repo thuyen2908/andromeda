@@ -13,6 +13,7 @@ Read this before suggesting one of them again.
 | OpenSpec | Describes how your own app should behave. The developers of Galaxy Access do that elsewhere |
 | Jev, to pick an AI model per ticket | The assignee already decides. Jev could still make AI tests faster, because Midscene supports it as an experiment. Try that when the first AI test works |
 | Skills for better code, such as ponytail, superpowers or Karpathy's rules | Our own rules are in [writing code](../writing-code.md), and every agent reads them without being asked. In a [test with 76 sessions](https://www.implicator.ai/coding-agent-skills-tested-codex-claude-code/), one plain sentence did as well as each of five popular skills. The good ideas of ponytail are in our page |
+| Ready-made QA skills, such as [qa-skills](https://github.com/petrkindlmann/qa-skills) with 50 of them, or the ones of [Saleor](https://github.com/saleor/saleor-dashboard) and [Sharon Mathew](https://github.com/sharon-e-mathew/claude-qa-skills) | They know other apps and tools, and nobody would read 50. Their best ideas are in `tests-investigate`: messages disappear before the screenshot, make the steps shorter one by one, and say how often it happened |
 | i-have-adhd | Changes how an agent answers one person. A personal choice, not part of the repo |
 | playwright-best-practices, by Currents | Playwright is not set up yet. Look at it with the first web test |
 | Paseo | Runs local agents. A personal choice, not part of the repo |
