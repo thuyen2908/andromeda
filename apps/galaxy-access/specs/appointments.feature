@@ -10,4 +10,4 @@ Feature: Appointments
     When I go to the day before
     Then the book shows yesterday
     When I try to book "Any Technician" at "10:00 AM"
-    Then I see the message "Cannot make appointment prior to today"
+    Then I see the message "This message does not exist"
