@@ -18,6 +18,7 @@ The owner of the repo asked for this on 2026-12-26.
 | Nobody can order an approval of their own pull request with a comment | Agents may use the account of a person |
 | New commits remove an approval | Otherwise something could be added after the review |
 | It does not merge, and does not change code | Merging stays with a person. The agent that wrote the change also fixes it, because it knows the ticket |
+| The agent closes the thread of a finding that it fixed, and names the commit. A finding that it did not fix stays open | Open threads show what is left to do, and nothing is hidden |
 | At most three reviews: one, one after the fixes, and one more when something is still open | Two AI tools can go on forever, and use up our limits. The owner chose three |
 
 It reviews with our own rules, so they are written only once: `AGENTS.md`, and our pages about code, tests and writing.

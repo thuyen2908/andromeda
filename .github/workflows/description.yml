@@ -1,0 +1,32 @@
+# Checks that the description of a pull request answers every part of the template.
+name: Description
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: description-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  description:
+    # Renovate writes its own descriptions.
+    if: github.event.pull_request.user.login != 'renovate[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Without the setup of the repo, because the script needs only Node, and so this takes seconds.
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          install_args: node
+      - run: node packages/repo-setup/src/check-description.ts
+        env:
+          # As a variable, because text that somebody wrote must never become part of a command.
+          DESCRIPTION: ${{ github.event.pull_request.body }}

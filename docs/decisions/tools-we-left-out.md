@@ -12,7 +12,12 @@ Read this before suggesting one of them again.
 | --- | --- |
 | OpenSpec | Describes how your own app should behave. The developers of Galaxy Access do that elsewhere |
 | Jev, to pick an AI model per ticket | The assignee already decides. Jev could still make AI tests faster, because Midscene supports it as an experiment. Try that when the first AI test works |
+| Context7 | Each person needs an account and a key, with 1,000 free calls a month. DeepWiki needs neither |
+| Skills called "walking skeleton" | We use the idea in the skill `tickets-new`: start with one real case from start to end, and keep it. The skills themselves bring their own plans and rules, next to our board |
 | Skills for better code, such as ponytail, superpowers or Karpathy's rules | Our own rules are in [writing code](../writing-code.md), and every agent reads them without being asked. In a [test with 76 sessions](https://www.implicator.ai/coding-agent-skills-tested-codex-claude-code/), one plain sentence did as well as each of five popular skills. The good ideas of ponytail are in our page |
+| Hooks of the AI tools, to remind agents of a rule | Claude Code, Codex and Copilot all have them, but each reads another file, and [Codex skips a new hook](https://developers.openai.com/codex/hooks) until every person has approved it. A check on GitHub works the same for all of them |
+| agent-browser, by Vercel | Drives a browser with short commands, like playwright-cli. Playwright already runs our tests and records videos of them, so a second tool brings nothing yet |
+| dogfood, a skill of agent-browser | An agent explores an app and reports bugs with videos and steps. A good idea for later. It clicks everywhere, so it first needs a store that no test uses |
 | i-have-adhd | Changes how an agent answers one person. A personal choice, not part of the repo |
 | playwright-best-practices, by Currents | Playwright is not set up yet. Look at it with the first web test |
 | Paseo | Runs local agents. A personal choice, not part of the repo |

@@ -51,6 +51,7 @@ Never edit `.claude/skills`, because `mise run setup` overwrites it.
 - The repo is public, and XSofts agreed to that. Store names, business rules and business words are not secret.
 - Talk to the person in their language, but write everything in the repo, on GitHub and on the board in English: code, comments, pages, pull requests and tickets. Text of the app stays as the app shows it, such as a Vietnamese button in a test step.
 - Put temporary files into [`.scratch/`](docs/workflow.md#temporary-files) in your worktree, never into `/tmp` or another folder. When that folder has a handoff note, read it first.
+- When you learn something about an app or this repo that a page does not say, write it on [the page where it belongs](docs/writing-pages.md#what-you-learn-while-working), in the same pull request. Your own memory stays on this computer, and the next agent starts without it.
 - Before you open a pull request, read [pull requests](docs/pull-requests.md) for its title and description.
 - Never merge a pull request. A person does that.
 - Read [writing code](docs/writing-code.md) before you change code. Keep it simple, and check library docs instead of your memory.

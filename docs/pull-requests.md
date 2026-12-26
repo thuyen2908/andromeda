@@ -32,6 +32,7 @@ Fill in every part of `.github/pull_request_template.md`.
 
 - **Short.** The reviewer can read the diff, so do not describe it line by line. Aim for less than 20 lines.
 - **Proof, not claims.** "`mise run check`: all 8 checks pass" helps. "Everything works" does not. Say what you did not run. What a test needs is under [evidence](#evidence).
+- **What we learned** names the new facts and their pages, see [what you learn while working](writing-pages.md#what-you-learn-while-working). A check on GitHub fails when a part of the template is empty.
 - **Honest.** "Not sure about" is the most useful part. Name the file, and what could be wrong.
 - **No secrets** in the text, in output that you paste, or in screenshots.
 
@@ -118,8 +119,8 @@ The agent that opened the pull request does this without asking first:
 
 3. Wait for the answer. Read it with `gh pr view <number> --comments`, and the comments on single lines with `gh api repos/{owner}/{repo}/pulls/<number>/comments`.
 4. Check each finding against the code and the ticket. They are opinions, not orders.
-   - **It is right:** fix it.
-   - **It is wrong:** answer in its thread with the reason. CodeRabbit closes the thread when it agrees. Never close it yourself.
+   - **It is right:** fix it. After the push, [close its thread](#close-a-fixed-finding).
+   - **It is wrong:** answer in its thread with the reason. CodeRabbit closes the thread when it agrees. Never close this one yourself, so that a person can see it.
 5. Push all fixes together, wait for green checks, and ask again. A pull request gets at most **three** reviews: one, one after the fixes, and one more when something is still open after that.
 
 In the Claude desktop app, a developer can turn on **Auto-fix** for a pull request. A finding then wakes the session that made the change, as long as that session is open. Nobody has tried it here yet.
@@ -127,6 +128,28 @@ In the Claude desktop app, a developer can turn on **Auto-fix** for a pull reque
 The free limit is small: two reviews used it up for about an hour.
 When CodeRabbit answers "Review limit reached", wait for the time it names, then ask again. That does not count as a review.
 Never write `@coderabbitai approve` or `@coderabbitai resolve`.
+
+### Close a fixed finding
+
+An open thread means that there is something left to do. So close it when the fix is pushed, and say in which commit:
+
+1. List the open threads. The first value is the thread, the second is its first comment:
+
+   ```sh
+   gh api graphql -F owner=":owner" -F repo=":repo" -F number=<number> -f query='query($owner: String!, $repo: String!, $number: Int!) { repository(owner: $owner, name: $repo) { pullRequest(number: $number) { reviewThreads(first: 100) { nodes { id isResolved path comments(first: 1) { nodes { databaseId } } } } } } }' --jq '.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved | not) | "\(.id) \(.comments.nodes[0].databaseId) \(.path)"'
+   ```
+
+2. Answer in the thread:
+
+   ```sh
+   gh api repos/{owner}/{repo}/pulls/<number>/comments/<comment>/replies -f body="Fixed in <commit>."
+   ```
+
+3. Close it:
+
+   ```sh
+   gh api graphql -f id=<thread> -f query='mutation($id: ID!) { resolveReviewThread(input: { threadId: $id }) { thread { isResolved } } }'
+   ```
 
 ### When to call a person
 

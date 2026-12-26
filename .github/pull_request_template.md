@@ -14,6 +14,10 @@ Closes <!-- link to the ticket, such as https://linear.app/thylia/issue/AND-7. R
 
 <!-- Each command or action, and what it showed. Also what you did not run -->
 
+## What we learned
+
+<!-- New facts about an app or this repo, and the page that holds each one now. Ideas for a new rule for agents, with the ticket. Or "Nothing new" -->
+
 ## Not sure about
 
 <!-- Where the reviewer should look first: guesses, choices the ticket did not mention, things you could not check. Or "Nothing" -->

@@ -28,7 +28,7 @@ When a ticket in Todo turns out to be unclear, tell the person and offer the sam
 2. **Start a worktree** with a new branch from the newest `main`, following [worktrees](../../../docs/workflow.md#worktrees). Put the ticket ID in the branch name.
 3. **Take it.** Assign it to the person you work for, or to yourself if you are Devin. Move it to In Progress.
 4. **Do the work of its label**, as described below.
-5. **Update the pages your work touched**, following [docs/writing-pages.md](../../../docs/writing-pages.md). If you learned something that would save the next agent time, add it to the page where it belongs. For a new rule, follow [writing rules](../../../docs/writing-rules.md).
+5. **Update the pages your work touched**, following [docs/writing-pages.md](../../../docs/writing-pages.md). Then go back over the work and the conversation, and write down [what you learned](../../../docs/writing-pages.md#what-you-learn-while-working).
 6. **Run `mise run check`** and the tests you touched. Fix what fails. Never weaken a test.
 7. **Compare with the ticket.** Read it again, and check each point under "Done when" against the work. Tick only what you checked yourself, on the board. An open point means that the work is not ready.
 8. **Open a pull request**, with the title and description from [pull requests](../../../docs/pull-requests.md). If it is [not ready](../../../docs/pull-requests.md#draft-or-ready), open a draft and leave the ticket in In Progress. Move the ticket to In Review when the pull request is ready.
@@ -50,7 +50,7 @@ From ten on, offer to suggest which ones should get code, by following "Suggest 
 
 Write the test as code, following [docs/writing-tests.md](../../../docs/writing-tests.md).
 If AI runs the case already, keep every step and expected result, write the code for its phrases, and change the tag in the same pull request.
-Run the new test three times to be sure that it is stable.
+Run the new test three times to be sure that it is stable, and [make it fail once on purpose](../../../docs/writing-tests.md#all-tests).
 
 ### repo
 

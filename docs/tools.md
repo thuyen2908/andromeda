@@ -32,6 +32,7 @@ Versions are in `mise.toml` and the `package.json` files.
 | gh | Opens pull requests, and stores app files in GitHub Releases | GitHub's own tool | `mise.toml` |
 | GitHub Actions | Runs the checks on Linux and Windows | Free for public repos. [Why not macOS](decisions/where-tests-run.md#the-checks-skip-macos) | `.github/workflows/checks.yml` |
 | Linear | Board | See [the decision](decisions/linear-board.md) | `.mcp.json`, [board](board.md) |
+| DeepWiki | Answers questions of agents about public projects on GitHub | Free, and needs no account | `.mcp.json` |
 | Claude Code | Local agent | See [the decision](decisions/devin-and-claude-code.md) | `AGENTS.md`, `.mcp.json` |
 
 ## Next steps

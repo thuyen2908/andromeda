@@ -50,6 +50,21 @@ Warmth comes from real things, not from big words:
 Agents use the skill `humanizer` on every README, description or new page before they show it, with this part as the sample of our voice.
 When the skill and this page disagree, this page wins.
 
+## What you learn while working
+
+Agents forget everything at the end of a session, and a memory of one tool stays on one computer.
+So what the next person or agent should know goes into the repo, also when nobody asked for it, and also when a QA only mentioned it in a chat.
+
+| You learned | Where it goes |
+| --- | --- |
+| How the app, the portal or a test store behaves | `apps/<app>/overview.md`, or the page of the feature. Say how you know it, see [business rules](#business-rules) |
+| A trap of the app that every test has to avoid | Into the code of the shared step, and one line on the page |
+| Something that looks like a bug | The page of the feature, under "Probably bugs", with how sure you are. Tell the person too |
+| A fact about a tool or this repo | The page or the decision about it |
+| How agents should work from now on | Not into this pull request. It is a rule, so follow [writing rules](writing-rules.md) |
+
+Every pull request says under "What we learned" what it was, or "Nothing new". A check on GitHub fails when that part is empty.
+
 ## Business rules
 
 A rule page says where the rule comes from:

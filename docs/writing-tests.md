@@ -76,6 +76,7 @@ To turn an AI test into a coded one, write the code for its phrases and change t
 ## All tests
 
 - A test creates the data it needs and does not depend on another test. Code cleans up afterwards, also when the test failed, because the test stores are shared.
+- **Make a new test fail once on purpose**, for example with another expected text, and look at the pictures of both runs. Does the test click what the case names? One of our tests passed for hours while it clicked the wrong time in the appointment book.
 - Check what a user sees, not how the app is built.
 - Before a test relies on a business rule, check [where the rule comes from](writing-pages.md#business-rules).
 
