@@ -98,6 +98,6 @@ async function activate(phone: Phone, code: string): Promise<void> {
 }
 
 /** Like on the web, the technicians come last. */
-async function waitForHome(phone: Phone): Promise<void> {
+export async function waitForHome(phone: Phone): Promise<void> {
   await phone.run({ extendedWaitUntil: { visible: "#1 .*", timeout: 90_000 } });
 }
