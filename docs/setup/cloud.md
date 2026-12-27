@@ -19,7 +19,7 @@ Nobody has tried Claude's cloud with this repo, so what this page says about it 
 | Create and change tickets | It has Linear built in. It moved its ticket by itself, and has not created one yet | With the Linear connector of the person's account |
 | Our instructions and skills | Tried | The repo is cloned, so they are there |
 | `mise run setup` and `mise run check` | Tried | Not tried. A setup script should end within 5 minutes, or it runs again for every session |
-| Web tests | Tried | Not tried. The address of staging has to be allowed first |
+| Web tests | Tried | Not tried. The key and the hosts are ready, see [below](#set-up-claudes-cloud) |
 | Android tests | Tried, with `POS-1` | Not known. The documentation says nothing about running an emulator. Let GitHub run them |
 | Signed commits | Tried, see [Devin](devin.md#signed-commits) | Not tried |
 | Open a pull request | Tried | Yes, but not with `gh pr`, see [below](#github-in-claudes-cloud) |
@@ -27,10 +27,10 @@ Nobody has tried Claude's cloud with this repo, so what this page says about it 
 | See the videos | In the report on GitHub, like everyone | The same |
 | Merge after the yes of a person | Not tried | Not tried. `gh api` can do it, when a review tool has approved |
 
-The safest way for both: the agent writes the test, opens a pull request, and GitHub runs it on every platform.
+An agent runs the tests it changed before it pushes, also in the cloud.
+When a platform does not work there, such as Android in Claude's cloud, it opens a **draft**, waits for the run on GitHub, and reads the result with `mise run evidence:download`. It marks the pull request as ready only when that run is green.
 GitHub does that by itself when something in `apps/galaxy-access` or the workflow itself changed, except for pages.
 For any other change, start the workflow "Tests" by hand on the branch.
-That needs no login of staging in the cloud.
 
 ## Cost and limits
 
@@ -64,16 +64,16 @@ In Claude, switch off the other connectors when you start a session, because eac
 
 | Where | What it needs | Why |
 | --- | --- | --- |
-| GitHub Actions | `FNOX_AGE_KEY`, for the list `github` in `fnox.toml` | It runs the tests |
+| GitHub Actions | `FNOX_AGE_KEY`, for the lists `github` and `web` in `fnox.toml` | It runs the tests |
 | Devin | `FNOX_AGE_KEY`, for everything | It runs tests itself, and signs its commits |
-| Claude's cloud | **Nothing to start with** | GitHub runs the tests |
+| Claude's cloud | `FNOX_AGE_KEY`, for the list `web` only | It runs web tests before it pushes |
 
 Claude's cloud has "network secrets", which the session never sees.
 They fit an API key, but not `fnox`, and not a login that is typed into a page.
 An environment variable works for `fnox`, but every command of the session can read it.
-So do not put a key of `fnox` there.
-Even the list `github` opens the admin login of the portal, which can change every store on staging.
-When somebody needs web tests there, first make a third list in `fnox.toml` with only the three values of the web login, and a key that opens only this list.
+So never put another key there than the one named `claude-cloud`, which opens only the login of the web app.
+The list `github` also opens the admin login of the portal, which can change every store on staging.
+Keep the environment personal, because everyone who can use it can read the key.
 
 `fnox` stays the one place for secrets, also in the cloud.
 Each cloud gets one key, and no list of passwords that somebody has to keep up to date.
@@ -94,16 +94,27 @@ Not built yet: nobody has done these steps.
 
 1. **Person:** open [claude.ai/code](https://claude.ai/code), connect GitHub, and give it only this repo.
 2. **Person:** see that Linear is connected under the connectors of the account, and Google Sheets when you write tickets.
-3. **Together:** make an environment `andromeda`. Network access: **Limited**, with package managers, and `mise.jdx.dev` and `mise-versions.jdx.dev` as extra addresses. It needs no environment variables.
-4. **Person:** paste this as its setup script. mise comes from npm, which is allowed there already. The agent installs the rest in the session, so that we see what fails:
+3. **Together:** make an environment `andromeda`. Network access: **Limited**, with package managers, and these extra hosts: `mise.jdx.dev` and `mise-versions.jdx.dev` for mise, `ppa.launchpadcontent.net` for Git, `cdn.playwright.dev` for the browser of the tests, and the hosts of the web app. The last ones are secret, see [below](#the-hosts-of-the-web-app).
+4. **Person:** paste this as its setup script. mise comes from npm, which is allowed there already. Our git hooks need Git 2.54, and Ubuntu 24.04 has 2.43. Without them, nothing looks for secrets before a commit:
 
    ```sh
    #!/bin/bash
    npm install -g @jdxcode/mise
+   add-apt-repository -y ppa:git-core/ppa
+   apt-get install -y git
    ```
 
-5. **Agent in the cloud:** run `mise trust` and `mise run setup`, and see if they work. mise takes most tools from GitHub pages of other repos, and the proxy lets only our own repo through for some requests. Then run `mise run check`, and look for `/dev/kvm`, which an emulator needs.
-6. **Agent in the cloud:** do one small ticket up to the pull request. Open `.agents/skills/tickets-claim/SKILL.md` as a file, because Claude finds our skills by name only when `mise run setup` ran before the session started. Check that its commits are **Verified**.
-7. Write down here what worked.
+5. **Person:** add the environment variable `FNOX_AGE_KEY` with the private key `claude-cloud`. An agent never types it.
+6. **Agent in the cloud:** run `mise trust` and `mise run setup`, and see if they work. mise takes most tools from GitHub pages of other repos, and the proxy lets only our own repo through for some requests. Then run `mise run check` and `mise run test:web`, and look for `/dev/kvm`, which an emulator needs. Without it, Android stays with GitHub.
+7. **Agent in the cloud:** do one small ticket up to the pull request. Open `.agents/skills/tickets-claim/SKILL.md` as a file, because Claude finds our skills by name only when `mise run setup` ran before the session started. Check that its commits are **Verified**.
+8. Write down here what worked.
 
 Leave **auto-fix** off, because it answers comments with the account of the person.
+
+### The hosts of the web app
+
+The web app does not only talk to its own address. The server, the live updates and the sign-in have other hosts, and Claude's cloud blocks each one that is not on its list.
+When a web test there ends with "no answer" in its notes, a host is probably missing.
+
+These names are addresses of staging, so they are not on this page.
+To collect them again, let an agent on your computer log the host of every request in `apps/galaxy-access/web/watch.ts` for one run into a file in `.scratch/`, and undo that change. The hosts of Google are allowed already.

@@ -7,21 +7,25 @@ date: 2026-12-23
 # Secrets are encrypted in the repo
 
 fnox keeps every secret in one committed file, encrypted.
-Each developer, GitHub Actions and Devin has its own private key.
+Each developer, GitHub Actions, Devin and Claude's cloud has its own private key.
 One change in git then reaches all of them.
 
-`fnox.toml` has two lists of keys:
+`fnox.toml` has three lists of keys:
 
 | List | Who can open the value | For |
 | --- | --- | --- |
 | `age`, used when nothing else is said | People and Devin | Everything that a test on GitHub does not need, such as the key for the AI model |
-| `github` | People, Devin and GitHub Actions | Only the values that a test on GitHub needs: the login of the web app, and the admin login of the portal |
+| `github` | People, Devin and GitHub Actions | The admin login of the portal, which an Android test needs |
+| `web` | People, Devin, GitHub Actions and Claude's cloud | Only the login of the web app in the test store, which a web test needs |
 
 A pull request can change a test, and the packages it uses, before anyone has looked at it. Then it runs on GitHub with the key of GitHub.
 So a command takes only its own values, with `fnox exec --only <NAME>`, and that key opens nothing that no test there needs.
 
 The admin login of the portal can change every store on staging, and an Android test needs it for an activation code.
 The owner decided on 2026-12-27 that GitHub may have it: only people with access to this repo can start a run with secrets, tools review every pull request, new packages wait seven days, and staging has no real customers.
+The key of Claude's cloud opens only the list `web`. It is an environment variable there, so every command of a session can read it.
+The owner wants an agent to run a test before it pushes it, and this login can do nothing outside the test store.
+
 A portal account for only our test store would be safer.
 Use one when it can open the POS profiles, see [the portal](../../apps/galaxy-access/overview.md#galaxy-portal).
 
