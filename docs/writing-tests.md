@@ -59,7 +59,8 @@ The [features of the app](../apps/galaxy-access/overview.md#features) have the p
 - **Never use a number twice**, also not after its case is gone.
 - **Two scenarios for one case**, because [platforms differ](#when-platforms-differ), share its number.
 
-The cases that [AI runs](decisions/ai-specs-first.md#how-it-works) have commands of their own, `mise run test:web-ai` and `mise run test:android-ai`. With [our model](decisions/ai-specs-first.md#which-model), they cost less than a cent for each case.
+The cases that [AI runs](decisions/ai-specs-first.md#how-it-works) have commands of their own, `mise run test:web-ai` and `mise run test:android-ai`.
+With [our model](decisions/ai-specs-first.md#which-model), they cost less than a cent for each case.
 
 Run one case with `mise run test:web --grep "@APT-1\b"`. Without `\b`, it also finds `@APT-11`.
 A test checks the numbers in `mise run check`.
