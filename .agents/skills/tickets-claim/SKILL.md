@@ -63,4 +63,5 @@ Follow "Changing the setup" in `AGENTS.md` when the ticket changes a tool or a r
 ## Not built yet
 
 [docs/tools.md](../../../docs/tools.md) lists the tools that are not set up.
-If a ticket needs one, stop before you claim it, say what is missing, and suggest a `repo:setup` ticket for it. Do not build it on the side.
+If a ticket needs one, stop before you claim it, say what is missing, and suggest a `repo:setup` ticket for it.
+Do not build it on the side.
