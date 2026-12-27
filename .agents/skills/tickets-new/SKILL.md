@@ -67,20 +67,28 @@ Each ticket of a group has the label `ai-test`, the names of its cases, and this
 - **Open questions**, only in Backlog: what a person still has to decide.
 - **A case from a list:** open the source and copy the case into the ticket. A link or a number alone is not enough, because Devin cannot open these. The owner's list is a Google Sheet, `fnox get TEST_CASES_SHEET_URL` gives its address, and the person needs access to it. The [older repos](../../../docs/writing-tests.md#moving-a-case-from-the-old-repos) hold more.
 - **Test case**, for `ai-test` and `coded-test`: the feature, the platforms, as many as the case makes sense on, the role of the user, the steps and the expected results.
-- **For**, the first line: "**For:** a smaller model", or "**For:** a strong model, because it is about keys". See [below](#clear-enough-for-a-smaller-model).
-- **Written by**, the last line: see [who wrote it](#who-wrote-it).
+- **Preferred model**, **Written by** and **Updated by**, the last lines: see [the last lines](#the-last-lines).
 
-### Who wrote it
+### The last lines
 
-A person wants to see how far they can trust a ticket.
-So the model that writes the text signs it, with its own name and version and the date:
+A person wants to see which model to start, and how far they can trust the ticket:
 
 ```text
 ---
+Preferred model: Sonnet or higher, because every choice is made and one test checks it
 Written by: Opus 5.6, 2026-12-28
 Updated by: Sonnet 5.6, 2026-12-30, added the steps for Android
 ```
 
+- **Preferred model** is the smallest one that should be enough, and a stronger one is always fine. Give the reason in a few words. Write the name without a version, because versions change:
+
+  | Preferred model | The ticket | In Devin |
+  | --- | --- | --- |
+  | Haiku or higher | One small change that is described completely, such as a word on a page | Lite |
+  | Sonnet or higher | It is [clear enough](#clear-enough-for-a-smaller-model), and its checks show a mistake | Normal |
+  | Opus or higher | Hard choices are left, it connects something new, or it touches secrets or who may do what | Fusion |
+
+- **Written by** and **Updated by** are for the model that wrote the text, with its version and the date.
 - **Sign only your own work.** When you do not know which model you are, write the tool and its mode, such as "Devin, Normal". Never guess a name.
 - **Keep the lines of others.** Each change of the text adds one line that says what changed. A second change by the same model on the same day goes into its line.
 - **A new status, a tick or a new assignee** is no change of the text, and needs no line.
@@ -108,7 +116,7 @@ Make them work for a reader who follows them word by word:
 Look at the places yourself before you name them, and try what you can try in a few minutes, such as whether staging behaves as the case says.
 
 A ticket that still needs hard choices, or that touches secrets or who may do what, is not for a smaller model.
-Say so in the line "For", and name a [stronger agent](../../../docs/workflow.md#which-agent-in-devin).
+Say so in the line "Preferred model", and name a [stronger agent](../../../docs/workflow.md#which-agent-in-devin).
 
 Before you move it to Todo, read it once like somebody who knows only this repo: is there a word, a choice or a check that they would have to ask about?
 Never put a username, a password, a PIN or a key in a ticket. Name the role instead.
