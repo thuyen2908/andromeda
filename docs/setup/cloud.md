@@ -118,7 +118,7 @@ Claude calls this [auto-fix](https://code.claude.com/docs/en/claude-code-on-the-
 Nobody has tried it here yet.
 
 Use it when a change made in Claude's cloud also touches Android, because only GitHub can test that part.
-The agent starts this itself for a ticket that it claims, because [tickets-claim](../../.agents/skills/tickets-claim/SKILL.md) says so.
+The agent starts this itself for a ticket that runs on Android and is done here anyway, because [tickets-claim](../../.agents/skills/tickets-claim/SKILL.md) says so.
 For any other pull request, or when it forgets, write in the session:
 
 ```text
