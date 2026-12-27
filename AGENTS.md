@@ -13,6 +13,8 @@ The first web test runs on staging with `mise run test:web`. What works so far i
 | Question | Read |
 | --- | --- |
 | I am new, "onboard me" | [docs/onboarding.md](docs/onboarding.md) |
+| "Help me set up this laptop", or a tool cannot be installed here | The skill [computer-setup](.agents/skills/computer-setup/SKILL.md) |
+| How do I work without an own computer, in Devin or in Claude's cloud? | [docs/setup/cloud.md](docs/setup/cloud.md) |
 | How does work go from idea to done? | [docs/workflow.md](docs/workflow.md) |
 | How do I read or change a ticket? | [docs/board.md](docs/board.md) |
 | Which tools do we use, and which are not set up yet? | [docs/tools.md](docs/tools.md) |
@@ -30,7 +32,7 @@ The first web test runs on staging with `mise run test:web`. What works so far i
 | "Support Windows", or another new platform for the tests we have | [tickets-new](.agents/skills/tickets-new/SKILL.md#support-a-new-platform) |
 | How do I add another product? | [docs/decisions/one-product-folder.md](docs/decisions/one-product-folder.md#another-product) |
 
-Skills are in `.agents/skills`: `tickets-new`, `tickets-update` and `tickets-claim`, `tests-investigate` for a failed test or a bug, `night-run` to work alone while the person is away, `grill-me` to question a plan, and `humanizer` to give a text [our voice](docs/writing-pages.md#our-voice).
+Skills are in `.agents/skills`: `tickets-new`, `tickets-update` and `tickets-claim`, `tests-investigate` for a failed test or a bug, `computer-setup` for a new laptop, `night-run` to work alone while the person is away, `grill-me` to question a plan, and `humanizer` to give a text [our voice](docs/writing-pages.md#our-voice).
 Do not edit `grill-me`, `grilling` and `humanizer`, because they are [copies](docs/tools.md#set-up).
 Never edit `.claude/skills`, because `mise run setup` overwrites it.
 

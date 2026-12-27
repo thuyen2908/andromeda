@@ -22,7 +22,7 @@ Say so and go on.
 
 | Step | How to check | What to do when it is missing |
 | --- | --- | --- |
-| Computer | A Mac with Apple silicon, or Windows with Git Bash | Other systems are not supported. On Windows, keep the repo out of WSL |
+| Computer | A Mac with Apple silicon, or Windows with Git Bash | On Windows, keep the repo out of WSL. For any other computer, or when something may not be installed, use the skill [computer-setup](../.agents/skills/computer-setup/SKILL.md) |
 | Git | `git --version` is at least 2.54, and `git config user.name` and `user.email` have a value | See [first installs](#first-installs), and set both with `git config --global user.name "..."` and `user.email`. Also when it is set: show the email and ask if it is the right one, because it is public in every commit |
 | Signed commits | `git config commit.gpgsign` says `true`, and `git config user.signingkey` has a value | See [signed commits](#signed-commits). GitHub refuses other commits on `main` |
 | mise | `mise --version` is at least the `min_version` in `mise.toml` | See [first installs](#first-installs) |
