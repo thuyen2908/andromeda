@@ -77,7 +77,7 @@ gh pr create --title "tickets: test closing a zero ticket on web" --label coded-
 ```
 
 Give it the [label](workflow.md#labels) of its ticket, or the one that fits when there is no ticket.
-Where `gh pr` does not work, use `gh api -X POST repos/thuyen2908/andromeda/issues/<number>/labels -f "labels[]=<label>"`.
+Where `gh pr` does not work, as in [Claude's cloud](setup/cloud.md#github-in-claudes-cloud), use `gh api -X POST repos/thuyen2908/andromeda/issues/<number>/labels -f "labels[]=<label>"`.
 Add `--draft` when it is [not ready](#draft-or-ready).
 
 Before you open it, check that no `<!--` is left, and that the diff holds only what the ticket asks for.
@@ -223,6 +223,8 @@ When an agent is among them, merge with the text of the description, because Git
 ```sh
 gh pr merge <number> --squash --match-head-commit <commit> --subject "<title> (#<number>)" --body-file <file>
 ```
+
+In Claude's cloud, `gh pr` does not work, so [merge from there](setup/cloud.md#merge-from-claudes-cloud) in another way.
 
 GitHub asks for an approval first.
 When only that is missing, the owner's agent adds `--admin`.

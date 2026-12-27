@@ -24,9 +24,9 @@ What this page says about its limits and prices comes from [its documentation](h
 | Android tests | Tried, with `POS-1` | **Does not work**, see [below](#no-android-in-claudes-cloud). Give Android tickets to Devin, or do them on your own computer |
 | Signed commits | Tried, see [Devin](devin.md#signed-commits) | Tried. They are Verified without any setup |
 | Open a pull request | Tried | Tried, but not with `gh pr`, see [below](#github-in-claudes-cloud) |
-| Close findings with `mise run review:close` | Tried | **Does not work**, for the same reason |
+| Ask for a review, read and close findings, with our `review:` commands | Tried | Built for it, not tried there yet. Closing takes [one more step](#github-in-claudes-cloud) |
 | See the videos | In the report on GitHub, like everyone | The same |
-| Merge after the yes of a person | Not tried | Not tried. `gh api` can do it, when a review tool has approved |
+| Merge after the yes of a person | Not tried | Not tried. It needs [its own command](#merge-from-claudes-cloud) |
 
 An agent runs the tests it changed before it pushes, also in the cloud.
 When a platform does not work there, such as Android in Claude's cloud, it opens a **draft**, waits for the run on GitHub, and reads the result with `mise run evidence:download`.
@@ -84,10 +84,35 @@ Each cloud gets one key, and no list of passwords that somebody has to keep up t
 
 All traffic to GitHub goes through a proxy that holds the login.
 It blocks a part of GitHub called GraphQL, also with an own token.
-`gh pr` and `gh issue` need it, and so do our `review:ask`, `review:show` and `review:close`.
+`gh pr` and `gh issue` need it, so they do not work there.
 
-- `gh api repos/...` works for everything that GitHub offers in its other interface, REST. The first ticket opened its pull request with it. Nobody has tried a merge yet.
-- GitHub can close a thread only through GraphQL. So a person closes it, or an agent somewhere else.
+- `gh api repos/...` works for everything that GitHub offers in its other interface, REST. The first ticket opened its pull request with it.
+- For the rest, the proxy has paths of its own, under `repos/<owner>/<repo>/pulls/<number>/ccr/`: `review_threads`, `comments/<id>/resolve`, `ready_for_review` and `convert_to_draft`. The documentation of Claude does not name them. A session told us, because they are in its instructions.
+- `mise run review:ask`, `review:show` and `review:close` use REST and these paths, so the steps in [pull requests](../pull-requests.md#ask-for-a-review) are the same there.
+- `review:close` answers in the threads, and then prints a command for each one. Run them as they are, one by one. Claude's instructions want each one written out in full, so that a script does not hide it.
+- `review:ask` waits longer than the 10 minutes that a command may take there, so run it in the background.
+
+### Merge from Claude's cloud
+
+> [!WARNING]
+> The session has the admin rights of the person.
+> The rules of `main` let an admin pass, so this merge can skip a missing approval, a red check or an open thread, and nobody gets a warning.
+
+So GitHub has to say first that nothing is missing:
+
+```sh
+gh api repos/thuyen2908/andromeda/pulls/<number> --jq '"\(.mergeable_state) \(.head.sha)"'
+```
+
+- `clean`: all rules are met. Go on with the commit that it printed, when it is the one that you checked.
+- `unknown`: GitHub is still looking. Ask again after a few seconds.
+- Anything else, such as `blocked` or `unstable`: do not merge. Find out what is missing. When it is only the approval, ask the person to merge on their computer.
+
+After the [yes of a person](../pull-requests.md#merge), merge with the text of the description, so that [no agent stands in the history](../pull-requests.md#merge):
+
+```sh
+gh api -X PUT repos/thuyen2908/andromeda/pulls/<number>/merge -f merge_method=squash -f sha=<commit> -f commit_title="<title> (#<number>)" -F commit_message=@<file>
+```
 
 ## Set up Claude's cloud
 
