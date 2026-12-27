@@ -79,6 +79,10 @@ test("does not take the skipped check of a push for the answer, also when it com
   expect(whySkipped([ofKodus, skipped(tools.kodus, nothingNew)], tools.kodus, asked)).toBe(nothingNew);
 });
 
+test("goes on waiting when a skipped check gives no reason", () => {
+  expect(whySkipped([skipped(tools.kodus, "")], tools.kodus, "2026-12-27T00:40:21Z")).toBeUndefined();
+});
+
 test("lets a failing test stop a review, but not a failing review tool", () => {
   expect(failedChecks([web, { ...web, state: "FAILURE" }])).toEqual(["web: FAILURE"]);
   const failure = { state: "FAILURE" };

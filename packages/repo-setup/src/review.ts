@@ -84,14 +84,17 @@ export function whySkipped(
   tool: Pick<Tool, "check" | "skipsPush">,
   asked: string,
 ): string | undefined {
-  return runs
-    .filter(
-      ({ name, conclusion, completed_at }) =>
-        name === tool.check && conclusion === "skipped" && (completed_at ?? "") > asked,
-    )
-    .map(({ output }) => output.summary?.trim() || "It gave no reason.")
-    .find((reason) => !tool.skipsPush.test(reason))
-    ?.split("\n")[0];
+  return (
+    runs
+      .filter(
+        ({ name, conclusion, completed_at }) =>
+          name === tool.check && conclusion === "skipped" && (completed_at ?? "") > asked,
+      )
+      .map(({ output }) => output.summary?.trim())
+      // Without a text, nobody can tell what it means, so the wait goes on.
+      .find((reason) => reason && !tool.skipsPush.test(reason))
+      ?.split("\n")[0]
+  );
 }
 
 const passed = ["SUCCESS", "SKIPPED", "NEUTRAL"];
@@ -290,7 +293,7 @@ async function ask(tool: Tool, number: string): Promise<void> {
     const reason = whySkipped(await readCheckRuns(tool, now.headRefOid), tool, asked);
     if (reason) {
       console.log(
-        `${tool.name} skipped the review, most likely because it had already seen this version. It says: ${reason}`,
+        `${tool.name} skipped the review and says: ${reason}\nThis is no review. See "When to call a person" in docs/pull-requests.md.`,
       );
       show(now);
       return;

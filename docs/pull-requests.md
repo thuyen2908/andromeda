@@ -131,7 +131,7 @@ The agent that opened the pull request does this without asking first:
    ```
 
    It waits for green checks and for a review that is already running, asks if the tool has not seen this version, and shows the findings.
-   When the tool skips the review, it ends soon after that and prints the reason.
+   When the tool skips the review, it ends soon after that and prints the reason. A skipped review is no review.
    Kodus can take 20 minutes.
    CodeRabbit can take more than an hour when its limit is used up.
 
@@ -174,7 +174,7 @@ We merged pull request 13 like that, and missed six findings.
 | --- | --- | --- |
 | Threads at lines of the code | All its findings. Many can be wrong, so try each one before you change anything | Fix it, or say why not. Close it either way |
 | A comment for each review, "Code Review Started" and later "Completed" | Nothing about the change | Nothing |
-| The check "Kody Code Review" | Only whether a review ran. When it failed, the reason is on the website of Kodus. When it was skipped, its text says why: "Manual mode" after a push is normal, and "No changed files" is the answer when we asked and it had already seen this version | Call the owner when it failed |
+| The check "Kody Code Review" | Only whether a review ran. When it failed, the reason is on the website of Kodus. When it was skipped, its text says why: "Manual mode" after a push is normal, and "No changed files" is an answer to our question. Then it has nothing new to look at, or it ignores all the files of this pull request | Call the owner when it failed |
 
 A review counts only for the version that it looked at. `review:ask` says when that was an older one.
 When we add another tool, it gets its own table here, before anyone relies on it.
@@ -187,6 +187,7 @@ Stop and call the person who gave you the ticket when one of these is true:
 - You closed or answered every finding, and a tool still asks for changes.
 - A finding would change the expected result of a test, a business rule, or something the ticket does not ask for.
 - `mise run review:ask` says that there was no answer.
+- A tool skipped a review that this [risk](#how-risky-is-it) needs, and it has never reviewed these changes. Name the reason that it gave.
 
 In a chat, tell them there.
 Otherwise write one comment on the pull request that mentions them, such as `@name`.

@@ -148,7 +148,7 @@ These names are addresses of staging, so they are not on this page.
 To collect them again, let an agent on your computer log the host of every request in `apps/galaxy-access/web/watch.ts` for one run into a file in `.scratch/`, and undo that change.
 The hosts of Google are allowed already.
 The app also asks for `js.stripe.com`, which is no secret.
-Today's tests do not need it, but a test about payments will.
+It belongs to the payments, and we have no test for them yet.
 
 ### No Android in Claude's cloud
 
