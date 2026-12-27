@@ -47,17 +47,18 @@ The rest stays as Devin sets it.
 
 Devin signs with a key of its own, and commits as the GitHub account `thylia-bot`.
 All our bots can share this account, and each gets its own key there, so that we can remove one bot without stopping the others.
-The account has no access to this repo. It only proves who made a commit.
+For Devin, the account only proves who made a commit.
+Devin pushes and opens pull requests with its own app.
 
 The private key is `DEVIN_SIGNING_KEY` in `fnox.toml`.
 The [blueprint](../../.devin/blueprint.yaml) opens it for each signature and deletes it again, because Devin saves its computer as an image.
 
 To replace the key, or to add one for another bot:
 
-1. **Agent:** make a key without a passphrase for the private email of `thylia-bot`, in a temporary folder: `gpg --quick-generate-key "<bot> (thylia-bot) <email>" ed25519 sign never`.
-2. **Agent:** put it into `fnox.toml` without printing it: `gpg --armor --export-secret-keys <fingerprint> | fnox set DEVIN_SIGNING_KEY --base64-encode`. Then delete the private key from the folder.
+1. **Agent:** set `GNUPGHOME` to a new temporary folder. Without it, GPG keeps the private key in your own key folder. Then make a key without a passphrase for the private email of `thylia-bot`: `gpg --quick-generate-key "<bot> (thylia-bot) <email>" ed25519 sign never`.
+2. **Agent:** put it into `fnox.toml` without printing it: `gpg --armor --export-secret-keys <fingerprint> | fnox set <NAME> --base64-encode`. The name is `DEVIN_SIGNING_KEY` for Devin, and a new one for another bot. Then run `gpg --delete-secret-keys <fingerprint>`, and delete the folder.
 3. **Together:** sign in as `thylia-bot`, and add the public part in **Settings, SSH and GPG keys**. Keep the old key there, or its commits lose the mark **Verified**.
-4. **Agent:** change the fingerprint in the blueprint, and choose **Sync** in Devin after the merge.
+4. **Agent:** for Devin, change the fingerprint in the blueprint, and choose **Sync** in Devin after the merge. Another bot gets its own setup where it runs.
 
 ## Cost
 
