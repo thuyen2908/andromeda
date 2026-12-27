@@ -206,6 +206,20 @@ Then the agent merges it, always as one commit, and only the version that was ch
 gh pr merge <number> --squash --match-head-commit <commit>
 ```
 
+**No agent stands in the history.**
+The owner asked for this on 2026-12-28.
+`.claude/settings.json` keeps Claude from adding its name to commits and descriptions.
+The commits of Claude's cloud still have the author "Claude".
+Anthropic signs them with its own key.
+With another name, they are not Verified.
+GitHub would add that name to the merge as a co-author.
+So look at the authors first, with `gh pr view <number> --json commits --jq '.commits[].authors[].name'`.
+When an agent is among them, merge with the text of the description, because GitHub then adds nothing:
+
+```sh
+gh pr merge <number> --squash --match-head-commit <commit> --subject "<title> (#<number>)" --body-file <file>
+```
+
 GitHub asks for an approval first.
 When only that is missing, the owner's agent adds `--admin`.
 Nobody else can.
