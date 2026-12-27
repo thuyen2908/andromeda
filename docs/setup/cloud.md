@@ -98,21 +98,19 @@ It blocks a part of GitHub called GraphQL, also with an own token.
 > The session has the admin rights of the person.
 > The rules of `main` let an admin pass, so this merge can skip a missing approval, a red check or an open thread, and nobody gets a warning.
 
-So GitHub has to say first that nothing is missing:
+So wait for the [yes of a person](../pull-requests.md#merge) first, and write the text of the description into a file, so that [no agent stands in the history](../pull-requests.md#merge).
+Then look and merge in one command, because a new finding can come at any time.
+It merges only when GitHub says that nothing is missing, and only the commit that you checked:
 
 ```sh
-gh api repos/thuyen2908/andromeda/pulls/<number> --jq '"\(.mergeable_state) \(.head.sha)"'
+pr=repos/thuyen2908/andromeda/pulls/<number>
+state=$(gh api $pr --jq '"\(.mergeable_state) \(.head.sha)"'); echo "$state"
+[ "$state" = "clean <full commit>" ] && gh api -X PUT $pr/merge -f merge_method=squash -f sha=<full commit> -f commit_title="<title> (#<number>)" -F commit_message=@<file>
 ```
 
-- `clean`: all rules are met. Go on with the commit that it printed, when it is the one that you checked.
-- `unknown`: GitHub is still looking. Ask again after a few seconds.
-- Anything else, such as `blocked` or `unstable`: do not merge. Find out what is missing. When it is only the approval, ask the person to merge on their computer.
-
-After the [yes of a person](../pull-requests.md#merge), merge with the text of the description, so that [no agent stands in the history](../pull-requests.md#merge):
-
-```sh
-gh api -X PUT repos/thuyen2908/andromeda/pulls/<number>/merge -f merge_method=squash -f sha=<commit> -f commit_title="<title> (#<number>)" -F commit_message=@<file>
-```
+- `clean`: all rules are met.
+- `unknown`: GitHub is still looking. Run it again after a few seconds.
+- Anything else, such as `blocked` or `unstable`: find out what is missing. When it is only the approval, ask the person to merge on their computer.
 
 ## Set up Claude's cloud
 
