@@ -98,14 +98,15 @@ The **private key** opens it, and never leaves your computer.
    ```
 
    In Git Bash on Windows, the folder is `~/AppData/Local/fnox`.
-2. **New developer:** adds the public key with their name to **both** lists in `fnox.toml`, `[providers.age.recipients]` and `[providers.github.recipients]`, and opens a pull request.
-3. **Someone who already has access:** checks that the key is really theirs, and locks all secrets again on that branch, now also for the new key: `fnox reencrypt -p age`, then `fnox reencrypt -p github`.
+2. **New developer:** adds the public key with their name to **all three** lists in `fnox.toml`, `[providers.age.recipients]`, `[providers.github.recipients]` and `[providers.web.recipients]`, and opens a pull request.
+3. **Someone who already has access:** checks that the key is really theirs, and locks all secrets again on that branch, now also for the new key: `fnox reencrypt -p age`, `fnox reencrypt -p github` and `fnox reencrypt -p web`. With a key in 1Password or a keychain, their own config needs a block for each list, see [the example](#the-private-key-in-1password).
 4. **New developer:** pulls, and can open the secrets.
 
 Nobody can do step 3 for themselves, because only someone who can open the secrets can lock them again.
 
 To add or change a secret, run `fnox set <NAME>` in your own terminal. It asks for the value and does not show it.
-GitHub cannot open it. Add `-p github` only when a test on GitHub needs it, see [who can open what](decisions/encrypted-secrets.md).
+GitHub cannot open it.
+Add `-p github` only when a test on GitHub needs it, and `-p web` only for the login of the web app, see [who can open what](decisions/encrypted-secrets.md).
 
 ### The private key in 1Password
 
@@ -122,6 +123,11 @@ merge = true
 identity = { provider = "op", value = "op://<vault>/<item>/password" }
 
 [providers.github]
+type = "age"
+merge = true
+identity = { provider = "op", value = "op://<vault>/<item>/password" }
+
+[providers.web]
 type = "age"
 merge = true
 identity = { provider = "op", value = "op://<vault>/<item>/password" }
@@ -142,4 +148,4 @@ If a step was wrong or missing, fix this page in the first pull request.
 ## For the owner
 
 - **Someone joins:** go through the table under [get access](../README.md#get-access-) in the README, from the top.
-- **Someone leaves:** remove them from every tool in that table, remove their public key from both lists in `fnox.toml`, and lock all secrets again. Then change the passwords and keys themselves, because the old versions in git still open with the old key.
+- **Someone leaves:** remove them from every tool in that table, remove their public key from every list in `fnox.toml`, and lock all secrets again. Then change the passwords and keys themselves, because the old versions in git still open with the old key.
