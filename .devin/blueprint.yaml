@@ -34,7 +34,7 @@ initialize:
       sdkmanager "platform-tools" "emulator" "platforms;android-34" "system-images;android-34;google_apis;x86_64"
       echo no | avdmanager create avd --name phone --package "system-images;android-34;google_apis;x86_64" --device pixel_6
   # `main` takes only signed commits. The key opens for each signature and is deleted again, because this computer
-  # is saved as an image and copied for every session. Its public part is in the GitHub account thylia-bot.
+  # is saved as an image and copied for every session. Its public part is in the GitHub account thuyen2908.
   - name: Sign every commit
     run: |
       cat > "$HOME/.local/bin/sign-as-devin" <<'SCRIPT'
@@ -48,9 +48,9 @@ initialize:
       gpg "$@"
       SCRIPT
       chmod +x "$HOME/.local/bin/sign-as-devin"
-      git config --global user.name "Devin"
-      git config --global user.email "374064344+thylia-bot@users.noreply.github.com"
-      git config --global user.signingkey 7553ED096DD14D4D51457AD0DE0527213983909B
+      git config --global user.name "Thylia"
+      git config --global user.email "97781772+thuyen2908@users.noreply.github.com"
+      git config --global user.signingkey 8F40AF30B6D818DA428CE679937935BCA73911B0
       git config --global commit.gpgsign true
       git config --global gpg.program "$HOME/.local/bin/sign-as-devin"
 

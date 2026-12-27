@@ -45,20 +45,19 @@ The rest stays as Devin sets it.
 
 ## Signed commits
 
-Devin signs with a key of its own, and commits as the GitHub account `thylia-bot`.
-All our bots can share this account, and each gets its own key there, so that we can remove one bot without stopping the others.
-For Devin, the account only proves who made a commit.
-Devin pushes and opens pull requests with its own app.
+Devin opens its pull requests with its own app, and its commits carry the name of the owner of the repo, who asked for this on 2026-12-27.
+It signs them with a key of its own, which is in the GitHub account of the owner.
+So we can remove Devin's key without touching any other.
 
 The private key is `DEVIN_SIGNING_KEY` in `fnox.toml`.
 The [blueprint](../../.devin/blueprint.yaml) opens it for each signature and deletes it again, because Devin saves its computer as an image.
 
-To replace the key, or to add one for another bot:
+To replace the key:
 
-1. **Agent:** set `GNUPGHOME` to a new temporary folder. Without it, GPG keeps the private key in your own key folder. Then make a key without a passphrase for the private email of `thylia-bot`: `gpg --quick-generate-key "<bot> (thylia-bot) <email>" ed25519 sign never`.
-2. **Agent:** put it into `fnox.toml` without printing it: `gpg --armor --export-secret-keys <fingerprint> | fnox set <NAME> --base64-encode`. The name is `DEVIN_SIGNING_KEY` for Devin, and a new one for another bot. Then run `gpg --delete-secret-keys <fingerprint>`, and delete the folder.
-3. **Together:** sign in as `thylia-bot`, and add the public part in **Settings, SSH and GPG keys**. Keep the old key there, or its commits lose the mark **Verified**.
-4. **Agent:** for Devin, change the fingerprint in the blueprint, and choose **Sync** in Devin after the merge. Another bot gets its own setup where it runs.
+1. **Agent:** set `GNUPGHOME` to a new temporary folder. Without it, GPG keeps the private key in your own key folder. Then make a key without a passphrase for the private email of the owner: `gpg --quick-generate-key "Devin (<account>) <email>" ed25519 sign never`.
+2. **Agent:** put it into `fnox.toml` without printing it: `gpg --armor --export-secret-keys <fingerprint> | fnox set DEVIN_SIGNING_KEY --base64-encode`. Then run `gpg --delete-secret-keys <fingerprint>`, and delete the folder.
+3. **Person:** add the public part to the account of the owner, in **Settings, SSH and GPG keys**. Keep the old key there, or its commits lose the mark **Verified**.
+4. **Agent:** change the fingerprint in the blueprint, and choose **Sync** in Devin after the merge.
 
 ## Cost
 
