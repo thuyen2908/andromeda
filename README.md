@@ -1,5 +1,6 @@
 <h1 align="center">
-  <img src="docs/assets/logo.webp" alt="Andromeda" width="640">
+  <!-- The owner keeps the first logo too, docs/assets/logo.webp, to switch back any time. -->
+  <img src="docs/assets/logo-star-cloud.webp" alt="Andromeda" width="640">
 </h1>
 
 End-to-end tests for every XSofts product, from a salon's first appointment to the last receipt 🔭
