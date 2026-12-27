@@ -96,7 +96,7 @@ Not built yet: nobody has done these steps.
 
 1. **Person:** open [claude.ai/code](https://claude.ai/code), connect GitHub, and give it only this repo.
 2. **Person:** see that Linear is connected under the connectors of the account, and Google Sheets when you write tickets.
-3. **Together:** make an environment `andromeda`. Network access: **Limited**, with package managers, and these extra hosts: `mise.jdx.dev` and `mise-versions.jdx.dev` for mise, `ppa.launchpadcontent.net` for Git, `cdn.playwright.dev` for the browser of the tests, GitHub's own hosts for the logs and videos of a run, and the hosts of the web app. See [below](#hosts-to-allow) for the last two.
+3. **Together:** make an environment `andromeda`. Network access: **Limited**, with package managers, and these extra hosts: `mise.jdx.dev` and `mise-versions.jdx.dev` for mise, `ppa.launchpadcontent.net` and `api.launchpad.net` for Git and its signing key, `cdn.playwright.dev` for the browser of the tests, GitHub's own hosts for the logs and videos of a run, and the hosts of the web app. See [below](#hosts-to-allow) for the last two.
 4. **Person:** paste this as its setup script. mise comes from npm, which is allowed there already. Our git hooks need Git 2.54, and Ubuntu 24.04 has 2.43. Without them, nothing looks for secrets before a commit:
 
    ```sh
