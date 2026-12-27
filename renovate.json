@@ -8,6 +8,7 @@
   "semanticCommits": "disabled",
   "commitMessagePrefix": "dependencies:",
   "commitMessageAction": "update",
+  "labels": ["repo:dependencies"],
   "customManagers": [
     {
       "customType": "regex",

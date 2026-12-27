@@ -73,9 +73,11 @@ Its ticket stays in In Progress, and the review tools skip it.
 So read the template, write the filled-in text to a file in `.scratch/plans/`, and pass that file:
 
 ```sh
-gh pr create --title "tickets: test closing a zero ticket on web" --body-file <file>
+gh pr create --title "tickets: test closing a zero ticket on web" --label coded-test --body-file <file>
 ```
 
+Give it the [label](workflow.md#labels) of its ticket, or the one that fits when there is no ticket.
+Where `gh pr` does not work, use `gh api -X POST repos/thuyen2908/andromeda/issues/<number>/labels -f "labels[]=<label>"`.
 Add `--draft` when it is [not ready](#draft-or-ready).
 
 Before you open it, check that no `<!--` is left, and that the diff holds only what the ticket asks for.
