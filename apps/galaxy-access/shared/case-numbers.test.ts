@@ -16,7 +16,7 @@ const scenarios = globSync("specs/**/*.feature", { cwd: app }).flatMap((file) =>
     .slice(1)
     .map((text) => ({
       name: /Scenario(?: Outline)?: *(.*)/.exec(text)?.[1] ?? "",
-      // The tags of the scenario come first, then the ones of its tables of examples.
+      // The tags of the scenario stay in front, because the tests below take the first one for its number.
       tags: [...text.matchAll(/^ *(@.*)\n *(?:Scenario|Examples)/gm)].flatMap(([, tags = ""]) =>
         tags.trim().split(/ +/),
       ),

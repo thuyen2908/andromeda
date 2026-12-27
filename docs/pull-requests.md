@@ -73,7 +73,7 @@ Its ticket stays in In Progress, and the review tools skip it.
 So read the template, write the filled-in text to a file in `.scratch/plans/`, and pass that file:
 
 ```sh
-gh pr create --title "tickets: test closing a zero ticket on web" --label coded-test --body-file <file>
+gh pr create --title "tickets: test closing a zero ticket on web" --label tc:coded-test --body-file <file>
 ```
 
 Give it the [label](workflow.md#labels) of its ticket, or the one that fits when there is no ticket.

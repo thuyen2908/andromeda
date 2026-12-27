@@ -139,9 +139,9 @@ A [test case](writing-tests.md) is a scenario in Gherkin.
 With AI it is quick to finish, but costs a little on every run.
 With code it is free to run.
 
-1. An `tc:ai-test` ticket adds the scenario, with tags such as `@android-ai`.
+1. A `tc:ai-test` ticket adds the scenario, with tags such as `@android-ai`.
 2. The tag says that the code is missing. Nobody creates a ticket for later, because it would wait on the [board](board.md#limits) for months.
-3. The agent that finishes an `tc:ai-test` ticket says how many cases still run with AI. From ten on, it offers to suggest which ones should get code. A person can also ask for that at any time.
+3. The agent that finishes a `tc:ai-test` ticket says how many cases still run with AI. From ten on, it offers to suggest which ones should get code. A person can also ask for that at any time.
 4. The agent suggests up to five cases with the skill `tickets-new`. A person chooses, and only those get a `tc:coded-test` ticket.
 5. That ticket adds the code for the phrases of the case, and changes the tag to `@android`. The text stays the same.
 
