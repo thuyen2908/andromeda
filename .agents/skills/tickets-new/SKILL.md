@@ -34,7 +34,7 @@ An AI test costs money on every run, and a coded test does not. So over time, AI
 For "support Windows", "run our tests on iOS too" and the like.
 The text of a case is the same on every platform, so most cases only need a tag. The work is to find the ones that need more.
 
-1. **Is the platform connected?** It is when [tools](../../../docs/tools.md) lists its tool as set up, and one case runs there. If not, suggest only one `repo` ticket: connect it, with the simplest existing case as proof. Stop here. Groups planned before that are guesses.
+1. **Is the platform connected?** It is when [tools](../../../docs/tools.md) lists its tool as set up, and one case runs there. If not, suggest only one `repo:setup` ticket: connect it, with the simplest existing case as proof. Stop here. Groups planned before that are guesses.
 2. **List the cases that say nothing about it.** This shows the tags and the name of every case. Leave out those with `@<platform>`, `@<platform>-ai` or `@no-<platform>`:
 
    ```sh
