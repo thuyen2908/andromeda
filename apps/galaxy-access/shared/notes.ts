@@ -19,16 +19,17 @@ export class Notes {
 
   add(what: string, text: string): void {
     const seconds = ((Date.now() - this.#start) / 1000).toFixed(1).padStart(5);
-    const [firstLine = ""] = this.#clean(text).split("\n"); // The rest is only where in the code of the app.
+    const [firstLine = ""] = this.clean(text).split("\n"); // The rest is only where in the code of the app.
     this.#lines.push(`${seconds} s  ${what}: ${firstLine}`);
   }
 
   save(file: string, title: string, error: string): void {
     mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, `${title}\n\n${this.#lines.join("\n")}\n\n${this.#clean(error)}\n`);
+    writeFileSync(file, `${title}\n\n${this.#lines.join("\n")}\n\n${this.clean(error)}\n`);
   }
 
-  #clean(text: string): string {
+  /** The text without addresses and logins, so that others may read it. */
+  clean(text: string): string {
     let clean = stripVTControlCharacters(text).replaceAll(/\b(?:https?|wss?):\/\/[^\s"'<>)]+/g, "<address>");
     for (const secret of this.#secrets) clean = clean.replaceAll(secret, "<secret>");
     return clean;

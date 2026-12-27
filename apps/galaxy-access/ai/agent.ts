@@ -83,10 +83,10 @@ export class Ai {
       // oxlint-disable-next-line no-await-in-loop -- looks again until the answer is sure
       const { pass, reason } = await this.#look(expected);
       if (pass) return;
-      // oxlint-disable-next-line no-await-in-loop
+      // oxlint-disable-next-line no-await-in-loop -- the screen can be ready by the next look
       if (!(await this.#isLoading())) looks += 1;
       if (looks === 3 || Date.now() > end) throw new Error(`The AI says no to "${expected}": ${reason}`);
-      // oxlint-disable-next-line no-await-in-loop
+      // oxlint-disable-next-line no-await-in-loop -- gives the app time before the next look
       await wait(3000);
     }
   }
@@ -105,7 +105,7 @@ export class Ai {
       keepRawResponse: true,
     });
     const pass = answer?.pass ?? false;
-    const reason = answer?.thought ?? "no reason";
+    const reason = this.#notes.clean(answer?.thought ?? "no reason");
     this.#notes.add(pass ? "AI says yes" : "AI says no", reason);
     return { pass, reason };
   }

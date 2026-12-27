@@ -1,4 +1,4 @@
 {
   "extends": "../../tsconfig.base.json",
-  "include": ["mobile", "shared", "web", "*.ts"]
+  "include": ["ai", "mobile", "shared", "web", "*.ts"]
 }
