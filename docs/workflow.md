@@ -69,6 +69,7 @@ Devin has several agents, and the choice decides most of the cost.
 | --- | --- |
 | `ai-test`, `coded-test` | **Normal**. It is the default since 2026-12-27, so assigning the ticket in Linear is enough. The first ticket ran on Fusion, and used 14% of the weekly quota or more |
 | `repo`, when it is small and clear, such as a docs fix | **Lite**. Start a session in Devin, choose it there, and write `@skills:andromeda-ticket` with the link to the ticket |
+| Any, when the ticket says that it is not for a smaller model | **Fusion**, from the start |
 | Any, when Lite or Normal is stuck | **Fusion**. Switch in the same session |
 | Any, when Fusion tried twice and is stuck | **Claude Opus 5.6**. Switch in the same session |
 

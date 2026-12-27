@@ -27,7 +27,10 @@ When a ticket in Todo turns out to be unclear, tell the person and offer the sam
 1. **Check that it is free.** Stop and ask when someone else is assigned, a pull request is open, it is already Done, it is blocked by a ticket that is not Done, or it does not meet "ready". For a blocked one, name the ticket that has to come first and offer that one.
 2. **Start a worktree** with a new branch from the newest `main`, following [worktrees](../../../docs/workflow.md#worktrees). Put the ticket ID in the branch name.
 3. **Take it.** Assign it to the person you work for, or to yourself if you are Devin. Move it to In Progress.
-4. **Do the work of its label**, as described below. Stay inside the scope of the ticket, and keep what it calls decided. When that does not fit what you find, do not change the plan by yourself: say what you found, and ask.
+4. **Do the work of its label**, as described below. Stay inside the scope of the ticket, and keep what it calls decided. Stop, say what you found and what you tried, and ask, as soon as one of these happens:
+   - The same check or test fails again after you fixed it twice.
+   - The app or the code behaves differently than the ticket says.
+   - You need a choice that the ticket does not make, and it changes the result.
 5. **Update the pages your work touched**, following [docs/writing-pages.md](../../../docs/writing-pages.md). Then go back over the work and the conversation, and write down [what you learned](../../../docs/writing-pages.md#what-you-learn-while-working).
 6. **Run `mise run check`** and the tests you touched. Fix what fails. Never weaken a test.
 7. **Compare with the ticket.** Read it again, and check each point under "Done when" against the work. Tick only what you checked yourself, on the board. An open point means that the work is not ready.
