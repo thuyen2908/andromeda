@@ -89,8 +89,9 @@ export function whySkipped(
       ({ name, conclusion, completed_at }) =>
         name === tool.check && conclusion === "skipped" && (completed_at ?? "") > asked,
     )
-    .map(({ output }) => output.summary?.split("\n")[0]?.trim() || "It gave no reason.")
-    .find((reason) => !tool.skipsPush.test(reason));
+    .map(({ output }) => output.summary?.trim() || "It gave no reason.")
+    .find((reason) => !tool.skipsPush.test(reason))
+    ?.split("\n")[0];
 }
 
 const passed = ["SUCCESS", "SKIPPED", "NEUTRAL"];
@@ -270,15 +271,6 @@ async function ask(tool: Tool, number: string): Promise<void> {
       show(now);
       return;
     }
-    // oxlint-disable-next-line no-await-in-loop
-    const reason = whySkipped(await readCheckRuns(tool, now.headRefOid), tool, asked);
-    if (reason) {
-      console.log(
-        `${tool.name} skipped the review, most likely because it had already seen this version. It says: ${reason}`,
-      );
-      show(now);
-      return;
-    }
     const minutes = by(tool, now.comments.nodes)
       .filter(({ updatedAt }) => updatedAt > asked)
       .map(({ body }) => minutesToWait(body))
@@ -292,6 +284,16 @@ async function ask(tool: Tool, number: string): Promise<void> {
       // oxlint-disable-next-line no-await-in-loop
       asked = await post(tool, number);
       end = Date.now() + minutesToAnswer * 60_000;
+      continue;
+    }
+    // oxlint-disable-next-line no-await-in-loop -- looks again and again until the tool answers
+    const reason = whySkipped(await readCheckRuns(tool, now.headRefOid), tool, asked);
+    if (reason) {
+      console.log(
+        `${tool.name} skipped the review, most likely because it had already seen this version. It says: ${reason}`,
+      );
+      show(now);
+      return;
     }
   }
   throw new Error(

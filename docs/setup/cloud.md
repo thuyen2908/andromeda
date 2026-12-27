@@ -86,12 +86,13 @@ All traffic to GitHub goes through a proxy that holds the login.
 It blocks a part of GitHub called GraphQL, also with an own token.
 `gh pr` and `gh issue` need it, and so do our `review:ask`, `review:show` and `review:close`.
 
-- `gh api repos/...` works for everything that GitHub offers in its other interface, REST. The first ticket opened its pull request with it. A merge should work too.
+- `gh api repos/...` works for everything that GitHub offers in its other interface, REST. The first ticket opened its pull request with it. Nobody has tried a merge yet.
 - GitHub can close a thread only through GraphQL. So a person closes it, or an agent somewhere else.
 
 ## Set up Claude's cloud
 
-Done on 2026-12-27. Follow these steps again for another account.
+Done on 2026-12-27.
+Follow these steps again for another account.
 
 1. **Person:** open [claude.ai/code](https://claude.ai/code), connect GitHub, and give it only this repo.
 2. **Person:** see that Linear is connected under the connectors of the account, and Google Sheets when you write tickets.
@@ -146,6 +147,8 @@ When a web test there ends with "no answer" in its notes, a host is probably mis
 These names are addresses of staging, so they are not on this page.
 To collect them again, let an agent on your computer log the host of every request in `apps/galaxy-access/web/watch.ts` for one run into a file in `.scratch/`, and undo that change.
 The hosts of Google are allowed already.
+The app also asks for `js.stripe.com`, which is no secret.
+Today's tests do not need it, but a test about payments will.
 
 ### No Android in Claude's cloud
 

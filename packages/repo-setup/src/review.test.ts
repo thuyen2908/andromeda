@@ -72,7 +72,7 @@ test("does not take the skipped check of a push for the answer, also when it com
   const ofKodus = skipped(tools.kodus, "Manual mode requires @kody start-review.");
   const ofCodeRabbit = skipped(
     tools.coderabbit,
-    "Result: Skipped - Review skipped: manual review required for this OSS repository",
+    "Result: Skipped\nReview skipped: manual review required for this OSS repository",
   );
   expect(whySkipped([ofKodus], tools.kodus, asked)).toBeUndefined();
   expect(whySkipped([ofCodeRabbit], tools.coderabbit, asked)).toBeUndefined();
