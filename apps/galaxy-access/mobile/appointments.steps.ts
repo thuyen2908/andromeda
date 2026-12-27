@@ -1,7 +1,7 @@
 import { createBdd } from "playwright-bdd";
 
 import { storeDay } from "../shared/store.ts";
-import { test } from "./fixtures.ts";
+import { test, waitForHome } from "./fixtures.ts";
 import { find, middle, type Phone } from "./phone.ts";
 
 const { Given, When, Then } = createBdd(test);
@@ -23,19 +23,43 @@ Then("the book shows today, with a column for {string}", async ({ app }, column:
 });
 
 When("I go to the day before", async ({ app }) => {
-  // The arrow has no name. It is the last button on the left of the date.
+  await changeDay(app, "left");
+});
+
+When("I go to the next day", async ({ app }) => {
+  await changeDay(app, "right");
+});
+
+async function changeDay(app: Phone, side: "left" | "right"): Promise<void> {
+  // The arrows have no names. They are the closest buttons on either side of the date.
   const screen = await app.screen();
   const date = find(screen, day(0));
   const [arrow] = screen
     .filter(({ clickable, top, bottom }) => clickable && top < date.bottom && bottom > date.top)
-    .filter(({ right }) => right <= date.left)
-    .toSorted((a, b) => b.right - a.right);
-  if (!arrow) throw new Error(`There is no button on the left of ${date.text}.`);
+    .filter(({ left, right }) => (side === "left" ? right <= date.left : left >= date.right))
+    .toSorted((a, b) => (side === "left" ? b.right - a.right : a.left - b.left));
+  if (!arrow) throw new Error(`There is no button on the ${side} of ${date.text}.`);
   await app.tap(...middle(arrow));
-});
+}
 
 Then("the book shows yesterday", async ({ app }) => {
   await app.run({ assertVisible: day(-1) });
+});
+
+Then("the book shows tomorrow", async ({ app }) => {
+  await app.run({ assertVisible: day(1) });
+});
+
+When("I go back to the home page", async ({ app }) => {
+  await app.run({ pressKey: "Back" });
+});
+
+Then("the home page shows the technicians", async ({ app }) => {
+  await waitForHome(app);
+});
+
+Then("the book shows today", async ({ app }) => {
+  await app.run({ assertVisible: day(0) });
 });
 
 When("I try to book {string} at {string}", async ({ app }, column: string, time: string) => {

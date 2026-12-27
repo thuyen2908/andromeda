@@ -1,4 +1,4 @@
-import { expect } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 
 import { storeDay } from "../shared/store.ts";
@@ -22,16 +22,40 @@ Then("the book shows today, with a column for {string}", async ({ page }, column
 });
 
 When("I go to the day before", async ({ page }) => {
+  await changeDay(page, "ArrowLeftIconIcon");
+});
+
+When("I go to the next day", async ({ page }) => {
+  await changeDay(page, "ArrowRightIconIcon");
+});
+
+async function changeDay(page: Page, icon: "ArrowLeftIconIcon" | "ArrowRightIconIcon"): Promise<void> {
   // The button has no name for screen readers, only its icon tells what it does.
   await page
     .getByRole("button")
-    .filter({ has: page.getByTestId("ArrowLeftIconIcon") })
+    .filter({ has: page.getByTestId(icon) })
     .first()
     .click();
-});
+}
 
 Then("the book shows yesterday", async ({ page }) => {
   await expect(page.getByRole("application", { name: `Day of ${storeDay(-1)}` })).toBeVisible();
+});
+
+Then("the book shows tomorrow", async ({ page }) => {
+  await expect(page.getByRole("application", { name: `Day of ${storeDay(1)}` })).toBeVisible();
+});
+
+When("I go back to the home page", async ({ page }) => {
+  await page.goBack();
+});
+
+Then("the home page shows the technicians", async ({ page }) => {
+  await waitForHome(page);
+});
+
+Then("the book shows today", async ({ page }) => {
+  await expect(page.getByRole("application", { name: `Day of ${storeDay(0)}` })).toBeVisible();
 });
 
 When("I try to book {string} at {string}", async ({ page }, column: string, time: string) => {
