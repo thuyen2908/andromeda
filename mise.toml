@@ -54,6 +54,9 @@ run = "agnix --strict ."
 # The long number is git's empty tree, so this reads every tracked file and nothing that git ignores.
 run = "git diff 4b825dc642cb6eb9a060e54bf8d69288fbee4904 --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ | betterleaks stdin --git-diff --redact --no-banner"
 
+[tasks."check:unused-secrets"]
+run = "node packages/repo-setup/src/unused-secrets.ts"
+
 [tasks.fix]
 description = "Format the code and fix simple lint problems"
 run = ["pnpm exec oxlint --fix", "pnpm exec oxfmt"]

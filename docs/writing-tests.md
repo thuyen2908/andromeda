@@ -36,7 +36,7 @@ Feature: Tickets
     And technician "Freya" is clocked in
 
   # no-windows: the reason stands here
-  @web @android-ai @no-windows
+  @TKT-12 @web @android-ai @no-windows
   Scenario: Close a $0.00 ticket
     Given a new ticket for "Freya"
     When I add the service "Supper combo" to the ticket
@@ -46,10 +46,27 @@ Feature: Tickets
     And "Freya" has no open ticket
 ```
 
+## The number of a case
+
+Each case has a number, such as `APT-11`, and it is the first tag of its scenario.
+The name says what the case checks, and it can get better later. The number never changes, so tickets, reports and chats can point to it.
+
+The [features of the app](../apps/galaxy-access/overview.md#features) have the prefixes, and the next free number of each.
+
+- **A case from the owner's list** has its number already. Take that one.
+- **A new case** takes the next free number of its feature, and raises it in the table, in the same pull request. When two pull requests take the same one, git reports a conflict there.
+- **A new feature** gets its own row and prefix: 2 to 8 capital letters that a person understands without the table, such as `GC` for gift cards. `AND` is taken by our tickets.
+- **Never use a number twice**, also not after its case is gone.
+- **Two scenarios for one case**, because [platforms differ](#when-platforms-differ), share its number.
+
+Run one case with `mise run test:web --grep "@APT-1\b"`. Without `\b`, it also finds `@APT-11`.
+A test checks the numbers in `mise run check`.
+
 ## Tags
 
 | Tag | Meaning |
 | --- | --- |
+| `@APT-11` | [The number of the case](#the-number-of-a-case), always the first tag |
 | `@web`, `@android`, `@windows`, later `@ios` | Runs there, and our code does the steps |
 | `@web-ai`, `@android-ai`, `@windows-ai`, later `@ios-ai` | Runs there, and AI does the `When` and `Then` steps |
 | `@no-web`, `@no-android`, `@no-windows`, later `@no-ios` | Cannot work there. A comment above the tags says why |
@@ -89,6 +106,7 @@ When a step does not fit there, try these in this order:
 A value that differs, with everything else shared:
 
 ```gherkin
+  @CHECKIN-9
   Scenario Outline: Refuse an empty name
     When I save a customer without a name
     Then I see the message <message>
@@ -114,11 +132,12 @@ A value that differs, with everything else shared:
 - A check of our own setup is not a test case, such as "the app opens". It is a step that real cases start with, so it gets no file in `specs/`.
 - Before a test relies on a business rule, check [where the rule comes from](writing-pages.md#business-rules).
 
-## Moving a case from the old repos
+## Moving a case from the owner's list
 
-Two older repos, `x-test` and `salon-auto`, test Galaxy Access on the web, also in Gherkin.
-`salon-auto` started as a copy of `x-test`, and has the most cases, in `e2e/galaxy-web-v3`. It is private, and `fnox get SALON_AUTO_URL` gives its address.
+The owner's list came from an older repo, whose cases are all in it since 2026-12-28.
+It is a Google Sheet, and [what a ticket says](../.agents/skills/tickets-new/SKILL.md#what-a-ticket-says) tells how to open it.
 
-- **Use them to find out** the steps, the expected results, and how to find a button on the page.
-- **Do not copy their phrases or code.** Many phrases name buttons and waiting, and some hold a PIN. Write the case new, with the rules on this page.
+- **Use it to find out** the steps and the expected results.
+- **Do not copy its phrases.** Many name buttons and waiting. Write the case new, with the rules on this page.
 - **Check each expected result** against the app or a business rule. An old test can be wrong, or skipped for a reason.
+- **Look at its note.** Some cases come from an older version of the app, so first see if the feature still exists.
