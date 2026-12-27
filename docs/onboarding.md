@@ -26,7 +26,7 @@ Say so and go on.
 | Git | `git --version` is at least 2.54, and `git config user.name` and `user.email` have a value | See [first installs](#first-installs), and set both with `git config --global user.name "..."` and `user.email`. Also when it is set: show the email and ask if it is the right one, because it is public in every commit |
 | Signed commits | `git config commit.gpgsign` says `true`, and `git config user.signingkey` has a value | See [signed commits](#signed-commits). GitHub refuses other commits on `main` |
 | mise | `mise --version` is at least the `min_version` in `mise.toml` | See [first installs](#first-installs) |
-| The repo and its tools | `mise run check` passes | Follow "Start" in the [README](../README.md#start). This also installs `gh`, for the next step |
+| The repo and its tools | `mise run check` passes. On a Mac with an Intel chip, only `check:agent-files` may fail, see [computer-setup](../.agents/skills/computer-setup/SKILL.md#a-mac-with-an-intel-chip) | Follow "Start" in the [README](../README.md#start). This also installs `gh`, for the next step |
 | GitHub | `gh repo view --json viewerPermission` says `WRITE`, `MAINTAIN` or `ADMIN` | Run `gh auth login`. `gh auth status` shows which accounts are signed in. Ask which one is for this repo, and let the person run `gh auth switch`. If the permission is still missing, ask the owner of the repo for access |
 | Linear | The agent can list the tickets of the team | Ask the owner for an invitation. Then connect the agent, as described in [the board](board.md#access), and set [your own settings](setup/linear.md#your-own-settings) |
 | Your key for secrets | `fnox exec -- node --version` prints a version. `fnox provider test age` also passes without a key, so it proves nothing | See [your key](#your-key-for-secrets) |
@@ -89,7 +89,8 @@ Everyone has a pair of keys.
 The **public key** locks a secret, and everyone may see it.
 The **private key** opens it, and never leaves your computer.
 
-1. **New developer:** creates the pair, in their own terminal and not through the agent. The second command prints the public key:
+1. **New developer:** first checks that the disk is encrypted, because the private key is in a file at first. That is FileVault on a Mac, and BitLocker or "Device encryption" on Windows. Without it, stop here, and [work in the cloud](setup/cloud.md) or turn it on.
+   Then creates the pair, in their own terminal and not through the agent. The second command prints the public key:
 
    ```sh
    mkdir -p ~/.config/fnox
@@ -125,6 +126,9 @@ type = "age"
 merge = true
 identity = { provider = "op", value = "op://<vault>/<item>/password" }
 ```
+
+When `fnox exec -- node --version` works that way, move `age.txt` to the trash and empty it.
+The same counts for every other place that holds your key, such as the keychain.
 
 ## After the setup
 

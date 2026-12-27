@@ -28,6 +28,8 @@ Nobody has tried Claude's cloud with this repo, so what this page says about it 
 | Merge after the yes of a person | Not tried | Not tried. `gh api` can do it, when a review tool has approved |
 
 The safest way for both: the agent writes the test, opens a pull request, and GitHub runs it on every platform.
+GitHub does that by itself when something in `apps/galaxy-access` changed, except for pages.
+For any other change, start the workflow "Tests" by hand on the branch.
 That needs no login of staging in the cloud.
 
 ## Cost and limits
@@ -69,7 +71,9 @@ In Claude, switch off the other connectors when you start a session, because eac
 Claude's cloud has "network secrets", which the session never sees.
 They fit an API key, but not `fnox`, and not a login that is typed into a page.
 An environment variable works for `fnox`, but every command of the session can read it.
-So when somebody wants to run web tests there, make a new key only for it, add it only to the list `github`, and use an environment that belongs to one person.
+So do not put a key of `fnox` there.
+Even the list `github` opens the admin login of the portal, which can change every store on staging.
+When somebody needs web tests there, first make a third list in `fnox.toml` with only the three values of the web login, and a key that opens only this list.
 
 `fnox` stays the one place for secrets, also in the cloud.
 Each cloud gets one key, and no list of passwords that somebody has to keep up to date.

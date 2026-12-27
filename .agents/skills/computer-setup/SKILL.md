@@ -6,7 +6,8 @@ description: Guides a person step by step through setting up a new or another co
 # Set up a computer
 
 The goal is that the person can work here like on their other computer, or knows exactly what is different.
-[Joining this repo](../../../docs/onboarding.md) has the checks and the commands. This skill decides which of them this computer needs, and what to take when one is not possible.
+[Joining this repo](../../../docs/onboarding.md) has the checks and the commands.
+This skill decides which of them this computer needs, and what to take when one is not possible.
 
 ## 1. Look first
 
@@ -31,20 +32,22 @@ Ask these together, with your guess for each:
 | **Light** | Also Git, mise and an agent | All of that, and web tests here. Android runs on GitHub |
 | **Full** | Also an Android emulator, about 20 GB and 16 GB of memory | Everything |
 
-Say which level you suggest and why, and get a yes. Someone can start with a lower one and go up later.
+Say which level you suggest and why, and get a yes.
+Someone can start with a lower one and go up later.
 
 ## 4. Find a way for each tool
 
-Take the first one that is possible here. "Tried" says if somebody used it with this repo.
+Take the first one that is possible here.
+"Tried" says if somebody used it with this repo.
 
 | Need | Options, the best first | Tried |
 | --- | --- | --- |
 | Tools at the right version | mise. It needs no administrator, because it is one file in the home folder | Yes |
 | | Without mise, work in the cloud. Installing every tool by hand at the version in `mise.toml` is possible, but nobody keeps it up to date | No |
-| Private key for the secrets | The keychain of the system, with the [keychain provider](https://fnox.jdx.dev/providers/keychain) of fnox. No other app is needed | On a Mac |
+| Private key for the secrets, only on an encrypted disk | The keychain of the system, with the [keychain provider](https://fnox.jdx.dev/providers/keychain) of fnox. No other app is needed | On a Mac |
 | | 1Password, see [onboarding](../../../docs/onboarding.md#the-private-key-in-1password) | On a Mac |
 | | Bitwarden, Proton Pass, KeePass and [others](https://fnox.jdx.dev/providers/overview.html) | No |
-| | The file `age.txt`, only when the disk is encrypted | Yes |
+| | The file `age.txt` | Yes |
 | Passwords of the person | Any password manager. The repo needs none | Yes |
 | Signed commits | An SSH key of this computer. 1Password and Bitwarden can hold it too | Yes |
 | Agent | Claude Code: the desktop app, the terminal, or an editor | Desktop app |
@@ -56,7 +59,9 @@ Take the first one that is possible here. "Tried" says if somebody used it with 
 | Own settings for agents | The dotfiles of the person | Yes |
 | | When they are not allowed here, ask for the three rules they miss most, and put them into the own instructions of the agent on this computer. Never into this repo | No |
 
-When a tool is missing in this table, or an option fails, look on its official page and in recent sources. Suggest one alternative with its price and what it cannot do. After it works, add a line here in a pull request.
+When a tool is missing in this table, or an option fails, look on its official page and in recent sources.
+Suggest one alternative with its price and what it cannot do.
+After it works, add a line here in a pull request.
 
 ### What is special about each system
 
@@ -68,7 +73,9 @@ When a tool is missing in this table, or an option fails, look on its official p
 ### A Mac with an Intel chip
 
 Nobody has done this on a real one yet, so correct it when you do.
-Suggest the cloud first. When the person wants to work on that Mac anyway:
+On an M1 Mac in its Intel mode, `hk` was built this way in 12 minutes, and it starts.
+Suggest the cloud first.
+When the person wants to work on that Mac anyway:
 
 1. In the folder of the repo, make the file `mise.local.toml`, which git ignores. It skips the two tools:
 
@@ -77,7 +84,7 @@ Suggest the cloud first. When the person wants to work on that Mac anyway:
    disable_tools = ["hk", "github:agent-sh/agnix"]
    ```
 
-2. Build `hk` from its source, at the version in `mise.toml`. It takes long, and needs the command line tools of Xcode:
+2. Build `hk` from its source, at the version in `mise.toml`. It takes a while, and needs the command line tools of Xcode:
 
    ```sh
    mise use -g rust
