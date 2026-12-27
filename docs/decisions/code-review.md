@@ -45,13 +45,12 @@ We are on a trial of the paid plan until about 2027-01-01.
 
 | Model | What it does |
 | --- | --- |
-| Kimi K3.2 Flash | All reviews, also the deeper "heavy" ones that Kodus makes when it finds a risk. The owner chose it on 2026-12-28 |
-| Mistral 5 Flash | The check of our own rules, and the question how risky a change is |
-| DeepSeek V4.1 Flash 1214 | Only when the other one fails |
+| Kimi K3.2 Flash | Everything: the reviews, the check of our own rules, and the question how risky a change is. The owner chose it on 2026-12-28 |
+| DeepSeek V4.1 Flash 1214 | Only when Kimi fails |
 
-After the trial, risk and heavy mode need the paid plan.
-Nobody knows yet if the free plan lets us choose a model for each task.
-Look before the trial ends.
+After the trial, the [free plan](https://docs.kodus.io/en/how_to_use/pricing.md) still reviews without a limit, with our own key and our own rules.
+It has no risk assessment, no heavy mode, and no approval that depends on the risk.
+So switch off `pullRequestApprovalActive` in `kodus-config.yml` before the trial ends, or Kodus could approve without looking at the risk.
 
 The [benchmark of Kodus](https://codereviewbench.com/leaderboard) uses the same tool as we do, with 250 known bugs.
 We looked on 2026-12-27:
@@ -88,7 +87,7 @@ Kodus judges the risk by itself, and it can differ from what the agent wrote in 
 | [44](https://github.com/thuyen2908/andromeda/pull/44) | Mistral 5 Flash | 0 | 3 | 0 | 3 minutes | Not known |
 | 44, a copy | Kimi K3.2 Flash | 0 | 0 | 0 | 1.5 minutes | Not known |
 
-Kodus also checks our own rules with Mistral, for about $0.06 to $0.10 per review.
+Until 2026-12-28, Kodus also checked our own rules with Mistral, for about $0.06 to $0.10 per review.
 From 32 on, the cost includes that check, and the findings of that check are not counted.
 
 **The numbers of 19 and 22 are not fair to a model that came later.**
