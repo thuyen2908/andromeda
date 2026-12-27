@@ -118,7 +118,8 @@ Claude calls this [auto-fix](https://code.claude.com/docs/en/claude-code-on-the-
 Nobody has tried it here yet.
 
 Use it when a change made in Claude's cloud also touches Android, because only GitHub can test that part.
-Write in the session:
+The agent starts this itself for a ticket that runs on Android and is done here anyway, because [tickets-claim](../../.agents/skills/tickets-claim/SKILL.md) says so.
+For any other pull request, or when it forgets, write in the session:
 
 ```text
 Watch this pull request and fix failed checks. Do not answer review comments.
@@ -127,15 +128,17 @@ Watch this pull request and fix failed checks. Do not answer review comments.
 The second sentence matters, because it would answer with the account of the person.
 
 For each failed run, the agent gets the evidence with `mise run evidence:download`, fixes the cause and pushes.
-After two failed fixes of the same test it stops and asks, as in [tickets-claim](../../.agents/skills/tickets-claim/SKILL.md).
+After two failed fixes of the same test it stops and asks.
 Each try takes one more Android run on GitHub, about 5 minutes.
 So a ticket that is mostly about Android still belongs to Devin.
 
 ### Hosts to allow
 
-GitHub keeps the logs and videos of a run on many hosts of Microsoft, and publishes [the list](https://api.github.com/meta).
-Allow the ones that start with `productionresultssa`, each by its name.
-`*.blob.core.windows.net` would also allow everybody else who stores files there.
+GitHub keeps the logs and videos of a run on 140 hosts of Microsoft.
+Claude's cloud refused an environment with all of them by name, and took one with 10 hosts, on 2026-12-28.
+So allow `*.blob.core.windows.net`.
+It also allows files of strangers on the same service, but that is still far less than **Full** network access.
+Do not choose Full: with it, a bad package or a text that tricks the agent could send what the session can read to any address.
 
 The web app does not only talk to its own address.
 The server, the live updates and the sign-in have other hosts, and Claude's cloud blocks each one that is not on its list.
