@@ -62,6 +62,24 @@ To replace the key:
 3. **Person:** add the public part to the account of the owner, in **Settings, SSH and GPG keys**. Keep the old key there, or its commits lose the mark **Verified**.
 4. **Agent on your computer:** change the fingerprint in the blueprint, and choose **Sync** in Devin after the merge.
 
+## Archive after a merge
+
+Devin has no setting for this, so [a workflow](../../.github/workflows/archive-devin-sessions.yml) does it after every merge.
+It archives the session that made the pull request, unless another pull request of that session is still open.
+An archived session can still be read.
+
+It needs a key for Devin's API, which can also start sessions and so use up the quota.
+So the key is only in the GitHub environment `devin`, which works only on `main`.
+It is not in `fnox.toml`, because a pull request could get at it there.
+
+1. **Agent:** make the environment `devin` in the repo on GitHub, and allow only the branch `main` in its deployment branches. Without that rule, every branch could read the key.
+2. **Person:** in Devin, open Settings > Devin API > Service users > Provision service user. Name `github-archive`, role **Member**, expiration **Never**. Devin shows the key once.
+3. **Person:** put it into the secret `DEVIN_API_KEY` of the environment `devin`, in the settings of the repo on GitHub.
+4. **Agent:** put the workspace ID from the same page of Devin into the variable `DEVIN_ORG_ID` of this environment.
+
+When the workflow fails with 403, the key is gone or wrong, or its role may not archive sessions.
+Devin answers the same for all three.
+
 ## Cost
 
 - The plan has a daily and a weekly limit. Leave automatic top-up off in **Usage & Limits**, and Devin pauses at the limit and costs nothing extra.
