@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { execa } from "execa";
 
 export function unusedSecrets(config: string, otherFiles: string): string[] {
-  const [secrets = ""] = /^\[secrets\]$[^]*?(?=^\[|(?![^]))/m.exec(config) ?? [];
+  const [secrets = ""] = /^ *\[secrets\][^]*?(?=^\[|(?![^]))/m.exec(config) ?? [];
   const names = [...secrets.matchAll(/^\s*["']?([\w-]+)["']?\s*=/gm)].map(([, name = ""]) => name);
   return names.filter((name) => !new RegExp(`\\b${name}\\b`).test(otherFiles));
 }
