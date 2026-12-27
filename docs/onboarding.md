@@ -105,7 +105,8 @@ The **private key** opens it, and never leaves your computer.
 Nobody can do step 3 for themselves, because only someone who can open the secrets can lock them again.
 
 To add or change a secret, run `fnox set <NAME>` in your own terminal. It asks for the value and does not show it.
-GitHub cannot open it. Add `-p github` only when a test on GitHub needs it, and `-p web` only for the login of the web app, see [who can open what](decisions/encrypted-secrets.md).
+GitHub cannot open it.
+Add `-p github` only when a test on GitHub needs it, and `-p web` only for the login of the web app, see [who can open what](decisions/encrypted-secrets.md).
 
 ### The private key in 1Password
 

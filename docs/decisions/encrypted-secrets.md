@@ -23,7 +23,8 @@ So a command takes only its own values, with `fnox exec --only <NAME>`, and that
 
 The admin login of the portal can change every store on staging, and an Android test needs it for an activation code.
 The owner decided on 2026-12-27 that GitHub may have it: only people with access to this repo can start a run with secrets, tools review every pull request, new packages wait seven days, and staging has no real customers.
-The key of Claude's cloud opens only the list `web`. It is an environment variable there, so every command of a session can read it.
+The key of Claude's cloud opens only the list `web`.
+It is an environment variable there, so every command of a session can read it.
 The owner wants an agent to run a test before it pushes it, and this login can do nothing outside the test store.
 
 A portal account for only our test store would be safer.

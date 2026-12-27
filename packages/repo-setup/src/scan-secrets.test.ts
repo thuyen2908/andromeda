@@ -76,12 +76,14 @@ test.each([undefined, "other-key"])("does not block a developer without access, 
   expect(result.output).toContain("You have no key");
 });
 
-test("searches for the values that a key can open, when it cannot open all", () => {
+test("stops a commit with a value that a key opens, when it cannot open all", () => {
   const leak = commitWith(`Sign in as ${webSecret}`, "web-key");
   expect(leak.status).toBe(1);
   expect(leak.output).toContain("WEB_USERNAME");
   expect(leak.output).not.toContain(webSecret);
+});
 
+test("lets a clean commit through and names the values that a key cannot open", () => {
   const clean = commitWith("Sign in as the merchant", "web-key");
   expect(clean.status).toBe(0);
   expect(clean.output).toContain("TEST_USERNAME");

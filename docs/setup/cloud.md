@@ -9,7 +9,8 @@ For everyone who wants to do a whole ticket without a computer of their own that
 Two tools can do it: Devin, and the cloud sessions of Claude Code.
 
 Devin has done one ticket this way, on 2026-12-27.
-Nobody has tried Claude's cloud with this repo, so what this page says about it comes from [its documentation](https://code.claude.com/docs/en/cloud-environments), read on 2026-12-27.
+Nobody has done a ticket in Claude's cloud yet, so most of what this page says about it comes from [its documentation](https://code.claude.com/docs/en/cloud-environments), read on 2026-12-27.
+A short session on the same day looked only at what an Android emulator needs.
 
 ## What works where
 
@@ -20,7 +21,7 @@ Nobody has tried Claude's cloud with this repo, so what this page says about it 
 | Our instructions and skills | Tried | The repo is cloned, so they are there |
 | `mise run setup` and `mise run check` | Tried | Not tried. A setup script should end within 5 minutes, or it runs again for every session |
 | Web tests | Tried | Not tried. The key and the hosts are ready, see [below](#set-up-claudes-cloud) |
-| Android tests | Tried, with `POS-1` | Not known. The documentation says nothing about running an emulator. Let GitHub run them |
+| Android tests | Tried, with `POS-1` | **Does not work**, see [below](#no-android-in-claudes-cloud). Give Android tickets to Devin, or do them on your own computer |
 | Signed commits | Tried, see [Devin](devin.md#signed-commits) | Not tried |
 | Open a pull request | Tried | Yes, but not with `gh pr`, see [below](#github-in-claudes-cloud) |
 | Close findings with `mise run review:close` | Tried | **Does not work**, for the same reason |
@@ -28,7 +29,8 @@ Nobody has tried Claude's cloud with this repo, so what this page says about it 
 | Merge after the yes of a person | Not tried | Not tried. `gh api` can do it, when a review tool has approved |
 
 An agent runs the tests it changed before it pushes, also in the cloud.
-When a platform does not work there, such as Android in Claude's cloud, it opens a **draft**, waits for the run on GitHub, and reads the result with `mise run evidence:download`. It marks the pull request as ready only when that run is green.
+When a platform does not work there, such as Android in Claude's cloud, it opens a **draft**, waits for the run on GitHub, and reads the result with `mise run evidence:download`.
+It marks the pull request as ready only when that run is green.
 GitHub does that by itself when something in `apps/galaxy-access` or the workflow itself changed, except for pages.
 For any other change, start the workflow "Tests" by hand on the branch.
 
@@ -105,7 +107,7 @@ Not built yet: nobody has done these steps.
    ```
 
 5. **Person:** add the environment variable `FNOX_AGE_KEY` with the private key `claude-cloud`. An agent never types it.
-6. **Agent in the cloud:** run `mise trust` and `mise run setup`, and see if they work. mise takes most tools from GitHub pages of other repos, and the proxy lets only our own repo through for some requests. Then run `mise run check` and `mise run test:web`, and look for `/dev/kvm`, which an emulator needs. Without it, Android stays with GitHub.
+6. **Agent in the cloud:** run `mise trust` and `mise run setup`, and see if they work. mise takes most tools from GitHub pages of other repos, and the proxy lets only our own repo through for some requests. Then run `mise run check` and `mise run test:web`.
 7. **Agent in the cloud:** do one small ticket up to the pull request. Open `.agents/skills/tickets-claim/SKILL.md` as a file, because Claude finds our skills by name only when `mise run setup` ran before the session started. Check that its commits are **Verified**.
 8. Write down here what worked.
 
@@ -113,8 +115,18 @@ Leave **auto-fix** off, because it answers comments with the account of the pers
 
 ### The hosts of the web app
 
-The web app does not only talk to its own address. The server, the live updates and the sign-in have other hosts, and Claude's cloud blocks each one that is not on its list.
+The web app does not only talk to its own address.
+The server, the live updates and the sign-in have other hosts, and Claude's cloud blocks each one that is not on its list.
 When a web test there ends with "no answer" in its notes, a host is probably missing.
 
 These names are addresses of staging, so they are not on this page.
-To collect them again, let an agent on your computer log the host of every request in `apps/galaxy-access/web/watch.ts` for one run into a file in `.scratch/`, and undo that change. The hosts of Google are allowed already.
+To collect them again, let an agent on your computer log the host of every request in `apps/galaxy-access/web/watch.ts` for one run into a file in `.scratch/`, and undo that change.
+The hosts of Google are allowed already.
+
+### No Android in Claude's cloud
+
+An emulator needs `/dev/kvm`, and the computer there does not have it.
+Its kernel starts with that part switched off, and only Anthropic can change this.
+Android in a container does not work either, because the kernel has no binder.
+A session found this on 2026-12-27.
+To look again later, `ls -l /dev/kvm` is enough.
