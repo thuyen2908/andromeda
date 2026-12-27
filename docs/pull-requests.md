@@ -180,7 +180,7 @@ When we add another tool, it gets its own table here, before anyone relies on it
 Stop and call the person who gave you the ticket when one of these is true:
 
 - All three reviews of a tool are used, and a finding is still open.
-- Every finding is closed, and a tool still asks for changes.
+- You closed or answered every finding, and a tool still asks for changes.
 - A finding would change the expected result of a test, a business rule, or something the ticket does not ask for.
 - `mise run review:ask` says that there was no answer.
 
