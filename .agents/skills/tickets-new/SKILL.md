@@ -68,6 +68,29 @@ Each ticket of a group has the label `ai-test`, the names of its cases, and this
 - **A case from a list:** open the source and copy the case into the ticket. A link or a number alone is not enough, because Devin cannot open these. The owner's list is a Google Sheet, `fnox get TEST_CASES_SHEET_URL` gives its address, and the person needs access to it. The [older repos](../../../docs/writing-tests.md#moving-a-case-from-the-old-repos) hold more.
 - **Test case**, for `ai-test` and `coded-test`: the feature, the platforms, as many as the case makes sense on, the role of the user, the steps and the expected results.
 
-Describe the result, not the files or the code, because those change before someone starts.
-Only the name of the scenario that gets code is fine.
+### Clear enough for a smaller model
+
+A strong model writes the ticket, and often a cheaper one does it.
+So the ticket holds the thinking, and the one who does it does not have to guess or search for long.
+Add these parts:
+
+- **Scope:** what belongs to it, and under "Not in this ticket" what looks close but does not.
+- **Decided:** the choices that you or the person made already, each with its reason, so that nobody makes them again. Also the way that you would go, in one or two sentences.
+- **Start here:** the one to three places to look first, and one finished example to copy, such as a feature or a step that is close to this one. Say that they can have moved.
+- **Watch out:** what you tried or know that can go wrong, and what to do then.
+
+Make them work for a reader who follows them word by word:
+
+- **Every point under "Done when" says how to check it:** a command, or something that a person can see. "`mise run test:web` passes three times" is one, "the test is stable" is not.
+- **Keep it short.** A long ticket hides what matters, so leave out what `AGENTS.md`, a page or a skill says already.
+- **Write the fact into the ticket** instead of a link to a conversation, another ticket or a long page.
+- **Say when to stop, as something that happens:** "When the button is missing on staging, stop and call the person." A cheaper model seldom notices by itself that it is stuck, so "ask when you are unsure" does not help.
+- **Give the direction, not the code.** A plan for every line is out of date when someone starts, and then it misleads.
+
+Look at the places yourself before you name them, and try what you can try in a few minutes, such as whether staging behaves as the case says.
+
+A ticket that still needs hard choices, or that touches secrets or who may do what, is not for a smaller model.
+Say so in the ticket, and name a [stronger agent](../../../docs/workflow.md#which-agent-in-devin).
+
+Before you move it to Todo, read it once like somebody who knows only this repo: is there a word, a choice or a check that they would have to ask about?
 Never put a username, a password, a PIN or a key in a ticket. Name the role instead.
