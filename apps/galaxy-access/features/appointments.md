@@ -20,7 +20,7 @@ The cases are in [specs/appointments.feature](../specs/appointments.feature).
 | Rule | Where we know it from |
 | --- | --- |
 | Nobody can make an appointment on a day in the past. The app says "Cannot make appointment prior to today" | person: from the test cases of the owner, 2026-12-26 |
-| With **Go Back to Current Date** on, reopening the book from the home page shows today in the store's time zone, even if the book was on another day when you left it. | person: from the test cases of the owner, 2026-12-27 |
+| With **Go Back to Current Date** on, reopening the book from the home page shows today in the store's time zone, even if the book was on another day when you left it. | person: Thylia, from the owner's test cases, 2026-12-27 ([AND-21](https://linear.app/thylia/issue/AND-21)) |
 
 ## Good to know for a test, on the web
 
