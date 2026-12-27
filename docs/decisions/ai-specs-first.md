@@ -28,6 +28,7 @@ Our code signs in, and then each `When` and `Then` goes to Midscene as one sente
 
 - **`When`** does something. Midscene looks at the screen, taps, and looks again until the step is done.
 - **`Then`** is a question about one picture of the screen. After a no, it asks if the app is still loading, and waits up to 30 seconds for that. On a screen that is ready, it asks three times at most, because each question is one more chance for a wrong yes.
+- **On Android**, our code forgets the login of the portal before it loads Midscene. That login can change every store on staging, and Midscene brings many packages.
 - **The report** has the video, the last screen, and the file "What the AI saw", with the reason for each answer, the model and the price.
 - Midscene can make a report of its own. It is off, because it would hold the address of staging.
 
