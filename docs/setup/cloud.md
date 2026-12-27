@@ -9,21 +9,21 @@ For everyone who wants to do a whole ticket without a computer of their own that
 Two tools can do it: Devin, and the cloud sessions of Claude Code.
 
 Devin has done one ticket this way, on 2026-12-27.
-Nobody has done a ticket in Claude's cloud yet, so most of what this page says about it comes from [its documentation](https://code.claude.com/docs/en/cloud-environments), read on 2026-12-27.
-A short session on the same day looked only at what an Android emulator needs.
+Claude's cloud did its first ticket on the same day, a small one of the label `repo`, up to a [draft](https://github.com/thuyen2908/andromeda/pull/44).
+What this page says about its limits and prices comes from [its documentation](https://code.claude.com/docs/en/cloud-environments).
 
 ## What works where
 
 | Step | Devin | Claude's cloud |
 | --- | --- | --- |
 | Start | Assign the ticket in Linear, or write in its app | [claude.ai/code](https://claude.ai/code), the app on a phone, or `claude --cloud` |
-| Create and change tickets | It has Linear built in. It moved its ticket by itself, and has not created one yet | With the Linear connector of the person's account |
+| Create and change tickets | It has Linear built in. It moved its ticket by itself, and has not created one yet | With the Linear connector of the person's account. It took its ticket by itself, and has not created one yet |
 | Our instructions and skills | Tried | The repo is cloned, so they are there |
-| `mise run setup` and `mise run check` | Tried | Not tried. A setup script should end within 5 minutes, or it runs again for every session |
-| Web tests | Tried | Not tried. The key and the hosts are ready, see [below](#set-up-claudes-cloud) |
+| `mise run setup` and `mise run check` | Tried | Tried. Setup takes about 10 seconds, and the check about 6. A setup script should end within 5 minutes, or it runs again for every session |
+| Web tests | Tried | Tried. Both tests passed in under a minute |
 | Android tests | Tried, with `POS-1` | **Does not work**, see [below](#no-android-in-claudes-cloud). Give Android tickets to Devin, or do them on your own computer |
-| Signed commits | Tried, see [Devin](devin.md#signed-commits) | Not tried |
-| Open a pull request | Tried | Yes, but not with `gh pr`, see [below](#github-in-claudes-cloud) |
+| Signed commits | Tried, see [Devin](devin.md#signed-commits) | Tried. They are Verified without any setup |
+| Open a pull request | Tried | Tried, but not with `gh pr`, see [below](#github-in-claudes-cloud) |
 | Close findings with `mise run review:close` | Tried | **Does not work**, for the same reason |
 | See the videos | In the report on GitHub, like everyone | The same |
 | Merge after the yes of a person | Not tried | Not tried. `gh api` can do it, when a review tool has approved |
@@ -86,30 +86,30 @@ All traffic to GitHub goes through a proxy that holds the login.
 It blocks a part of GitHub called GraphQL, also with an own token.
 `gh pr` and `gh issue` need it, and so do our `review:ask`, `review:show` and `review:close`.
 
-- Claude has built-in tools there to open pull requests, read them and comment.
-- `gh api repos/...` works for everything that GitHub offers in its other interface, REST. A merge is one of these.
+- `gh api repos/...` works for everything that GitHub offers in its other interface, REST. The first ticket opened its pull request with it. Nobody has tried a merge yet.
 - GitHub can close a thread only through GraphQL. So a person closes it, or an agent somewhere else.
 
 ## Set up Claude's cloud
 
-Not built yet: nobody has done these steps.
+Done on 2026-12-27.
+Follow these steps again for another account.
 
 1. **Person:** open [claude.ai/code](https://claude.ai/code), connect GitHub, and give it only this repo.
 2. **Person:** see that Linear is connected under the connectors of the account, and Google Sheets when you write tickets.
-3. **Together:** make an environment `andromeda`. Network access: **Limited**, with package managers, and these extra hosts: `mise.jdx.dev` and `mise-versions.jdx.dev` for mise, `ppa.launchpadcontent.net` and `api.launchpad.net` for Git and its signing key, `cdn.playwright.dev` for the browser of the tests, GitHub's own hosts for the logs and videos of a run, and the hosts of the web app. See [below](#hosts-to-allow) for the last two.
-4. **Person:** paste this as its setup script. mise comes from npm, which is allowed there already. Our git hooks need Git 2.54, and Ubuntu 24.04 has 2.43. Without them, nothing looks for secrets before a commit:
+3. **Together:** make an environment `andromeda`. Network access: **Limited**, with package managers, and these extra hosts: `mise.jdx.dev`, `mise-versions.jdx.dev` and `mise-java.jdx.dev` for mise, `ppa.launchpadcontent.net` and `api.launchpad.net` for Git and its signing key, `cdn.playwright.dev` for the browser of the tests, GitHub's own hosts for the logs and videos of a run, and the hosts of the web app. See [below](#hosts-to-allow) for the last two.
+4. **Person:** paste this as its setup script. mise comes from npm, which is allowed there already. Our git hooks need Git 2.54, and Ubuntu 24.04 has 2.43. Without them, nothing looks for secrets before a commit. A test of `mise run check` needs `ssh-keygen`, which is in `openssh-client`:
 
    ```sh
    #!/bin/bash
    npm install -g @jdxcode/mise
    add-apt-repository -y ppa:git-core/ppa
-   apt-get install -y git
+   apt-get install -y git openssh-client
    ```
 
 5. **Person:** add the environment variable `FNOX_AGE_KEY` with the private key `claude-cloud`. An agent never types it.
-6. **Agent in the cloud:** run `mise trust` and `mise run setup`, and see if they work. mise takes most tools from GitHub pages of other repos, and the proxy lets only our own repo through for some requests. Then run `mise run check` and `mise run test:web`.
+6. **Agent in the cloud:** run `mise trust` and `mise run setup`, then `mise run check` and `mise run test:web`. All of them should pass. When setup cannot get `java`, the host `mise-java.jdx.dev` is missing.
 7. **Agent in the cloud:** do one small ticket up to the pull request. Open `.agents/skills/tickets-claim/SKILL.md` as a file, because Claude finds our skills by name only when `mise run setup` ran before the session started. Check that its commits are **Verified**.
-8. Write down here what worked.
+8. Write down here what is different from this page.
 
 ### Let it watch GitHub
 
@@ -147,6 +147,8 @@ When a web test there ends with "no answer" in its notes, a host is probably mis
 These names are addresses of staging, so they are not on this page.
 To collect them again, let an agent on your computer log the host of every request in `apps/galaxy-access/web/watch.ts` for one run into a file in `.scratch/`, and undo that change.
 The hosts of Google are allowed already.
+The app also asks for `js.stripe.com`, which is no secret.
+It belongs to the payments, and we have no test for them yet.
 
 ### No Android in Claude's cloud
 

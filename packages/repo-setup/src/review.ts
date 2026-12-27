@@ -10,17 +10,26 @@ interface Tool {
   request: string;
   /** The name of its check on GitHub. */
   check: string;
+  /** What its check says when it skips a push by itself, because nobody has asked yet. */
+  skipsPush: RegExp;
 }
 
 // The only place in the code that knows the tools. To change one, change this and docs/pull-requests.md.
-const tools = {
+export const tools = {
   coderabbit: {
     name: "CodeRabbit",
     login: "coderabbitai",
     request: "@coderabbitai review",
     check: "CodeRabbit",
+    skipsPush: /manual review required|not eligible|disabled for this base branch/,
   },
-  kodus: { name: "Kodus", login: "kody-ai", request: "@kody review", check: "Kody Code Review" },
+  kodus: {
+    name: "Kodus",
+    login: "kody-ai",
+    request: "@kody review",
+    check: "Kody Code Review",
+    skipsPush: /Manual mode|Automated Review is disabled/,
+  },
 } satisfies Record<string, Tool>;
 
 const isTool = (name: string): name is keyof typeof tools => Object.hasOwn(tools, name);
@@ -55,6 +64,36 @@ interface Check {
 export function hasFinished(checks: Check[], check: string, asked = ""): boolean {
   return checks.some(
     ({ name, state, completedAt }) => name === check && state === "SUCCESS" && completedAt > asked,
+  );
+}
+
+/** A check from GitHub's REST API, because `gh pr checks` leaves out the text that says why it was skipped. */
+interface CheckRun {
+  name: string;
+  conclusion: string | null;
+  completed_at: string | null;
+  output: { summary: string | null };
+}
+
+/**
+ * Why a tool skipped the review that we asked for, in its own words. Undefined when it did not skip it.
+ * The time alone is not enough: the check that a tool skips after a push can end after we asked, while our review still comes.
+ */
+export function whySkipped(
+  runs: CheckRun[],
+  tool: Pick<Tool, "check" | "skipsPush">,
+  asked: string,
+): string | undefined {
+  return (
+    runs
+      .filter(
+        ({ name, conclusion, completed_at }) =>
+          name === tool.check && conclusion === "skipped" && (completed_at ?? "") > asked,
+      )
+      .map(({ output }) => output.summary?.trim())
+      // Without a text, nobody can tell what it means, so the wait goes on.
+      .find((reason) => reason && !tool.skipsPush.test(reason))
+      ?.split("\n")[0]
   );
 }
 
@@ -174,6 +213,13 @@ async function readChecks(number: string): Promise<Check[]> {
   return JSON.parse(stdout || "[]") as Check[];
 }
 
+async function readCheckRuns(tool: Tool, commit: string): Promise<CheckRun[]> {
+  const query = `check_name=${encodeURIComponent(tool.check)}&filter=all&per_page=100`;
+  const path = `repos/{owner}/{repo}/commits/${commit}/check-runs?${query}`;
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- GitHub documents these fields
+  return JSON.parse(await gh("api", path, "--jq", ".check_runs")) as CheckRun[];
+}
+
 /** Stops when a review would be wasted. It runs before every request, because much can change while we wait for the limit. */
 async function mayAsk(tool: Tool, number: string): Promise<void> {
   const before = await read(number);
@@ -241,6 +287,16 @@ async function ask(tool: Tool, number: string): Promise<void> {
       // oxlint-disable-next-line no-await-in-loop
       asked = await post(tool, number);
       end = Date.now() + minutesToAnswer * 60_000;
+      continue;
+    }
+    // oxlint-disable-next-line no-await-in-loop -- looks again and again until the tool answers
+    const reason = whySkipped(await readCheckRuns(tool, now.headRefOid), tool, asked);
+    if (reason) {
+      console.log(
+        `${tool.name} skipped the review and says: ${reason}\nThis is no review. See "When to call a person" in docs/pull-requests.md.`,
+      );
+      show(now);
+      return;
     }
   }
   throw new Error(

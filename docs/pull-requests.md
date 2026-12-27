@@ -131,6 +131,7 @@ The agent that opened the pull request does this without asking first:
    ```
 
    It waits for green checks and for a review that is already running, asks if the tool has not seen this version, and shows the findings.
+   When the tool skips the review, it ends soon after that and prints the reason. A skipped review is no review.
    Kodus can take 20 minutes.
    CodeRabbit can take more than an hour when its limit is used up.
 
@@ -167,13 +168,13 @@ We merged pull request 13 like that, and missed six findings.
 | The text of the review, under "Architecture findings" | Problems of the whole design. Often the most important ones | Nobody can close them. Write one comment in the pull request that says for each one what you did, or why not |
 | The text of the review, under "Minor comments" | Small mistakes without a thread | The same comment |
 | Its first comment in the pull request, which it changes again and again | The summary, "Review limit reached", and why it does not approve | `mise run review:ask` reads the limit. The summary is not a finding |
-| The check "CodeRabbit" | Only whether a review ran. "Skipping" is normal until we ask | Nothing |
+| The check "CodeRabbit" | Only whether a review ran. "Skipping" is normal until we ask, and its text then says "manual review required" | Nothing |
 
 | Kodus writes | What it holds | What to do |
 | --- | --- | --- |
 | Threads at lines of the code | All its findings. Many can be wrong, so try each one before you change anything | Fix it, or say why not. Close it either way |
 | A comment for each review, "Code Review Started" and later "Completed" | Nothing about the change | Nothing |
-| The check "Kody Code Review" | Only whether a review ran. When it failed, the reason is on the website of Kodus | Call the owner when it failed |
+| The check "Kody Code Review" | Only whether a review ran. When it failed, the reason is on the website of Kodus. When it was skipped, its text says why: "Manual mode" after a push is normal, and "No changed files" is an answer to our question. Then it has nothing new to look at, or it ignores all the files of this pull request | Call the owner when it failed |
 
 A review counts only for the version that it looked at. `review:ask` says when that was an older one.
 When we add another tool, it gets its own table here, before anyone relies on it.
@@ -186,6 +187,7 @@ Stop and call the person who gave you the ticket when one of these is true:
 - You closed or answered every finding, and a tool still asks for changes.
 - A finding would change the expected result of a test, a business rule, or something the ticket does not ask for.
 - `mise run review:ask` says that there was no answer.
+- A tool skipped a review that this [risk](#how-risky-is-it) needs, and it has never reviewed these changes. Name the reason that it gave.
 
 In a chat, tell them there.
 Otherwise write one comment on the pull request that mentions them, such as `@name`.

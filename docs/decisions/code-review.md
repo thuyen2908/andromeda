@@ -81,6 +81,9 @@ Kodus judges the risk by itself, and it can differ from what the agent wrote in 
 | 32, a copy | Kimi K3.2 Flash, heavy | 2 | 0 | 0 | 3.5 minutes | $0.16 |
 | [33](https://github.com/thuyen2908/andromeda/pull/33) | Mistral 5 Flash, heavy | 0 | 3 | 3 | 4.5 minutes | $0.12 |
 | 33, a copy | Kimi K3.2 Flash, heavy | 0 | 1 | 1 | 2.5 minutes | $0.07 |
+| 33, after Mistral | CodeRabbit | 2 | 2 | 0 | 9.5 minutes | Free |
+| [44](https://github.com/thuyen2908/andromeda/pull/44) | Mistral 5 Flash | 0 | 3 | 0 | 3 minutes | Not known |
+| 44, a copy | Kimi K3.2 Flash | 0 | 0 | 0 | 1.5 minutes | Not known |
 
 Kodus also checks our own rules with Mistral, for about $0.06 to $0.10 per review.
 From 32 on, the cost includes that check, and the findings of that check are not counted.
@@ -89,8 +92,7 @@ From 32 on, the cost includes that check, and the findings of that check are not
 Kodus [does not repeat](https://docs.kodus.io/en/how_to_use/code_review/learning/kody_learning) what it already said on the same pull request, whichever model said it.
 So Kimi K3.2 Flash could not name the leak of a code that Mistral had found before.
 
-We compare on three pull requests with real code.
-32 and 33 are done, so one is left.
+The owner wants both models on every pull request with real code until the trial ends.
 Compare like this:
 
 1. Before the first review, make a branch with the same changes for each other model. Add an empty commit with `[skip ci]`, so that the tests do not run twice, and only then open a draft from it.
@@ -99,9 +101,16 @@ Compare like this:
 4. Look at the usage page of Kodus, if this model did the review and not the backup.
 5. Try every finding, add a line for each model to the table, and close the drafts.
 
-Then judge again, Kimi K3.2 Flash first.
-On 32 and 33 it was better than Mistral for the same money: it found a host that was missing in a setup script, and made fewer wrong claims.
-Two small pull requests are too few to change the model.
+The three fair comparisons so far, 32, 33 and 44, all without the check of our own rules:
+
+| | Right | True, but small | Wrong |
+| --- | --- | --- | --- |
+| Kimi K3.2 Flash | 2 | 1 | 1 |
+| Mistral 5 Flash | 0 | 6 | 3 |
+
+Kimi says less, and what it says is more often useful.
+Mistral names more small things.
+All three pull requests are small, so judge again when the trial ends.
 A model of the trial had three findings on another pull request, all wrong.
 So agents try a finding before they fix it.
 
