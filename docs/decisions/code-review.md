@@ -41,13 +41,17 @@ Look then whether it still answers.
 It has no limit, because we pay the AI model with our own key from OpenRouter.
 Its config is `kodus-config.yml`.
 It approves when it finds no risk and none of its findings is open, and it asks for changes only when a finding is critical.
-We are on a trial of the paid plan until about 2027-01-01, and use it to compare models:
+We are on a trial of the paid plan until about 2027-01-01.
 
-| Model | Reviews | After the trial |
-| --- | --- | --- |
-| Mistral 5 Flash | All changes. When Kodus finds a risk, by the rules in our config, in the deeper "heavy" mode | All of them, but without heavy mode, because risk and heavy mode need the paid plan |
-| DeepSeek V4.1 Flash 1214 | Only when Mistral fails | The same |
-| Kimi K3.1 Pro and Kimi K3.2 Flash | Only to compare them | None |
+| Model | What it does |
+| --- | --- |
+| Kimi K3.2 Flash | All reviews, also the deeper "heavy" ones that Kodus makes when it finds a risk. The owner chose it on 2026-12-28 |
+| Mistral 5 Flash | The check of our own rules, and the question how risky a change is |
+| DeepSeek V4.1 Flash 1214 | Only when the other one fails |
+
+After the trial, risk and heavy mode need the paid plan.
+Nobody knows yet if the free plan lets us choose a model for each task.
+Look before the trial ends.
 
 The [benchmark of Kodus](https://codereviewbench.com/leaderboard) uses the same tool as we do, with 250 known bugs.
 We looked on 2026-12-27:
@@ -59,8 +63,7 @@ We looked on 2026-12-27:
 | Kimi K3.1 Pro | 51%, 56% | 75%, 64% | $1.24, $2.31 |
 
 In heavy mode, Mistral finds almost as much as Kimi K3.1 Pro for a seventh of the price.
-So the owner chose it for both modes on 2026-12-27, until we have more numbers of our own.
-Kimi K3.2 Flash is newer than the benchmark.
+Kimi K3.2 Flash is newer than the benchmark, so we compared it ourselves.
 
 **When the trial ends, switch off its approvals** in `kodus-config.yml`.
 The free plan knows neither the risk nor the files that guard the repo, so it would approve everything without an open finding.
@@ -92,16 +95,7 @@ From 32 on, the cost includes that check, and the findings of that check are not
 Kodus [does not repeat](https://docs.kodus.io/en/how_to_use/code_review/learning/kody_learning) what it already said on the same pull request, whichever model said it.
 So Kimi K3.2 Flash could not name the leak of a code that Mistral had found before.
 
-The owner wants both models on every pull request with real code until the trial ends.
-Compare like this:
-
-1. Before the first review, make a branch with the same changes for each other model. Add an empty commit with `[skip ci]`, so that the tests do not run twice, and only then open a draft from it.
-2. Choose the model in the panel of Kodus, and ask for the review in the draft with `@kody review --balanced`, or `--heavy` when Mistral 5 Flash did a heavy review of the original. The choice counts for every pull request, so open no other one until it is done.
-3. Set the model back to Mistral 5 Flash.
-4. Look at the usage page of Kodus, if this model did the review and not the backup.
-5. Try every finding, add a line for each model to the table, and close the drafts.
-
-The three fair comparisons so far, 32, 33 and 44, all without the check of our own rules:
+The three fair comparisons, 32, 33 and 44, without the check of our own rules:
 
 | | Right | True, but small | Wrong |
 | --- | --- | --- | --- |
@@ -110,9 +104,17 @@ The three fair comparisons so far, 32, 33 and 44, all without the check of our o
 
 Kimi says less, and what it says is more often useful.
 Mistral names more small things.
-All three pull requests are small, so judge again when the trial ends.
-A model of the trial had three findings on another pull request, all wrong.
-So agents try a finding before they fix it.
+So the owner chose Kimi, although all three pull requests are small.
+Any model can be wrong, so agents try a finding before they fix it.
+
+To compare another model later:
+
+1. Before the first review, make a branch with the same changes for each other model. Add an empty commit with `[skip ci]`, so that the tests do not run twice, and only then open a draft from it.
+2. Choose the model in the panel of Kodus, and ask for the review in the draft with `@kody review --balanced`, or `--heavy` when the original had a heavy one. The choice counts for every pull request, so open no other one until it is done.
+3. Set the model back.
+4. Look at the usage page of Kodus, if this model did the review and not the backup.
+5. Try every finding, add a line for each model to the table, and close the drafts.
+
 
 ## Others we looked at
 

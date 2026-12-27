@@ -9,7 +9,7 @@ For everyone who wants to do a whole ticket without a computer of their own that
 Two tools can do it: Devin, and the cloud sessions of Claude Code.
 
 Devin has done one ticket this way, on 2026-12-27.
-Claude's cloud did its first ticket on the same day, a small one of the label `repo`, up to a [draft](https://github.com/thuyen2908/andromeda/pull/44).
+Claude's cloud did its first ticket on the same day, a small one of the label `repo:setup`, up to a [draft](https://github.com/thuyen2908/andromeda/pull/44).
 What this page says about its limits and prices comes from [its documentation](https://code.claude.com/docs/en/cloud-environments).
 
 ## What works where

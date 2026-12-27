@@ -3,7 +3,7 @@ Feature: Appointments
   Background:
     Given the merchant is signed in
 
-  @web @android
+  @APT-11 @web @android
   Scenario: Refuse an appointment on a past date
     When I open the appointment book
     Then the book shows today, with a column for "Any Technician"
@@ -12,7 +12,7 @@ Feature: Appointments
     When I try to book "Any Technician" at "10:00 AM"
     Then I see the message "Cannot make appointment prior to today"
 
-  @web @android
+  @APT-7 @web @android
   Scenario: Show today again when I reopen the appointment book
     When I open the appointment book
     Then the book shows today, with a column for "Any Technician"

@@ -25,13 +25,16 @@ How to reach the board, and when a ticket is ready, is in [board](board.md).
 
 ## Labels
 
-A ticket has exactly one label.
+A ticket has exactly one label, and its pull request has the same one.
+The names are equal in Linear and on GitHub.
 
 | Label | The work |
 | --- | --- |
-| `ai-test` | Write a test case that AI runs, or let AI run existing cases on a [new platform](../.agents/skills/tickets-new/SKILL.md#support-a-new-platform). It does not mean a test of an AI |
-| `coded-test` | Write a coded test, or the code for a case that AI runs |
-| `repo` | Anything else: setup, docs, skills |
+| `tc:ai-test` | Write a test case that AI runs, or let AI run existing cases on a [new platform](../.agents/skills/tickets-new/SKILL.md#support-a-new-platform). It does not mean a test of an AI |
+| `tc:coded-test` | Write a coded test, or the code for a case that AI runs |
+| `repo:setup` | Tools, scripts, GitHub, clouds and secrets |
+| `repo:docs` | Pages, and the skills and rules for agents |
+| `repo:dependencies` | Updates of libraries and tools. Only on GitHub, and Renovate sets it by itself |
 
 ## Rules
 
@@ -68,8 +71,8 @@ The line "Preferred model to implement" in a ticket says [which one fits](../.ag
 
 | The ticket | Agent |
 | --- | --- |
-| `ai-test`, `coded-test`, for a smaller model | **Normal**. It is the default since 2026-12-27, so assigning the ticket in Linear is enough. The first ticket ran on Fusion, and used 14% of the weekly quota or more |
-| `repo`, when it is small and clear, such as a docs fix | **Lite**. Start a session in Devin, choose it there, and write `@skills:andromeda-ticket` with the link to the ticket |
+| `tc:ai-test`, `tc:coded-test`, for a smaller model | **Normal**. It is the default since 2026-12-27, so assigning the ticket in Linear is enough. The first ticket ran on Fusion, and used 14% of the weekly quota or more |
+| `repo:setup` or `repo:docs`, when it is small and clear, such as a docs fix | **Lite**. Start a session in Devin, choose it there, and write `@skills:andromeda-ticket` with the link to the ticket |
 | Any, when the ticket says that it is not for a smaller model | **Fusion**, from the start. Do not assign it in Linear, because that starts Normal. Start a session in Devin, as for Lite |
 | Any, when Lite or Normal stopped or is stuck | **Fusion**. A person switches in the same session |
 | Any, when Fusion tried twice and is stuck | **Claude Opus 5.6**. A person switches in the same session |
@@ -136,10 +139,10 @@ A [test case](writing-tests.md) is a scenario in Gherkin.
 With AI it is quick to finish, but costs a little on every run.
 With code it is free to run.
 
-1. An `ai-test` ticket adds the scenario, with tags such as `@android-ai`.
+1. A `tc:ai-test` ticket adds the scenario, with tags such as `@android-ai`.
 2. The tag says that the code is missing. Nobody creates a ticket for later, because it would wait on the [board](board.md#limits) for months.
-3. The agent that finishes an `ai-test` ticket says how many cases still run with AI. From ten on, it offers to suggest which ones should get code. A person can also ask for that at any time.
-4. The agent suggests up to five cases with the skill `tickets-new`. A person chooses, and only those get a `coded-test` ticket.
+3. The agent that finishes a `tc:ai-test` ticket says how many cases still run with AI. From ten on, it offers to suggest which ones should get code. A person can also ask for that at any time.
+4. The agent suggests up to five cases with the skill `tickets-new`. A person chooses, and only those get a `tc:coded-test` ticket.
 5. That ticket adds the code for the phrases of the case, and changes the tag to `@android`. The text stays the same.
 
 To see all cases that still run with AI:
