@@ -272,7 +272,7 @@ function show({ reviews, reviewThreads }: PullRequest): void {
 
 export const isCommit = (text: string): boolean => /^[0-9a-f]{7,40}$/.test(text);
 
-/** A person wants to see later why nothing was changed. Nobody can check the sense of it here, only that it is no single word. */
+/** A person wants to see later why nothing was changed. */
 export const isReason = (text: string): boolean => text.trim().split(/\s+/).length >= 5;
 
 async function close(number: string, why = "", threads: string[] = []): Promise<void> {
