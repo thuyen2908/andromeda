@@ -118,7 +118,8 @@ Claude calls this [auto-fix](https://code.claude.com/docs/en/claude-code-on-the-
 Nobody has tried it here yet.
 
 Use it when a change made in Claude's cloud also touches Android, because only GitHub can test that part.
-Write in the session:
+The agent starts this itself for a ticket that it claims, because [tickets-claim](../../.agents/skills/tickets-claim/SKILL.md) says so.
+For any other pull request, or when it forgets, write in the session:
 
 ```text
 Watch this pull request and fix failed checks. Do not answer review comments.
@@ -127,7 +128,7 @@ Watch this pull request and fix failed checks. Do not answer review comments.
 The second sentence matters, because it would answer with the account of the person.
 
 For each failed run, the agent gets the evidence with `mise run evidence:download`, fixes the cause and pushes.
-After two failed fixes of the same test it stops and asks, as in [tickets-claim](../../.agents/skills/tickets-claim/SKILL.md).
+After two failed fixes of the same test it stops and asks.
 Each try takes one more Android run on GitHub, about 5 minutes.
 So a ticket that is mostly about Android still belongs to Devin.
 
