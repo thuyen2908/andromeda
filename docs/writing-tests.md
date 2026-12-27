@@ -117,6 +117,7 @@ A value that differs, with everything else shared:
 ## Moving a case from the owner's list
 
 The owner's list came from an older repo, whose cases are all in it since 2026-12-28.
+It is a Google Sheet, and [what a ticket says](../.agents/skills/tickets-new/SKILL.md#what-a-ticket-says) tells how to open it.
 
 - **Use it to find out** the steps and the expected results.
 - **Do not copy its phrases.** Many name buttons and waiting. Write the case new, with the rules on this page.

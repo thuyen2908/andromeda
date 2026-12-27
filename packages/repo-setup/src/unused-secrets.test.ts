@@ -18,3 +18,9 @@ test("names a secret that no file mentions, also when a longer or shorter name i
 test("is quiet when each secret is used", () => {
   expect(unusedSecrets(config, "WEB_URL\nWEB_URL_OLD")).toEqual([]);
 });
+
+test("reads each way to write a name, and only the names of secrets", () => {
+  const others = `[secrets]\nDB = "x"\n  lower_case = { value = "x" }\n"quoted" = "x"\n[providers.web]\ntype = "age"\n`;
+  expect(unusedSecrets(others, "")).toEqual(["DB", "lower_case", "quoted"]);
+  expect(unusedSecrets("[secrets]\nDB = 'x'", "process.env.DB")).toEqual([]);
+});
