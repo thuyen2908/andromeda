@@ -11,7 +11,7 @@ initialize:
       sudo apt-get update
       sudo apt-get install -y software-properties-common
       sudo add-apt-repository -y ppa:git-core/ppa
-      sudo apt-get install -y git libatomic1
+      sudo apt-get install -y git gnupg libatomic1
   - name: Install mise
     run: |
       curl -fsSL https://mise.run | sh
@@ -33,6 +33,26 @@ initialize:
       yes | sdkmanager --licenses > /dev/null
       sdkmanager "platform-tools" "emulator" "platforms;android-34" "system-images;android-34;google_apis;x86_64"
       echo no | avdmanager create avd --name phone --package "system-images;android-34;google_apis;x86_64" --device pixel_6
+  # `main` takes only signed commits. The key opens for each signature and is deleted again, because this computer
+  # is saved as an image and copied for every session. Its public part is in the GitHub account thylia-bot.
+  - name: Sign every commit
+    run: |
+      cat > "$HOME/.local/bin/sign-as-devin" <<'SCRIPT'
+      #!/bin/bash
+      set -euo pipefail
+      umask 077
+      GNUPGHOME=$(mktemp -d)
+      export GNUPGHOME
+      trap 'gpgconf --kill gpg-agent; rm -rf "$GNUPGHOME"' EXIT
+      fnox get DEVIN_SIGNING_KEY | base64 -d | gpg --batch --quiet --import
+      gpg "$@"
+      SCRIPT
+      chmod +x "$HOME/.local/bin/sign-as-devin"
+      git config --global user.name "Devin"
+      git config --global user.email "374064344+thylia-bot@users.noreply.github.com"
+      git config --global user.signingkey 7553ED096DD14D4D51457AD0DE0527213983909B
+      git config --global commit.gpgsign true
+      git config --global gpg.program "$HOME/.local/bin/sign-as-devin"
 
 maintenance:
   - name: Install the tools and packages of the repo

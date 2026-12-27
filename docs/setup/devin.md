@@ -20,7 +20,7 @@ One account needs only one **workspace**, also for several GitHub accounts. A se
 4. **Agent:** on the **Customize** page, create the skill `andromeda-ticket` for everyone, with one line: "Work in the repo thuyen2908/andromeda. Read its AGENTS.md, then follow the skill .agents/skills/tickets-claim/SKILL.md for this ticket." Linear cannot choose a skill from a repo, so this one points to ours.
 5. **Agent:** in **Settings, Connections, Linear**, add that skill and make it the default. Without it, Devin only writes a plan.
 6. **Agent:** in **Settings, Environment**, add this repo. Devin finds the blueprint on `main` by itself. Check that the source is **GitHub**, not **Database**, and that the build is green. After a later change of the file, choose **Sync** there.
-7. **Together:** let Devin sign its commits, because `main` accepts no others. It needs a GPG key on a GitHub account of its own, see [commit signing](https://docs.devin.ai/integrations/gh#commit-signing).
+7. **Together:** let Devin [sign its commits](#signed-commits), because `main` accepts no others.
 8. **Person:** give Devin its own private key for the secrets, when they are set up.
 9. **Together:** assign one small ticket to Devin. Check that it works on a branch, runs `mise run check`, opens a pull request whose commits are **Verified**, and does not merge.
 
@@ -42,6 +42,22 @@ The rest stays as Devin sets it.
 | Review | Let Devin Review edit the description: off | Same reason as above. Other [tools](../pull-requests.md#ask-for-a-review) review our pull requests |
 | Preferences | Auto-approve child sessions, workflows and actions: off | Devin asks before it spends more or changes a setting |
 | Preferences | Pre-approve testing: off | Our tests make the [evidence](../pull-requests.md#evidence) |
+
+## Signed commits
+
+Devin signs with a key of its own, and commits as the GitHub account `thylia-bot`.
+All our bots can share this account, and each gets its own key there, so that we can remove one bot without stopping the others.
+The account has no access to this repo. It only proves who made a commit.
+
+The private key is `DEVIN_SIGNING_KEY` in `fnox.toml`.
+The [blueprint](../../.devin/blueprint.yaml) opens it for each signature and deletes it again, because Devin saves its computer as an image.
+
+To replace the key, or to add one for another bot:
+
+1. **Agent:** make a key without a passphrase for the private email of `thylia-bot`, in a temporary folder: `gpg --quick-generate-key "<bot> (thylia-bot) <email>" ed25519 sign never`.
+2. **Agent:** put it into `fnox.toml` without printing it: `gpg --armor --export-secret-keys <fingerprint> | fnox set DEVIN_SIGNING_KEY --base64-encode`. Then delete the private key from the folder.
+3. **Together:** sign in as `thylia-bot`, and add the public part in **Settings, SSH and GPG keys**. Keep the old key there, or its commits lose the mark **Verified**.
+4. **Agent:** change the fingerprint in the blueprint, and choose **Sync** in Devin after the merge.
 
 ## Cost
 
