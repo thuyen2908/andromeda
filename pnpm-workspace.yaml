@@ -10,4 +10,4 @@ trustPolicy: no-downgrade
 
 # 4.0.3 was published without the proof of origin that 4.0.1 has, so pnpm refuses it. Remove this when playwright-bdd uses a newer one.
 overrides:
-  playwright-bdd>chokidar: 4.0.1
+  playwright-bdd>chokidar: 6.0.1
