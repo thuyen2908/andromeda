@@ -53,7 +53,7 @@ When a private key leaks, change the real passwords and keys, not only the encry
 `mise run check` fails when a name in `fnox.toml` stands in no other file.
 Then remove the entry, or say on a page what it is for, when the work that needs it has not started.
 
-`OPENROUTER_API_KEY` waits like that for the first test that AI runs.
+`OPENROUTER_API_KEY` waits like that for the first test that AI runs, which is not built yet.
 
 Removing an entry does not make its value safe, because the history of git keeps it.
 So a real key also has to be revoked where it came from. An address or a list needs nothing more.

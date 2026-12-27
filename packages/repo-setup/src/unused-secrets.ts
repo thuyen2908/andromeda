@@ -11,7 +11,7 @@ export function unusedSecrets(config: string, otherFiles: string): string[] {
 if (import.meta.main) {
   // Only the lines that can hold a name, from every file that git knows. mise starts this in the top folder.
   const files = ["--", ".", ":!fnox.toml", ":!pnpm-lock.yaml"];
-  const { stdout: mentions } = await execa("git", ["grep", "-hIE", "[A-Z]+_[A-Z]+", ...files]);
+  const { stdout: mentions } = await execa("git", ["grep", "-hIE", "[A-Z][A-Z0-9_]{2,}", ...files]);
   const unused = unusedSecrets(await readFile("fnox.toml", "utf8"), mentions);
   if (unused.length > 0) {
     console.error(`No file uses these secrets: ${unused.join(", ")}.`);
