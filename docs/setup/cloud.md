@@ -28,7 +28,7 @@ Nobody has tried Claude's cloud with this repo, so what this page says about it 
 | Merge after the yes of a person | Not tried | Not tried. `gh api` can do it, when a review tool has approved |
 
 The safest way for both: the agent writes the test, opens a pull request, and GitHub runs it on every platform.
-GitHub does that by itself when something in `apps/galaxy-access` changed, except for pages.
+GitHub does that by itself when something in `apps/galaxy-access` or the workflow itself changed, except for pages.
 For any other change, start the workflow "Tests" by hand on the branch.
 That needs no login of staging in the cloud.
 

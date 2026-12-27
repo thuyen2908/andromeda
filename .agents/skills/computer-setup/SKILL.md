@@ -44,10 +44,10 @@ Take the first one that is possible here.
 | --- | --- | --- |
 | Tools at the right version | mise. It needs no administrator, because it is one file in the home folder | Yes |
 | | Without mise, work in the cloud. Installing every tool by hand at the version in `mise.toml` is possible, but nobody keeps it up to date | No |
-| Private key for the secrets, only on an encrypted disk | The keychain of the system, with the [keychain provider](https://fnox.jdx.dev/providers/keychain) of fnox. No other app is needed | On a Mac |
+| Private key for the secrets | The keychain of the system, with the [keychain provider](https://fnox.jdx.dev/providers/keychain) of fnox. No other app is needed | On a Mac |
 | | 1Password, see [onboarding](../../../docs/onboarding.md#the-private-key-in-1password) | On a Mac |
 | | Bitwarden, Proton Pass, KeePass and [others](https://fnox.jdx.dev/providers/overview.html) | No |
-| | The file `age.txt` | Yes |
+| | The file `age.txt`, only when the disk is encrypted | Yes |
 | Passwords of the person | Any password manager. The repo needs none | Yes |
 | Signed commits | An SSH key of this computer. 1Password and Bitwarden can hold it too | Yes |
 | Agent | Claude Code: the desktop app, the terminal, or an editor | Desktop app |

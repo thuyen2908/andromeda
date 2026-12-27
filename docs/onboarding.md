@@ -128,7 +128,8 @@ identity = { provider = "op", value = "op://<vault>/<item>/password" }
 ```
 
 When `fnox exec -- node --version` works that way, move `age.txt` to the trash and empty it.
-The same counts for every other place that holds your key, such as the keychain.
+Do the same when you keep the key in the keychain or in another password manager.
+Keep the copy there, because nobody else has it.
 
 ## After the setup
 
