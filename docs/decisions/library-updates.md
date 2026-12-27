@@ -26,5 +26,11 @@ That issue is not a ticket, so leave it open.
 
 Dependabot only warns about security holes. It opens no pull requests, or we would get two for the same update.
 
-Not seen yet: the first pull request of Renovate.
-Then check that its commits are **Verified**, because `main` accepts no others.
+Its first pull requests came on 2026-12-28, and their commits were **Verified**.
+`main` accepts no others.
+When two of them change neighboring lines, the second one has a conflict after the first merge.
+Renovate repairs that by itself within some minutes.
+
+One package is left out: `chokidar`, which `playwright-bdd` needs.
+We hold it at an older version in `pnpm-workspace.yaml`, because the next one was published without a proof of its origin.
+Renovate tried to change it anyway, and pnpm then refused all small updates of that week.
