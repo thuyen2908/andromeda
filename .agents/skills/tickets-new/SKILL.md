@@ -80,7 +80,8 @@ Add these parts, each as short as it can be:
 - **Watch out:** what you tried or know that can go wrong, and what to do then. "When X happens, stop and call the person" is a good line.
 
 Look at these places yourself before you name them, and try what you can try in a few minutes, such as whether staging behaves as the case says.
-Describe the result and where to start, not how to write the code. A plan for every line is out of date when someone starts, and then it misleads.
+Describe the result and where to start, not how to write the code.
+A plan for every line is out of date when someone starts, and then it misleads.
 
 Before you move it to Todo, read it once like somebody who knows only this repo: is there a word, a choice or a check that they would have to ask about?
 Never put a username, a password, a PIN or a key in a ticket. Name the role instead.
