@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { finishedSessions, type Session } from "./archive-devin-sessions.ts";
+import { finishedSessions, readSessions, type Session } from "./archive-devin-sessions.ts";
 
 const merged = "https://github.com/o/r/pull/29";
 const other = "https://github.com/o/r/pull/30";
@@ -32,4 +32,17 @@ test.each([
     ],
   });
   expect(finishedSessions([both], merged)).toEqual(archived);
+});
+
+test("reads the sessions from an answer of Devin", () => {
+  const sessions = [session({}), session({ pull_requests: [] })];
+  expect(readSessions({ items: sessions, has_next_page: false })).toEqual(sessions);
+});
+
+test.each([
+  ["no list", {}],
+  ["a session without an ID", { items: [{ pull_requests: [] }] }],
+  ["a pull request without a state", { items: [{ session_id: "a", pull_requests: [{ pr_url: merged }] }] }],
+])("refuses an answer with %s", (_name, answer) => {
+  expect(() => readSessions(answer)).toThrow("looks different");
 });
