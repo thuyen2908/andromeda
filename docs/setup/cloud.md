@@ -94,10 +94,16 @@ Not built yet: nobody has done these steps.
 
 1. **Person:** open [claude.ai/code](https://claude.ai/code), connect GitHub, and give it only this repo.
 2. **Person:** see that Linear is connected under the connectors of the account, and Google Sheets when you write tickets.
-3. **Together:** make an environment `andromeda`. Network access: **Limited**, with package managers, and `mise.run`, `mise.jdx.dev` as extra addresses.
-4. **Together:** its setup script installs mise, and then the tools and packages of the repo. Look at [Devin's blueprint](../../.devin/blueprint.yaml) for the same steps.
-5. **Agent in the cloud:** see if `mise install` works. mise takes most tools from GitHub pages of other repos, and the proxy lets only our own repo through for some requests. Then run `mise run check`, and look for `/dev/kvm`, which an emulator needs.
-6. **Agent in the cloud:** do one small ticket up to the pull request. Check that its commits are **Verified**.
+3. **Together:** make an environment `andromeda`. Network access: **Limited**, with package managers, and `mise.jdx.dev` and `mise-versions.jdx.dev` as extra addresses. It needs no environment variables.
+4. **Person:** paste this as its setup script. mise comes from npm, which is allowed there already. The agent installs the rest in the session, so that we see what fails:
+
+   ```sh
+   #!/bin/bash
+   npm install -g @jdxcode/mise
+   ```
+
+5. **Agent in the cloud:** run `mise trust` and `mise run setup`, and see if they work. mise takes most tools from GitHub pages of other repos, and the proxy lets only our own repo through for some requests. Then run `mise run check`, and look for `/dev/kvm`, which an emulator needs.
+6. **Agent in the cloud:** do one small ticket up to the pull request. Open `.agents/skills/tickets-claim/SKILL.md` as a file, because Claude finds our skills by name only when `mise run setup` ran before the session started. Check that its commits are **Verified**.
 7. Write down here what worked.
 
 Leave **auto-fix** off, because it answers comments with the account of the person.
