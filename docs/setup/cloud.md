@@ -134,9 +134,11 @@ So a ticket that is mostly about Android still belongs to Devin.
 
 ### Hosts to allow
 
-GitHub keeps the logs and videos of a run on many hosts of Microsoft, and publishes [the list](https://api.github.com/meta).
-Allow the ones that start with `productionresultssa`, each by its name.
-`*.blob.core.windows.net` would also allow everybody else who stores files there.
+GitHub keeps the logs and videos of a run on 140 hosts of Microsoft.
+Claude's cloud refused an environment with all of them by name, and took one with 10 hosts, on 2026-12-28.
+So allow `*.blob.core.windows.net`.
+It also allows files of strangers on the same service, but that is still far less than **Full** network access.
+Do not choose Full: with it, a bad package or a text that tricks the agent could send what the session can read to any address.
 
 The web app does not only talk to its own address.
 The server, the live updates and the sign-in have other hosts, and Claude's cloud blocks each one that is not on its list.
