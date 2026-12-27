@@ -89,7 +89,8 @@ Make them work for a reader who follows them word by word:
 
 Look at the places yourself before you name them, and try what you can try in a few minutes, such as whether staging behaves as the case says.
 
-A ticket that still needs hard choices, or that touches secrets or who may do what, is not for a smaller model. Say so in the ticket, and name a [stronger agent](../../../docs/workflow.md#which-agent-in-devin).
+A ticket that still needs hard choices, or that touches secrets or who may do what, is not for a smaller model.
+Say so in the ticket, and name a [stronger agent](../../../docs/workflow.md#which-agent-in-devin).
 
 Before you move it to Todo, read it once like somebody who knows only this repo: is there a word, a choice or a check that they would have to ask about?
 Never put a username, a password, a PIN or a key in a ticket. Name the role instead.
