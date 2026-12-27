@@ -196,6 +196,7 @@ A pull request is ready to merge when all of this is true:
 - the checks on GitHub are green
 - no thread is open, and it got the reviews for [its risk](#how-risky-is-it)
 - a person said that it may be merged. One yes counts for every pull request that it names, or for the whole [night](../.agents/skills/night-run/SKILL.md)
+- a yes for a whole night does not count when you closed a finding as wrong. Leave that pull request for the morning, and name the finding
 
 Then the agent merges it, always as one commit, and only the version that was checked:
 
