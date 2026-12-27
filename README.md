@@ -24,7 +24,7 @@ Every product gets its own folder, see [how to add one](docs/decisions/one-produ
 
 The repo is new, and its first test runs on the web and on Android: Galaxy Access refuses an appointment on a past date.
 It is written once, in plain English, and runs on both for every pull request that changes a test.
-Another one has no code for its steps: AI reads them and does them on the screen, for less than a cent.
+Another one has no code for its steps: AI reads them and does them on the screen, for less than a cent with [our model](docs/decisions/ai-specs-first.md#which-model).
 [docs/tools.md](docs/tools.md) shows which tools are set up and which come next.
 
 ## Get access 🔑
