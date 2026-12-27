@@ -8,7 +8,8 @@ description: Changes one or more existing tickets on the project board, or repai
 1. Read [docs/board.md](../../../docs/board.md) for how to reach the board, and [docs/workflow.md](../../../docs/workflow.md) for the rules.
 2. Read each ticket before you change it. Keep what the person did not mention.
 3. For more than five tickets, or to cancel any, list the changes and wait for a yes.
-4. Make the changes and reply with what changed, with links.
+4. When you change the text, add your line under [who wrote it](../tickets-new/SKILL.md#who-wrote-it), and check if the line "For" is still right.
+5. Make the changes and reply with what changed, with links.
 
 ## Repair the board
 
