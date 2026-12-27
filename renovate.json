@@ -39,6 +39,16 @@
       "description": "These versions stand in two files, which must change together",
       "matchPackageNames": ["pnpm", "pnpm/pnpm"],
       "groupName": "pnpm"
+    },
+    {
+      "description": "Held back on purpose, see pnpm-workspace.yaml. The next version of playwright-bdd changes it",
+      "matchDepNames": ["playwright-bdd>chokidar"],
+      "enabled": false
+    },
+    {
+      "description": "Their releases start with a v, and mise.toml has the number alone",
+      "matchDepNames": ["fnox", "github:agent-sh/agnix"],
+      "extractVersion": "^v(?<version>.+)$"
     }
   ]
 }
