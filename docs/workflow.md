@@ -64,6 +64,7 @@ Afterwards the agent says what it did, with the links.
 ## Which agent in Devin
 
 Devin has several agents, and the choice decides most of the cost.
+The line "Preferred model" in a ticket says [which one fits](../.agents/skills/tickets-new/SKILL.md#the-last-lines).
 
 | The ticket | Agent |
 | --- | --- |

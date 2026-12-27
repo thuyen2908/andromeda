@@ -2,14 +2,14 @@
 min_version = "2026.12.0"
 
 [tools]
-node = "26.15.0"
+node = "26.15.1"
 pnpm = "12.30.1"
 hk = "2.18.0" # git hooks
-gh = "2.107.0" # app files in GitHub releases
+gh = "2.108.0" # app files in GitHub releases
 lychee = "0.24.2" # broken links in Markdown
 betterleaks = "2.0.3" # secrets that someone left readable
-fnox = "1.53.0" # encrypted secrets
-"github:agent-sh/agnix" = "0.66.1" # AGENTS.md and skill files
+fnox = "1.54.0" # encrypted secrets
+"github:agent-sh/agnix" = "0.66.2" # AGENTS.md and skill files
 
 [settings]
 minimum_release_age = "7d" # skip versions too new to be trusted

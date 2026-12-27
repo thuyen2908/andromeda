@@ -3,7 +3,8 @@ name: Checks
 on:
   pull_request:
   push:
-    branches: [main]
+    # Renovate opens a pull request only when the checks on its branch are green, see renovate.json.
+    branches: [main, renovate/**]
 
 permissions:
   contents: read

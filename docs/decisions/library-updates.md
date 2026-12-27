@@ -16,6 +16,7 @@ Its config is `renovate.json`.
 | All small updates in one pull request | They rarely break something, and one review is enough |
 | Each major update in its own pull request | It often needs changes in our code |
 | Nothing younger than 7 days | A hijacked package is usually found within days. mise and pnpm wait just as long. The base config waits only 3 days, so our own rule must stay. Updates that close a security hole do not wait |
+| No pull request before our checks are green | An update that cannot be installed is no work for a person yet. It waits under "Pending Status Checks" in the Dependency Dashboard, and one bad package can hold back all small updates of the week. So look there when no pull request comes for two weeks |
 | Never merged by itself | Only a person merges |
 
 Two versions stand in two files each: `hk` in `mise.toml` and `hk.pkl`, and `pnpm` in `mise.toml` and `package.json`.
