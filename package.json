@@ -10,7 +10,7 @@
     "sherif": "1.13.0",
     "turbo": "2.11.16"
   },
-  "packageManager": "pnpm@12.29.0",
+  "packageManager": "pnpm@12.30.1",
   "knip": {
     "workspaces": {
       "packages/repo-setup": {
