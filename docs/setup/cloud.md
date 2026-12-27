@@ -118,7 +118,12 @@ Claude calls this [auto-fix](https://code.claude.com/docs/en/claude-code-on-the-
 Nobody has tried it here yet.
 
 Use it when a change made in Claude's cloud also touches Android, because only GitHub can test that part.
-Write in the session: "Watch this pull request and fix failed checks. Do not answer review comments."
+Write in the session:
+
+```text
+Watch this pull request and fix failed checks. Do not answer review comments.
+```
+
 The second sentence matters, because it would answer with the account of the person.
 
 For each failed run, the agent gets the evidence with `mise run evidence:download`, fixes the cause and pushes.

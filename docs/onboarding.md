@@ -99,7 +99,7 @@ The **private key** opens it, and never leaves your computer.
 
    In Git Bash on Windows, the folder is `~/AppData/Local/fnox`.
 2. **New developer:** adds the public key with their name to **all three** lists in `fnox.toml`, `[providers.age.recipients]`, `[providers.github.recipients]` and `[providers.web.recipients]`, and opens a pull request.
-3. **Someone who already has access:** checks that the key is really theirs, and locks all secrets again on that branch, now also for the new key: `fnox reencrypt -p age`, `fnox reencrypt -p github` and `fnox reencrypt -p web`. When fnox cannot open a list, a block for it is missing in their own config, see [the example](#the-private-key-in-1password).
+3. **Someone who already has access:** checks that the key is really theirs, and locks all secrets again on that branch, now also for the new key: `fnox reencrypt -p age`, `fnox reencrypt -p github` and `fnox reencrypt -p web`. With a key in 1Password or a keychain, their own config needs a block for each list, see [the example](#the-private-key-in-1password).
 4. **New developer:** pulls, and can open the secrets.
 
 Nobody can do step 3 for themselves, because only someone who can open the secrets can lock them again.
