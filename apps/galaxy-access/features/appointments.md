@@ -24,6 +24,7 @@ The cases are in [specs/appointments.feature](../specs/appointments.feature).
 
 ## Good to know for a test, on the web
 
+- Click the logo at the top left of the book to go back to the home page. The logo has the test ID `LogoSVGIcon`.
 - The names, the times and the slots are three separate tables, and the one with the slots starts with two invisible rows. So counting rows finds the wrong slot. The step "I try to book" already does it right, so use it.
 - A slot has a small label with its time, "Slot time: 10:00 AM". It appears when the mouse is over the slot.
 

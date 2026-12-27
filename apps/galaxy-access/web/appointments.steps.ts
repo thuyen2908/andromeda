@@ -47,7 +47,7 @@ Then("the book shows tomorrow", async ({ page }) => {
 });
 
 When("I go back to the home page", async ({ page }) => {
-  await page.goBack();
+  await page.getByTestId("LogoSVGIcon").click();
 });
 
 Then("the home page shows the technicians", async ({ page }) => {
