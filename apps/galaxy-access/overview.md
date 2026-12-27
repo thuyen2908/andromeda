@@ -93,9 +93,33 @@ We saw this while testing. It helps to write a test, but it is not a [rule](../.
 
 ## Features
 
-These are the names to use for `feature` in a test, and for the pages in `features/`:
+These are the names to use for `feature` in a test, and for the pages in `features/`.
+The prefix and the number are for the [number of a test case](../../docs/writing-tests.md#the-number-of-a-case).
 
-`appointments`, `check-in`, `queue`, `tickets`, `payments`, `gift-cards`, `loyalty`, `membership`, `referral`, `timesheet`, `payroll`, `reports`, `back-office`, `multi-station`.
+| Feature | Prefix | Next free number | What it holds |
+| --- | --- | --- | --- |
+| `appointments` | `APT` | 78 | The appointment book |
+| `booking-online` | `BO` | 37 | Customers book on the website of the salon |
+| `check-in` | `CHECKIN` | 14 | Check-in and the waiting list |
+| `kiosk` | `KIOSK` | 5 | Customers check in by themselves |
+| `tickets` | `TKT` | 63 | Create, pay, combine and void a ticket |
+| `card-fees` | `FEE` | 16 | Cash discount and surcharge |
+| `gift-cards` | `GC` | 15 | Sell, use and check a gift card |
+| `loyalty` | `LOY` | 15 | Points and rewards |
+| `membership` | `MEM` | 9 | Memberships |
+| `referral` | `REF` | 15 | Referrals |
+| `closed-tickets` | `CLOSED` | 19 | Find, reopen and void a closed ticket |
+| `ticket-adjustment` | `ADJ` | 12 | Change a closed ticket |
+| `ticket-drafts` | `DRAFT` | 17 | Drafts of a ticket, and their settings |
+| `queue` | `QUEUE` | 18 | The queue and the turns |
+| `multi-station` | `SYNC` | 13 | Two stations at the same time |
+| `close-out` | `CLOSEOUT` | 4 | The end of the day |
+| `payments` | `PAY` | 4 | The list of payments |
+| `payroll` | `PAYROLL` | 16 | Payroll and quick payroll |
+| `timesheet` | `TIME` | 4 | Clock in and out |
+| `employees` | `EMP` | 4 | Employees |
+| `back-office` | `ADMIN` | 24 | The other pages of Back Office |
+| `logs` | `LOG` | 8 | The pages under Logging |
 
 | Page | What it holds |
 | --- | --- |

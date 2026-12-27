@@ -36,7 +36,7 @@ Feature: Tickets
     And technician "Freya" is clocked in
 
   # no-windows: the reason stands here
-  @web @android-ai @no-windows
+  @TKT-12 @web @android-ai @no-windows
   Scenario: Close a $0.00 ticket
     Given a new ticket for "Freya"
     When I add the service "Supper combo" to the ticket
@@ -46,10 +46,27 @@ Feature: Tickets
     And "Freya" has no open ticket
 ```
 
+## The number of a case
+
+Each case has a number, such as `APT-11`, and it is the first tag of its scenario.
+The name says what the case checks, and it can get better later. The number never changes, so tickets, reports and chats can point to it.
+
+The [features of the app](../apps/galaxy-access/overview.md#features) have the prefixes, and the next free number of each.
+
+- **A case from the owner's list** has its number already. Take that one.
+- **A new case** takes the next free number of its feature, and raises it in the table, in the same pull request. When two pull requests take the same one, git reports a conflict there.
+- **A new feature** gets its own row and prefix: 2 to 8 capital letters that a person understands without the table, such as `GC` for gift cards. `AND` is taken by our tickets.
+- **Never use a number twice**, also not after its case is gone.
+- **Two scenarios for one case**, because [platforms differ](#when-platforms-differ), share its number.
+
+Run one case with `mise run test:web --grep "@APT-1\b"`. Without `\b`, it also finds `@APT-11`.
+A test checks the numbers in `mise run check`.
+
 ## Tags
 
 | Tag | Meaning |
 | --- | --- |
+| `@APT-11` | [The number of the case](#the-number-of-a-case), always the first tag |
 | `@web`, `@android`, `@windows`, later `@ios` | Runs there, and our code does the steps |
 | `@web-ai`, `@android-ai`, `@windows-ai`, later `@ios-ai` | Runs there, and AI does the `When` and `Then` steps |
 | `@no-web`, `@no-android`, `@no-windows`, later `@no-ios` | Cannot work there. A comment above the tags says why |
