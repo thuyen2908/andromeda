@@ -3,8 +3,13 @@ import { join } from "node:path";
 import { defineConfig, devices, type PlaywrightTestConfig } from "@playwright/test";
 import { defineBddConfig } from "playwright-bdd";
 
-/** One run is for one platform, and `run-tests.ts` says which one. Tools such as knip read this file without it. */
-const platform = process.env["PLATFORM"] === "android" ? "android" : "web";
+/**
+ * One run is for one tag, such as `@web`, or `@web-ai` where AI does the steps. `run-tests.ts` says which one.
+ * Tools such as knip read this file without it.
+ */
+const platform = process.env["PLATFORM"] ?? "web";
+const ai = platform.endsWith("-ai");
+const folder = platform.startsWith("android") ? "mobile" : "web";
 const reports = join("../../reports", platform);
 
 const web: PlaywrightTestConfig["use"] = {
@@ -16,10 +21,15 @@ const web: PlaywrightTestConfig["use"] = {
   video: {
     mode: "on",
     size: { width: 1280, height: 720 },
-    show: {
-      actions: { duration: 800, style: { title: "display: none" } },
-      test: { level: "step", position: "bottom", fontSize: 18 },
-    },
+    // Not for AI: this text is on the page itself, so the AI would read the expected result there, and never fail.
+    ...(ai
+      ? {}
+      : {
+          show: {
+            actions: { duration: 800, style: { title: "display: none" } },
+            test: { level: "step", position: "bottom", fontSize: 18 },
+          },
+        }),
   },
   // It holds the login and the address of staging, so it never leaves your own computer.
   trace: process.env["CI"] ? "off" : "retain-on-failure",
@@ -31,17 +41,19 @@ const android: PlaywrightTestConfig["use"] = { screenshot: "off", video: "off", 
 export default defineConfig({
   testDir: defineBddConfig({
     features: "specs/**/*.feature",
-    steps:
-      platform === "web"
-        ? ["web/fixtures.ts", "web/*.steps.ts"]
-        : ["mobile/fixtures.ts", "mobile/*.steps.ts"],
+    // `Given` is always our code, because it can need a login, which the AI must never see.
+    steps: ai
+      ? [`${folder}/fixtures.ts`, `${folder}/given.steps.ts`, `ai/${folder}.ts`]
+      : [`${folder}/fixtures.ts`, `${folder}/*.steps.ts`],
+    matchKeywords: ai,
     tags: `@${platform}`,
     outputDir: join(".features-gen", platform),
   }),
   outputDir: join(reports, "files"),
   // One test store, so one test at a time.
   workers: 1,
-  timeout: 90_000,
+  // The recorder of Android stops after 3 minutes.
+  timeout: ai ? 170_000 : 90_000,
   expect: { timeout: 30_000 },
   reporter: [
     ["list", { printSteps: true }],
@@ -51,5 +63,5 @@ export default defineConfig({
       { resultsDir: join(reports, "results"), detail: false, globalLabels: { platform } },
     ],
   ],
-  use: platform === "web" ? web : android,
+  use: folder === "web" ? web : android,
 });

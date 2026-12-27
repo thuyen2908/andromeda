@@ -151,5 +151,4 @@ To see all cases that still run with AI:
 git grep -nE -A1 "@(web|android|windows|ios)-ai" -- "*.feature"
 ```
 
-The AI steps are not built yet.
 See [AI first, code later](decisions/ai-specs-first.md) for the reason.

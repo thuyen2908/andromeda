@@ -72,10 +72,20 @@ depends = ["app:download"]
 tools = { java = "temurin-21.0.13+9.0.LTS", maestro = "cli-2.14.0" }
 run = "fnox exec --only STAGING_PORTAL_URL --only STAGING_PORTAL_USERNAME --only STAGING_PORTAL_PASSWORD -- node apps/galaxy-access/run-tests.ts android"
 
+[tasks."test:web-ai"]
+description = "Run the web tests that AI does. Costs a few cents. Needs your key for the secrets"
+run = "fnox exec --only STAGING_WEB_URL --only STAGING_WEB_USERNAME --only STAGING_WEB_PASSWORD --only OPENROUTER_API_KEY -- node apps/galaxy-access/run-tests.ts web-ai"
+
+[tasks."test:android-ai"]
+description = "Run the Android tests that AI does. Costs a few cents. Needs the same as test:android"
+depends = ["app:download"]
+tools = { java = "temurin-21.0.13+9.0.LTS", maestro = "cli-2.14.0" }
+run = "fnox exec --only STAGING_PORTAL_URL --only STAGING_PORTAL_USERNAME --only STAGING_PORTAL_PASSWORD --only OPENROUTER_API_KEY -- node apps/galaxy-access/run-tests.ts android-ai"
+
 [tasks.report]
 description = "Join the results of all platforms in reports/ to one report"
 dir = "apps/galaxy-access"
-run = "pnpm exec allure generate --config ../apps/galaxy-access/allurerc.mjs --cwd ../../reports --clean --output ../../reports/report web/results android/results"
+run = "pnpm exec allure generate --config ../apps/galaxy-access/allurerc.mjs --cwd ../../reports --clean --output ../../reports/report web/results android/results web-ai/results android-ai/results"
 
 [tasks."evidence:download"]
 description = "Get what failed tests left on GitHub. For this branch, or with the number of a pull request or run"

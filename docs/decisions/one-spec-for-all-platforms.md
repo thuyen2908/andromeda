@@ -83,7 +83,8 @@ Android and AI were stand-ins that only printed the step.
 On 2026-12-27 the first case ran on Android with a real Maestro, and its text did not change.
 Maestro starts in 2 seconds, and a step takes 0.1 to 2.4 seconds.
 The activation before it takes about a minute.
-Midscene and Windows are not tried yet.
+On 2026-12-28 the first case ran with AI on both, see [how it works](ai-specs-first.md#how-it-works).
+Windows is not tried yet.
 
 Midscene can also read Gherkin by itself, but without `Background` and `Examples`, and it calls that feature a beta.
 So our runner reads the file, and gives Midscene one step at a time.

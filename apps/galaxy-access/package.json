@@ -12,6 +12,8 @@
     "trash": "10.1.1"
   },
   "devDependencies": {
+    "@midscene/android": "1.20.1",
+    "@midscene/web": "1.20.1",
     "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
     "allure": "3.34.1",

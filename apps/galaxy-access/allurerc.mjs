@@ -5,6 +5,11 @@ const platform = (wanted) => ({
 
 export default {
   name: "Galaxy Access",
-  environments: { Web: platform("web"), Android: platform("android") },
+  environments: {
+    Web: platform("web"),
+    Android: platform("android"),
+    "web-ai": { name: "Web, by AI", ...platform("web-ai") },
+    "android-ai": { name: "Android, by AI", ...platform("android-ai") },
+  },
   plugins: { awesome: { options: { singleFile: true, groupBy: ["subSuite"] } } },
 };

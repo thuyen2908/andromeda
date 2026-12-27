@@ -22,3 +22,10 @@ Feature: Appointments
     Then the home page shows the technicians
     When I open the appointment book
     Then the book shows today
+
+  @APT-3 @web-ai @android-ai
+  Scenario: Open the zoom control
+    When I open the appointment book
+    Then the book has a column for "Any Technician" and an icon to zoom
+    When I open the zoom control
+    Then I see a popup with the text "Zoom In / Zoom Out"

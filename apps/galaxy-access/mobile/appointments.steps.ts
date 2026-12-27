@@ -4,15 +4,10 @@ import { storeDay } from "../shared/store.ts";
 import { test, waitForHome } from "./fixtures.ts";
 import { find, middle, type Phone } from "./phone.ts";
 
-const { Given, When, Then } = createBdd(test);
+const { When, Then } = createBdd(test);
 
 /** The app writes "Friday Dec 25, 2026" where the web has "Friday, December 25, 2026". */
 const day = (daysFromToday: number) => storeDay(daysFromToday).replace(/, (\w{3})\w* /, " $1 ");
-
-Given("the merchant is signed in", async ({ app }) => {
-  // The activation signs in, and `app` waits for the home page.
-  await app.run({ assertVisible: "APPT BOOK" });
-});
 
 When("I open the appointment book", async ({ app }) => {
   await app.tapText("APPT BOOK");

@@ -4,12 +4,7 @@ import { createBdd } from "playwright-bdd";
 import { storeDay } from "../shared/store.ts";
 import { test, waitForHome } from "./fixtures.ts";
 
-const { Given, When, Then } = createBdd(test);
-
-Given("the merchant is signed in", async ({ page }) => {
-  await page.goto("/");
-  await waitForHome(page);
-});
+const { When, Then } = createBdd(test);
 
 When("I open the appointment book", async ({ page }) => {
   await page.getByText("APPT BOOK").click();
