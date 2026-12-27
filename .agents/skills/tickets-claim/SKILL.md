@@ -56,11 +56,11 @@ Write the test as code, following [docs/writing-tests.md](../../../docs/writing-
 If AI runs the case already, keep every step and expected result, write the code for its phrases, and change the tag in the same pull request.
 Run the new test three times to be sure that it is stable, and [make it fail once on purpose](../../../docs/writing-tests.md#all-tests).
 
-### repo
+### repo:setup and repo:docs
 
 Follow "Changing the setup" in `AGENTS.md` when the ticket changes a tool or a rule.
 
 ## Not built yet
 
 [docs/tools.md](../../../docs/tools.md) lists the tools that are not set up.
-If a ticket needs one, stop before you claim it, say what is missing, and suggest a `repo` ticket for it. Do not build it on the side.
+If a ticket needs one, stop before you claim it, say what is missing, and suggest a `repo:setup` ticket for it. Do not build it on the side.
