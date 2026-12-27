@@ -92,7 +92,7 @@ Updated by: Sonnet 5.6, 2026-12-30, added the steps for Android
 - **Sign only your own work.** When you do not know which model you are, write the tool and its mode, such as "Devin, Normal". Never guess a name.
 - **Keep the lines of others.** Each change of the text adds one line that says what changed. A second change by the same model on the same day goes into its line.
 - **A new status, a tick or a new assignee** is no change of the text, and needs no line.
-- **What a person wrote or decided** gets a line too, without a private address: "Written by: a person".
+- **What a person wrote or decided** gets a line too, without a private address: "Written by: a person" for the first text, and "Updated by: a person" with the date and the change for a later one.
 
 ### Clear enough for a smaller model
 
