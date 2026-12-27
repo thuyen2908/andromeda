@@ -73,7 +73,7 @@ After it works, add a line here in a pull request.
 ### A Mac with an Intel chip
 
 Nobody has done this on a real one yet, so correct it when you do.
-On an M1 Mac in its Intel mode, `hk` was built this way in 12 minutes, and it starts.
+On an M1 Mac in its Intel mode, both tools were built this way, `hk` in 12 minutes, and both work.
 Suggest the cloud first.
 When the person wants to work on that Mac anyway:
 
@@ -84,15 +84,16 @@ When the person wants to work on that Mac anyway:
    disable_tools = ["hk", "github:agent-sh/agnix"]
    ```
 
-2. Build `hk` from its source, at the version in `mise.toml`. It takes a while, and needs the command line tools of Xcode:
+2. Build both from their source, at the versions in `mise.toml`. It takes a while, and needs the command line tools of Xcode:
 
    ```sh
    mise use -g rust
    mise x rust -- cargo install hk --version <version> --locked
+   mise x rust -- cargo install agnix-cli --version <version> --locked
    ```
 
 3. Run `mise run setup`, and see that a commit starts `hk`. **Without it, nothing looks for a password before a commit**, and this repo is public. If it does not run, do not commit from this computer.
-4. `mise run check` stops at `check:agent-files`, because `agnix` is missing. The others run one by one, and GitHub runs all of them.
+4. Run `mise run check`. When `mise.toml` gets a new version of one of the two, build it again.
 5. An emulator there needs a phone image for `x86_64`, like the one on GitHub.
 
 ## 5. Guide step by step
