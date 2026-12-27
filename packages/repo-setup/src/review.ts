@@ -443,13 +443,12 @@ async function answerAndClose(ids: string[], body: string): Promise<void> {
  */
 async function answerInClaudesCloud(number: string, ids: string[], body: string): Promise<void> {
   const repo = await gh("api", "repos/{owner}/{repo}", "--jq", ".full_name");
+  console.log("Each thread gets its answer now, but stays open until you run its command:");
   for (const id of ids) {
     // oxlint-disable-next-line no-await-in-loop -- one after another, because GitHub slows down many writes at once
     await gh("api", `repos/{owner}/{repo}/pulls/${number}/comments/${id}/replies`, "-f", `body=${body}`);
-  }
-  console.log("Answered, but still open. Now run each of these:");
-  for (const id of ids)
     console.log(`gh api -X POST repos/${repo}/pulls/${number}/ccr/comments/${id}/resolve`);
+  }
 }
 
 if (import.meta.main) {

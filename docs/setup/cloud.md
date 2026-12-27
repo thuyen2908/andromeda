@@ -24,9 +24,9 @@ What this page says about its limits and prices comes from [its documentation](h
 | Android tests | Tried, with `POS-1` | **Does not work**, see [below](#no-android-in-claudes-cloud). Give Android tickets to Devin, or do them on your own computer |
 | Signed commits | Tried, see [Devin](devin.md#signed-commits) | Tried. They are Verified without any setup |
 | Open a pull request | Tried | Tried, but not with `gh pr`, see [below](#github-in-claudes-cloud) |
-| Ask for a review, read and close findings, with our `review:` commands | Tried | Built for it, not tried there yet. Closing takes [one more step](#github-in-claudes-cloud) |
+| Ask for a review, read and close findings, with our `review:` commands | Tried | Reading and closing tried, asking for one not yet. Closing takes [one more step](#github-in-claudes-cloud) |
 | See the videos | In the report on GitHub, like everyone | The same |
-| Merge after the yes of a person | Not tried | Not tried. It needs [its own command](#merge-from-claudes-cloud) |
+| Merge after the yes of a person, one for each pull request | Allowed by the owner since 2026-12-28, not tried. When GitHub still asks for an approval, it calls the person | Not tried. It needs [its own command](#merge-from-claudes-cloud) |
 
 An agent runs the tests it changed before it pushes, also in the cloud.
 When a platform does not work there, such as Android in Claude's cloud, it opens a **draft**, waits for the run on GitHub, and reads the result with `mise run evidence:download`.
@@ -108,7 +108,7 @@ state=$(gh api $pr --jq '"\(.mergeable_state) \(.head.sha)"'); echo "$state"
 [ "$state" = "clean <full commit>" ] && gh api -X PUT $pr/merge -f merge_method=squash -f sha=<full commit> -f commit_title="<title> (#<number>)" -F commit_message=@<file>
 ```
 
-- `clean`: all rules are met.
+- `clean`: the rules of GitHub are met. It does not know which reviews the [risk](../pull-requests.md#how-risky-is-it) needs, so look at that yourself before you ask for the yes.
 - `unknown`: GitHub is still looking. Run it again after a few seconds.
 - Anything else, such as `blocked` or `unstable`: find out what is missing. When it is only the approval, ask the person to merge on their computer.
 
