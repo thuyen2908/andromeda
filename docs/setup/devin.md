@@ -5,9 +5,8 @@ type: guide
 
 # Setting up Devin
 
-Followed on 2026-12-26 up to step 6.
-Nobody has assigned a ticket to Devin yet, so that part is not proven.
-Correct these lines when more is done.
+Followed on 2026-12-26 and 2026-12-27.
+Devin did its first ticket on 2026-12-27, on web and Android.
 
 Devin is an AI developer with its own computer in the cloud.
 One conversation with it is a **session**.
@@ -45,7 +44,9 @@ The rest stays as Devin sets it.
 
 ## Signed commits
 
-Tried on a Mac on 2026-12-27, and not on the computer of Devin yet.
+Tried on 2026-12-27: all commits of Devin's first pull request were Verified.
+In the **Preferences** of the person who starts Devin, "Git commit author" is "You only", and "Git commit email" is the private address of GitHub.
+When it is empty, Devin may use the real address, which is then public.
 
 Devin opens its pull requests with its own app, and its commits carry the name of the owner of the repo, who asked for this on 2026-12-27.
 It signs them with a key of its own, which is in the GitHub account of the owner.
@@ -56,10 +57,10 @@ The [blueprint](../../.devin/blueprint.yaml) opens it for each signature and del
 
 To replace the key:
 
-1. **Agent:** set `GNUPGHOME` to a new temporary folder. Without it, GPG keeps the private key in your own key folder. Then make a key without a passphrase for the private email of the owner: `gpg --quick-generate-key "Devin (<account>) <email>" ed25519 sign never`.
-2. **Agent:** put it into `fnox.toml` without printing it: `gpg --armor --export-secret-keys <fingerprint> | fnox set DEVIN_SIGNING_KEY --base64-encode`. Save the public part for the next step with `gpg --armor --export <fingerprint>`. Then run `gpg --delete-secret-keys <fingerprint>`, and delete the folder.
+1. **Agent on your computer:** set `GNUPGHOME` to a new temporary folder. Without it, GPG keeps the private key in your own key folder. Then make a key without a passphrase for the private email of the owner: `gpg --quick-generate-key "Devin (<account>) <email>" ed25519 sign never`.
+2. **Agent on your computer:** put it into `fnox.toml` without printing it: `gpg --armor --export-secret-keys <fingerprint> | fnox set DEVIN_SIGNING_KEY --base64-encode`. Save the public part for the next step with `gpg --armor --export <fingerprint>`. Then run `gpg --delete-secret-keys <fingerprint>`, and delete the folder.
 3. **Person:** add the public part to the account of the owner, in **Settings, SSH and GPG keys**. Keep the old key there, or its commits lose the mark **Verified**.
-4. **Agent:** change the fingerprint in the blueprint, and choose **Sync** in Devin after the merge.
+4. **Agent on your computer:** change the fingerprint in the blueprint, and choose **Sync** in Devin after the merge.
 
 ## Cost
 

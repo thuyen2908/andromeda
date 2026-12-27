@@ -59,7 +59,9 @@ To do it by hand, go on with the next part.
 
 ## Start
 
-You need a Mac with Apple silicon, or Windows, with Git and mise. [First installs](docs/onboarding.md#first-installs) has the commands.
+You need a Mac with Apple silicon, or Windows, with Git and mise.
+On another computer, or when you may not install something, ask your agent to "help me set up this computer".
+[First installs](docs/onboarding.md#first-installs) has the commands.
 On Windows, use Git Bash.
 WSL is not supported for development.
 
