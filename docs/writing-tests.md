@@ -132,11 +132,12 @@ A value that differs, with everything else shared:
 - A check of our own setup is not a test case, such as "the app opens". It is a step that real cases start with, so it gets no file in `specs/`.
 - Before a test relies on a business rule, check [where the rule comes from](writing-pages.md#business-rules).
 
-## Moving a case from the old repos
+## Moving a case from the owner's list
 
-Two older repos, `x-test` and `salon-auto`, test Galaxy Access on the web, also in Gherkin.
-`salon-auto` started as a copy of `x-test`, and has the most cases, in `e2e/galaxy-web-v3`. It is private, and `fnox get SALON_AUTO_URL` gives its address.
+The owner's list came from an older repo, whose cases are all in it since 2026-12-28.
+It is a Google Sheet, and [what a ticket says](../.agents/skills/tickets-new/SKILL.md#what-a-ticket-says) tells how to open it.
 
-- **Use them to find out** the steps, the expected results, and how to find a button on the page.
-- **Do not copy their phrases or code.** Many phrases name buttons and waiting, and some hold a PIN. Write the case new, with the rules on this page.
+- **Use it to find out** the steps and the expected results.
+- **Do not copy its phrases.** Many name buttons and waiting. Write the case new, with the rules on this page.
 - **Check each expected result** against the app or a business rule. An old test can be wrong, or skipped for a reason.
+- **Look at its note.** Some cases come from an older version of the app, so first see if the feature still exists.
