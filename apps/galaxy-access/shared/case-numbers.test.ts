@@ -11,10 +11,16 @@ const table = [...read("overview.md").matchAll(/^\| `[a-z-]+` \| `([A-Z]+)` \| (
 const nextFree = new Map(table.map(([, prefix = "", next]) => [prefix, Number(next)]));
 
 const scenarios = globSync("specs/**/*.feature", { cwd: app }).flatMap((file) =>
-  [...read(file).matchAll(/^ *(@.*)\n *Scenario(?: Outline)?: *(.*)$/gm)].map(([, tags = "", name = ""]) => ({
-    name,
-    tags: tags.trim().split(/ +/),
-  })),
+  read(file)
+    .split(/^(?= *@.*\n *Scenario)/m)
+    .slice(1)
+    .map((text) => ({
+      name: /Scenario(?: Outline)?: *(.*)/.exec(text)?.[1] ?? "",
+      // The tags of the scenario come first, then the ones of its tables of examples.
+      tags: [...text.matchAll(/^ *(@.*)\n *(?:Scenario|Examples)/gm)].flatMap(([, tags = ""]) =>
+        tags.trim().split(/ +/),
+      ),
+    })),
 );
 
 test("the table of features gives each prefix once", () => {

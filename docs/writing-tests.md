@@ -106,6 +106,7 @@ When a step does not fit there, try these in this order:
 A value that differs, with everything else shared:
 
 ```gherkin
+  @CHECKIN-9
   Scenario Outline: Refuse an empty name
     When I save a customer without a name
     Then I see the message <message>
