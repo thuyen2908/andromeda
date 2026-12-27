@@ -103,7 +103,7 @@ Not built yet: nobody has done these steps.
    ```
 
 5. **Agent in the cloud:** run `mise trust` and `mise run setup`, and see if they work. mise takes most tools from GitHub pages of other repos, and the proxy lets only our own repo through for some requests. Then run `mise run check`, and look for `/dev/kvm`, which an emulator needs.
-6. **Agent in the cloud:** do one small ticket up to the pull request. Check that its commits are **Verified**.
+6. **Agent in the cloud:** do one small ticket up to the pull request. Open `.agents/skills/tickets-claim/SKILL.md` as a file, because Claude finds our skills by name only when `mise run setup` ran before the session started. Check that its commits are **Verified**.
 7. Write down here what worked.
 
 Leave **auto-fix** off, because it answers comments with the account of the person.
