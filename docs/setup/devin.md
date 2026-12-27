@@ -75,7 +75,7 @@ So the key is only in the GitHub environment `devin`, which works only on `main`
 2. **Person:** put it into the secret `DEVIN_API_KEY` of the environment `devin`, in the settings of the repo on GitHub.
 3. **Agent:** put the workspace ID from the same page of Devin into the variable `DEVIN_ORG_ID` of this environment.
 
-When the workflow fails with 401, the key is gone or wrong. With 403, the role may not archive sessions.
+When the workflow fails with 403, the key is gone or wrong, or its role may not archive sessions. Devin answers the same for all three.
 
 ## Cost
 
