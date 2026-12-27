@@ -136,6 +136,9 @@ A value that differs, with everything else shared:
 
 The owner's list came from an older repo, whose cases are all in it since 2026-12-28.
 It is a Google Sheet, and [what a ticket says](../.agents/skills/tickets-new/SKILL.md#what-a-ticket-says) tells how to open it.
+A script in the sheet looks at `main` every hour, and finds the scenarios by [the number of the case](#the-number-of-a-case).
+It makes the row of each finished case green and strikes it through, so nobody does that by hand.
+The script is under Extensions > Apps Script.
 
 - **Use it to find out** the steps and the expected results.
 - **Do not copy its phrases.** Many name buttons and waiting. Write the case new, with the rules on this page.
