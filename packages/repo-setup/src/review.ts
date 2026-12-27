@@ -191,7 +191,7 @@ async function readThreads(number: string): Promise<Thread[]> {
       }
     } } }`;
   const filter = `.data.repository.pullRequest.reviewThreads.nodes[]
-    | {id, isResolved, path, line, author: .comments.nodes[0].author.login, text: .comments.nodes[0].bodyText}`;
+    | {id, isResolved, path, line, author: (.comments.nodes[0].author.login // "somebody"), text: .comments.nodes[0].bodyText}`;
   const names = ["-F", "owner={owner}", "-F", "repo={repo}", "-F", `number=${number}`];
   const lines = await gh("api", "graphql", "--paginate", ...names, "-f", `query=${query}`, "--jq", filter);
   return (
