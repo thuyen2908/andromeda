@@ -96,7 +96,7 @@ Not built yet: nobody has done these steps.
 
 1. **Person:** open [claude.ai/code](https://claude.ai/code), connect GitHub, and give it only this repo.
 2. **Person:** see that Linear is connected under the connectors of the account, and Google Sheets when you write tickets.
-3. **Together:** make an environment `andromeda`. Network access: **Limited**, with package managers, and these extra hosts: `mise.jdx.dev` and `mise-versions.jdx.dev` for mise, `ppa.launchpadcontent.net` for Git, `cdn.playwright.dev` for the browser of the tests, and the hosts of the web app. The last ones are secret, see [below](#the-hosts-of-the-web-app).
+3. **Together:** make an environment `andromeda`. Network access: **Limited**, with package managers, and these extra hosts: `mise.jdx.dev` and `mise-versions.jdx.dev` for mise, `ppa.launchpadcontent.net` for Git, `cdn.playwright.dev` for the browser of the tests, GitHub's own hosts for the logs and videos of a run, and the hosts of the web app. See [below](#hosts-to-allow) for the last two.
 4. **Person:** paste this as its setup script. mise comes from npm, which is allowed there already. Our git hooks need Git 2.54, and Ubuntu 24.04 has 2.43. Without them, nothing looks for secrets before a commit:
 
    ```sh
@@ -111,9 +111,26 @@ Not built yet: nobody has done these steps.
 7. **Agent in the cloud:** do one small ticket up to the pull request. Open `.agents/skills/tickets-claim/SKILL.md` as a file, because Claude finds our skills by name only when `mise run setup` ran before the session started. Check that its commits are **Verified**.
 8. Write down here what worked.
 
-Leave **auto-fix** off, because it answers comments with the account of the person.
+### Let it watch GitHub
 
-### The hosts of the web app
+A session can watch its pull request, and wake up when a check on GitHub fails.
+Claude calls this [auto-fix](https://code.claude.com/docs/en/claude-code-on-the-web#auto-fix-pull-requests).
+Nobody has tried it here yet.
+
+Use it when a change made in Claude's cloud also touches Android, because only GitHub can test that part.
+Write in the session: "Watch this pull request and fix failed checks. Do not answer review comments."
+The second sentence matters, because it would answer with the account of the person.
+
+For each failed run, the agent gets the evidence with `mise run evidence:download`, fixes the cause and pushes.
+After two failed fixes of the same test it stops and asks, as in [tickets-claim](../../.agents/skills/tickets-claim/SKILL.md).
+Each try takes one more Android run on GitHub, about 5 minutes.
+So a ticket that is mostly about Android still belongs to Devin.
+
+### Hosts to allow
+
+GitHub keeps the logs and videos of a run on many hosts of Microsoft, and publishes [the list](https://api.github.com/meta).
+Allow the ones that start with `productionresultssa`, each by its name.
+`*.blob.core.windows.net` would also allow everybody else who stores files there.
 
 The web app does not only talk to its own address.
 The server, the live updates and the sign-in have other hosts, and Claude's cloud blocks each one that is not on its list.
