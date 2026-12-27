@@ -8,6 +8,8 @@ import {
   isReason,
   isReview,
   minutesToWait,
+  tools,
+  whySkipped,
 } from "./review.ts";
 
 test("waits as long as the tool says, and one minute more", () => {
@@ -38,6 +40,43 @@ test("sees in the check of a tool that it has finished", () => {
   expect(hasFinished([kodus], "Kody Code Review", asked)).toBe(true);
   expect(hasFinished([{ ...check, state: "SKIPPED" }], "CodeRabbit", asked)).toBe(false);
   expect(hasFinished([check], "CodeRabbit", "2026-12-26T16:10:00Z")).toBe(false);
+});
+
+// The texts are from pull request 28.
+const nothingNew = "No changed files in this pull request.";
+const skipped = (tool: { check: string }, summary: string) => ({
+  name: tool.check,
+  conclusion: "skipped",
+  completed_at: "2026-12-27T00:42:15Z",
+  output: { summary },
+});
+
+test("sees that a tool skipped the review after we asked, and why", () => {
+  const asked = "2026-12-27T00:40:21Z";
+  for (const tool of [tools.kodus, tools.coderabbit]) {
+    expect(whySkipped([skipped(tool, `${nothingNew}\nMore`)], tool, asked)).toBe(nothingNew);
+  }
+  expect(whySkipped([skipped(tools.kodus, nothingNew)], tools.coderabbit, asked)).toBeUndefined();
+  expect(
+    whySkipped([{ ...skipped(tools.kodus, nothingNew), conclusion: "success" }], tools.kodus, asked),
+  ).toBeUndefined();
+});
+
+test("does not take a check that was skipped before we asked for the answer", () => {
+  const asked = "2026-12-27T00:45:00Z";
+  expect(whySkipped([skipped(tools.kodus, nothingNew)], tools.kodus, asked)).toBeUndefined();
+});
+
+test("does not take the skipped check of a push for the answer, also when it comes after we asked", () => {
+  const asked = "2026-12-27T00:42:14Z";
+  const ofKodus = skipped(tools.kodus, "Manual mode requires @kody start-review.");
+  const ofCodeRabbit = skipped(
+    tools.coderabbit,
+    "Result: Skipped - Review skipped: manual review required for this OSS repository",
+  );
+  expect(whySkipped([ofKodus], tools.kodus, asked)).toBeUndefined();
+  expect(whySkipped([ofCodeRabbit], tools.coderabbit, asked)).toBeUndefined();
+  expect(whySkipped([ofKodus, skipped(tools.kodus, nothingNew)], tools.kodus, asked)).toBe(nothingNew);
 });
 
 test("lets a failing test stop a review, but not a failing review tool", () => {
