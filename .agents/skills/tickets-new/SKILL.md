@@ -68,6 +68,19 @@ Each ticket of a group has the label `ai-test`, the names of its cases, and this
 - **A case from a list:** open the source and copy the case into the ticket. A link or a number alone is not enough, because Devin cannot open these. The owner's list is a Google Sheet, `fnox get TEST_CASES_SHEET_URL` gives its address, and the person needs access to it. The [older repos](../../../docs/writing-tests.md#moving-a-case-from-the-old-repos) hold more.
 - **Test case**, for `ai-test` and `coded-test`: the feature, the platforms, as many as the case makes sense on, the role of the user, the steps and the expected results.
 
-Describe the result, not the files or the code, because those change before someone starts.
-Only the name of the scenario that gets code is fine.
+### Clear enough for a smaller model
+
+A strong model writes the ticket, and often a cheaper one does it.
+So the ticket holds the thinking, and the one who does it does not have to guess or search for long.
+Add these parts, each as short as it can be:
+
+- **Scope:** what belongs to it, and under "Not in this ticket" what looks close but does not.
+- **Decided:** the choices that you or the person made already, each with its reason, so that nobody makes them again.
+- **Start here:** the one to three places to look first, such as a page, a feature or the name of a step that can be used again. Say that they can have moved.
+- **Watch out:** what you tried or know that can go wrong, and what to do then. "When X happens, stop and call the person" is a good line.
+
+Look at these places yourself before you name them, and try what you can try in a few minutes, such as whether staging behaves as the case says.
+Describe the result and where to start, not how to write the code. A plan for every line is out of date when someone starts, and then it misleads.
+
+Before you move it to Todo, read it once like somebody who knows only this repo: is there a word, a choice or a check that they would have to ask about?
 Never put a username, a password, a PIN or a key in a ticket. Name the role instead.

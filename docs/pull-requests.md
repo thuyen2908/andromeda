@@ -60,7 +60,8 @@ Open a **draft** as long as one of these is true:
 - `mise run check` or a check on GitHub fails.
 - A question is open, and its answer could change the work. Write it under "Not sure about".
 
-When none is true any more, mark it ready with `gh pr ready <number>`.
+When none is true any more, mark it ready with `gh pr ready <number>`, without asking anyone.
+That counts for Devin too, which always opens a draft first.
 When one becomes true again, go back with `gh pr ready <number> --undo`.
 
 A draft tells people that they do not need to read it yet.
@@ -132,6 +133,8 @@ The agent that opened the pull request does this without asking first:
    It waits for green checks and for a review that is already running, asks if the tool has not seen this version, and shows the findings.
    Kodus can take 20 minutes.
    CodeRabbit can take more than an hour when its limit is used up.
+
+   **In Devin, do not run this**, because waiting uses up its quota. Write the comment yourself, `@kody review` or `@coderabbitai review`, and end your turn. Their answer wakes you up. When CodeRabbit says that its limit is used up, say so in your last message, and leave the question to a person.
 
 3. Check each finding against the code and the ticket. They are opinions, not orders.
    Read [every part of the answer](#read-the-answer), not only the open threads.
