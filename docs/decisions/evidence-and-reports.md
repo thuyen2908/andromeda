@@ -87,7 +87,7 @@ The report of a full run has its videos in files of their own. With all cases, t
 
 Only people on a list can open it, with a code by email, see [the login](#the-login).
 
-Not online yet: the owner still has to [set up Cloudflare](../setup/services.md#cloudflare), and the [nightly run of all cases](https://linear.app/thylia/issue/AND-27) does not exist yet.
+The [nightly run of all cases](https://linear.app/thylia/issue/AND-27) does not exist yet. Until then, somebody starts a full run by hand.
 
 | Address | What it shows |
 | --- | --- |
