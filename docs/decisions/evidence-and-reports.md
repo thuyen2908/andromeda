@@ -120,6 +120,7 @@ Reports never go into a branch, because every clone and every worktree would dow
 
 Every video shows the name, the street address and the phone number of the test store, because the app has them at the top.
 They belong to our [test store](../../apps/galaxy-access/overview.md#test-environment), not to a real salon.
+The owner said on 2026-12-29 that they may be public.
 
 ### Build it on your computer
 
