@@ -5,4 +5,4 @@ type: guide
 
 # Probe
 
-A test of the bot.
+A test of the bot. It works.
