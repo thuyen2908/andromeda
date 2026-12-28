@@ -31,13 +31,24 @@ It runs only 64-bit ARM apps, so an `.apk` must contain `arm64-v8a`.
 
 Without a window, the emulator draws with the processor instead of the graphics chip.
 On that Mac, Android then stopped responding, and the app never showed its first screen.
-So `mise run android:open` tells it to use the graphics chip, with `-gpu host`. From nothing to the open app took about 50 seconds, on 2026-12-26.
+So on a Mac, `mise run android:open` and the Android tests start it with `-gpu host`, to use the graphics chip.
+That counts only for an emulator that the command starts. One that you open in Android Studio has its own setting, and the command does not use it.
+From nothing to the open app took about 50 seconds, on 2026-12-26.
 
 GitHub's machines have no graphics chip, but more power, and the app opens there too. The whole job takes about 2.5 minutes.
 There, messages of Android itself covered the app, such as "Pixel Launcher isn't responding", so the command switches them off.
 
 Google also makes smaller images for tests, called ATD.
 They leave out apps and services that tests do not need. We have not tried them yet.
+
+## Only our own emulator
+
+A test installs an app, changes settings and empties the staging app.
+So on your own computer, the command uses only the emulator that it started, and never one that is already open.
+
+- **It knows its emulator by an ID**, which it gives with `-id` and asks for with `adb emu avd id`. The port cannot tell them apart: when the port in `-port` is taken, the emulator starts anyway and moves to another one.
+- **The same phone runs only once.** When it is already open, the command stops after a few seconds and says so. `-read-only` would allow a second one, but both would have the same device ID, and a [POS profile](../../apps/galaxy-access/overview.md#galaxy-portal) belongs to one device.
+- **On GitHub** the workflow starts the emulator, so there the command uses the one that is running.
 
 ## No paid device provider
 

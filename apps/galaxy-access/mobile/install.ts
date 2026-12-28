@@ -1,6 +1,8 @@
+import { copyFile, mkdtempDisposable } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { filesFolder, findBuild, readBuilds } from "@repo/app-files/builds";
+import { filesFolder, findBuild, readBuilds, sha256 } from "@repo/app-files/builds";
 
 import { timeZone } from "../shared/store.ts";
 import { adb } from "./emulator.ts";
@@ -10,12 +12,23 @@ const app = "galaxy-access";
 /** Gives the emulator the time zone of the test store, and installs the default version of the app. */
 export async function installApp(device: string): Promise<void> {
   const known = readBuilds(app);
-  const file = findBuild(known, known.default).android?.file;
-  if (!file) throw new Error(`Version ${known.default} has no file for Android in builds.json.`);
+  const build = findBuild(known, known.default).android;
+  if (!build) throw new Error(`Version ${known.default} has no file for Android in builds.json.`);
 
   await setTimeZone(device);
   await hideSystemMessages(device);
-  await adb("-s", device, "install", "-r", join(filesFolder(app), file));
+  // Not in `reports`, because the search for secrets reads that folder, and the app holds addresses of staging.
+  await using folder = await mkdtempDisposable(join(tmpdir(), "andromeda-"));
+  const copy = join(folder.path, build.file);
+  await copyChecked(join(filesFolder(app), build.file), copy, build.sha256);
+  await adb("-s", device, "install", "-r", copy);
+}
+
+/** Checks the copy and not the file, because all worktrees share the file, and one of them can change it after the check. */
+export async function copyChecked(file: string, copy: string, checksum: string): Promise<void> {
+  await copyFile(file, copy);
+  if ((await sha256(copy)) === checksum) return;
+  throw new Error(`${file} is not the file in builds.json. Run \`mise run app:download\`, then try again.`);
 }
 
 async function setTimeZone(device: string): Promise<void> {
