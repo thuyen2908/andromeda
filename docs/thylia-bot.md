@@ -35,6 +35,7 @@ No 👀 after two minutes? It starts only when all of this is true:
 | --- | --- |
 | An answer | A comment that names the files it looked at |
 | A small fix | A Verified commit on the branch, and a comment. The checks and tests then run as after every push |
+| A file deleted, moved or renamed | A comment. It can only change files and add new ones |
 | A big change, or a decision | A comment that says what a person has to decide |
 | A review | A comment with the findings and the risk. It never presses **Approve** or **Request changes** |
 | Something it thinks is wrong | A no, with the reason |
@@ -94,17 +95,19 @@ mise exec -- env GH_CONFIG_DIR=$HOME/.config/gh-thylia-bot gh pr comment <number
 ## Set it up
 
 Both keys belong to the owner. No agent ever sees them.
+The environments of step 1 have to exist before `thylia-bot.yml` is in `main`. Otherwise GitHub makes them by itself at the first start, without the rule that protects the keys.
 
 | Key | Where it goes | What it may do |
 | --- | --- | --- |
 | Token of the bot | The GitHub environment `thylia-bot` | Write in public repos where the bot is invited, but not change workflows |
 | Token of Claude | The GitHub environment `claude` | Use the Claude plan of the owner |
 
-1. **Agent, after a yes:** make the environments `claude` and `thylia-bot`, and allow only `main` there. Without that rule, every branch could use the keys. Run both lines for each name:
+1. **Agent, after a yes:** make the environments `claude` and `thylia-bot`, and allow only `main` there. Without that rule, every branch could use the keys. Run all three lines for each name. The last one has to print `main`:
 
    ```sh
    gh api --method PUT "repos/{owner}/{repo}/environments/<name>" -F "deployment_branch_policy[protected_branches]=false" -F "deployment_branch_policy[custom_branch_policies]=true"
    gh api --method POST "repos/{owner}/{repo}/environments/<name>/deployment-branch-policies" -f name=main
+   gh api "repos/{owner}/{repo}/environments/<name>/deployment-branch-policies" --jq ".branch_policies[].name"
    ```
 
 2. **Agent, after a yes:** allow `anthropics/claude-code-action@*` and `oven-sh/setup-bun@*`, which the first one uses, see [setting up GitHub](setup/github.md#before-the-first-push).
@@ -121,6 +124,7 @@ Both keys belong to the owner. No agent ever sees them.
    gh secret set CLAUDE_CODE_OAUTH_TOKEN --env claude
    ```
 
-6. **Agent:** tag the bot in a draft with a small mistake in a page. Check that the answer and a Verified commit come, and that the checks run on it.
+6. **Agent, after the merge:** tag the bot in a draft with a small mistake in a comment of a `.ts` file in `apps/galaxy-access/`. Check that the answer and a Verified commit come, and that Checks and Tests run on it. A mistake in a page is not enough, because Tests do not run for pages.
 
-When one of the tokens ends, the bot stops or says that it could not finish. Then do step 3 and 4, or step 5, again.
+When one of the tokens ends, the bot stops or says that it could not finish.
+Then do step 3 and 4, or step 5, again.

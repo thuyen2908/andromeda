@@ -192,7 +192,8 @@ Stop and call the person who gave you the ticket when one of these is true:
 - A tool skipped a review that this [risk](#how-risky-is-it) needs, and it has never reviewed these changes. Name the reason that it gave.
 
 In a chat, tell them there.
-Otherwise write one comment on the pull request that mentions them, such as `@name`. On the computer of the owner, [thylia-bot](thylia-bot.md#agents-on-a-computer) writes it.
+Otherwise write one comment on the pull request that mentions them, such as `@name`.
+On the computer of the owner, [thylia-bot](thylia-bot.md#agents-on-a-computer) writes it.
 Say what you need from them, which options they have, and which one you would take.
 Set the pull request back to [draft](#draft-or-ready) when the work has to wait for the answer.
 

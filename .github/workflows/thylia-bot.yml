@@ -48,6 +48,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - name: Show with 👀 that it started
         if: steps.check.outputs.head
+        # Only a sign, so without it the work goes on.
+        continue-on-error: true
         run: gh api "repos/$GITHUB_REPOSITORY/issues/comments/$COMMENT_ID/reactions" -f content=eyes --silent
         env:
           GH_TOKEN: ${{ github.token }}
@@ -117,6 +119,7 @@ jobs:
             Rules:
 
             - You may change only files in `apps/`, `docs/` and `packages/`. Not `packages/repo-setup/`, and no `package.json`, `AGENTS.md`, `.toml` or hidden file. When the fix needs one of these, change nothing, and say what a person should change.
+            - You cannot delete, move or rename a file. When the fix needs that, change nothing, and say what a person should do.
             - Never weaken a test, or change its expected result to make it pass.
             - You have no shell. So never say that something was tested, and never write that you made a commit. A script does that after you, and then the checks run.
             - Never write a username, a password, a PIN, an activation code, a key or an address of staging.
