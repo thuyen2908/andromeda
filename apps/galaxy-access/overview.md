@@ -53,15 +53,23 @@ To get one, open the profile in the portal and look at **Device ID**:
 - **It is empty:** copy the activation code, and do not save. **Clear** is switched off then.
 - **It has a value:** choose **Clear**, copy the new code, and choose **Save**. The device that used the profile before is then signed out.
 
-Our Android tests do this by themselves at the start of every run, so each kind of computer has a profile of its own:
+Our Android tests do this by themselves. They share these profiles, so many runs can test at the same time:
 
-| Profile | Used by |
-| --- | --- |
-| POS-1 | Devin. Two sessions that test at the same time disturb each other |
-| POS-2 | GitHub. Up to 100 runs wait there for each other |
-| POS-3 | Everyone's own computer. Two people who test at the same time disturb each other |
+| Profiles | Used by | Which one a run takes |
+| --- | --- | --- |
+| POS-1 to POS-5 | GitHub | The number of the pull request chooses one. Runs with the same one wait for each other |
+| POS-6 to POS-10 | Devin | Any free one |
+| POS-11 to POS-19 | Everyone's own computer | Any free one |
 
-`POS_PROFILE=POS-1 mise run test:android` uses another one.
+- **Free** means that the Device ID is empty. A run gives its profile back at the end, also when a test failed.
+- **When a run was stopped**, its profile stays taken. The next run on the same computer finds it and gives it back. Other computers may take it 30 minutes after its activation.
+- **A run may take 25 minutes**, then it stops by itself, so nobody takes the profile of a run that is still working. A longer one has to be split with `--grep`.
+- **When none is free**, the run stops and says how long to wait.
+- **When two runs want the same one**, the app accepts only the first, and the other run takes another one.
+- `POS_PROFILES=POS-11,POS-12 mise run test:android` uses others. With only one name, the run takes it even when somebody uses it.
+
+The portal makes the name of a profile from its station number, and a store has only the numbers 1 to 20.
+Number 20 is the default profile, which we do not use.
 To see when a profile was last taken, open it in the portal and look at **activatedDate**.
 Do not use `updatedAt` from the list of profiles: it also changes when the app is activated with another profile.
 The login of the merchant opens the portal too, but may not see the POS profiles.
@@ -76,6 +84,8 @@ We saw this while testing. It helps to write a test, but it is not a [rule](../.
 | Web | A message, such as an error, disappears by itself after about 6 seconds |
 | Web | The home page shows its menu about 2 seconds before its data. It is ready when the technicians are there, and `waitForHome()` waits for them |
 | Android | It opens on its side, like a tablet, and first asks for the activation code. That field takes only digits. After the activation it needs no sign-in |
+| Android | A code works for one device, and a device can have only one code. Both show a message: "This Activation Code already used for another device", and "This device ... has already been registered for another activation code". The device that was there first stays signed in |
+| Android | A device whose profile was cleared in the portal goes on until the app starts again. Then it asks for a code |
 | Android | When a code is wrong or old, its message shows that code. So take no picture before the app is activated |
 | Android | On the home page, the technicians come last too. The code that opens the app waits for them |
 | Android | Buttons can be found by their text. Text fields have no name for tests yet, and the owner asks the developers for one |

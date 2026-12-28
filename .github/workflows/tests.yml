@@ -58,14 +58,29 @@ jobs:
         env:
           RUN: ${{ github.run_id }}
 
+  # A POS profile works for one phone at a time. GitHub has five, so five pull requests can test at the same time.
+  # A job of its own, because GitHub cannot calculate in `concurrency`.
+  profile:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      name: ${{ steps.choose.outputs.name }}
+    steps:
+      - id: choose
+        run: echo "name=POS-$((NUMBER % 5 + 1))" >> "$GITHUB_OUTPUT"
+        env:
+          NUMBER: ${{ github.event.pull_request.number || github.run_number }}
+
   android:
+    needs: profile
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # All runs on GitHub use the same POS profile, and taking it signs out the run before. So they wait for each other.
+    # Taking a profile signs out the run before, so runs with the same one wait for each other.
     # Without `queue: max`, only one can wait, and the next one cancels it.
     concurrency:
-      group: android-pos-profile
+      group: android-${{ needs.profile.outputs.name }}
       queue: max
       cancel-in-progress: false
     steps:
@@ -94,7 +109,7 @@ jobs:
           script: mise run test:android
         env:
           FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
-          POS_PROFILE: POS-2
+          POS_PROFILES: ${{ needs.profile.outputs.name }}
       - name: Search the report for our secrets
         id: search
         if: ${{ !cancelled() }}
