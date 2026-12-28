@@ -43,7 +43,7 @@ Copy the evidence of a run on this computer first, because only one run before i
 
 1. Run only what failed, up to three times. More often only after asking:
    - **Web:** `mise run test:web --grep "<words of its name>"`. Every run signs in to staging.
-   - **Android:** `mise run test:android --grep "<words of its name>"`. When an emulator is already running, ask first, because the command empties the staging app in it. It also takes over the POS profile in `POS_PROFILE`, or `POS-3` when that is not set, and signs out the computer that used it before. So ask too when somebody else may run Android tests now. The machine of GitHub is slower, so a failure there may not happen here. Then say so, and look at its video, or at its log with `gh run view <run> --log-failed`.
+   - **Android:** `mise run test:android --grep "<words of its name>"`. When an emulator is already running, ask first, because the command empties the staging app in it. It takes a free [POS profile](../../../apps/galaxy-access/overview.md#galaxy-portal) by itself and gives it back, so it disturbs no other run. The machine of GitHub is slower, so a failure there may not happen here. Then say so, and look at its video, or at its log with `gh run view <run> --log-failed`.
 2. When a web test fails here, read the trace: `mise run evidence:trace`. It shows every click, server call and message of the browser. A person can open the same in a window with `mise run evidence:show`.
 3. For a bug without a test, write a temporary case with the steps, and do not commit it.
 4. When it happens each time, leave out one step at a time, and stop when every step that is left is needed.
