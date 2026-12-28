@@ -7,7 +7,7 @@ type: guide
 
 The settings of the GitHub repo, and why.
 They are not part of the code, and were not copied from the repo that this one started from.
-Everything on this page was set on 2026-12-25, except Pages.
+Everything on this page was set on 2026-12-25.
 
 1. **Agent:** open each settings page with the person in a browser, and compare it with the tables here.
 2. **Agent:** show what differs, and change it after a yes. When there is no browser that you can use, name the click and let the person do it.
@@ -67,4 +67,4 @@ To check the result, look at **Settings, Rules, Rulesets**: both are active, and
 ## After the first push
 
 - **Advanced Security, CodeQL analysis:** choose **Set up, Default**, and keep the suggested values. GitHub then scans the code on every push to `main`, on pull requests and once a week. It needs code to look at.
-- **Pages:** not needed until reports exist.
+- **Pages:** off. The reports are [on Cloudflare](services.md#cloudflare), because Pages is too small for them.
