@@ -4,18 +4,19 @@ import type { TestInfo } from "@playwright/test";
 
 import type { Notes } from "../shared/notes.ts";
 import { env, storeDay } from "../shared/store.ts";
+import { defaultModel, models } from "./models.ts";
 
-/** What we measured with both: docs/decisions/ai-tests.md */
-const models = {
-  luna: { name: "openai/gpt-6-luna", family: "gpt-6" },
-  helium: { name: "google/gemini-helium", family: "gemini" },
-};
-
-/** The tag `@helium` chooses for one case. `AI_MODEL` chooses for a whole run, to try a model without changing a case. */
+/**
+ * A tag such as `@web-ai:helium` chooses for one case on one platform.
+ * `AI_MODEL` chooses for a whole run, to try a model without changing a case.
+ */
 function chosenModel(tags: string[]) {
-  const name = process.env["AI_MODEL"] ?? (tags.includes("@helium") ? "helium" : "luna");
-  if (name !== "luna" && name !== "helium") throw new Error(`AI_MODEL is ${name}. Use luna or helium.`);
-  return models[name];
+  const start = `@${env("PLATFORM")}:`;
+  const inTag = tags.find((tag) => tag.startsWith(start))?.slice(start.length);
+  const key = process.env["AI_MODEL"] ?? inTag ?? defaultModel;
+  const model = models[key];
+  if (!model) throw new Error(`There is no model ${key}. Use one of: ${Object.keys(models).join(", ")}.`);
+  return model;
 }
 
 interface Usage {
