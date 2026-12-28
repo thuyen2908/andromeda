@@ -28,7 +28,9 @@ export async function installApp(device: string): Promise<void> {
 export async function copyChecked(file: string, copy: string, checksum: string): Promise<void> {
   await copyFile(file, copy);
   if ((await sha256(copy)) === checksum) return;
-  throw new Error(`${file} is not the file in builds.json. Run \`mise run app:download\`, then try again.`);
+  throw new Error(
+    `${file} is not the file in builds.json. Run \`mise run app:download --app ${app}\`, then try again.`,
+  );
 }
 
 async function setTimeZone(device: string): Promise<void> {

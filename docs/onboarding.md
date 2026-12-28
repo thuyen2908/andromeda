@@ -68,7 +68,7 @@ When it says `no` in Git Bash, run `echo '. ~/.bashrc' >> ~/.bash_profile` and o
 
 Every Android command first downloads the app, before it starts the emulator.
 So when `app:download` fails, nothing is wrong with the emulator or Android Studio.
-Run `mise run app:download` alone, and look at its message:
+Run `mise run app:download --app galaxy-access` alone, and look at its message:
 
 | It says | What to do |
 | --- | --- |
