@@ -27,6 +27,9 @@
           "mobile/*.steps.ts",
           "ai/web.ts",
           "ai/mobile.ts"
+        ],
+        "ignoreBinaries": [
+          "ffmpeg"
         ]
       }
     },

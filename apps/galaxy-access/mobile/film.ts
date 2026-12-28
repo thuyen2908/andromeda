@@ -1,10 +1,13 @@
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 
 import { execa } from "execa";
 
+import { boxes, drawBoxes } from "./cover.ts";
 import { adb, adbProgram } from "./emulator.ts";
-import type { Phone } from "./phone.ts";
+import type { Cover, Phone } from "./phone.ts";
 
 interface Mark {
   /** Milliseconds since the start of the video. */
@@ -75,14 +78,22 @@ export class Film {
     await wait(500);
   }
 
-  /** Saves the video in `file`, and returns a page that plays it with the steps and the taps. */
-  async stop(file: string): Promise<string> {
+  /** Saves the video in `file` without what is covered, and returns a page that plays it with the steps and the taps. */
+  async stop(file: string, covers: Cover[]): Promise<string> {
     // Only this signal lets it finish the file. Without that, the video cannot be opened.
     await adb("-s", this.#device, "shell", "pkill", "-INT", "screenrecord").catch(() => {}); // It ended by itself.
     const { stderr } = await this.#recorder;
-    await adb("-s", this.#device, "pull", onPhone, file).catch((error: unknown) => {
-      throw new Error(`There is no video of this test. The recorder says: ${stderr}`, { cause: error });
-    });
+    // The video without covers never lies in `reports/`, because GitHub uploads that folder.
+    const folder = mkdtempSync(join(tmpdir(), "andromeda-"));
+    const uncovered = covers.length > 0 ? join(folder, "video.mp4") : file;
+    try {
+      await adb("-s", this.#device, "pull", onPhone, uncovered).catch((error: unknown) => {
+        throw new Error(`There is no video of this test. The recorder says: ${stderr}`, { cause: error });
+      });
+      if (covers.length > 0) await drawBoxes(uncovered, file, boxes(covers, this.#screen, this.#start));
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
     return page(readFileSync(file).toString("base64"), this.#marks);
   }
 }
