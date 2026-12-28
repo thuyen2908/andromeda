@@ -23,7 +23,7 @@ flowchart TD
 ## Why
 
 - **One text for every platform.** Only the code behind a step is different.
-- **AI and code do not compete.** Both read the same scenario. A case starts with AI, and becomes code when we change its tag. The text stays the same.
+- **AI and code do not compete.** Both read the same scenario, and its tag says which one does the steps. The text stays the same.
 - **One runner.** Playwright's test runner opens a browser only when a step asks for one, so it can also start Maestro or Midscene. That gives one configuration and one report.
 - **Preparing data is shared.** Many cases need the [Galaxy Portal](../../apps/galaxy-access/overview.md#galaxy-portal) first, which is a website. Android and Windows cases can use the same code for it.
 - **The old web tests are already Gherkin**, and use the same add-on.
@@ -83,7 +83,7 @@ Android and AI were stand-ins that only printed the step.
 On 2026-12-27 the first case ran on Android with a real Maestro, and its text did not change.
 Maestro starts in 2 seconds, and a step takes 0.1 to 2.4 seconds.
 The activation before it takes about a minute.
-On 2026-12-28 the first case ran with AI on both, see [how it works](ai-specs-first.md#how-it-works).
+On 2026-12-28 the first case ran with AI on both, see [how it works](ai-tests.md#how-it-works).
 Windows is not tried yet.
 
 Midscene can also read Gherkin by itself, but without `Background` and `Examples`, and it calls that feature a beta.

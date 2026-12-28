@@ -1,17 +1,20 @@
 ---
-title: AI first, code later
+title: AI runs a case only when someone asks
 type: decision
-date: 2026-12-25
+date: 2026-12-28
 ---
 
-# AI first, code later
+# AI runs a case only when someone asks
 
-There is often no time to write a coded test before a release.
-So a [scenario](one-spec-for-all-platforms.md) can start with AI doing the steps, and get code later.
+A new test case gets code.
+AI can do the steps instead, when a person asks for that, for example because a release comes before there is time for the code.
+The owner decided this on 2026-12-28.
+Before, every new case started with AI.
 
+- The [scenario](one-spec-for-all-platforms.md) is the same for both. So a case that AI runs can get code later, and only its tag changes.
 - With AI, Midscene looks at the screen and asks an AI model what to do. This needs a paid API key with a spending limit.
 - An AI verdict is an opinion. A person looks at the evidence before a release.
-- Coded tests run on pull requests. AI runs only on request, because it costs money.
+- Coded tests run on every pull request that changes a test. AI runs only when a person starts it, because it costs money.
 - `Given` steps are always code, also in an AI run. They need passwords and PINs, which the AI model must never see.
 - One platform has one tag in a scenario, so a case never runs twice on the same platform.
 

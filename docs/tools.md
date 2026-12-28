@@ -30,7 +30,7 @@ Versions are in `mise.toml` and the `package.json` files.
 | Playwright with playwright-bdd | Runs the test cases, and drives the browser | One text for all platforms, see [the decision](decisions/one-spec-for-all-platforms.md) | `mise run test:web`, `mise run test:android`, `apps/galaxy-access/playwright.config.ts` |
 | Allure Report 3 | One report for all tests | Reads the results of every test tool here | `mise run report` joins the platforms |
 | Maestro, with Java | Coded tests for Android, later iOS | One simple format for both. Installed by the task that needs it, see [the decision](decisions/one-spec-for-all-platforms.md#maestro-starts-once) | `mise run test:android`, `apps/galaxy-access/mobile/phone.ts` |
-| Midscene, with OpenRouter | Does the steps with AI on web and Android. OpenRouter pays for the AI model | See [the decision](decisions/ai-specs-first.md) | `mise run test:web-ai`, `mise run test:android-ai`, `apps/galaxy-access/ai` |
+| Midscene, with OpenRouter | Does the steps with AI on web and Android. OpenRouter pays for the AI model | See [the decision](decisions/ai-tests.md) | `mise run test:web-ai`, `mise run test:android-ai`, `apps/galaxy-access/ai` |
 | android-emulator-runner | Android in GitHub Actions | See [the decision](decisions/where-tests-run.md) | `.github/workflows/tests.yml` |
 | execa, fflate | Run other programs, and look inside app files | Small, and safe on Windows | `packages/app-files` |
 | grill-me, grilling | Skills that question a person until a plan is clear. Used for tickets in Backlog | By [Matt Pocock](https://github.com/mattpocock/skills), MIT. Copied unchanged from commit `688f28b`. To update, copy both folders again | `.agents/skills` |

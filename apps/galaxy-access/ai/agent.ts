@@ -5,7 +5,7 @@ import type { TestInfo } from "@playwright/test";
 import type { Notes } from "../shared/notes.ts";
 import { env, storeDay } from "../shared/store.ts";
 
-/** What we measured with both: docs/decisions/ai-specs-first.md */
+/** What we measured with both: docs/decisions/ai-tests.md */
 const models = {
   luna: { name: "openai/gpt-6-luna", family: "gpt-6" },
   helium: { name: "google/gemini-helium", family: "gemini" },
