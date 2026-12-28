@@ -1,18 +1,24 @@
 // Sets up Cloudflare for the reports: the bucket, the program that shows them, and the login in front of it.
 // The owner runs it with `mise run report:setup`, and types the key. It makes only what is missing, so it can run again.
-import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { Writable } from "node:stream";
 
+import { execaSync } from "execa";
+
 const name = "andromeda-reports";
 /** Who may open the reports. Only this group decides it, so nothing else has to change for a new person. */
 const groupName = "People who can open the reports";
+const appName = "Test reports";
 
 interface Named {
   id: string;
   name: string;
   type?: string;
+}
+interface App extends Named {
+  destinations?: { type: string; worker_id?: string }[];
+  policies?: { decision: string; include: { group?: { id: string } }[] }[];
 }
 /** Asks Cloudflare, for one account. The answer is what stands under `result`. */
 export type Ask = <Answer>(method: "GET" | "POST", path: string, body?: object) => Promise<Answer>;
@@ -29,6 +35,14 @@ async function findOrMake(ask: Ask, path: string, wanted: Wanted): Promise<Named
   console.log(`${found ? "Already there" : "Made"}: ${wanted.name}`);
   return thing;
 }
+
+/** Whether the login guards our Worker, and only the people in our group get in. */
+const isOurs = ({ destinations = [], policies = [] }: App, worker: string, group: string): boolean =>
+  destinations.some(({ type, worker_id }) => type === "worker" && worker_id === worker) &&
+  policies.length > 0 &&
+  policies.every(
+    ({ decision, include }) => decision === "allow" && include.every((rule) => rule.group?.id === group),
+  );
 
 /** Makes everything in the account that is missing. It never changes what is there, such as the people in the group. */
 export async function setUp(ask: Ask, askEmail: () => Promise<string>, deploy: () => void): Promise<void> {
@@ -55,8 +69,15 @@ export async function setUp(ask: Ask, askEmail: () => Promise<string>, deploy: (
       name: groupName,
       include: [{ email: { email: await askEmail() } }],
     }));
+  // Another one with this name could let in other people, or guard a Worker that was deleted since then.
+  const apps = await ask<App[]>("GET", "/access/apps?per_page=1000");
+  if (apps.some((app) => app.name === appName && !isOurs(app, worker.id, group.id))) {
+    throw new Error(
+      `Cloudflare has a login "${appName}" that guards something else, or lets in more than the group "${groupName}". Look at it under Zero Trust, Access controls, Applications. Delete it there when nobody needs it, and run this again.`,
+    );
+  }
   await findOrMake(ask, "/access/apps", {
-    name: "Test reports",
+    name: appName,
     type: "self_hosted",
     // The Worker itself, so every address of it needs the login.
     destinations: [{ type: "worker", worker_id: worker.id }],
@@ -115,12 +136,11 @@ if (import.meta.main) {
     inAccount,
     () => question("Your email address, for the code to sign in: "),
     () => {
-      execFileSync("wrangler", ["deploy"], {
+      // On Windows, wrangler is a script. Unlike Node, execa starts one without a shell.
+      execaSync("wrangler", ["deploy"], {
         cwd: resolve(import.meta.dirname, ".."),
-        env: { ...process.env, CLOUDFLARE_API_TOKEN: key, CLOUDFLARE_ACCOUNT_ID: account.id },
+        env: { CLOUDFLARE_API_TOKEN: key, CLOUDFLARE_ACCOUNT_ID: account.id },
         stdio: "inherit",
-        // On Windows, wrangler is a script.
-        shell: process.platform === "win32",
       });
     },
   );

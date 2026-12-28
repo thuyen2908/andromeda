@@ -1,10 +1,8 @@
 // Gets what the bucket has, and puts the new reports there. It needs no packages, because it runs next to the key.
 // `mise run report:download` and `mise run report:upload` start it.
 import { execFileSync } from "node:child_process";
-import { existsSync, globSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
-
-import { keepNewest } from "./runs.ts";
 
 const folder = resolve(import.meta.dirname, "../../../reports/site");
 const state = join(folder, "state");
@@ -49,24 +47,17 @@ function publish(): void {
     // Unlike `copy`, it also removes the files of an older attempt of the same run.
     rclone("sync", join(upload, run), `${bucket}/runs/${basename(run)}`, "--transfers", "32");
   }
-  const added = globSync("records/*.json", { cwd: upload }).map((record) => basename(record, ".json"));
-  for (const run of added) {
-    rclone("copyto", join(upload, `records/${run}.json`), `${bucket}/records/${run}.json`);
+  for (const record of globSync("records/*.json", { cwd: upload })) {
+    rclone("copyto", join(upload, record), `${bucket}/records/${basename(record)}`);
   }
   rclone("copyto", join(upload, "runs/index.html"), `${bucket}/runs/index.html`);
   rclone("copyto", join(upload, "icon.png"), `${bucket}/icon.png`);
   rclone("copyto", join(upload, "index.html"), `${bucket}/index.html`);
 
-  const names = rclone("lsf", bucket, "--recursive", "--max-depth", "2").split("\n");
-  const find = (name: RegExp) => names.flatMap((path) => name.exec(path)?.[1] ?? []);
-  const recorded = new Set(find(/^records\/(\d+)\.json$/));
-  const reports = find(/^runs\/(\d+)\/$/);
-  // A report without a record is from an upload that stopped halfway, so it takes no place of a good one.
-  // And when a repeated run left no report, the one of its older attempt does not fit the new numbers.
-  const fits = (run: string) =>
-    recorded.has(run) && (!added.includes(run) || existsSync(join(upload, `runs/${run}`)));
-  const kept = keepNewest(reports.filter((run) => fits(run)).map(Number));
-  for (const run of reports.filter((name) => !kept.includes(Number(name)))) {
+  // The other ones are too old, from an upload that stopped halfway, or from an older attempt of a run.
+  const keep: number[] = JSON.parse(readFileSync(join(upload, "keep.json"), "utf8"));
+  const there = rclone("lsf", `${bucket}/runs`, "--dirs-only", "--dir-slash=false").split("\n");
+  for (const run of there.filter((name) => /^\d+$/.test(name) && !keep.includes(Number(name)))) {
     rclone("purge", `${bucket}/runs/${run}`);
     console.log(`Deleted the report of run ${run}.`);
   }

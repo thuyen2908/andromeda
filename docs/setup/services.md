@@ -65,6 +65,7 @@ Then there are two keys. The person makes and types both, and no agent ever sees
    ```
 
    It makes the bucket, puts the program online that shows the files, switches on the code by email, and puts the login in front. It can run again, and then makes only what is missing.
+   It stops when a login "Test reports" is there that guards something else, or lets in more than our group.
    At the end it says whether the login works, and prints the address and the account ID.
 3. **Agent:** make the environment on GitHub, and allow only `main` there. Without that rule, every branch could use the key. Save the address and the account ID, which are no secrets:
 
@@ -88,7 +89,7 @@ Then there are two keys. The person makes and types both, and no agent ever sees
 
 - **To change the program** in `packages/report-site/src/worker.ts`, do steps 1 and 2 again. GitHub cannot do it, because its key opens only the bucket.
 - **Who may open the reports** stands only in the rule group "People who can open the reports", under **Zero Trust, Access controls, Policies, Rule groups**. A login lasts one month.
-- **To take the page down**, delete the Worker `andromeda-reports` under **Workers & Pages**. The bucket stays.
+- **To take the page down**, delete the Worker `andromeda-reports` under **Workers & Pages**, and the login "Test reports" under **Zero Trust, Access controls, Applications**. The bucket stays.
 
 ## CodeRabbit
 

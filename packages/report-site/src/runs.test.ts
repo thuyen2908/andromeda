@@ -8,8 +8,8 @@ import {
   currentResults,
   isWorthARecord,
   type Job,
-  keepNewest,
   readRun,
+  reportsToKeep,
   type Result,
   type Run,
   runsToAdd,
@@ -26,6 +26,7 @@ const run = (number: number, changes: Partial<Run> = {}): Run => ({
   date: "2026-12-28T11:05:03Z",
   event: "schedule",
   commit: "96edff9c3d956f9eb64edf0403fbafcbd9d6bf78",
+  hasReport: true,
   platforms: { web: fine, android: fine },
   ...changes,
 });
@@ -42,7 +43,13 @@ test("a repeated run replaces its older record", () => {
 });
 
 test("the newest 10 runs keep their report", () => {
-  expect(keepNewest([1, 11, 2, 3, 4, 5, 6, 7, 8, 9, 10])).toEqual([11, 10, 9, 8, 7, 6, 5, 4, 3, 2]);
+  const runs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((number) => run(number));
+  expect(reportsToKeep(runs, () => true)).toEqual([11, 10, 9, 8, 7, 6, 5, 4, 3, 2]);
+});
+
+test("a repeated run without a report does not keep the one of its older attempt", () => {
+  const runs = addRun([run(60), run(61)], run(61, { attempt: 2, hasReport: false }));
+  expect(reportsToKeep(runs, () => true)).toEqual([60]);
 });
 
 const finished = (run_number: number, changes: Partial<WorkflowRun> = {}): WorkflowRun => ({

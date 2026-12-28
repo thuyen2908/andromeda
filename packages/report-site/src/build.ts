@@ -11,7 +11,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { availableParallelism } from "node:os";
-import { basename, dirname, join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 
 import { execa } from "execa";
 
@@ -24,9 +24,9 @@ import {
   type History,
   isWorthARecord,
   type Job,
-  keepNewest,
   platforms,
   readRun,
+  reportsToKeep,
   type Run,
   runsToAdd,
   secretsIn,
@@ -210,20 +210,10 @@ const historyOf = (number: number) =>
     .map((place) => join(place, `runs/${number}/history.json`))
     .find((file) => existsSync(file)) ?? "";
 
-/** The numbers of the runs that keep their report, newest first. */
-const reports = (): number[] => {
-  // Not a report without a record, which is from an upload that stopped halfway.
-  // A repeated run without a report also loses its older one, because that does not fit its new numbers.
-  const all = [
-    ...globSync("runs/*/history.json", { cwd: state }).filter(
-      (file) =>
-        existsSync(join(state, `records/${basename(dirname(file))}.json`)) &&
-        !existsSync(join(upload, `records/${basename(dirname(file))}.json`)),
-    ),
-    ...globSync("runs/*/history.json", { cwd: upload }),
-  ];
-  return keepNewest([...new Set(all.map((file) => Number(basename(dirname(file)))))]);
-};
+/** All full runs so far, with those that this publish adds. */
+let runs: Run[] = [];
+
+const reports = (): number[] => reportsToKeep(runs, (number) => historyOf(number) !== "");
 
 async function describeRun(run: WorkflowRun): Promise<Run | undefined> {
   const number = run.run_number;
@@ -263,6 +253,7 @@ async function describeRun(run: WorkflowRun): Promise<Run | undefined> {
     date: run.run_started_at,
     event: run.event,
     commit: run.head_sha,
+    hasReport: history !== undefined,
     platforms: countResults(jobs, history),
   };
 }
@@ -274,7 +265,6 @@ for (const place of [results, upload]) {
   mkdirSync(place, { recursive: true });
 }
 
-let runs: Run[] = [];
 for (const file of globSync("records/*.json", { cwd: state })) {
   runs = addRun(runs, readRun(readFileSync(join(state, file), "utf8")));
 }
@@ -291,6 +281,8 @@ for (const run of runsToAdd(await finishedRuns(), runs, repo)) {
 mkdirSync(join(upload, "runs"), { recursive: true });
 writeFileSync(join(upload, "runs/index.html"), listPage(runs, repo, new Set(reports())));
 cpSync(join(import.meta.dirname, "icon.png"), join(upload, "icon.png"));
+// Not for the bucket. It tells `bucket.ts` which reports to leave there.
+writeFileSync(join(upload, "keep.json"), JSON.stringify(reports()));
 writeFileSync(join(upload, "index.html"), openNewest(runs.at(-1)?.number, reports()));
 
 // Everybody can open these files, so the last look is at exactly what goes online.

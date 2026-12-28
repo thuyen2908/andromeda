@@ -112,7 +112,7 @@ flowchart LR
 
 | In the bucket | What it is | How long |
 | --- | --- | --- |
-| `records/<number>.json` | The numbers of a run: date, commit, and for each platform the cases and the time | Forever |
+| `records/<number>.json` | The numbers of a run: date, commit, the cases and the time of each platform, and whether it made a report | Forever |
 | `runs/<number>/` | Its report, with the videos | The newest 10 reports. A run without a report takes no place |
 | `runs/index.html`, `index.html`, `icon.png` | The list, the first page, which opens the newest report, and the icon of XSofts for the browser tab | Until the next run |
 

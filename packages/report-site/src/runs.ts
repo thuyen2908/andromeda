@@ -38,6 +38,8 @@ export interface Run {
   date: string;
   event: WorkflowRun["event"];
   commit: string;
+  /** Whether this attempt made one. When not, a report in the bucket is from an older attempt, with other numbers. */
+  hasReport: boolean;
   platforms: Record<Platform, Result>;
 }
 
@@ -55,8 +57,13 @@ export function addRun(runs: Run[], run: Run): Run[] {
   return [...runs.filter(({ number }) => number !== run.number), run].toSorted((a, b) => a.number - b.number);
 }
 
-/** Of all runs that have a report, those that keep it, newest first. */
-export const keepNewest = (reports: number[]): number[] => reports.toSorted((a, b) => b - a).slice(0, most);
+/** The numbers of the runs that keep their report, newest first. `isThere` says whether its files are there. */
+export const reportsToKeep = (runs: Run[], isThere: (number: number) => boolean): number[] =>
+  runs
+    .filter(({ number, hasReport }) => hasReport && isThere(number))
+    .map(({ number }) => number)
+    .toSorted((a, b) => b - a)
+    .slice(0, most);
 
 /** What GitHub says about a run of a workflow. */
 export interface WorkflowRun {
