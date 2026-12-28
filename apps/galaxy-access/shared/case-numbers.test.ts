@@ -45,7 +45,8 @@ test.each(scenarios)("$name has a number from the table as its first tag", ({ ta
   );
 });
 
-const platform = new RegExp(`^@(web|android|windows|ios)(?:-ai(?::(?:${Object.keys(models).join("|")}))?)?$`);
+const names = Object.keys(models).map((name) => RegExp.escape(name));
+const platform = new RegExp(`^@(web|android|windows|ios)(?:-ai(?::(?:${names.join("|")}))?)?$`);
 
 test("every tag is one that we know, because a case with a wrong one would never run", () => {
   const known = [platform, /^@no-(?:web|android|windows|ios)$/, /^@[A-Z]+-\d+$/];
