@@ -91,7 +91,7 @@ export async function useEmulator(): Promise<{ device: string; stop: () => Promi
     if (!stopped) return;
     const lastLines = readFileSync(log.file, "utf8").trim().split(/\r?\n/).slice(-5).join("\n");
     throw new Error(
-      `The emulator ${name} stopped while it was starting. If it is already open, close it, or wait for the other run. If not, start it in Android Studio, Device Manager, to repair it. Its last lines, all are in ${log.file}:\n${lastLines}`,
+      `The emulator ${name} stopped while it was starting. If it is already open, close it, or wait for the other run. When you see no window, docs/decisions/where-tests-run.md says how. If it is not open, start it in Android Studio, Device Manager, to repair it. Its last lines, all are in ${log.file}:\n${lastLines}`,
     );
   };
   const stop = async () => {

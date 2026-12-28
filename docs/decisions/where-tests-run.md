@@ -49,6 +49,7 @@ So on your own computer, the command uses only the emulator that it started, and
 
 - **It knows its emulator by an ID**, which it gives with `-id` and asks for with `adb emu avd id`. The port cannot tell them apart: when the port in `-port` is taken, the emulator starts anyway and moves to another one.
 - **The same phone runs only once.** When it is already open, the command stops after a few seconds and says so. `-read-only` would allow a second one. We did not try it, because both should then have the same device ID, and a [POS profile](../../apps/galaxy-access/overview.md#galaxy-portal) belongs to one device.
+- **A run that was killed can leave its emulator behind**, without a window. When no other run uses it, look for its name with `adb devices`, and stop it with `adb -s <name> emu kill`. The program `adb` is in the folder `platform-tools` of the Android SDK.
 - **On GitHub** the workflow starts the emulator, so there the command uses the one that is running.
 
 ## No paid device provider
