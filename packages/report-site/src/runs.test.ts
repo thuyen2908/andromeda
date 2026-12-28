@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { listPage, openNewest } from "./page.ts";
+import { listPage, makeOurs, openNewest } from "./page.ts";
 import {
   addRun,
   type Conclusion,
@@ -144,6 +144,17 @@ test("links only to reports that are there", () => {
   const html = listPage([run(60), run(61)], repo, new Set([61]));
   expect(html).toContain('href="61/"');
   expect(html).not.toContain('href="60/"');
+});
+
+test("gives a page of Allure our icon and the link to all runs", () => {
+  const html = makeOurs(`<head><link rel="icon" href="data:image/svg+xml,%3Csvg%3E"></head><body>1</body>`);
+  expect(html).toBe(
+    `<head><link rel="icon" href="../../icon.png"></head><body>1<a href="../" style="position:fixed;left:36%;bottom:10px;font:14px system-ui">All runs</a></body>`,
+  );
+});
+
+test("stops when a new version of Allure has another page", () => {
+  expect(() => makeOurs("<head></head><body></body>")).toThrow("looks different");
 });
 
 test("the first page opens the report of the newest run", () => {

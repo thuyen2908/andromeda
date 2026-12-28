@@ -164,7 +164,8 @@ const page = (title: string, body: string) => `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'">
+<link rel="icon" href="../icon.png">
 <title>${title}</title>
 <style>${style}</style>
 </head>
@@ -196,6 +197,16 @@ ${numbers(runs)}
   );
 }
 
+/** Gives a page of Allure our icon, and a link to the list of all runs. */
+export function makeOurs(html: string): string {
+  const icon = /<link rel="icon"[^>]*>/;
+  if (!icon.test(html) || !html.includes("</body>")) {
+    throw new Error("The page of Allure looks different now. Look at makeOurs in page.ts.");
+  }
+  const link = `<a href="../" style="position:fixed;left:36%;bottom:10px;font:14px system-ui">All runs</a>`;
+  return html.replace(icon, '<link rel="icon" href="../../icon.png">').replace("</body>", `${link}</body>`);
+}
+
 /** The first page of the site. It opens the report of the newest run, or the list, which says why that run has none. */
 export function openNewest(newest: number | undefined, reports: number[]): string {
   const place = newest !== undefined && reports.includes(newest) ? `runs/${newest}/` : "runs/";
@@ -203,6 +214,7 @@ export function openNewest(newest: number | undefined, reports: number[]): strin
 <html lang="en">
 <meta charset="utf-8">
 <meta http-equiv="refresh" content="0; url=${place}">
+<link rel="icon" href="icon.png">
 <title>Galaxy Access</title>
 <a href="${place}">Open the newest report</a>
 </html>

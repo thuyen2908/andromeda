@@ -114,7 +114,7 @@ flowchart LR
 | --- | --- | --- |
 | `records/<number>.json` | The numbers of a run: date, commit, and for each platform the cases and the time | Forever |
 | `runs/<number>/` | Its report, with the videos | The newest 10 reports. A run without a report takes no place |
-| `runs/index.html`, `index.html` | The list, and the first page, which opens the newest report | Until the next run |
+| `runs/index.html`, `index.html`, `icon.png` | The list, the first page, which opens the newest report, and the icon of XSofts for the browser tab | Until the next run |
 
 All of it is in `packages/report-site`.
 

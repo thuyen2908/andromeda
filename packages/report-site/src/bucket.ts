@@ -54,6 +54,7 @@ function publish(): void {
     rclone("copyto", join(upload, `records/${run}.json`), `${bucket}/records/${run}.json`);
   }
   rclone("copyto", join(upload, "runs/index.html"), `${bucket}/runs/index.html`);
+  rclone("copyto", join(upload, "icon.png"), `${bucket}/icon.png`);
   rclone("copyto", join(upload, "index.html"), `${bucket}/index.html`);
 
   const names = rclone("lsf", bucket, "--recursive", "--max-depth", "2").split("\n");

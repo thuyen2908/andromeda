@@ -1,12 +1,21 @@
 // Makes the report of every new full run, and the list of all runs, in reports/site/upload.
 // It needs what `bucket.ts download` got from the bucket, for the list and for the history of each case. .github/workflows/publish-reports.yml starts it after every run of "Tests".
-import { existsSync, globSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  globSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { availableParallelism } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 
 import { execa } from "execa";
 
-import { listPage, openNewest } from "./page.ts";
+import { listPage, makeOurs, openNewest } from "./page.ts";
 import {
   addRun,
   type Artifact,
@@ -186,11 +195,7 @@ async function makeReport(run: WorkflowRun): Promise<History> {
   );
 
   const start = join(from, "report/index.html");
-  const html = readFileSync(start, "utf8");
-  const link = `<a href="../" style="position:fixed;left:36%;bottom:10px;font:14px system-ui">All runs</a>`;
-  const linked = html.replace("</body>", `${link}</body>`);
-  if (linked === html) throw new Error("The report of Allure has no </body>.");
-  writeFileSync(start, linked);
+  writeFileSync(start, makeOurs(readFileSync(start, "utf8")));
 
   const line = readFileSync(history, "utf8").trim().split("\n").at(-1) ?? "";
   writeFileSync(join(from, "report/history.json"), line);
@@ -285,6 +290,7 @@ for (const run of runsToAdd(await finishedRuns(), runs, repo)) {
 
 mkdirSync(join(upload, "runs"), { recursive: true });
 writeFileSync(join(upload, "runs/index.html"), listPage(runs, repo, new Set(reports())));
+cpSync(join(import.meta.dirname, "icon.png"), join(upload, "icon.png"));
 writeFileSync(join(upload, "index.html"), openNewest(runs.at(-1)?.number, reports()));
 
 // Everybody can open these files, so the last look is at exactly what goes online.
