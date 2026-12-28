@@ -33,6 +33,7 @@ export class Film {
   readonly #screen: { width: number; height: number };
   readonly #marks: Mark[] = [];
   readonly #recorder;
+  readonly #earliestStart = Date.now();
   #start = 0;
 
   private constructor(device: string, screen: { width: number; height: number }) {
@@ -92,7 +93,8 @@ export class Film {
       await adb("-s", this.#device, "pull", onPhone, filmed).catch((error: unknown) => {
         throw new Error(`There is no video of this test. The recorder says: ${stderr}`, { cause: error });
       });
-      if (covers.length > 0) await drawBoxes(filmed, finished, boxes(covers, this.#screen, this.#start));
+      const start = { earliest: this.#earliestStart, latest: this.#start };
+      if (covers.length > 0) await drawBoxes(filmed, finished, boxes(covers, this.#screen, start));
       renameSync(covers.length > 0 ? finished : filmed, file);
     } finally {
       rmSync(folder, { recursive: true, force: true });

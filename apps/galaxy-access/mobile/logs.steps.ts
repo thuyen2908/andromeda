@@ -42,10 +42,9 @@ async function hideLogins(app: Phone): Promise<void> {
   await enterPin(app, ownerPin());
   await app.run({ extendedWaitUntil: { visible: "User", timeout: 30_000 } });
   const screen = await app.screen();
-  const title = find(screen, "User");
-  app.cover(
-    { left: title.left, top: title.bottom, right: find(screen, "Ticket#").left, bottom: everything.bottom },
-    start,
-  );
+  const { left, bottom: top } = find(screen, "User");
+  const { left: right } = find(screen, "Ticket#");
+  // A little wider, because a value can start some pixels before its title.
+  app.cover({ left: left - 20, top, right, bottom: everything.bottom }, start);
   showAgain();
 }

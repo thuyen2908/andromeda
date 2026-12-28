@@ -61,7 +61,8 @@ When the app could not be activated, there is only the message of the app, becau
 
 **A black box in a video or a picture hides a secret**, such as the keys of a PIN.
 A step calls `app.cover()` with the place before the secret appears, and what that returns when it is gone, see `apps/galaxy-access/mobile/phone.ts`.
-ffmpeg draws the boxes on the computer that runs the test. When it cannot, there is no video, so nothing uncovered gets out.
+ffmpeg draws the boxes on the computer that runs the test.
+When it cannot, there is no video, so nothing uncovered gets out.
 
 ## Commands
 
