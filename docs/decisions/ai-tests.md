@@ -79,4 +79,5 @@ So the one who looks at the failed test decides, usually an agent:
 4. When all three are right, add the tag `@helium` to the case, with a comment that says what Luna got wrong. Only this case then costs more, up to 9 cents a run.
 5. When Helium is wrong too, the case needs code.
 
-A yes from Helium alone proves nothing. The one who decides has to see in the picture that the app is right.
+A yes from Helium alone proves nothing.
+The one who decides has to see in the picture that the app is right.
