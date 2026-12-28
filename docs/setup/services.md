@@ -32,8 +32,13 @@ The repo cannot use them yet, see [tools](../tools.md).
 It stores the reports of full runs, and shows them only to people who signed in.
 Do this with a yes of the owner, and before `publish-reports.yml` is in `main`.
 
-**Person, first:** an account on [dash.cloudflare.com](https://dash.cloudflare.com/sign-up) with a login in two steps, **R2** switched on, a name for the address under **Workers & Pages**, and **Zero Trust** with a team name on the free plan.
-[Up to 10 GB](https://developers.cloudflare.com/r2/pricing/) and 50 people are free. R2 may ask for a bank card.
+**Person, first**, about 15 minutes:
+
+- Make an account on [dash.cloudflare.com](https://dash.cloudflare.com/sign-up), with a login in two steps.
+- Switch on **R2** and **Zero Trust** with its free plan. Both ask for a bank card and for agreements, which only the person accepts. [Up to 10 GB](https://developers.cloudflare.com/r2/pricing/) and 50 people are free.
+- Choose the name for the address under **Workers & Pages**.
+- Change the team name under **Zero Trust, Settings, Team domain**. Cloudflare chooses a random one without asking, and everyone sees it on the login page. Change it before the setup.
+- Set a budget alert, because R2 has no limit that stops it.
 
 Then there are two keys. The person makes and types both, and no agent ever sees them.
 

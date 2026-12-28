@@ -1,4 +1,4 @@
-// The program at Cloudflare that shows the files of the bucket. `mise run report:deploy` puts it online.
+// The program at Cloudflare that shows the files of the bucket. `mise run report:setup` puts it online.
 
 /** The part of Cloudflare's bucket that we use, see https://developers.cloudflare.com/r2/api/workers/workers-api-reference/ */
 export interface Bucket {

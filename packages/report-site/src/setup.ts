@@ -24,8 +24,9 @@ async function findOrMake(ask: Ask, path: string, wanted: Wanted): Promise<Named
   // There can be only one login by code, whatever its name is.
   const same = (one: Named) => one.name === wanted.name || one.type === "onetimepin";
   const found = all.find((one) => same(one));
+  const thing = found ?? (await ask<Named>("POST", path, wanted));
   console.log(`${found ? "Already there" : "Made"}: ${wanted.name}`);
-  return found ?? ask<Named>("POST", path, wanted);
+  return thing;
 }
 
 /** Makes everything in the account that is missing. It never changes what is there, such as the people in the group. */
