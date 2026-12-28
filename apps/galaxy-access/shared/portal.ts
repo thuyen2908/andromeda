@@ -39,7 +39,8 @@ export class Portal {
 
   async activatedAt(profile: Profile): Promise<Date> {
     const detail = await this.#edit(profile);
-    return new Date(detail.activatedDate ?? 0);
+    // Without a time, somebody may use it right now, so it must never look old.
+    return new Date(detail.activatedDate ?? Date.now());
   }
 
   /**

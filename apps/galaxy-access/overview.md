@@ -67,7 +67,8 @@ Our Android tests do this by themselves. They share these profiles, so many runs
 - **When two runs want the same one**, the app accepts only the first, and the other run takes another one.
 - `POS_PROFILES=POS-11,POS-12 mise run test:android` uses others. With only one name, the run takes it even when somebody uses it.
 
-The portal makes the name of a profile from its station number, and a store has only the numbers 1 to 20. Number 20 is the default profile, which we do not use.
+The portal makes the name of a profile from its station number, and a store has only the numbers 1 to 20.
+Number 20 is the default profile, which we do not use.
 To see when a profile was last taken, open it in the portal and look at **activatedDate**.
 Do not use `updatedAt` from the list of profiles: it also changes when the app is activated with another profile.
 The login of the merchant opens the portal too, but may not see the POS profiles.
