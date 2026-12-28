@@ -117,8 +117,9 @@ All of it is in `packages/report-site`.
 - **No run is lost.** Each publish adds all full runs that are not there yet. When one fails, start "Publish reports" by hand within 7 days. After that, GitHub has removed the results, and the run is left out.
 - **It searches for our secrets before every upload**, also for an address of staging without its `https`. When it finds one, the report is not uploaded, and the log of the run names the secret. It cannot read videos and pictures, so nothing may film a login.
 - **No package runs next to the key.** The key of Cloudflare can delete the numbers of all runs. So only the first and the last job get it, and they run nothing but `rclone` and our own script. It is in the GitHub environment `reports`, which works only on `main`. In `fnox.toml`, the tests of every pull request could open it.
-- **Videos are MP4.** Playwright records WebM. The same video is about 8 times smaller as MP4, with 12 pictures a second.
+- **Videos are MP4.** Playwright records WebM. The same video is about 8 times smaller as MP4, with 12 pictures a second. An Android video stays a small HTML page with an MP4 inside, because the page also draws the steps and the taps.
 - **Search engines** are asked not to list the reports.
+- **Allure takes the commit from git**, not from GitHub. Here that would be the newest one of `main`, so `build.ts` hides git from it and passes the commit of the tests.
 
 Every video shows the name, the street address and the phone number of the test store, because the app has them at the top.
 They belong to our [test store](../../apps/galaxy-access/overview.md#test-environment), not to a real salon.
