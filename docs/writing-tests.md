@@ -72,6 +72,7 @@ A test checks the numbers in `mise run check`.
 | `@APT-11` | [The number of the case](#the-number-of-a-case), always the first tag |
 | `@web`, `@android`, `@windows`, later `@ios` | Runs there, and our code does the steps |
 | `@web-ai`, `@android-ai`, `@windows-ai`, later `@ios-ai` | Runs there, and AI does the `When` and `Then` steps |
+| `@helium` | Only with an `-ai` tag: AI runs this case with the stronger and more expensive model, see [which model](decisions/ai-tests.md#when-luna-is-wrong). A comment above the tags says what the normal one got wrong |
 | `@no-web`, `@no-android`, `@no-windows`, later `@no-ios` | Cannot work there. A comment above the tags says why |
 
 A scenario runs on at least one platform, and never has two tags for the same one.

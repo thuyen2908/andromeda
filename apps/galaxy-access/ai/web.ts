@@ -5,8 +5,8 @@ import { test as base } from "../web/fixtures.ts";
 import { Ai, anyStep, refuseTable } from "./agent.ts";
 
 export const test = base.extend<{ ai: Ai }>({
-  ai: async ({ page, notes }, use, testInfo) => {
-    const ai = new Ai((options) => new PlaywrightAgent(page, options), notes);
+  ai: async ({ page, notes, $tags }, use, testInfo) => {
+    const ai = new Ai((options) => new PlaywrightAgent(page, options), notes, $tags);
     await use(ai);
     await ai.finish(testInfo);
   },

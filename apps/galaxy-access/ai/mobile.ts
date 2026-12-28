@@ -5,7 +5,7 @@ import { test as base } from "../mobile/fixtures.ts";
 import { Ai, anyStep, refuseTable } from "./agent.ts";
 
 export const test = base.extend<{ ai: Ai }>({
-  ai: async ({ app, notes }, use, testInfo) => {
+  ai: async ({ app, notes, $tags }, use, testInfo) => {
     // `app` is activated, so nothing needs the login of the portal any more. It can change every store on staging,
     // and Midscene brings many packages. So they are loaded only after it is gone.
     for (const name of Object.keys(process.env)) if (name.startsWith("STAGING_")) delete process.env[name];
@@ -16,7 +16,7 @@ export const test = base.extend<{ ai: Ai }>({
       exposeRunAdbShellAction: false,
     });
     await device.connect();
-    const ai = new Ai((options) => new AndroidAgent(device, options), notes);
+    const ai = new Ai((options) => new AndroidAgent(device, options), notes, $tags);
     await use(ai);
     await ai.finish(testInfo);
   },
