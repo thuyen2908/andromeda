@@ -8,7 +8,7 @@ export async function enterPin(app: Phone, pin: string): Promise<void> {
   await app.run({ extendedWaitUntil: { visible: title, timeout: 30_000 } });
   const screen = await app.screen();
   const keys = new Map(screen.filter(({ text }) => /^\d$/.test(text)).map((key) => [key.text, key]));
-  // None of these messages may name a digit of the PIN.
+  // No message here may name a digit, or the place of a tap. So the error of Maestro is left out on purpose.
   if (keys.size !== 10) throw new Error(`The number pad has ${keys.size} digits instead of 10.`);
   const showAgain = app.cover(around([...keys.values()], 100));
   const taps = pin.split("").map((digit) => {

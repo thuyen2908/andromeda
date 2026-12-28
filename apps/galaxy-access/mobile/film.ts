@@ -1,6 +1,5 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 
 import { execa } from "execa";
@@ -18,6 +17,9 @@ interface Mark {
 }
 
 const onPhone = "/sdcard/andromeda.mp4";
+
+/** For the video before its secrets are covered. Never in `reports/`, because GitHub uploads that folder. */
+const uncovered = resolve(import.meta.dirname, "../../../.scratch/tmp");
 
 /** Half of a length, because the file goes into the report. The recorder takes only even numbers. */
 const half = (length: number) => Math.round(length / 4) * 2;
@@ -83,14 +85,15 @@ export class Film {
     // Only this signal lets it finish the file. Without that, the video cannot be opened.
     await adb("-s", this.#device, "shell", "pkill", "-INT", "screenrecord").catch(() => {}); // It ended by itself.
     const { stderr } = await this.#recorder;
-    // The video without covers never lies in `reports/`, because GitHub uploads that folder.
-    const folder = mkdtempSync(join(tmpdir(), "andromeda-"));
-    const uncovered = covers.length > 0 ? join(folder, "video.mp4") : file;
+    mkdirSync(uncovered, { recursive: true });
+    const folder = mkdtempSync(join(uncovered, "video-"));
+    const [filmed, finished] = [join(folder, "filmed.mp4"), join(folder, "finished.mp4")];
     try {
-      await adb("-s", this.#device, "pull", onPhone, uncovered).catch((error: unknown) => {
+      await adb("-s", this.#device, "pull", onPhone, filmed).catch((error: unknown) => {
         throw new Error(`There is no video of this test. The recorder says: ${stderr}`, { cause: error });
       });
-      if (covers.length > 0) await drawBoxes(uncovered, file, boxes(covers, this.#screen, this.#start));
+      if (covers.length > 0) await drawBoxes(filmed, finished, boxes(covers, this.#screen, this.#start));
+      renameSync(covers.length > 0 ? finished : filmed, file);
     } finally {
       rmSync(folder, { recursive: true, force: true });
     }

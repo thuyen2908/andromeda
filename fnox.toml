@@ -36,7 +36,7 @@ github-actions = "age156dwry3qtlq7k58n7qcqkv8qeuslfwctu0rc0s7dc6pvuy50luzqf84tv9
 [providers.web]
 type = "age"
 
-# Only the login of the web app in the test store. Claude's cloud keeps its key where every command can read it,
+# Only the login of the web app in the test store, and the PIN of its employee "Owner". Claude's cloud keeps its key where every command can read it,
 # so that key must not open the portal, which can change every store.
 [providers.web.recipients]
 thuyen2908 = "age1d956hhnl3sxy5wlg5xrly5zq9yxl2hw8sfdghjg0cm624tfycpls4hs9r8"
