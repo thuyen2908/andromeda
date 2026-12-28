@@ -125,7 +125,7 @@ if (import.meta.main) {
   const { subdomain } = await inAccount<{ subdomain: string }>("GET", "/workers/subdomain");
   const address = `https://${name}.${subdomain}.workers.dev/`;
   const answer = await fetch(address, { redirect: "manual" });
-  const login = answer.headers.get("Location")?.includes(".cloudflareaccess.com/") ?? false;
+  const login = new URL(answer.headers.get("Location") ?? address).host.endsWith(".cloudflareaccess.com");
   console.log(
     login
       ? "The login works: without it, nobody sees anything."
