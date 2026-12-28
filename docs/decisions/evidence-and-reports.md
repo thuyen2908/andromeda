@@ -7,12 +7,13 @@ date: 2026-12-23
 # Evidence stays out of git
 
 - Each run gets its own Allure report, with both kinds of test in it.
-- In the cloud, reports will go to GitHub Pages. Until then, the report and the evidence are files of the run in GitHub Actions, for 7 days.
-  Run the tests again to get new ones.
+- Every full run on `main` puts its report on [a page of its own](#the-page-with-the-reports), with the numbers of all runs. A run of a pull request does not.
+- The report and the evidence of every run are also files of the run in GitHub Actions, for 7 days.
 - Locally, everything goes into `reports/`, which git ignores.
 
 Evidence in git would make the repo huge, and Linear [limits the size of files](../board.md#limits).
-Reports are public, because the repo is. So tests use only test stores with made-up customers, and a report never shows a password or a PIN.
+The report of a pull request is a file in a public repo, so everyone who is signed in to GitHub can open it.
+So tests use only test stores with made-up customers, and a report never shows a password or a PIN.
 
 ## See what a test does
 
@@ -72,26 +73,99 @@ The skill [tests-investigate](../../.agents/skills/tests-investigate/SKILL.md) s
 
 Everything is in the one folder `reports/`, whichever tool made it. Tools suggest a folder each, such as `test-results`, `playwright-report` or `allure-results`, and then git, uploads and cleaning up need to know all of them.
 
-## How the report will look
+## How the report looks
 
-One run on GitHub makes one report for all platforms together. The last job of "Tests" joins the results, and the report is a file of the run, called `galaxy-access.html`.
-GitHub Pages is not built yet.
+One run on GitHub makes one report for all platforms together.
 Allure calls a platform an [environment](https://allurereport.org/docs/environments), and `apps/galaxy-access/allurerc.mjs` names them.
 A case with the same name on three platforms shows up as one case with three results.
+When one platform fails or cannot start, the report still appears with the others.
+
+The report of a pull request is one file with all videos inside, because one file is easy to open from GitHub.
+The report of a full run has its videos in files of their own. With all cases, the browser would otherwise load hundreds of MB before it shows anything.
+
+## The page with the reports
+
+Only people on a list can open it, with a code by email, see [the login](#the-login).
+
+The [nightly run of all cases](https://linear.app/thylia/issue/AND-27) does not exist yet. Until then, somebody starts a full run by hand.
+
+| Address | What it shows |
+| --- | --- |
+| `/` | The Allure report of the newest full run. "Report" at the top also has "Graphs" and "Timeline", and each case shows how it did in the runs before. When the newest run left no report, it opens the list |
+| `/runs/` | All full runs, newest first, with charts of their numbers. It says when a platform left no results |
+| `/runs/<number>/` | The Allure report of one full run. The newest 10 reports are there |
+
+A full run is a run of "Tests" on `main` that GitHub started at night or that somebody started by hand.
+A run that somebody cancelled does not count.
+A run where a platform took too long does.
 
 ```mermaid
 flowchart LR
-  W["Web tests, Linux"] --> J["Last job: joins the results"]
-  A["Android tests, Linux"] --> J
-  X["Windows tests, Windows"] --> J
-  J --> P["GitHub Pages"]
+  T["Tests on main"] --> D
+  subgraph W["Publish reports"]
+    D["download: gets the numbers of all runs"] --> B["build: smaller videos, search for secrets, Allure"] --> P["publish: uploads, deletes old reports"]
+  end
+  P --> R["Bucket at Cloudflare"]
+  R --> D
+  R --> S["A small program shows the files"] --> A["Login: Cloudflare Access"]
 ```
 
-| Address on GitHub Pages | What it shows |
-| --- | --- |
-| `/` | The list of runs, newest first, with the result of each platform |
-| `/runs/<number>/` | The report of one run |
+| In the bucket | What it is | How long |
+| --- | --- | --- |
+| `records/<number>.json` | The numbers of a run: date, commit, the cases and the time of each platform, and whether it made a report | Forever |
+| `runs/<number>/` | Its report, with the videos | The newest 10 reports. A run without a report takes no place |
+| `runs/index.html`, `index.html`, `icon.png` | The list, the first page, which opens the newest report, and the icon of XSofts for the browser tab | Until the next run |
 
-- When one platform fails or cannot start, the report still appears with the others, and says what is missing.
-- A second product gets its own list, such as `/<app>/`.
-- A site on GitHub Pages has a size limit, so old runs are removed.
+All of it is in `packages/report-site`.
+
+- **No run is lost.** Each publish adds all full runs that are not there yet. When one fails, start "Publish reports" by hand within 7 days. After that, GitHub has removed the results, and the run is left out.
+- **It searches for our secrets before every upload**, also for an address of staging without its `https`. When it finds one, the report is not uploaded, and the log of the run names the secret. It cannot read videos and pictures, so nothing may film a login.
+- **No package runs next to the key.** The key of Cloudflare can delete the numbers of all runs. So only the first and the last job get it, and they run nothing but `rclone` and our own script. It is in the GitHub environment `reports`, which works only on `main`. In `fnox.toml`, the tests of every pull request could open it.
+- **Videos are MP4.** Playwright records WebM. The same video is about 8 times smaller as MP4, with 12 pictures a second. An Android video stays a small HTML page with an MP4 inside, because the page also draws the steps and the taps. When a video cannot be converted, it stays WebM.
+- **Jobs hand over encrypted files.** The repo is public, so everyone who is signed in to GitHub can download what a job leaves. `seal.ts` encrypts the report for the key that GitHub has already.
+- **A report asks no other website.** Allure puts Google Analytics into every report and has no option for it. `makeOurs` in `page.ts` takes it out, and lets a page load only from our own address. It stops when a new version of Allure has another page.
+- **The title in the browser tab** is "Andromeda Report" for the newest run, and "Andromeda Report, run 66" for an older one. Each report looks itself whether the first page still opens it.
+- **Allure takes the commit from git**, not from GitHub. Here that would be the newest one of `main`, so `build.ts` hides git from it and passes the commit of the tests.
+
+Every video shows the name, the street address and the phone number of the test store, because the app has them at the top.
+They belong to our [test store](../../apps/galaxy-access/overview.md#test-environment), not to a real salon.
+The owner said on 2026-12-29 that they may be public.
+
+### The login
+
+The owner decided on 2026-12-29 that the page is behind a login from the first day.
+[Cloudflare Access](https://developers.cloudflare.com/workers/configuration/cloudflare-access/) shows a login page before every address, also the direct one of a video.
+A person types an email address and gets a code.
+Only an address in the rule group "People who can open the reports" gets one.
+A login lasts one month, the longest that Cloudflare allows.
+
+- **It stays shut when the login is off.** The program answers only when Access has checked the person. So a wrong click in Cloudflare hides the reports, and does not open them.
+- **The bucket has no address of its own.** Only the program can read it.
+- **The results of a full run are still on GitHub for 7 days**, with the videos, for everyone who is signed in there. "Tests" leaves them for "Publish reports". So a trace may not go there, also not a cleaned one, unless it is encrypted like the report.
+
+### How large and how fast
+
+Tried on 2026-12-29 on one computer, with 388 made-up cases on both platforms, copied from real results:
+
+| What | Result |
+| --- | --- |
+| The report of one full run | 443 MB in 3,400 files. With real web videos, which were all the same here, about 540 MB. Ten of them fit into the free 10 GB |
+| Opening it | 30 files, 2.7 MB, and no video or picture. It took less than a second from the same computer. Over the internet it depends on the connection |
+| Opening a case | About 24 KB. A video loads when somebody opens it, about 0.3 MB |
+| Making it | 10 seconds, and about 2 seconds of a processor for each web video |
+
+### What it costs
+
+R2, the storage of Cloudflare, is [free up to 10 GB](https://developers.cloudflare.com/r2/pricing/).
+After that, each GB costs $0.015 a month.
+Downloads are free.
+The program that shows the files is free up to 100,000 requests a day, and the login for up to 50 people.
+
+### What we did not take
+
+| Instead of R2 | Why not |
+| --- | --- |
+| GitHub Pages | A site may have 1 GB, and cannot grow. Two full runs would fill it |
+| [Allure Report Storage](https://allurereport.org/docs/self-hosted-storage), which also runs on Cloudflare | When it deletes a report, the numbers of that run are gone too. It exists only since July 2026 |
+| ReportPortal | Needs a server of our own with a database, day and night |
+| A paid service for reports | Costs money every month, and we would have to learn another report. Allure shows what we need |

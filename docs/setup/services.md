@@ -21,10 +21,75 @@ The person signs up, pays and enters passwords. You explain each click.
 | CodeRabbit | Reviews and approvals of pull requests | It answers on a pull request, and the settings of [CodeRabbit](#coderabbit) are right | Install the GitHub app for this repo only, then follow [CodeRabbit](#coderabbit) |
 | Kodus | More reviews, without a limit | It answers `@kody review` on a pull request | Install the GitHub app for this repo only, then follow [Kodus](#kodus) |
 | Renovate | Library updates | A pull request or issue from Renovate exists | Install the GitHub app for this repo only. Our config is in `renovate.json`, see [the decision](../decisions/library-updates.md) |
+| Cloudflare | The [page with the reports](../decisions/evidence-and-reports.md#the-page-with-the-reports) of full runs | The page asks for a login, and then shows the newest full run | Follow [Cloudflare](#cloudflare) |
 | Devin | Doing tickets in the cloud | Devin can be picked as assignee in Linear | Follow [setting up Devin](devin.md). Needs a paid plan |
 
-Come back later for GitHub Pages, keys for secrets, OpenRouter for the tests with AI, and Argos.
+Come back later for keys for secrets, OpenRouter for the tests with AI, and Argos.
 The repo cannot use them yet, see [tools](../tools.md).
+
+## Cloudflare
+
+It stores the reports of full runs, and shows them only to people who signed in.
+Do this with a yes of the owner, and before `publish-reports.yml` is in `main`.
+
+**Person, first**, about 15 minutes:
+
+- Make an account on [dash.cloudflare.com](https://dash.cloudflare.com/sign-up), with a login in two steps.
+- Switch on **R2** and **Zero Trust** with its free plan. Both ask for a bank card and for agreements, which only the person accepts. [Up to 10 GB](https://developers.cloudflare.com/r2/pricing/) and 50 people are free.
+- Choose the name for the address under **Workers & Pages**.
+- Change the team name under **Zero Trust, Settings, Team domain**. Cloudflare chooses a random one without asking, and it is in the address of the login page. Change it before the setup.
+- The title of the login page is a setting of its own, and keeps the random name: **Zero Trust, Reusable components, Custom pages, Access login page, Your organization's name**.
+- Set a budget alert, because R2 has no limit that stops it.
+
+Then there are two keys. The person makes and types both, and no agent ever sees them.
+
+| Key | Where it goes | What it may do |
+| --- | --- | --- |
+| For the setup | Only into the command of step 2. Nobody saves it, and it ends after a day | Everything in the table of step 1 |
+| For the uploads | The GitHub environment `reports`, which works only on `main` | Read, write and delete files in this one bucket |
+
+1. **Person:** open [API Tokens](https://dash.cloudflare.com/profile/api-tokens), **Create Token, Create Custom Token**. Give it these rights, choose only your account under **Account Resources**, and let it end tomorrow under **TTL**:
+
+   | Type | Right | Level |
+   | --- | --- | --- |
+   | Account | Account Settings | Read |
+   | Account | Workers Scripts | Edit |
+   | Account | Workers R2 Storage | Edit |
+   | Account | Access: Apps and Policies | Edit |
+   | Account | Access: Organizations, Identity Providers, and Groups | Edit |
+
+2. **Person:** run this, paste the key, and type the email address that may open the reports:
+
+   ```sh
+   mise run report:setup
+   ```
+
+   It makes the bucket, puts the program online that shows the files, switches on the code by email, and puts the login in front. It can run again, and then makes only what is missing.
+   It stops when a login "Test reports" is there that guards something else, or lets in more than our group.
+   At the end it says whether the login works, and prints the address and the account ID.
+3. **Agent:** make the environment on GitHub, and allow only `main` there. Without that rule, every branch could use the key. Save the address and the account ID, which are no secrets:
+
+   ```sh
+   gh api --method PUT repos/thuyen2908/andromeda/environments/reports -F "deployment_branch_policy[protected_branches]=false" -F "deployment_branch_policy[custom_branch_policies]=true"
+   gh api --method POST repos/thuyen2908/andromeda/environments/reports/deployment-branch-policies -f name=main
+   gh variable set REPORTS_ADDRESS --body "<address>"
+   gh variable set CLOUDFLARE_ACCOUNT_ID --body "<account ID>"
+   ```
+
+4. **Person:** in Cloudflare, open **R2, Manage API Tokens, Create Account API Token**. Choose **Object Read & Write**, and only the bucket `andromeda-reports`.
+   Cloudflare shows the two values only once. Each command asks for one, and does not show it:
+
+   ```sh
+   gh secret set R2_ACCESS_KEY_ID --env reports
+   gh secret set R2_SECRET_ACCESS_KEY --env reports
+   ```
+
+5. **Agent:** after the merge, start "Publish reports" once by hand with `gh workflow run publish-reports.yml`.
+6. **Person:** open the address, type the email address, then the code from the email. Then open it in a private window, where only the login page may appear.
+
+- **To change the program** in `packages/report-site/src/worker.ts`, do steps 1 and 2 again. GitHub cannot do it, because its key opens only the bucket.
+- **Who may open the reports** stands only in the rule group "People who can open the reports", under **Zero Trust, Access controls, Policies, Rule groups**. A login lasts one month.
+- **To take the page down**, delete the Worker `andromeda-reports` under **Workers & Pages**, and the login "Test reports" under **Zero Trust, Access controls, Applications**. The bucket stays.
 
 ## CodeRabbit
 
