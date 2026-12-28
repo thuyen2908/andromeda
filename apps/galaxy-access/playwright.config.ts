@@ -3,6 +3,8 @@ import { join } from "node:path";
 import { defineConfig, devices, type PlaywrightTestConfig } from "@playwright/test";
 import { defineBddConfig } from "playwright-bdd";
 
+import { models } from "./ai/models.ts";
+
 /**
  * One run is for one tag, such as `@web`, or `@web-ai` where AI does the steps. `run-tests.ts` says which one.
  * Tools such as knip read this file without it.
@@ -10,6 +12,10 @@ import { defineBddConfig } from "playwright-bdd";
 const platform = process.env["PLATFORM"] ?? "web";
 const ai = platform.endsWith("-ai");
 const folder = platform.startsWith("android") ? "mobile" : "web";
+/** For the runner, `@web-ai` and `@web-ai:helium` are two different tags, so it needs all of them. */
+const withModels = ["", ...Object.keys(models).map((key) => `:${key}`)]
+  .map((model) => `@${platform}${model}`)
+  .join(" or ");
 const reports = join("../../reports", platform);
 
 const web: PlaywrightTestConfig["use"] = {
@@ -46,7 +52,7 @@ export default defineConfig({
       ? [`${folder}/fixtures.ts`, `${folder}/given.steps.ts`, `ai/${folder}.ts`]
       : [`${folder}/fixtures.ts`, `${folder}/*.steps.ts`],
     matchKeywords: ai,
-    tags: `@${platform}`,
+    tags: ai ? withModels : `@${platform}`,
     outputDir: join(".features-gen", platform),
   }),
   outputDir: join(reports, "files"),

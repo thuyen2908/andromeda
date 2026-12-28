@@ -76,8 +76,19 @@ So the one who looks at the failed test decides, usually an agent:
 1. Look at the last screen and at "What the AI saw". When the app is wrong, the test found a bug, and the model stays.
 2. When the app is right, make the sentence clearer first. That costs nothing. The expected result stays the same.
 3. When Luna is still wrong, try the case three times with Helium: `AI_MODEL=helium mise run test:web-ai --grep "@APT-3\b"`.
-4. When all three are right, add the tag `@helium` to the case, with a comment that says what Luna got wrong. Only this case then costs more, up to 9 cents a run.
+4. When all three are right, write the model behind the tag of that platform, such as `@web-ai:helium`, with a comment that says what Luna got wrong. Only this case then costs more, and only there, up to 9 cents a run. A tag without a model means Luna.
 5. When Helium is wrong too, the case needs code.
 
 A yes from Helium alone proves nothing.
 The one who decides has to see in the picture that the app is right.
+
+## Try another model
+
+New models come out all the time, and a cheaper or better one may fit us.
+Only a person decides which model is the normal one.
+
+1. Look at the newest [comparison of Midscene](https://www.midscenejs.com/model-comparison.md), and check that OpenRouter has the model.
+2. Add one line to `apps/galaxy-access/ai/models.ts`, with a short name. That name then works in a tag, such as `@web-ai:<name>`, and in `AI_MODEL=<name>` for a whole run.
+3. Run the cases that we have, at least three times each. Then change expected results on purpose, and count how often it says yes although it is wrong. This number matters more than the price.
+4. Add a column to the table under [which model](#which-model), with the date.
+5. Keep it, make it the default in the same file, or take the line out again. `mise run check` finds the tags that still use it.

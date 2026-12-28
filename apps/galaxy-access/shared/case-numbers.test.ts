@@ -3,6 +3,8 @@ import { join, resolve } from "node:path";
 
 import { expect, test } from "vitest";
 
+import { models } from "../ai/models.ts";
+
 // The rules are in docs/writing-tests.md, and the table is in overview.md.
 const app = resolve(import.meta.dirname, "..");
 const read = (file: string) => readFileSync(join(app, file), "utf8");
@@ -43,11 +45,21 @@ test.each(scenarios)("$name has a number from the table as its first tag", ({ ta
   );
 });
 
+const names = Object.keys(models).map((name) => RegExp.escape(name));
+const platform = new RegExp(`^@(web|android|windows|ios)(?:-ai(?::(?:${names.join("|")}))?)?$`);
+
+test("every tag is one that we know, because a case with a wrong one would never run", () => {
+  const known = [platform, /^@no-(?:web|android|windows|ios)$/, /^@[A-Z]+-\d+$/];
+  const unknown = scenarios.flatMap(({ tags }) => tags.filter((tag) => !known.some((one) => one.test(tag))));
+  expect(unknown).toEqual([]);
+});
+
 test("a number is used twice only for different platforms", () => {
   const used = scenarios.flatMap(({ tags: [number = "", ...others] }) =>
-    others
-      .filter((tag) => /^@(?:web|android|windows|ios)(?:-ai)?$/.test(tag))
-      .map((tag) => `${number} ${tag.replace(/-ai$/, "")}`),
+    others.flatMap((tag) => {
+      const name = platform.exec(tag)?.[1];
+      return name ? [`${number} ${name}`] : [];
+    }),
   );
   expect(used.filter((entry, index) => used.indexOf(entry) !== index)).toEqual([]);
 });
