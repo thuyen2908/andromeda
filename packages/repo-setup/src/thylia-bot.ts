@@ -56,7 +56,7 @@ export function changedFiles(before: string, after: string): string[] {
 }
 
 /** Without the "@", so that an answer cannot give an order to another tool, such as an approval. */
-export const withoutOrders = (text: string): string => text.replaceAll(/@(?=coderabbit|kody|devin)/gi, "");
+export const withoutOrders = (text: string): string => text.replaceAll(/@+(?=coderabbit|kody|devin)/gi, "");
 
 /** What Claude gave back. Undefined when it did not finish. */
 export function readAnswer(output: string): string | undefined {
@@ -180,7 +180,7 @@ function commit(files: string[]): string {
 function publish(): void {
   const log = `[The log](${env("RUN_URL")})`;
   const answer = readAnswer(process.env.OUTPUT ?? "");
-  const paragraphs = [answer ? withoutOrders(answer) : `Sorry, I could not finish this. ${log} says why.`];
+  const paragraphs = [answer ?? `Sorry, I could not finish this. ${log} says why.`];
 
   const files = answer ? changedFiles("pr", "new") : [];
   const refused = files.filter((path) => !mayChange(path));
@@ -198,8 +198,8 @@ function publish(): void {
       );
     }
   }
-  // GitHub allows 65,536 characters.
-  const body = paragraphs.join("\n\n").slice(0, 65_000);
+  // The whole text, because Claude also chooses the names of files. GitHub allows 65,536 characters.
+  const body = withoutOrders(paragraphs.join("\n\n")).slice(0, 65_000);
   console.log(gh([repo(`issues/${env("NUMBER")}/comments`), "--input", "-", "--jq", ".html_url"], { body }));
 }
 

@@ -1,5 +1,8 @@
 // Asks one of our review tools to look at a pull request, waits for the answer, and closes what is fixed or wrong.
 // Why tools review, and which ones: docs/decisions/code-review.md
+import { existsSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 
 import { execa } from "execa";
@@ -156,6 +159,18 @@ async function gh(...args: string[]): Promise<string> {
   return stdout;
 }
 
+/** The login of thylia-bot, which only the computer of the owner has. See docs/thylia-bot.md. */
+const loginOfBot = join(homedir(), ".config", "gh-thylia-bot");
+
+/** Writes a comment as thylia-bot where it is signed in, so that everyone sees what came from an agent. Elsewhere with the account of `gh`. */
+async function ghAsBot(...args: string[]): Promise<string> {
+  if (!existsSync(join(loginOfBot, "hosts.yml"))) return gh(...args);
+  // A token in one of these would win over the login.
+  const env = { GH_CONFIG_DIR: loginOfBot, GH_TOKEN: undefined, GITHUB_TOKEN: undefined };
+  const { stdout } = await execa("gh", args, { env });
+  return stdout;
+}
+
 /** All entries of a list, without `--paginate`, because that can stop after the first page in Claude's cloud. */
 async function list<T>(path: string): Promise<T[]> {
   const entries: T[] = [];
@@ -250,7 +265,7 @@ const countReviews = (tool: Tool, { reviews, comments }: PullRequest): number =>
 /** Posts the request, and returns when GitHub has it. So a request that never arrived cannot look like a slow review. */
 async function post(tool: Tool, number: string): Promise<string> {
   const path = `repos/{owner}/{repo}/issues/${number}/comments`;
-  const time = await gh("api", path, "-f", `body=${tool.request}`, "--jq", ".created_at");
+  const time = await ghAsBot("api", path, "-f", `body=${tool.request}`, "--jq", ".created_at");
   console.log(`Asked ${tool.name} at ${new Date(time).toLocaleTimeString()}.`);
   return time.trim();
 }
@@ -427,13 +442,13 @@ async function close(number: string, why = "", ids: string[] = []): Promise<void
 
 async function answerAndClose(ids: string[], body: string): Promise<void> {
   const query = `mutation($id: ID!, $body: String!) {
-    addPullRequestReviewThreadReply(input: { pullRequestReviewThreadId: $id, body: $body }) { clientMutationId }
+    addPullRequestReviewThreadReply(input: { pullRequestReviewThreadId: $id, body: $body }) { comment { author { login } } }
     resolveReviewThread(input: { threadId: $id }) { thread { path isResolved } } }`;
   for (const id of ids) {
     const values = ["-f", `id=${id}`, "-f", `body=${body}`, "-f", `query=${query}`];
+    const filter = `"\\(.data.resolveReviewThread.thread.path), as \\(.data.addPullRequestReviewThreadReply.comment.author.login)"`;
     // oxlint-disable-next-line no-await-in-loop -- one after another, because GitHub slows down many writes at once
-    const file = await gh("api", "graphql", ...values, "--jq", ".data.resolveReviewThread.thread.path");
-    console.log(`Closed: ${file}`);
+    console.log(`Closed: ${await ghAsBot("api", "graphql", ...values, "--jq", filter)}`);
   }
 }
 
