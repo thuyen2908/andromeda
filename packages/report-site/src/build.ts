@@ -93,7 +93,20 @@ async function makeVideosSmaller(place: string): Promise<void> {
     const options = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "28", "-r", "12"];
     const { failed } = await execa(
       "ffmpeg",
-      ["-loglevel", "error", "-y", "-i", video, ...options, "-pix_fmt", "yuv420p", "-an", mp4],
+      [
+        "-loglevel",
+        "error",
+        "-y",
+        "-i",
+        video,
+        ...options,
+        "-pix_fmt",
+        "yuv420p",
+        "-movflags",
+        "+faststart",
+        "-an",
+        mp4,
+      ],
       { reject: false, extendEnv: false, env: safeEnv },
     );
     // A test that was stopped can leave a broken video. Then the report shows it as it is.
