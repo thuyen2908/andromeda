@@ -40,7 +40,7 @@ A run can show one too, and everybody can see the runs of a public repo. So the 
 
 - `fnox ci-redact` hides our values in the log. It skips those that GitHub cannot open, and no test there has them.
 - `fnox scan --values` searches the report and the evidence before the upload.
-- The tests write no trace there, and make no video or uncovered picture of the sign-in, see [what a failed test leaves](evidence-and-reports.md#what-a-failed-web-test-leaves).
+- The tests leave no trace as it is there, only [a cleaned and encrypted one](evidence-and-reports.md#the-trace-of-a-failed-web-case), and make no video or uncovered picture of the sign-in, see [what a failed test leaves](evidence-and-reports.md#what-a-failed-web-test-leaves).
 
 An activation code changes with every run, so no search can know it.
 The code that activates the app hides it in the log, and nothing takes a picture before the activation is done.

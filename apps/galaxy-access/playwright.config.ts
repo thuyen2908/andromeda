@@ -37,8 +37,9 @@ const web: PlaywrightTestConfig["use"] = {
           },
         }),
   },
-  // It holds the login and the address of staging, so it never leaves your own computer.
-  trace: process.env["CI"] ? "off" : "retain-on-failure",
+  // It holds a login and the address of staging, so it never leaves your own computer.
+  // A full run on GitHub makes one too, and `traces.ts` takes the secrets out.
+  trace: process.env["CI"] && !process.env["TRACES"] ? "off" : "retain-on-failure",
 };
 // The only browser there is the portal, with codes and names of people. So nothing may film or photograph it.
 // The video of the phone is made in mobile/fixtures.ts.

@@ -43,6 +43,8 @@ function publish(): void {
     throw new Error('This cannot be repeated. Start a new "Publish reports" by hand instead.');
   }
   if (!existsSync(join(upload, "index.html"))) throw new Error("First build it: mise run report:build");
+  // The reports link to it, so it comes before them. An older version stays, because older reports use it.
+  rclone("copy", join(upload, "trace"), `${bucket}/trace`);
   for (const run of globSync("runs/*/", { cwd: upload })) {
     // Unlike `copy`, it also removes the files of an older attempt of the same run.
     rclone("sync", join(upload, run), `${bucket}/runs/${basename(run)}`, "--transfers", "32");

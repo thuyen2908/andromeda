@@ -5,6 +5,8 @@ import { join, resolve } from "node:path";
 
 import { execa } from "execa";
 
+import { handOverTraces } from "./traces.ts";
+
 const app = import.meta.dirname;
 const [platform, ...options] = process.argv.slice(2);
 if (!platform || !["web", "android", "web-ai", "android-ai"].includes(platform)) {
@@ -49,6 +51,15 @@ for (const step of steps) {
 
 // It says so when it fails. That is no reason to fail a good test, because the profile is free again after 30 minutes.
 if (platform.startsWith("android")) await run("node", "mobile/give-back.ts");
+
+// Before the report, because that takes everything that it finds.
+if (process.env["TRACES"]) {
+  const secrets = Object.entries(process.env).filter(([name]) => name.startsWith("STAGING_"));
+  handOverTraces(
+    reports,
+    secrets.map(([, value = ""]) => value),
+  );
+}
 
 const results = join(reports, "results");
 if (existsSync(results)) await makeReport();
