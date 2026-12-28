@@ -87,7 +87,7 @@ The report of a full run has its videos in files of their own. With all cases, t
 
 Only people on a list can open it, with a code by email, see [the login](#the-login).
 
-The [nightly run of all cases](https://linear.app/thylia/issue/AND-27) does not exist yet. Until then, somebody starts a full run by hand.
+Somebody starts a [full run](where-tests-run.md#a-full-run-has-parts) by hand. Runs at fixed times are not built yet.
 
 | Address | What it shows |
 | --- | --- |
@@ -98,6 +98,7 @@ The [nightly run of all cases](https://linear.app/thylia/issue/AND-27) does not 
 A full run is a run of "Tests" on `main` that GitHub started at night or that somebody started by hand.
 A run that somebody cancelled does not count.
 A run where a platform took too long does.
+When one part of a platform fails, the whole platform counts as failed, and its report still has the cases of the other parts.
 
 ```mermaid
 flowchart LR
