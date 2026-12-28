@@ -54,9 +54,10 @@ Versions are in `mise.toml` and the `package.json` files.
 | Devin | Cloud agent | See [the decision](decisions/devin-and-claude-code.md) and [its setup](setup/devin.md) |
 | playwright-cli | Gives agents a browser | From the makers of Playwright |
 | Playwright or Appium with WinCore | Coded Windows tests | Depends on the app, see [the decision](decisions/windows-tool.md) |
-| Cloudflare R2 and Workers, with wrangler | Store the reports of full runs, and show them | Free up to 10 GB, see [the decision](decisions/evidence-and-reports.md#the-page-with-the-reports). Built, but not online yet |
+| Cloudflare R2, Workers and Access, with wrangler | Store the reports of full runs, show them, and ask for a login | Free up to 10 GB and 50 people, see [the decision](decisions/evidence-and-reports.md#the-page-with-the-reports). Built, but not online yet |
 | rclone | Uploads the reports, and deletes old ones | One program for upload and delete, on every system. Installed by the task that needs it |
 | ffmpeg | Makes the videos of the web tests smaller | Installed by the task that needs it |
+| age | Encrypts the report between two jobs on GitHub | The same method as fnox. Installed by the task that needs it |
 | axe-core | Accessibility checks | Runs inside the web tests |
 | Argos | Screenshot comparison | Free plan, and a page to approve changes |
 | Renovate | Opens pull requests for library updates | Also updates mise tools and GitHub actions, see [the decision](decisions/library-updates.md) |

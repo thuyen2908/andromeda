@@ -12,7 +12,8 @@ date: 2026-12-23
 - Locally, everything goes into `reports/`, which git ignores.
 
 Evidence in git would make the repo huge, and Linear [limits the size of files](../board.md#limits).
-Reports are public, because the repo is. So tests use only test stores with made-up customers, and a report never shows a password or a PIN.
+The report of a pull request is a file in a public repo, so everyone who is signed in to GitHub can open it.
+So tests use only test stores with made-up customers, and a report never shows a password or a PIN.
 
 ## See what a test does
 
@@ -84,6 +85,8 @@ The report of a full run has its videos in files of their own. With all cases, t
 
 ## The page with the reports
 
+Only people on a list can open it, with a code by email, see [the login](#the-login).
+
 Not online yet: the owner still has to [set up Cloudflare](../setup/services.md#cloudflare), and the [nightly run of all cases](https://linear.app/thylia/issue/AND-27) does not exist yet.
 
 | Address | What it shows |
@@ -103,7 +106,7 @@ flowchart LR
   end
   P --> R["Bucket at Cloudflare"]
   R --> D
-  R --> S["A small program shows the files"]
+  R --> S["A small program shows the files"] --> A["Login: Cloudflare Access"]
 ```
 
 | In the bucket | What it is | How long |
@@ -118,12 +121,23 @@ All of it is in `packages/report-site`.
 - **It searches for our secrets before every upload**, also for an address of staging without its `https`. When it finds one, the report is not uploaded, and the log of the run names the secret. It cannot read videos and pictures, so nothing may film a login.
 - **No package runs next to the key.** The key of Cloudflare can delete the numbers of all runs. So only the first and the last job get it, and they run nothing but `rclone` and our own script. It is in the GitHub environment `reports`, which works only on `main`. In `fnox.toml`, the tests of every pull request could open it.
 - **Videos are MP4.** Playwright records WebM. The same video is about 8 times smaller as MP4, with 12 pictures a second. An Android video stays a small HTML page with an MP4 inside, because the page also draws the steps and the taps.
-- **Search engines** are asked not to list the reports.
+- **Jobs hand over encrypted files.** The repo is public, so everyone who is signed in to GitHub can download what a job leaves. `seal.ts` encrypts the report for the key that GitHub has already.
 - **Allure takes the commit from git**, not from GitHub. Here that would be the newest one of `main`, so `build.ts` hides git from it and passes the commit of the tests.
 
 Every video shows the name, the street address and the phone number of the test store, because the app has them at the top.
 They belong to our [test store](../../apps/galaxy-access/overview.md#test-environment), not to a real salon.
 The owner said on 2026-12-29 that they may be public.
+
+### The login
+
+The owner decided on 2026-12-29 that the page is behind a login from the first day.
+[Cloudflare Access](https://developers.cloudflare.com/workers/configuration/cloudflare-access/) shows a login page before every address, also the direct one of a video.
+A person types an email address and gets a code. Only an address in the rule group "People who can open the reports" gets one.
+A login lasts one month, the longest that Cloudflare allows.
+
+- **It stays shut when the login is off.** The program answers only when Access has checked the person. So a wrong click in Cloudflare hides the reports, and does not open them.
+- **The bucket has no address of its own.** Only the program can read it.
+- **The results of a full run are still on GitHub for 7 days**, with the videos, for everyone who is signed in there. "Tests" leaves them for "Publish reports". So a trace may not go there, also not a cleaned one, unless it is encrypted like the report.
 
 ### How large and how fast
 
@@ -139,7 +153,7 @@ Tried on 2026-12-29 on one computer, with 388 made-up cases on both platforms, c
 ### What it costs
 
 R2, the storage of Cloudflare, is [free up to 10 GB](https://developers.cloudflare.com/r2/pricing/). After that, each GB costs $0.015 a month. Downloads are free.
-The program that shows the files is free up to 100,000 requests a day.
+The program that shows the files is free up to 100,000 requests a day, and the login for up to 50 people.
 
 ### What we did not take
 

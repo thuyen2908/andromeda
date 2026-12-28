@@ -15,8 +15,17 @@ const REPORTS: Bucket = {
     return known ? about : { ...about, body: new Blob([text]).stream() };
   },
 };
-const open = (path: string, options: RequestInit = {}) =>
-  worker.fetch(new Request(`https://reports.example${path}`, options), { REPORTS });
+const open = (path: string, options: RequestInit = {}, login: { access?: object } = { access: {} }) =>
+  worker.fetch(new Request(`https://reports.example${path}`, options), { REPORTS }, login);
+
+test.each(["/", "/runs/61/", "/runs/61/data/attachments/1.mp4"])(
+  "shows nothing of %s without a login",
+  async (path) => {
+    const answer = await open(path, {}, {});
+    expect(answer.status).toBe(403);
+    expect(await answer.text()).toBe("Only for people who signed in.");
+  },
+);
 
 test.each([
   ["/", "start"],
@@ -38,8 +47,4 @@ test("sends nothing again that the browser has already", async () => {
 
 test("only reads", async () => {
   expect((await open("/", { method: "DELETE" })).status).toBe(405);
-});
-
-test.each(["/", "/runs/1/"])("asks search engines not to list %s", async (path) => {
-  expect((await open(path)).headers.get("X-Robots-Tag")).toBe("noindex");
 });
