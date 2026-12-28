@@ -24,14 +24,14 @@ Run the command for the person, and do not explain it. They never have to type o
 | Where it failed | What to do |
 | --- | --- |
 | A pull request or a run on GitHub | `mise run evidence:download <number>`. Without a number, it takes the last failed run of this branch |
-| On this computer | It is in `reports/web` or `reports/android`. The run before is in `reports/web-before` or `reports/android-before` |
+| On this computer | It is in `reports/web` or `reports/android`, and for a case that AI runs in `reports/web-ai` or `reports/android-ai`. The run before is in the folder with `-before` behind its name |
 | Nowhere yet, a person reports a bug | Go to step 3, and use their steps. Ask only for what you cannot find out: where, which role, what they expected, how often |
 
 [What a failed web test leaves](../../../docs/decisions/evidence-and-reports.md#what-a-failed-web-test-leaves) explains the files, and so does the part about [Android](../../../docs/decisions/evidence-and-reports.md#what-a-failed-android-test-leaves).
 
 ## 2. Read it, in this order
 
-1. `what-happened.txt`: the steps, and what the app said in between. Often this is the answer.
+1. `what-happened.txt`: the steps, and what the app said in between. Often this is the answer. When AI ran the case, also `what-the-ai-saw.txt`: its reason for each answer.
 2. The screenshot, and `video.webm`, on Android `video.mp4`, for what came before it. To look at one moment, cut a picture out. With ffmpeg: `ffmpeg -ss 12 -i <video> -frames:v 1 .scratch/moment.png`.
 3. `error-context.md`: the text of the page at the end. Only on the web.
 4. The page of the feature, for [probable bugs](../../../apps/galaxy-access/features/appointments.md#probably-bugs) that we already know, and the board for a ticket about it.
@@ -57,6 +57,7 @@ When the app says "Access denied" or refuses the sign-in, stop and tell the pers
 | --- | --- | --- |
 | The app does something else than a rule or the case says, and a person clicking the same would see it too | The app | Write the bug report below. The test stays as it is and fails |
 | The app is right, but the test clicked too early, clicked something else, or looks for an old text | The test | Say what is wrong and offer to fix it. Never change the expected result to make it pass |
+| AI ran the case, the picture shows that the app is right, but the AI says no or tapped something else | The AI model | Follow [when Luna is wrong](../../../docs/decisions/ai-tests.md#when-luna-is-wrong) without asking. It says when the case gets the stronger model. Tell the person what Luna got wrong, and what the case costs now |
 | The server gave errors, or nothing loaded, also in other cases | Staging | Say since when, and run it again later |
 | It fails only sometimes | Not known yet | Say how often, such as "1 of 4", and what differs between the runs. "Flaky" is not a reason. Never add a retry to hide it |
 
