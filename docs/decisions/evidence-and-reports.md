@@ -110,7 +110,7 @@ flowchart LR
 `packages/repo-setup/src/test-runs.ts` has these limits.
 Reports never go into a branch, because every clone and every worktree would download them.
 
-- **No run is lost.** Each publish adds all finished runs that are not in the list yet. So it does not matter when two finish together, or when a publish failed. Start "Publish reports" by hand to try again, within 7 days. After that, GitHub has removed the results, and the run is left out.
+- **No run is lost.** Each publish adds all finished runs that are not in the list yet. So it does not matter when two finish together, or when a publish failed. When one fails, start a new "Publish reports" by hand, within 7 days. "Re-run jobs" does not work, because the list may have changed since then. After that, GitHub has removed the results, and the run is left out.
 - **To make a report again**, for example after a fix in `allurerc.mjs`, remove the line of the run from `runs.jsonl` and start "Publish reports", also within 7 days.
 - **A cancelled run is not on the page**, because a newer push replaced it. The list starts with run 45: before that, the way of filming still changed, and nobody checked those videos for a public page.
 - **No code of a pull request can publish.** "Publish reports" runs the code of `main`. The job that reads the results may only read, and the job that publishes runs none of our code.

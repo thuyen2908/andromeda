@@ -23,7 +23,8 @@ function describe({ job, passed, failed, skipped }: Result): { good: boolean; sa
   ]
     .filter(Boolean)
     .join(", ");
-  if (!cases) return { good: false, says: job === "success" ? "No results" : "Did not run" };
+  // A job that ran can also leave nothing, for example when the search found a secret in its files.
+  if (!cases) return { good: false, says: /^(skipped|missing)$/.test(job) ? "Did not run" : "No results" };
   if (failed > 0 || job === "success") return { good: failed === 0, says: cases };
   return { good: false, says: `Stopped early, ${cases}` };
 }
@@ -215,7 +216,7 @@ ${latest(first, repo, reports)}
 <h2>All ${runs.length} runs in numbers</h2>
 ${numbers(runs)}
 <div class="charts">${charts(runs)}</div>
-<p class="legend"><i style="margin-left:0"></i>Passed, or the time <i class="bad"></i>Failed, or did not run. The mouse shows the numbers of a bar.</p>
+<p class="legend"><i style="margin-left:0"></i>Passed, or the time <i class="bad"></i>Failed, or no results. The mouse shows the numbers of a bar.</p>
 <h2>Every run, newest first</h2>
 <p class="quiet">${reports.size} of them have a report with videos. An old report goes away, but its numbers stay.</p>
 <div class="scroll"><table class="runs"><thead><tr>${heads.map((head) => `<th scope="col">${head}</th>`).join("")}</tr></thead>

@@ -17,10 +17,12 @@ import { execa } from "execa";
 import { missingPage, startPage } from "./test-runs-page.ts";
 import {
   addRun,
+  type Artifact,
   countResults,
   type History,
   isWorthARecord,
   type Job,
+  newestFiles,
   platforms,
   readRuns,
   type Run,
@@ -70,14 +72,10 @@ async function github<Answer>(path: string): Promise<Answer> {
   return JSON.parse(stdout) as Answer;
 }
 
-interface Artifact {
-  name: string;
-  /** GitHub has removed it, because it was too old. */
-  expired: boolean;
+async function filesOf(run: number): Promise<Artifact[]> {
+  const path = `actions/runs/${run}/artifacts?per_page=100`;
+  return newestFiles((await github<{ artifacts: Artifact[] }>(path)).artifacts);
 }
-
-const filesOf = async (run: number): Promise<Artifact[]> =>
-  (await github<{ artifacts: Artifact[] }>(`actions/runs/${run}/artifacts?per_page=100`)).artifacts;
 
 /** An error of GitHub stops everything, so that it never looks like "no file". */
 async function download(run: number, files: Artifact[], to: string): Promise<void> {
@@ -113,7 +111,7 @@ const reportOf = (run: number) =>
   [added, kept].map((place) => join(place, `${run}`)).find((place) => existsSync(place));
 
 function findSecrets(files: string[]): string[] {
-  const found = files.flatMap((file) => secretsIn(readFileSync(file, "latin1"), secrets));
+  const found = files.flatMap((file) => secretsIn(readFileSync(file, "utf8"), secrets));
   return [...new Set(found)];
 }
 

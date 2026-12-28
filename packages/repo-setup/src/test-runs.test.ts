@@ -6,6 +6,7 @@ import {
   countResults,
   isWorthARecord,
   type Job,
+  newestFiles,
   readRuns,
   type Result,
   type Run,
@@ -87,6 +88,12 @@ test("never adds a run from a copy of this repo", () => {
   expect(runsToAdd([finished(63, { head_repository: null })], [], repo)).toEqual([]);
 });
 
+test("takes the file of the newest attempt when a repeated run has two", () => {
+  const web = { id: 2, name: "web", expired: false };
+  const android = { id: 1, name: "android", expired: false };
+  expect(newestFiles([web, { id: 0, name: "web", expired: true }, android])).toEqual([web, android]);
+});
+
 const job = (name: string, conclusion: string): Job => ({
   name,
   conclusion,
@@ -125,6 +132,13 @@ test("finds an address without its https", () => {
   expect(secretsIn("nothing here", secrets)).toEqual([]);
 });
 
+test.each([
+  ["in JSON", JSON.stringify({ typed: 'a"b@c' })],
+  ["in a link", `/search?name=${encodeURIComponent('a"b@c')}`],
+])("finds a value %s", (_name, written) => {
+  expect(secretsIn(written, { NAME: 'a"b@c' })).toEqual(["NAME"]);
+});
+
 test("shows the title and the branch of a pull request as text", () => {
   const evil = `<img src=x onerror="alert('1')">&`;
   const { pullRequest: _none, ...byHand } = run(61, { branch: evil });
@@ -142,7 +156,8 @@ test("links only to reports that are there, and asks search engines to stay away
 });
 
 test.each([
-  ["a platform that could not start", { ...fine, job: "failure", passed: 0 }, "Did not run"],
+  ["a platform that could not start", { ...fine, job: "skipped", passed: 0 }, "Did not run"],
+  ["a job that left nothing", { ...fine, job: "failure", passed: 0 }, "No results"],
   ["a job that stopped halfway", { ...fine, job: "failure" }, "Stopped early, 2 passed"],
   ["a failed case", { ...fine, job: "failure", failed: 1 }, "1 failed, 2 passed"],
 ])("says what is wrong with %s", (_name, android, says) => {

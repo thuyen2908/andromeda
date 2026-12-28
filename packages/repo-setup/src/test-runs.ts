@@ -104,6 +104,19 @@ export function runsToAdd(finished: WorkflowRun[], runs: Run[], repo: string): W
     .toSorted((a, b) => a.run_number - b.run_number);
 }
 
+/** A file that a run left on GitHub. */
+export interface Artifact {
+  id: number;
+  name: string;
+  /** GitHub has removed it, because it was too old. */
+  expired: boolean;
+}
+
+/** A repeated run can have a file twice, one from each attempt. Newer ones have higher numbers. */
+export const newestFiles = (files: Artifact[]): Artifact[] => [
+  ...new Map(files.toSorted((a, b) => a.id - b.id).map((file) => [file.name, file])).values(),
+];
+
 export interface Job {
   name: string;
   conclusion: string | null;
@@ -140,9 +153,13 @@ export function countResults(jobs: Job[], history?: History): Record<Platform, R
 export const isWorthARecord = (jobs: Job[]): boolean =>
   jobs.some(({ name, conclusion }) => name === "report" && /^(success|failure)$/.test(conclusion ?? ""));
 
-/** The names of the secrets that a text holds, also an address without its https. */
+/** The names of the secrets that a text holds, also an address without its https, or a value as JSON or a link writes it. */
 export function secretsIn(text: string, secrets: Record<string, string>): string[] {
   return Object.entries(secrets)
-    .filter(([, value]) => text.includes(URL.canParse(value) ? new URL(value).host || value : value))
+    .filter(([, value]) => {
+      const plain = URL.canParse(value) ? new URL(value).host || value : value;
+      const forms = [plain, JSON.stringify(plain).slice(1, -1), encodeURIComponent(plain)];
+      return forms.some((form) => text.includes(form));
+    })
     .map(([name]) => name);
 }
