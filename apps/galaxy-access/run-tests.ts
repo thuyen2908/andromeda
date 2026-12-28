@@ -47,6 +47,8 @@ for (const step of steps) {
   }
 }
 
+if (platform.startsWith("android")) await run("node", "mobile/give-back.ts");
+
 const report = join(reports, "report");
 const made = await run(
   "allure",

@@ -45,7 +45,8 @@ export class Phone {
 
   constructor(device: string) {
     this.device = device;
-    this.#maestro = execa("maestro", ["mcp"], {
+    // Its viewer would show the screen on a web page, and two of them on one computer want the same port.
+    this.#maestro = execa("maestro", ["mcp", "--no-viewer"], {
       buffer: false,
       env: { MAESTRO_CLI_NO_ANALYTICS: "1" },
       reject: false,

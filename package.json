@@ -22,6 +22,7 @@
         "entry": [
           "allurerc.mjs",
           "run-tests.ts",
+          "mobile/give-back.ts",
           "web/*.steps.ts",
           "mobile/*.steps.ts",
           "ai/web.ts",
