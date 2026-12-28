@@ -20,6 +20,7 @@ The person signs up, pays and enters passwords. You explain each click.
 | Linear's GitHub integration | Moving tickets with pull requests | A test pull request moves its ticket | Part of the same page |
 | CodeRabbit | Reviews and approvals of pull requests | It answers on a pull request, and the settings of [CodeRabbit](#coderabbit) are right | Install the GitHub app for this repo only, then follow [CodeRabbit](#coderabbit) |
 | Kodus | More reviews, without a limit | It answers `@kody review` on a pull request | Install the GitHub app for this repo only, then follow [Kodus](#kodus) |
+| Claude on GitHub | Answers and small fixes by [thylia-bot](../thylia-bot.md). Not set up yet | A comment with `@thylia-bot` on a pull request gets 👀 and then an answer | Follow [its setup](../thylia-bot.md#set-it-up). Needs a Claude plan |
 | Renovate | Library updates | A pull request or issue from Renovate exists | Install the GitHub app for this repo only. Our config is in `renovate.json`, see [the decision](../decisions/library-updates.md) |
 | Cloudflare | The [page with the reports](../decisions/evidence-and-reports.md#the-page-with-the-reports) of full runs | The page asks for a login, and then shows the newest full run | Follow [Cloudflare](#cloudflare) |
 | Devin | Doing tickets in the cloud | Devin can be picked as assignee in Linear | Follow [setting up Devin](devin.md). Needs a paid plan |
