@@ -8,6 +8,10 @@ test("finds the emulator next to a real phone", () => {
   ]);
 });
 
+test("never uses a real phone", () => {
+  expect(emulators("List of devices attached\nR5CT10ABCDE\tdevice")).toEqual([]);
+});
+
 test("waits for an emulator that is still starting", () => {
   expect(emulators("List of devices attached\nemulator-5554\toffline")).toEqual([]);
 });
