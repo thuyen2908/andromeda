@@ -30,8 +30,8 @@ Say so and go on.
 | GitHub | `gh repo view --json viewerPermission` says `WRITE`, `MAINTAIN` or `ADMIN` | Run `gh auth login`. `gh auth status` shows which accounts are signed in. Ask which one is for this repo, and let the person run `gh auth switch`. If the permission is still missing, ask the owner of the repo for access |
 | Linear | The agent can list the tickets of the team | Ask the owner for an invitation. Then connect the agent, as described in [the board](board.md#access), and set [your own settings](setup/linear.md#your-own-settings) |
 | Your key for secrets | `fnox exec -- node --version` prints a version. `fnox provider test age` also passes without a key, so it proves nothing | See [your key](#your-key-for-secrets) |
-| Android emulator, only for Android tests | `mise run android:open` prints "The app is open", and ends without an error. When an emulator is already running, ask the person first: the command changes its time zone and settings, and empties the staging app in it. Then `mise run test:android` runs a real test | Install [Android Studio](https://developer.android.com/studio), and create a phone in its Device Manager. The command finds it by itself, and the emulator has no window. The first time, it also downloads Java and Maestro. See [where tests run](decisions/where-tests-run.md) |
-| App files, only for Android and Windows tests | `mise run app:list` shows files on this machine | `mise run app:download` |
+| Android emulator, only for Android tests | `mise run android:open` prints "The app is open", and ends without an error. It starts an emulator of its own, and leaves one that is already open alone. Then `mise run test:android` runs a real test | Install [Android Studio](https://developer.android.com/studio), and create a phone in its Device Manager. The command finds it by itself, and the emulator has no window. The first time, it also downloads Java and Maestro. See [where tests run](decisions/where-tests-run.md). When it says `[app:download] ERROR task failed`, see [the download failed](#the-download-of-the-app-failed) |
+| App files, only for Android and Windows tests | `mise run app:list` shows files on this machine | `mise run app:download`. When it fails, see [below](#the-download-of-the-app-failed) |
 
 ## First installs
 
@@ -63,6 +63,19 @@ When it says `no` in Git Bash, run `echo '. ~/.bashrc' >> ~/.bash_profile` and o
 
 - **Git is too old:** `brew upgrade git`, or `winget upgrade --id Git.Git -e --source winget`. Our own git hook, and its tests, need 2.54.
 - **No Homebrew, or a company manages the computer:** use the installers of [Git](https://git-scm.com) and [mise](https://mise.jdx.dev/installing-mise.html), or ask the IT team.
+
+## The download of the app failed
+
+Every Android command first downloads the app, before it starts the emulator.
+So when `app:download` fails, nothing is wrong with the emulator or Android Studio.
+Run `mise run app:download --app galaxy-access` alone, and look at its message:
+
+| It says | What to do |
+| --- | --- |
+| `fetch failed` | The computer does not reach GitHub. Check the internet, a VPN or the proxy of a company, then try again |
+| `answered 404` | The release is not on GitHub, or the remote `origin` is another repo. Compare `git remote -v` and the release in `builds.json` with the [releases](https://github.com/thuyen2908/andromeda/releases) |
+| `answered 500`, 502 or 503 | GitHub has a problem. Try again later |
+| `is not the file in builds.json` | The file on GitHub is not the one that we test, or two worktrees on a Mac downloaded it at the same time. Try once more. When it says so again, do not test it, and tell the owner |
 
 ## Signed commits
 
