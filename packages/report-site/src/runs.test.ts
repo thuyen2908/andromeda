@@ -6,6 +6,7 @@ import {
   type Conclusion,
   countResults,
   currentResults,
+  isWorthARecord,
   type Job,
   keepNewest,
   readRun,
@@ -49,7 +50,6 @@ const finished = (run_number: number, changes: Partial<WorkflowRun> = {}): Workf
   run_number,
   run_attempt: 1,
   event: "schedule",
-  conclusion: "success",
   head_branch: "main",
   head_sha: "96edff9",
   run_started_at: "",
@@ -66,15 +66,10 @@ test("adds every finished run without a record, the oldest first", () => {
 test.each<[string, Partial<WorkflowRun>]>([
   ["a run of a pull request", { event: "pull_request" }],
   ["a run on another branch", { head_branch: "past-date" }],
-  ["a run that was cancelled", { conclusion: "cancelled" }],
   ["a run of a copy of this repo", { head_repository: { full_name: "x/r" } }],
   ["a run of a copy that is gone", { head_repository: null }],
 ])("never adds %s", (_name, changes) => {
   expect(runsToAdd([finished(63, changes)], [], repo)).toEqual([]);
-});
-
-test("adds a run that failed", () => {
-  expect(runsToAdd([finished(63, { conclusion: "failure" })], [], repo)).toHaveLength(1);
 });
 
 const job = (name: string, conclusion: Conclusion): Job => ({
@@ -96,6 +91,16 @@ test("takes the newest file of each platform", () => {
 
 test("never takes the file of an older attempt when the newest one left none", () => {
   expect(currentResults([file("web", "2026-12-28T10:59:00Z")], [job("web", "failure")])).toEqual([]);
+});
+
+test.each<[Conclusion, Conclusion, boolean]>([
+  ["success", "success", true],
+  ["cancelled", "success", true], // Android took too long
+  ["failure", "failure", true],
+  ["cancelled", "cancelled", false], // Somebody cancelled the run
+  ["skipped", "skipped", false],
+])("with Android %s and the last job %s, the run counts: %s", (android, report, counts) => {
+  expect(isWorthARecord([job("android", android), job("report", report)])).toBe(counts);
 });
 
 const onWeb = (status: string) => ({ status, labels: [{ name: "platform", value: "web" }] });

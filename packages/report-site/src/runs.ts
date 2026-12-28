@@ -64,7 +64,6 @@ export interface WorkflowRun {
   run_number: number;
   run_attempt: number;
   event: "schedule" | "workflow_dispatch" | "pull_request";
-  conclusion: Conclusion;
   head_branch: string;
   head_sha: string;
   run_started_at: string;
@@ -83,7 +82,6 @@ export function runsToAdd(finished: WorkflowRun[], runs: Run[], repo: string): W
         // Runs of pull requests test only a change, so they would hide how the app is doing.
         run.head_branch === "main" &&
         run.event !== "pull_request" &&
-        run.conclusion !== "cancelled" &&
         run.run_attempt > (attempts.get(run.run_number) ?? 0) &&
         // A copy of this repo can have a branch `main` too.
         run.head_repository?.full_name === repo,
@@ -116,6 +114,15 @@ export interface Job {
   started_at: string;
   completed_at: string;
 }
+
+/**
+ * The last job of "Tests" joins the results also when a platform failed or took too long, but not when somebody cancelled the run.
+ * The run itself does not tell the two apart.
+ */
+export const isWorthARecord = (jobs: Job[]): boolean =>
+  jobs.some(
+    ({ name, conclusion }) => name === "report" && (conclusion === "success" || conclusion === "failure"),
+  );
 
 /** The part of a line in Allure's history that we count. */
 export interface History {

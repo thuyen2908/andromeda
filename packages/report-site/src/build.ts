@@ -13,6 +13,7 @@ import {
   countResults,
   currentResults,
   type History,
+  isWorthARecord,
   type Job,
   keepNewest,
   platforms,
@@ -193,7 +194,13 @@ const historyOf = (number: number) =>
 
 /** The numbers of the runs that keep their report, newest first. */
 const reports = (): number[] => {
-  const all = [state, upload].flatMap((place) => globSync("runs/*/history.json", { cwd: place }));
+  // A repeated run without a report also loses its older one, because that does not fit its new numbers.
+  const all = [
+    ...globSync("runs/*/history.json", { cwd: state }).filter(
+      (file) => !existsSync(join(upload, `records/${basename(dirname(file))}.json`)),
+    ),
+    ...globSync("runs/*/history.json", { cwd: upload }),
+  ];
   return keepNewest([...new Set(all.map((file) => Number(basename(dirname(file)))))]);
 };
 
@@ -202,6 +209,7 @@ async function describeRun(run: WorkflowRun): Promise<Run | undefined> {
   const jobs = (await github<{ jobs: Job[] }>(`actions/runs/${run.id}/jobs?per_page=100`)).flatMap(
     (page) => page.jobs,
   );
+  if (!isWorthARecord(jobs)) return undefined;
   const all = (
     await github<{ artifacts: Artifact[] }>(`actions/runs/${run.id}/artifacts?per_page=100`)
   ).flatMap(({ artifacts }) => artifacts);
@@ -249,12 +257,12 @@ let runs: Run[] = [];
 for (const file of globSync("records/*.json", { cwd: state })) {
   runs = addRun(runs, readRun(readFileSync(join(state, file), "utf8")));
 }
-mkdirSync(join(upload, "records"));
 for (const run of runsToAdd(await finishedRuns(), runs, repo)) {
   // oxlint-disable-next-line no-await-in-loop -- the history of each report needs the one before it
   const record = await describeRun(run);
   if (!record) continue;
   runs = addRun(runs, record);
+  mkdirSync(join(upload, "records"), { recursive: true });
   writeFileSync(join(upload, `records/${record.number}.json`), JSON.stringify(record));
   console.log(`Added run ${record.number}.`);
 }

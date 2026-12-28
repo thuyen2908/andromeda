@@ -45,20 +45,29 @@ function publish(): void {
     // Unlike `copy`, it also removes the files of an older attempt of the same run.
     rclone("sync", join(upload, run), `${bucket}/runs/${basename(run)}`, "--transfers", "32");
   }
-  rclone("copy", join(upload, "records"), `${bucket}/records`);
+  for (const record of globSync("records/*.json", { cwd: upload })) {
+    const run = basename(record, ".json");
+    // This attempt left no report, so the one of an older attempt has to go.
+    if (!existsSync(join(upload, `runs/${run}`))) remove(run);
+    rclone("copyto", join(upload, record), `${bucket}/records/${basename(record)}`);
+  }
   rclone("copyto", join(upload, "runs/index.html"), `${bucket}/runs/index.html`);
   rclone("copyto", join(upload, "index.html"), `${bucket}/index.html`);
 
-  const online = rclone("lsf", "--dirs-only", `${bucket}/runs`)
-    .split("\n")
-    .map((name) => /^(\d+)\/$/.exec(name)?.[1])
-    .filter((name) => name !== undefined)
-    .map(Number);
+  const online = reportsOnline().map(Number);
   const kept = keepNewest(online);
-  for (const old of online.filter((number) => !kept.includes(number))) {
-    rclone("purge", `${bucket}/runs/${old}`);
-    console.log(`Deleted the report of run ${old}. Its numbers stay.`);
-  }
+  for (const old of online.filter((number) => !kept.includes(number))) remove(`${old}`);
+}
+
+const reportsOnline = (): string[] =>
+  rclone("lsf", "--dirs-only", bucket, "--recursive", "--max-depth", "2")
+    .split("\n")
+    .flatMap((name) => /^runs\/(\d+)\/$/.exec(name)?.[1] ?? []);
+
+function remove(run: string): void {
+  if (!reportsOnline().includes(run)) return;
+  rclone("purge", `${bucket}/runs/${run}`);
+  console.log(`Deleted the report of run ${run}. Its numbers stay.`);
 }
 
 const [command] = process.argv.slice(2);

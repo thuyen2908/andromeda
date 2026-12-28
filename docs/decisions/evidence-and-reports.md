@@ -93,7 +93,7 @@ Not online yet: the owner still has to [set up Cloudflare](../setup/services.md#
 | `/runs/<number>/` | The Allure report of one of the last 10 full runs |
 
 A full run is a run of "Tests" on `main` that GitHub started at night or that somebody started by hand.
-A cancelled run does not count.
+A run that somebody cancelled does not count. A run where a platform took too long does.
 
 ```mermaid
 flowchart LR
@@ -131,8 +131,8 @@ Tried on 2026-12-29 on one computer, with 388 made-up cases on both platforms, c
 
 | What | Result |
 | --- | --- |
-| The report of one full run | About 540 MB in about 3,800 files. Ten of them fit into the free 10 GB |
-| Opening it | 30 files, 2.7 MB, and no video or picture. It took less than a second |
+| The report of one full run | 443 MB in 3,400 files. With real web videos, which were all the same here, about 540 MB. Ten of them fit into the free 10 GB |
+| Opening it | 30 files, 2.7 MB, and no video or picture. It took less than a second from the same computer. Over the internet it depends on the connection |
 | Opening a case | About 24 KB. A video loads when somebody opens it, about 0.3 MB |
 | Making it | 10 seconds, and about 2 seconds of a processor for each web video |
 
