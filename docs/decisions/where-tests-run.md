@@ -20,7 +20,8 @@ So that one only needs to run the test you work on.
 
 A full run tests all cases on `main`, on web and Android.
 Start one on GitHub under [Actions, Tests](https://github.com/thuyen2908/andromeda/actions/workflows/tests.yml) with **Run workflow**, or with `gh workflow run tests.yml --ref main`.
-Its [report](evidence-and-reports.md) goes online by itself. Runs at fixed times are not built yet.
+Its [report](evidence-and-reports.md) goes online by itself.
+Runs at fixed times are not built yet.
 
 One phone would need 2 to 3 hours for the 388 cases of the owner's list, and an Android run [stops after 25 minutes](../../apps/galaxy-access/overview.md#galaxy-portal).
 So Playwright splits the cases, and GitHub runs the parts at the same time.

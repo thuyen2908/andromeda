@@ -96,9 +96,12 @@ test("takes the newest file of each platform", () => {
   expect(currentResults([newer, older, android], jobs)).toEqual([newer, android]);
 });
 
-test("takes the file of each part, and of a run from before there were parts", () => {
+test("takes the file of each part", () => {
   const parts = [file("web-1", "2026-12-28T11:01:00Z"), file("web-2", "2026-12-28T11:01:10Z")];
   expect(currentResults(parts, [job("web 1", "success"), job("web 2", "failure")])).toEqual(parts);
+});
+
+test("takes the file of a run from before there were parts", () => {
   const whole = file("web", "2026-12-28T11:01:00Z");
   expect(currentResults([whole], [job("web", "success")])).toEqual([whole]);
 });
@@ -119,10 +122,13 @@ test.each<[Conclusion, Conclusion, boolean]>([
 
 const onWeb = (status: string) => ({ status, labels: [{ name: "platform", value: "web" }] });
 
-test("one part that failed makes the platform fail, and the parts count as one time", () => {
-  const second = { ...job("web 2", "failure"), completed_at: "2026-12-28T11:04:00Z" };
-  const { web } = countResults([job("web 1", "success"), second]);
-  expect(web).toMatchObject({ job: "failure", seconds: 240 });
+test("one part that failed makes the platform fail", () => {
+  expect(countResults([job("web 1", "success"), job("web 2", "failure")]).web.job).toBe("failure");
+});
+
+test("the time of a platform is from the start of its first part to the end of its last", () => {
+  const second = { ...job("web 2", "success"), completed_at: "2026-12-28T11:04:00Z" };
+  expect(countResults([job("web 1", "success"), second]).web.seconds).toBe(240);
 });
 
 test("counts the cases of each platform, and says how the job of a missing one ended", () => {

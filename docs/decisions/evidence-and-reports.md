@@ -87,7 +87,8 @@ The report of a full run has its videos in files of their own. With all cases, t
 
 Only people on a list can open it, with a code by email, see [the login](#the-login).
 
-Somebody starts a [full run](where-tests-run.md#a-full-run-has-parts) by hand. Runs at fixed times are not built yet.
+Somebody starts a [full run](where-tests-run.md#a-full-run-has-parts) by hand.
+Runs at fixed times are not built yet.
 
 | Address | What it shows |
 | --- | --- |
