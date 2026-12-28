@@ -113,6 +113,10 @@ description = "Open the encrypted file of the job before. Only GitHub has the ke
 tools = { age = "1.4.0" }
 run = "node packages/report-site/src/seal.ts open"
 
+[tasks."report:people"]
+description = "Let exactly the people in fnox.toml open the reports. Only GitHub has the key"
+run = "node packages/report-site/src/people.ts"
+
 [tasks."report:setup"]
 description = "Set up Cloudflare for the reports, with the login. The owner runs it and types the key"
 interactive = true

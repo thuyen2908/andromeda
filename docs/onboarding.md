@@ -108,6 +108,21 @@ To add or change a secret, run `fnox set <NAME>` in your own terminal. It asks f
 GitHub cannot open it.
 Add `-p github` only when a test on GitHub needs it, and `-p web` only for the login of the web app, see [who can open what](decisions/encrypted-secrets.md).
 
+### Open the reports
+
+[The reports](decisions/evidence-and-reports.md#the-page-with-the-reports) of all full runs are behind a login.
+To get in, put your email address into `fnox.toml`, encrypted. This needs no private key, so a new developer does it in the same pull request as the public key.
+
+1. Run this in your own terminal, with your name on GitHub in capital letters, and `_` for `-`. It asks for the address and does not show it:
+
+   ```sh
+   fnox set REPORT_<YOUR NAME> -p github -d "May open the reports"
+   ```
+
+2. After the merge, wait a minute, open [the reports](https://andromeda-reports.thylia.workers.dev), and type the same address. The code comes by email.
+
+To let in somebody else, run the same command with their name. An agent may do it only when the person typed the address, because nobody pastes one into a chat.
+
 ### The private key in 1Password
 
 Then no file on the computer holds it, but 1Password can ask for your fingerprint when a command needs a secret, also before a commit.
@@ -147,5 +162,5 @@ If a step was wrong or missing, fix this page in the first pull request.
 
 ## For the owner
 
-- **Someone joins:** go through the table under [get access](../README.md#get-access-) in the README, from the top.
-- **Someone leaves:** remove them from every tool in that table, remove their public key from every list in `fnox.toml`, and lock all secrets again. Then change the passwords and keys themselves, because the old versions in git still open with the old key.
+- **Someone joins:** go through the table under [get access](../README.md#get-access-) in the README, from the top. For the reports, one merged pull request is enough, see [open the reports](#open-the-reports).
+- **Someone leaves:** remove them from every tool in that table, remove their public key from every list in `fnox.toml`, and lock all secrets again. Delete their line `REPORT_<NAME>` there too: after the merge, a workflow signs them out of the reports within minutes. Then change the passwords and keys themselves, because the old versions in git still open with the old key.
