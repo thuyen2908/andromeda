@@ -10,7 +10,7 @@ They need [your key for secrets](onboarding.md#your-key-for-secrets).
 Run only one Android test at a time on a computer, because a second one takes the phone away from the first.
 Add `--grep "past date"` to run only the cases with these words in their name.
 When a case fails, start with `what-happened.txt` in `reports/<platform>/files`. [Evidence](decisions/evidence-and-reports.md#what-a-failed-web-test-leaves) lists the other files and the commands to read them.
-Tests with AI and tests on Windows cannot run yet, see [tools](tools.md).
+Tests on Windows cannot run yet, see [tools](tools.md).
 The reasons are in [one Gherkin spec for all platforms](decisions/one-spec-for-all-platforms.md).
 
 ## Where files go
@@ -59,6 +59,9 @@ The [features of the app](../apps/galaxy-access/overview.md#features) have the p
 - **Never use a number twice**, also not after its case is gone.
 - **Two scenarios for one case**, because [platforms differ](#when-platforms-differ), share its number.
 
+The cases that [AI runs](decisions/ai-tests.md#how-it-works) have commands of their own, `mise run test:web-ai` and `mise run test:android-ai`.
+With [our model](decisions/ai-tests.md#which-model), they cost less than a cent for each case.
+
 Run one case with `mise run test:web --grep "@APT-1\b"`. Without `\b`, it also finds `@APT-11`.
 A test checks the numbers in `mise run check`.
 
@@ -83,7 +86,7 @@ To turn an AI test into a coded one, write the code for its phrases and change t
 - **Each step makes sense alone.** "I close the ticket", not "I click it", because AI sees one step at a time.
 - **No waiting steps.** The code waits.
 - **A name of a role or a technician, never a username, password or PIN.**
-- **`Then` is something a person can see.** Each one is checked separately.
+- **`Then` is something a person can see.** Each one is checked separately. AI answers it from one picture, so a message that is gone after some seconds can be missed.
 
 ## When platforms differ
 

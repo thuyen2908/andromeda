@@ -30,8 +30,8 @@ The names are equal in Linear and on GitHub.
 
 | Label | The work |
 | --- | --- |
-| `tc:ai-test` | Write a test case that AI runs, or let AI run existing cases on a [new platform](../.agents/skills/tickets-new/SKILL.md#support-a-new-platform). It does not mean a test of an AI |
-| `tc:coded-test` | Write a coded test, or the code for a case that AI runs |
+| `tc:ai-test` | Write a test case that AI runs, only when a person asked for AI, or let AI run existing cases on a [new platform](../.agents/skills/tickets-new/SKILL.md#support-a-new-platform). It does not mean a test of an AI |
+| `tc:coded-test` | Write a coded test, which is the normal way, or the code for a case that AI runs |
 | `repo:setup` | Tools, scripts, GitHub, clouds and secrets |
 | `repo:docs` | Pages, and the skills and rules for agents |
 | `repo:dependencies` | Updates of libraries and tools. Only on GitHub, and Renovate sets it by itself |
@@ -136,8 +136,10 @@ Git ignores `.scratch/`, and it disappears with the worktree.
 ## From AI to code
 
 A [test case](writing-tests.md) is a scenario in Gherkin.
-With AI it is quick to finish, but costs a little on every run.
-With code it is free to run.
+A new one gets code, which is free to run.
+When a person asks for it, AI does the steps instead. That is quicker to finish, but costs a little on every run.
+
+An AI test can get code later:
 
 1. A `tc:ai-test` ticket adds the scenario, with tags such as `@android-ai`.
 2. The tag says that the code is missing. Nobody creates a ticket for later, because it would wait on the [board](board.md#limits) for months.
@@ -151,5 +153,4 @@ To see all cases that still run with AI:
 git grep -nE -A1 "@(web|android|windows|ios)-ai" -- "*.feature"
 ```
 
-The AI steps are not built yet.
-See [AI first, code later](decisions/ai-specs-first.md) for the reason.
+[AI runs a case only when someone asks](decisions/ai-tests.md) has the reason.

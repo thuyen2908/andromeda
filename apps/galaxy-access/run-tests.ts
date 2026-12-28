@@ -1,5 +1,5 @@
 // Runs the tests of one platform and makes the report, also when a test fails.
-// `mise run test:web` and `mise run test:android` start it with the logins.
+// The tasks in mise.toml start it with the logins, such as `mise run test:web`, or `mise run test:web-ai` for the steps that AI does.
 import { existsSync, renameSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 
@@ -7,12 +7,16 @@ import { execa } from "execa";
 
 const app = import.meta.dirname;
 const [platform, ...options] = process.argv.slice(2);
-if (platform !== "web" && platform !== "android") throw new Error("Say which platform: web or android.");
+if (!platform || !["web", "android", "web-ai", "android-ai"].includes(platform)) {
+  throw new Error("Say which platform: web, android, web-ai or android-ai.");
+}
 const reports = resolve(app, "../../reports", platform);
 const run = (program: string, ...args: string[]) =>
   execa(program, args, {
     cwd: app,
-    env: { PLATFORM: platform },
+    // The log of Midscene can hold the address of staging. This folder is never uploaded.
+    // `_TESTING` keeps the adb of Midscene from printing every command.
+    env: { PLATFORM: platform, MIDSCENE_RUN_DIR: join(reports, "midscene"), _TESTING: "1" },
     preferLocal: true,
     reject: false,
     stdio: "inherit",

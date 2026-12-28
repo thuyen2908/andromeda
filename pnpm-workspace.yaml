@@ -11,3 +11,10 @@ trustPolicy: no-downgrade
 # 4.0.3 was published without the proof of origin that 4.0.1 has, so pnpm refuses it. Remove this when playwright-bdd uses a newer one.
 overrides:
   playwright-bdd>chokidar: 4.0.1
+
+# Comes with Midscene, and we never use it. Its script only makes the file executable.
+allowBuilds:
+  "@ffmpeg-installer/darwin-arm64": false
+  "@ffmpeg-installer/darwin-x64": false
+  "@ffmpeg-installer/linux-arm64": false
+  "@ffmpeg-installer/linux-x64": false

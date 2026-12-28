@@ -14,6 +14,7 @@ The cases are in [specs/appointments.feature](../specs/appointments.feature).
 - Each technician has a column, and each row is 15 minutes. The first column, **Any Technician**, is for customers who do not mind who serves them.
 - A double click on a free slot starts a new appointment. In the Android app, one tap on a slot is enough to see the message for a past day.
 - The arrows next to the date go to the day before or after.
+- The round button with a magnifying glass, at the bottom left, opens **Zoom In / Zoom Out**. It has a slider for the height of the rows, which starts at 50.
 
 ## Rules
 

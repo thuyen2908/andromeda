@@ -23,7 +23,9 @@
           "allurerc.mjs",
           "run-tests.ts",
           "web/*.steps.ts",
-          "mobile/*.steps.ts"
+          "mobile/*.steps.ts",
+          "ai/web.ts",
+          "ai/mobile.ts"
         ]
       }
     },
