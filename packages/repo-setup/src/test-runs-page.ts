@@ -132,7 +132,7 @@ function numbers(runs: Run[]): string {
 function row(run: Run, repo: string, reports: Set<number>): string {
   const cells = platforms.map(({ id }) => `<td>${badge(run.platforms[id])}</td>`);
   const report = reports.has(run.number)
-    ? `<a href="runs/${run.number}/">Open</a>`
+    ? `<a href="runs/${run.number}/">Allure report</a>`
     : run.report
       ? "Gone"
       : "None";
@@ -145,7 +145,7 @@ function latest(run: Run, repo: string, reports: Set<number>): string {
     ({ id, name }) => `<div><dt>${name}</dt><dd>${badge(run.platforms[id])}</dd></div>`,
   );
   const link = reports.has(run.number)
-    ? `<a class="button" href="runs/${run.number}/">Open the report with the videos</a>`
+    ? `<a class="button" href="runs/${run.number}/">Open the Allure report with the videos</a>`
     : `<p>This run left nothing to show. <a href="https://github.com/${repo}/actions/runs/${run.id}">Its page on GitHub</a> says why.</p>`;
   return `<section class="card latest"><h2>Latest run: ${run.number}</h2>
 <p>${titleOf(run)}<small>${origin(run, repo)}, ${when(run)}</small></p>
@@ -219,7 +219,7 @@ ${numbers(runs)}
 <div class="charts">${charts(runs)}</div>
 <p class="legend"><i style="margin-left:0"></i>Passed, or the time <i class="bad"></i>Failed, or no results. The mouse shows the numbers of a bar.</p>
 <h2>Every run, newest first</h2>
-<p class="quiet">${reports.size} of them have a report with videos. An old report goes away, but its numbers stay.</p>
+<p class="quiet">${reports.size} of them have an <a href="https://allurereport.org">Allure report</a>, with every step and the videos. An old report goes away, but its numbers stay.</p>
 <div class="scroll"><table class="runs"><thead><tr>${heads.map((head) => `<th scope="col">${head}</th>`).join("")}</tr></thead>
 <tbody>${rows.join("\n")}</tbody></table></div>`,
   );
