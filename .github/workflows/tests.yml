@@ -14,14 +14,44 @@ permissions:
 
 concurrency:
   group: tests-${{ github.ref }}
-  cancel-in-progress: true
+  # A new commit makes the older run of a pull request useless. A full run is never stopped by the next one.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  web:
-    # GitHub gives no secrets to a pull request from a copy of this repo, so the test could not sign in there.
+  # A full run is split into parts, which run at the same time. A pull request has one part, so that it needs only one POS profile.
+  # When to raise these numbers: docs/decisions/where-tests-run.md#a-full-run-has-parts
+  plan:
+    # GitHub gives no secrets to a pull request from a copy of this repo, so the tests could not sign in there.
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
+    outputs:
+      web: ${{ steps.split.outputs.web }}
+      android: ${{ steps.split.outputs.android }}
+    steps:
+      - id: split
+        # A POS profile works for one phone at a time, and GitHub has POS-1 to POS-5.
+        # Parts and pull requests with the same one wait for each other.
+        run: |
+          if [ -n "$PULL_REQUEST" ]; then WEB_PARTS=1; ANDROID_PARTS=1; fi
+          echo "web=$(jq -nc --argjson parts "$WEB_PARTS" '[range($parts) + 1]')" >> "$GITHUB_OUTPUT"
+          echo "android=$(jq -nc --argjson parts "$ANDROID_PARTS" --argjson first "${PULL_REQUEST:-0}" \
+            '[range($parts) | {part: (. + 1), profile: "POS-\(($first + .) % 5 + 1)"}]')" >> "$GITHUB_OUTPUT"
+        env:
+          WEB_PARTS: 2
+          ANDROID_PARTS: 2
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+
+  web:
+    needs: plan
+    # The publisher of the reports knows the jobs by these names, see packages/report-site/src/runs.ts.
+    name: web ${{ matrix.part }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.plan.outputs.web) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,7 +63,7 @@ jobs:
         run: fnox ci-redact --if-missing ignore
         env:
           FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
-      - run: mise run test:web
+      - run: mise run test:web --shard=${{ matrix.part }}/${{ strategy.job-total }}
         env:
           FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
       # Anyone can download the report, so it must not hold a login or an address of staging.
@@ -46,7 +76,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() && steps.search.outcome == 'success' }}
         with:
-          name: web
+          name: web-${{ matrix.part }}
           path: |
             reports/web/report/index.html
             reports/web/files
@@ -58,29 +88,19 @@ jobs:
         env:
           RUN: ${{ github.run_id }}
 
-  # A POS profile works for one phone at a time. GitHub has five, so five pull requests can test at the same time.
-  # A job of its own, because GitHub cannot calculate in `concurrency`.
-  profile:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      name: ${{ steps.choose.outputs.name }}
-    steps:
-      - id: choose
-        run: echo "name=POS-$((NUMBER % 5 + 1))" >> "$GITHUB_OUTPUT"
-        env:
-          NUMBER: ${{ github.event.pull_request.number || github.run_number }}
-
   android:
-    needs: profile
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    needs: plan
+    name: android ${{ matrix.part }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.android) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # Taking a profile signs out the run before, so runs with the same one wait for each other.
     # Without `queue: max`, only one can wait, and the next one cancels it.
     concurrency:
-      group: android-${{ needs.profile.outputs.name }}
+      group: android-${{ matrix.profile }}
       queue: max
       cancel-in-progress: false
     steps:
@@ -106,10 +126,10 @@ jobs:
           profile: pixel_6
           cores: 4
           ram-size: 4096M
-          script: mise run test:android
+          script: mise run test:android --shard=${{ matrix.part }}/${{ strategy.job-total }}
         env:
           FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
-          POS_PROFILES: ${{ needs.profile.outputs.name }}
+          POS_PROFILES: ${{ matrix.profile }}
       - name: Search the report for our secrets
         id: search
         if: ${{ !cancelled() }}
@@ -119,7 +139,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() && steps.search.outcome == 'success' }}
         with:
-          name: android
+          name: android-${{ matrix.part }}
           path: |
             reports/android/report/index.html
             reports/android/files
@@ -149,12 +169,14 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true
         with:
-          name: web
+          pattern: web-*
+          merge-multiple: true
           path: reports/web
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true
         with:
-          name: android
+          pattern: android-*
+          merge-multiple: true
           path: reports/android
       - run: mise run report
       # Not in a zip, so that the link opens it in the browser. Its file name is then also its name on GitHub.

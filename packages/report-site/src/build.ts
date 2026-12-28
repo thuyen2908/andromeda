@@ -24,7 +24,6 @@ import {
   type History,
   isWorthARecord,
   type Job,
-  platforms,
   readRun,
   reportsToKeep,
   type Run,
@@ -139,8 +138,8 @@ async function makeVideosSmaller(place: string): Promise<void> {
   }
 }
 
-/** Joins the results of all platforms, with the history of the runs before. Returns the line of this run in that history. */
-async function makeReport(run: WorkflowRun): Promise<History> {
+/** Joins the results of all parts, with the history of the runs before. Returns the line of this run in that history. */
+async function makeReport(run: WorkflowRun, parts: string[]): Promise<History> {
   const number = run.run_number;
   const from = join(results, `${number}`);
   const history = join(from, "history.jsonl");
@@ -164,7 +163,7 @@ async function makeReport(run: WorkflowRun): Promise<History> {
       `Galaxy Access, run ${number}`,
       "--history-base-url",
       new URL(`runs/${number}/`, address).href,
-      ...platforms.map(({ id }) => `${id}/results`),
+      ...parts.map((part) => `${part}/results`),
     ],
     {
       cwd: app,
@@ -243,8 +242,10 @@ async function describeRun(run: WorkflowRun): Promise<Run | undefined> {
   if (found.length > 0) {
     console.log(`::error::The report of run ${number} stays private, because it holds ${found.join(", ")}.`);
   } else if (files.length > 0) {
-    await makeVideosSmaller(join(from, "web/results"));
-    history = await makeReport(run);
+    await makeVideosSmaller(from);
+    // A part without a case leaves no results.
+    const parts = files.map(({ name }) => name).filter((name) => existsSync(join(from, name, "results")));
+    history = await makeReport(run, parts);
   }
   return {
     number,
