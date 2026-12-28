@@ -45,7 +45,9 @@ test.each(scenarios)("$name has a number from the table as its first tag", ({ ta
 
 test("a number is used twice only for different platforms", () => {
   const used = scenarios.flatMap(({ tags: [number = "", ...others] }) =>
-    others.filter((tag) => !tag.startsWith("@no-")).map((tag) => `${number} ${tag.replace(/-ai$/, "")}`),
+    others
+      .filter((tag) => /^@(?:web|android|windows|ios)(?:-ai)?$/.test(tag))
+      .map((tag) => `${number} ${tag.replace(/-ai$/, "")}`),
   );
   expect(used.filter((entry, index) => used.indexOf(entry) !== index)).toEqual([]);
 });

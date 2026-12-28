@@ -11,8 +11,9 @@ const models = {
   helium: { name: "google/gemini-helium", family: "gemini" },
 };
 
-function chosenModel() {
-  const name = process.env["AI_MODEL"] ?? "luna";
+/** The tag `@helium` chooses for one case. `AI_MODEL` chooses for a whole run, to try a model without changing a case. */
+function chosenModel(tags: string[]) {
+  const name = process.env["AI_MODEL"] ?? (tags.includes("@helium") ? "helium" : "luna");
   if (name !== "luna" && name !== "helium") throw new Error(`AI_MODEL is ${name}. Use luna or helium.`);
   return models[name];
 }
@@ -35,8 +36,8 @@ interface Hands {
 }
 
 /** The options for every agent of Midscene. */
-function options(onLLMUsage: (usage: Usage) => void) {
-  const { name, family } = chosenModel();
+function options(tags: string[], onLLMUsage: (usage: Usage) => void) {
+  const { name, family } = chosenModel(tags);
   return {
     // It would hold the address of staging. Our own report has the video, the last screen and the notes.
     generateReport: false,
@@ -64,8 +65,8 @@ export class Ai {
   readonly #notes: Notes;
   readonly #usage: Usage[] = [];
 
-  constructor(connect: (settings: ReturnType<typeof options>) => Hands, notes: Notes) {
-    this.#hands = connect(options((usage) => this.#usage.push(usage)));
+  constructor(connect: (settings: ReturnType<typeof options>) => Hands, notes: Notes, tags: string[]) {
+    this.#hands = connect(options(tags, (usage) => this.#usage.push(usage)));
     this.#notes = notes;
   }
 

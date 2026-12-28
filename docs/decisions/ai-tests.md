@@ -67,4 +67,17 @@ The first two rows are 36 questions about four real screens, asked five times ea
 Examples are another text in the popup, another technician, a disabled button, and a popup that nobody had opened.
 Luna also knew a screen that is still loading from one that is ready, 80 of 80 times.
 These screens are simple, and Midscene saw Luna miss more than Helium in harder ones.
-So when a case fails and the app is right, try it once with Helium: `AI_MODEL=helium mise run test:web-ai`.
+
+## When Luna is wrong
+
+Midscene never takes a stronger model by itself.
+So the one who looks at the failed test decides, usually an agent:
+
+1. Look at the last screen and at "What the AI saw". When the app is wrong, the test found a bug, and the model stays.
+2. When the app is right, make the sentence clearer first. That costs nothing. The expected result stays the same.
+3. When Luna is still wrong, try the case three times with Helium: `AI_MODEL=helium mise run test:web-ai --grep "@APT-3\b"`.
+4. When all three are right, add the tag `@helium` to the case, with a comment that says what Luna got wrong. Only this case then costs more, up to 9 cents a run.
+5. When Helium is wrong too, the case needs code.
+
+A yes from Helium alone proves nothing.
+The one who decides has to see in the picture that the app is right.
