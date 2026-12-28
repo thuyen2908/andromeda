@@ -1,4 +1,7 @@
-/** No run takes longer. So a profile that was activated before that was left behind by a run that was stopped. */
+/**
+ * Minutes after the activation. `globalTimeout` in playwright.config.ts stops every run earlier.
+ * So a profile that is taken for longer was left behind by a run that could not clean up.
+ */
 const longestRun = 30;
 
 interface Taken<T> {

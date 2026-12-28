@@ -60,6 +60,8 @@ export default defineConfig({
   workers: 1,
   // The recorder of Android stops after 3 minutes.
   timeout: ai ? 170_000 : 90_000,
+  // Other runs may take its POS profile 30 minutes after the activation, see shared/profiles.ts.
+  globalTimeout: folder === "mobile" ? 25 * 60_000 : 0,
   expect: { timeout: 30_000 },
   reporter: [
     ["list", { printSteps: true }],

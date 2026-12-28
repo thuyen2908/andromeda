@@ -63,6 +63,7 @@ Our Android tests do this by themselves. They share these profiles, so many runs
 
 - **Free** means that the Device ID is empty. A run gives its profile back at the end, also when a test failed.
 - **When a run was stopped**, its profile stays taken. The next run on the same computer finds it and gives it back. Other computers may take it 30 minutes after its activation.
+- **A run may take 25 minutes**, then it stops by itself, so nobody takes the profile of a run that is still working. A longer one has to be split with `--grep`.
 - **When none is free**, the run stops and says how long to wait.
 - **When two runs want the same one**, the app accepts only the first, and the other run takes another one.
 - `POS_PROFILES=POS-11,POS-12 mise run test:android` uses others. With only one name, the run takes it even when somebody uses it.
