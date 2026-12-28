@@ -18,6 +18,19 @@
           "src/scan-secrets.ts"
         ]
       },
+      "packages/report-site": {
+        "entry": [
+          "src/build.ts",
+          "src/worker.ts"
+        ],
+        "ignoreBinaries": [
+          "age",
+          "allure",
+          "ffmpeg",
+          "rclone",
+          "wrangler"
+        ]
+      },
       "apps/galaxy-access": {
         "entry": [
           "allurerc.mjs",
