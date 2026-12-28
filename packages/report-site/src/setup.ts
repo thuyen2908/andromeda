@@ -77,9 +77,10 @@ if (import.meta.main) {
   });
   const prompt = createInterface({ input: process.stdin, output, terminal: true });
   const question = async (text: string, hide = false): Promise<string> => {
-    process.stdout.write(text);
+    // Only the prompt itself may write a visible question. It clears the line first, also what somebody else wrote there.
+    if (hide) process.stdout.write(text);
     hidden = hide;
-    const answer = (await prompt.question("")).trim();
+    const answer = (await prompt.question(hide ? "" : text)).trim();
     hidden = false;
     if (hide) process.stdout.write("\n");
     if (!answer) throw new Error("Nothing was typed. Run it again.");
