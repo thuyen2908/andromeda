@@ -24,7 +24,8 @@ function describe({ job, passed, failed, skipped }: Result): { good: boolean; sa
     .filter(Boolean)
     .join(", ");
   // A job that ran can also leave nothing, for example when the search found a secret in its files.
-  if (!cases) return { good: false, says: /^(skipped|missing)$/.test(job) ? "Did not run" : "No results" };
+  if (!cases)
+    return { good: false, says: job === "skipped" || job === "missing" ? "Did not run" : "No results" };
   if (failed > 0 || job === "success") return { good: failed === 0, says: cases };
   return { good: false, says: `Stopped early, ${cases}` };
 }

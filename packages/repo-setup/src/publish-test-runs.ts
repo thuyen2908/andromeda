@@ -19,10 +19,10 @@ import {
   addRun,
   type Artifact,
   countResults,
+  currentResults,
   type History,
   isWorthARecord,
   type Job,
-  newestFiles,
   platforms,
   readRuns,
   type Run,
@@ -74,7 +74,7 @@ async function github<Answer>(path: string): Promise<Answer> {
 
 async function filesOf(run: number): Promise<Artifact[]> {
   const path = `actions/runs/${run}/artifacts?per_page=100`;
-  return newestFiles((await github<{ artifacts: Artifact[] }>(path)).artifacts);
+  return (await github<{ artifacts: Artifact[] }>(path)).artifacts;
 }
 
 /** An error of GitHub stops everything, so that it never looks like "no file". */
@@ -113,6 +113,15 @@ const reportOf = (run: number) =>
 function findSecrets(files: string[]): string[] {
   const found = files.flatMap((file) => secretsIn(readFileSync(file, "utf8"), secrets));
   return [...new Set(found)];
+}
+
+/** All of the last 30 days, because GitHub repeats no run that is older. */
+async function finishedRuns(): Promise<WorkflowRun[]> {
+  const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const path = `actions/workflows/tests.yml/runs?status=completed&created=>=${since}&per_page=100`;
+  const { stdout } = await execa("gh", ["api", "--paginate", "--slurp", `repos/${repo}/${path}`]);
+  const pages: { workflow_runs: WorkflowRun[] }[] = JSON.parse(stdout);
+  return pages.flatMap(({ workflow_runs }) => workflow_runs);
 }
 
 /** By its branch, because GitHub forgets the commit when somebody overwrites the branch. */
@@ -198,7 +207,7 @@ async function describeRun(run: WorkflowRun, runs: Run[]): Promise<Run | undefin
   const { jobs } = await github<{ jobs: Job[] }>(`actions/runs/${run.id}/jobs?per_page=100`);
   if (!isWorthARecord(jobs)) return undefined;
 
-  const files = (await filesOf(run.id)).filter(({ name }) => platforms.some(({ id }) => id === name));
+  const files = currentResults(await filesOf(run.id), jobs);
   if (files.some(({ expired }) => expired)) {
     // Without its results it would look like a run where nothing passed.
     console.log(`Run ${number} is left out, because GitHub has already removed its results.`);
@@ -249,9 +258,7 @@ rmSync(folder, { recursive: true, force: true });
 for (const place of [results, kept, added, site]) mkdirSync(place, { recursive: true });
 
 let runs = readRuns(readFileSync(records, "utf8"));
-const { workflow_runs: finished } = await github<{ workflow_runs: WorkflowRun[] }>(
-  "actions/workflows/tests.yml/runs?status=completed&per_page=100",
-);
+const finished = await finishedRuns();
 await downloadKept(runs);
 let news = 0;
 for (const run of runsToAdd(finished, runs, repo)) {

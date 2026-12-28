@@ -3,10 +3,11 @@ import { expect, test } from "vitest";
 import { missingPage, startPage } from "./test-runs-page.ts";
 import {
   addRun,
+  type Conclusion,
   countResults,
+  currentResults,
   isWorthARecord,
   type Job,
-  newestFiles,
   readRuns,
   type Result,
   type Run,
@@ -88,20 +89,28 @@ test("never adds a run from a copy of this repo", () => {
   expect(runsToAdd([finished(63, { head_repository: null })], [], repo)).toEqual([]);
 });
 
-test("takes the file of the newest attempt when a repeated run has two", () => {
-  const web = { id: 2, name: "web", expired: false };
-  const android = { id: 1, name: "android", expired: false };
-  expect(newestFiles([web, { id: 0, name: "web", expired: true }, android])).toEqual([web, android]);
-});
-
-const job = (name: string, conclusion: string): Job => ({
+const job = (name: string, conclusion: Conclusion): Job => ({
   name,
   conclusion,
   started_at: "2026-12-28T11:00:00Z",
   completed_at: "2026-12-28T11:01:30Z",
 });
 
-test.each([
+const file = (name: string, created_at: string) => ({ name, created_at, expired: false });
+
+test("takes the newest file of each platform", () => {
+  const jobs = [job("web", "success"), job("android", "success")];
+  const older = file("web", "2026-12-28T11:01:00Z");
+  const newer = file("web", "2026-12-28T11:01:20Z");
+  const android = file("android", "2026-12-28T11:01:10Z");
+  expect(currentResults([newer, older, android], jobs)).toEqual([newer, android]);
+});
+
+test("never takes the file of an older attempt when the newest one left none", () => {
+  expect(currentResults([file("web", "2026-12-28T10:59:00Z")], [job("web", "failure")])).toEqual([]);
+});
+
+test.each<[Conclusion, boolean]>([
   ["success", true],
   ["failure", true],
   ["cancelled", false],
@@ -120,23 +129,26 @@ test("counts the cases of each platform, and says how the job of a missing one e
   });
 });
 
-test("reads what it wrote, and refuses a broken line", () => {
+test("reads what it wrote", () => {
   expect(readRuns(writeRuns([run(60), run(61)]))).toEqual([run(60), run(61)]);
+});
+
+test("refuses a list with a broken line", () => {
   expect(() => readRuns(`${writeRuns([run(60)])}{"number":61}\n`)).toThrow("Line 2");
 });
 
-test("finds an address without its https", () => {
-  const secrets = { ADDRESS: "https://staging.example.com/", NAME: "salon:owner" };
-  expect(secretsIn("could not reach staging.example.com", secrets)).toEqual(["ADDRESS"]);
-  expect(secretsIn("typed salon:owner", secrets)).toEqual(["NAME"]);
-  expect(secretsIn("nothing here", secrets)).toEqual([]);
+test.each([
+  ["an address without its https", "https://staging.example.com/", "could not reach staging.example.com"],
+  ["an address in capital letters", "https://staging.example.com/", "HTTPS://STAGING.example.com"],
+  ["a name", "salon:owner", "typed salon:owner"],
+  ["a name in JSON", 'a"b@c', JSON.stringify({ typed: 'a"b@c' })],
+  ["a name in a link", "a@b", "/search?name=a%40b"],
+])("finds %s", (_name, NAME, written) => {
+  expect(secretsIn(written, { NAME })).toEqual(["NAME"]);
 });
 
-test.each([
-  ["in JSON", JSON.stringify({ typed: 'a"b@c' })],
-  ["in a link", `/search?name=${encodeURIComponent('a"b@c')}`],
-])("finds a value %s", (_name, written) => {
-  expect(secretsIn(written, { NAME: 'a"b@c' })).toEqual(["NAME"]);
+test("finds nothing in a text without a secret", () => {
+  expect(secretsIn("nothing here", { NAME: "salon:owner" })).toEqual([]);
 });
 
 test("shows the title and the branch of a pull request as text", () => {
@@ -147,15 +159,18 @@ test("shows the title and the branch of a pull request as text", () => {
   expect(html).toContain("&#60;img src=x onerror=&#34;alert(&#39;1&#39;)&#34;&#62;&#38;");
 });
 
-test("links only to reports that are there, and asks search engines to stay away", () => {
+test("links only to reports that are there", () => {
   const html = startPage([run(60), run(61)], repo, new Set([61]));
   expect(html).toContain('href="runs/61/"');
   expect(html).not.toContain('href="runs/60/"');
-  expect(html).toContain('<meta name="robots" content="noindex">');
+});
+
+test("asks search engines not to list the pages", () => {
+  expect(startPage([run(60)], repo, new Set())).toContain('<meta name="robots" content="noindex">');
   expect(missingPage("/r/")).toContain('<meta name="robots" content="noindex">');
 });
 
-test.each([
+test.each<[string, Result, string]>([
   ["a platform that could not start", { ...fine, job: "skipped", passed: 0 }, "Did not run"],
   ["a job that left nothing", { ...fine, job: "failure", passed: 0 }, "No results"],
   ["a job that stopped halfway", { ...fine, job: "failure" }, "Stopped early, 2 passed"],

@@ -98,4 +98,5 @@ After that yes, an agent can do all of it, in this order:
    ```
 
 Never delete the branch `test-runs`.
-To take the page down, run `gh api --method DELETE repos/thuyen2908/andromeda/pages`. The list stays.
+To take the page down, run `gh api --method DELETE repos/thuyen2908/andromeda/pages`.
+The list stays.

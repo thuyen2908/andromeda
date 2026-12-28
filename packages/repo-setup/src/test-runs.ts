@@ -11,9 +11,19 @@ export type Platform = (typeof platforms)[number]["id"];
 /** GitHub allows 1 GB for the whole site. */
 const most = { reports: 30, bytes: 800_000_000 };
 
+/** How a job ended, in the words of GitHub. */
+export type Conclusion =
+  | "success"
+  | "failure"
+  | "cancelled"
+  | "skipped"
+  | "timed_out"
+  | "neutral"
+  | "action_required";
+
 export interface Result {
-  /** How the job ended, in the words of GitHub. It can fail although no case failed, for example when it stopped halfway. */
-  job: string;
+  /** It can fail although no case failed, for example when it stopped halfway. */
+  job: Conclusion | "missing";
   passed: number;
   failed: number;
   skipped: number;
@@ -27,8 +37,7 @@ export interface Run {
   id: number;
   attempt: number;
   date: string;
-  /** How it started, in the words of GitHub: `pull_request` or `workflow_dispatch`. */
-  event: string;
+  event: WorkflowRun["event"];
   title: string;
   branch: string;
   commit: string;
@@ -77,7 +86,8 @@ export interface WorkflowRun {
   id: number;
   run_number: number;
   run_attempt: number;
-  event: string;
+  /** The ways to start "Tests". */
+  event: "pull_request" | "workflow_dispatch";
   head_branch: string;
   head_sha: string;
   display_title: string;
@@ -106,20 +116,26 @@ export function runsToAdd(finished: WorkflowRun[], runs: Run[], repo: string): W
 
 /** A file that a run left on GitHub. */
 export interface Artifact {
-  id: number;
   name: string;
+  created_at: string;
   /** GitHub has removed it, because it was too old. */
   expired: boolean;
 }
 
-/** A repeated run can have a file twice, one from each attempt. Newer ones have higher numbers. */
-export const newestFiles = (files: Artifact[]): Artifact[] => [
-  ...new Map(files.toSorted((a, b) => a.id - b.id).map((file) => [file.name, file])).values(),
-];
+/**
+ * The results of the newest attempt. A repeated run still lists the files of the attempts before.
+ * A job that was not repeated keeps the time of its start, so its file still counts.
+ */
+export const currentResults = (files: Artifact[], jobs: Job[]): Artifact[] =>
+  platforms.flatMap(({ id }) => {
+    const start = jobs.find(({ name }) => name === id)?.started_at;
+    const ofJob = files.filter(({ name, created_at }) => name === id && start && created_at >= start);
+    return ofJob.toSorted((one, other) => one.created_at.localeCompare(other.created_at)).slice(-1);
+  });
 
 export interface Job {
   name: string;
-  conclusion: string | null;
+  conclusion: Conclusion | null;
   started_at: string;
   completed_at: string;
 }
@@ -151,15 +167,18 @@ export function countResults(jobs: Job[], history?: History): Record<Platform, R
 
 /** "Tests" joins the results also when a platform failed, but not when a newer push cancelled the run. */
 export const isWorthARecord = (jobs: Job[]): boolean =>
-  jobs.some(({ name, conclusion }) => name === "report" && /^(success|failure)$/.test(conclusion ?? ""));
+  jobs.some(
+    ({ name, conclusion }) => name === "report" && (conclusion === "success" || conclusion === "failure"),
+  );
 
 /** The names of the secrets that a text holds, also an address without its https, or a value as JSON or a link writes it. */
 export function secretsIn(text: string, secrets: Record<string, string>): string[] {
+  const searched = text.toLowerCase();
   return Object.entries(secrets)
     .filter(([, value]) => {
       const plain = URL.canParse(value) ? new URL(value).host || value : value;
       const forms = [plain, JSON.stringify(plain).slice(1, -1), encodeURIComponent(plain)];
-      return forms.some((form) => text.includes(form));
+      return forms.some((form) => searched.includes(form.toLowerCase()));
     })
     .map(([name]) => name);
 }
