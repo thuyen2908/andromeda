@@ -149,3 +149,4 @@ If a step was wrong or missing, fix this page in the first pull request.
 
 - **Someone joins:** go through the table under [get access](../README.md#get-access-) in the README, from the top.
 - **Someone leaves:** remove them from every tool in that table, remove their public key from every list in `fnox.toml`, and lock all secrets again. Then change the passwords and keys themselves, because the old versions in git still open with the old key.
+One more line from the rehearsal.
