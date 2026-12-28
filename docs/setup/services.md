@@ -21,7 +21,7 @@ The person signs up, pays and enters passwords. You explain each click.
 | CodeRabbit | Reviews and approvals of pull requests | It answers on a pull request, and the settings of [CodeRabbit](#coderabbit) are right | Install the GitHub app for this repo only, then follow [CodeRabbit](#coderabbit) |
 | Kodus | More reviews, without a limit | It answers `@kody review` on a pull request | Install the GitHub app for this repo only, then follow [Kodus](#kodus) |
 | Renovate | Library updates | A pull request or issue from Renovate exists | Install the GitHub app for this repo only. Our config is in `renovate.json`, see [the decision](../decisions/library-updates.md) |
-| Cloudflare | The [page with the reports](../decisions/evidence-and-reports.md#the-page-with-the-reports) of full runs. Not set up yet | The page asks for a login, and then shows the newest full run | Follow [Cloudflare](#cloudflare) |
+| Cloudflare | The [page with the reports](../decisions/evidence-and-reports.md#the-page-with-the-reports) of full runs | The page asks for a login, and then shows the newest full run | Follow [Cloudflare](#cloudflare) |
 | Devin | Doing tickets in the cloud | Devin can be picked as assignee in Linear | Follow [setting up Devin](devin.md). Needs a paid plan |
 
 Come back later for keys for secrets, OpenRouter for the tests with AI, and Argos.
