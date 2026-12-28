@@ -40,6 +40,7 @@ export async function findOurs(
   id: string,
   idOf: (device: string) => Promise<string>,
 ): Promise<string | undefined> {
+  // One that does not answer is no error, because it can be the one of somebody else. We ask again a second later.
   const ids = await Promise.all(
     emulators(devices).map(async (device) => ({ device, id: await idOf(device).catch(() => "") })),
   );
@@ -98,10 +99,13 @@ export async function useEmulator(): Promise<{ device: string; stop: () => Promi
     await emulator;
   };
   try {
-    const device = await waitFor("The emulator did not start", async () => {
-      failWhenStopped();
-      return findOurs(await adb("devices"), id, askId);
-    });
+    const device = await waitFor(
+      "The emulator did not start, or did not answer `adb emu avd id`,",
+      async () => {
+        failWhenStopped();
+        return findOurs(await adb("devices"), id, askId);
+      },
+    );
     await waitForBoot(device, failWhenStopped);
     return { device, stop };
   } catch (error) {
