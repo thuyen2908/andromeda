@@ -29,7 +29,6 @@ Versions are in `mise.toml` and the `package.json` files.
 | Kodus | Reviews every pull request once by itself | Has no limit, because we pay the AI model ourselves. See [the decision](decisions/code-review.md#kodus-for-every-pull-request) | `kodus-config.yml`, `.kody/rules` |
 | Playwright with playwright-bdd | Runs the test cases, and drives the browser | One text for all platforms, see [the decision](decisions/one-spec-for-all-platforms.md) | `mise run test:web`, `mise run test:android`, `apps/galaxy-access/playwright.config.ts` |
 | Allure Report 3 | One report for all tests | Reads the results of every test tool here | `mise run report` joins the platforms |
-| GitHub Pages | Shows the reports and the numbers of all runs on a public page. The owner still has to [switch it on](setup/github.md#pages) | Free, and needs no new account and no key. See [the decision](decisions/evidence-and-reports.md#the-public-page) | `.github/workflows/publish-reports.yml`, `mise run report:pages` |
 | Maestro, with Java | Coded tests for Android, later iOS | One simple format for both. Installed by the task that needs it, see [the decision](decisions/one-spec-for-all-platforms.md#maestro-starts-once) | `mise run test:android`, `apps/galaxy-access/mobile/phone.ts` |
 | Midscene, with OpenRouter | Does the steps with AI on web and Android. OpenRouter pays for the AI model | See [the decision](decisions/ai-tests.md) | `mise run test:web-ai`, `mise run test:android-ai`, `apps/galaxy-access/ai` |
 | android-emulator-runner | Android in GitHub Actions | See [the decision](decisions/where-tests-run.md) | `.github/workflows/tests.yml` |
@@ -45,7 +44,8 @@ Versions are in `mise.toml` and the `package.json` files.
 ## Next steps
 
 1. Devin: its signing key, then one small ticket.
-2. Windows: wait for the new app, find out how it is built, and start it on GitHub.
+2. The reports of full runs online: [set up Cloudflare](setup/services.md#cloudflare), and run all cases every night. Remind the owner of the first one.
+3. Windows: wait for the new app, find out how it is built, and start it on GitHub.
 
 ## Chosen, not set up yet
 
@@ -54,6 +54,9 @@ Versions are in `mise.toml` and the `package.json` files.
 | Devin | Cloud agent | See [the decision](decisions/devin-and-claude-code.md) and [its setup](setup/devin.md) |
 | playwright-cli | Gives agents a browser | From the makers of Playwright |
 | Playwright or Appium with WinCore | Coded Windows tests | Depends on the app, see [the decision](decisions/windows-tool.md) |
+| Cloudflare R2 and Workers, with wrangler | Store the reports of full runs, and show them | Free up to 10 GB, see [the decision](decisions/evidence-and-reports.md#the-page-with-the-reports). Built, but not online yet |
+| rclone | Uploads the reports, and deletes old ones | One program for upload and delete, on every system. Installed by the task that needs it |
+| ffmpeg | Makes the videos of the web tests smaller | Installed by the task that needs it |
 | axe-core | Accessibility checks | Runs inside the web tests |
 | Argos | Screenshot comparison | Free plan, and a page to approve changes |
 | Renovate | Opens pull requests for library updates | Also updates mise tools and GitHub actions, see [the decision](decisions/library-updates.md) |

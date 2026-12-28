@@ -1,7 +1,7 @@
-// Draws the start page of the public reports. It is one file without scripts, so nothing on it can run.
-import { platforms, type Result, type Run } from "./test-runs.ts";
+// Draws the list of all runs. It is one file without scripts, so nothing on it can run.
+import { platforms, type Result, type Run } from "./runs.ts";
 
-/** Titles and names of branches come from pull requests, so everything goes through here. */
+/** Everything that is not ours goes through here, so that it can never become HTML. */
 const text = (value: string | number): string =>
   String(value).replaceAll(/[&<>"']/g, (character) => `&#${character.codePointAt(0)};`);
 
@@ -36,15 +36,9 @@ function badge(result: Result): string {
   return `<span class="${good ? "good" : "bad"}">${good ? "✓" : "✕"}</span> ${text(says)}${time}`;
 }
 
-function origin(run: Run, repo: string): string {
-  const github = `https://github.com/${repo}`;
-  const from = run.pullRequest
-    ? `<a href="${github}/pull/${run.pullRequest}">Pull request ${run.pullRequest}</a>`
-    : `Branch ${text(run.branch)}`;
-  return `${from}, commit <a href="${github}/commit/${text(run.commit)}">${text(run.commit.slice(0, 7))}</a>`;
-}
+const origin = (run: Run, repo: string) =>
+  `${run.event === "schedule" ? "Every night" : "Started by hand"}, commit <a href="https://github.com/${repo}/commit/${text(run.commit)}">${text(run.commit.slice(0, 7))}</a>`;
 
-const titleOf = (run: Run) => text(run.event === "workflow_dispatch" ? "Started by hand" : run.title);
 const when = ({ date }: Run) =>
   `<time datetime="${text(date)}">${day(date)}, ${text(date.slice(11, 16))} UTC</time>`;
 
@@ -131,26 +125,9 @@ function numbers(runs: Run[]): string {
 
 function row(run: Run, repo: string, reports: Set<number>): string {
   const cells = platforms.map(({ id }) => `<td>${badge(run.platforms[id])}</td>`);
-  const report = reports.has(run.number)
-    ? `<a href="runs/${run.number}/">Allure report</a>`
-    : run.report
-      ? "Gone"
-      : "None";
+  const report = reports.has(run.number) ? `<a href="${run.number}/">Allure report</a>` : "";
   return `<tr><th scope="row"><a href="https://github.com/${repo}/actions/runs/${run.id}">${run.number}</a></th>
-<td>${titleOf(run)}<small>${origin(run, repo)}</small></td><td>${when(run)}</td>${cells.join("")}<td>${report}</td></tr>`;
-}
-
-function latest(run: Run, repo: string, reports: Set<number>): string {
-  const tiles = platforms.map(
-    ({ id, name }) => `<div><dt>${name}</dt><dd>${badge(run.platforms[id])}</dd></div>`,
-  );
-  const link = reports.has(run.number)
-    ? `<a class="button" href="runs/${run.number}/">Open the Allure report with the videos</a>`
-    : `<p>This run left nothing to show. <a href="https://github.com/${repo}/actions/runs/${run.id}">Its page on GitHub</a> says why.</p>`;
-  return `<section class="card latest"><h2>Latest run: ${run.number}</h2>
-<p>${titleOf(run)}<small>${origin(run, repo)}, ${when(run)}</small></p>
-<dl>${tiles.join("")}</dl>
-${link}</section>`;
+<td>${when(run)}<small>${origin(run, repo)}</small></td>${cells.join("")}<td>${report}</td></tr>`;
 }
 
 const style = `
@@ -166,10 +143,7 @@ a { color: var(--link); } p { margin: .25rem 0 1rem; }
 small { display: block; color: var(--quiet); font-size: .8125rem; }
 .quiet { color: var(--quiet); }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: .75rem; padding: 1.25rem; }
-.latest { margin-top: 1.5rem; } .latest h2 { margin: 0; }
-dl { display: flex; flex-wrap: wrap; gap: 1rem 3rem; margin: 0 0 1.25rem; } dt { color: var(--quiet); font-size: .875rem; } dd { margin: 0; font-size: 1.25rem; font-weight: 600; } dd small { font-weight: 400; }
 .good { color: var(--good-ink); } .bad { color: var(--bad-ink); } .good, .bad { font-weight: 700; }
-.button { display: inline-block; padding: .5rem 1rem; border-radius: .5rem; background: #1b64be; color: #fff; text-decoration: none; font-weight: 600; }
 .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; margin-top: 1rem; }
 figure { margin: 1rem 0 0; } figcaption { font-size: .875rem; }
 .plot { position: relative; border-bottom: 1px solid var(--quiet); padding-top: 1.25rem; } .plot span { position: absolute; top: 0; left: 0; }
@@ -183,13 +157,12 @@ figure { margin: 1rem 0 0; } figcaption { font-size: .875rem; }
 table { border-collapse: collapse; width: 100%; font-size: .9375rem; }
 th, td { text-align: left; vertical-align: top; padding: .625rem 1rem; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 thead th { border-top: 0; color: var(--quiet); font-weight: 400; font-size: .8125rem; } tbody th { font-weight: 600; }
-.runs td:nth-child(2) { min-width: 18rem; overflow-wrap: anywhere; } .runs td:nth-child(n+3) { white-space: nowrap; }`;
+.runs td { white-space: nowrap; }`;
 
 const page = (title: string, body: string) => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <title>${title}</title>
@@ -201,35 +174,37 @@ ${body}
 </html>
 `;
 
-/** `reports` has the numbers of the runs whose report is on the site. */
-export function startPage(runs: Run[], repo: string, reports: Set<number>): string {
-  const newest = runs.toReversed();
-  const [first] = newest;
-  if (!first) return page("Galaxy Access, test runs", "<h1>Galaxy Access, test runs</h1><p>No run yet.</p>");
-  // shortcut: every run is one row. Split it by month when the page gets over 2 MB, after about 3000 runs.
-  const rows = newest.map((run) => row(run, repo, reports));
-  const heads = ["Run", "What was tested", "Started", ...platforms.map(({ name }) => name), "Report"];
+/** `reports` has the numbers of the runs whose report is still there. */
+export function listPage(runs: Run[], repo: string, reports: Set<number>): string {
+  const title = "Galaxy Access, all test runs";
+  if (runs.length === 0) return page(title, `<h1>${title}</h1><p>No run yet.</p>`);
+  // shortcut: every run is one row. Split it by year when the page gets over 2 MB, after about 10 years.
+  const rows = runs.toReversed().map((run) => row(run, repo, reports));
+  const heads = ["Run", "Started", ...platforms.map(({ name }) => name), "Report"];
   return page(
-    "Galaxy Access, test runs",
-    `<h1>Galaxy Access, test runs</h1>
-<p class="quiet">End-to-end tests of the salon app, on a test store with made-up customers. <a href="https://github.com/${repo}">The tests are on GitHub.</a></p>
-${latest(first, repo, reports)}
+    title,
+    `<h1>${title}</h1>
+<p class="quiet">All cases on <code>main</code>, on a test store with made-up customers. <a href="https://github.com/${repo}">The tests are on GitHub.</a></p>
 <h2>All ${runs.length} runs in numbers</h2>
 ${numbers(runs)}
 <div class="charts">${charts(runs)}</div>
 <p class="legend"><i style="margin-left:0"></i>Passed, or the time <i class="bad"></i>Failed, or no results. The mouse shows the numbers of a bar.</p>
 <h2>Every run, newest first</h2>
-<p class="quiet">${reports.size} of them have an <a href="https://allurereport.org">Allure report</a>, with every step and the videos. An old report goes away, but its numbers stay.</p>
+<p class="quiet">The newest ${reports.size} still have their <a href="https://allurereport.org">Allure report</a>, with every step and the videos. An old report goes away, but its numbers stay.</p>
 <div class="scroll"><table class="runs"><thead><tr>${heads.map((head) => `<th scope="col">${head}</th>`).join("")}</tr></thead>
 <tbody>${rows.join("\n")}</tbody></table></div>`,
   );
 }
 
-/** GitHub shows it for a report that is not there. `home` is the path of the start page, because this one has no folder of its own. */
-export const missingPage = (home: string): string =>
-  page(
-    "This report is not here",
-    `<h1>This report is not here</h1>
-<p>A new report comes a few minutes after its run. An old one goes away when enough newer ones are here.</p>
-<p><a href="${text(home)}">See all runs</a></p>`,
-  );
+/** The first page of the site. It opens the report of the newest run, or the list, which says why that run has none. */
+export function openNewest(newest: number | undefined, reports: number[]): string {
+  const place = newest !== undefined && reports.includes(newest) ? `runs/${newest}/` : "runs/";
+  return `<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="refresh" content="0; url=${place}">
+<title>Galaxy Access</title>
+<a href="${place}">Open the newest report</a>
+</html>
+`;
+}

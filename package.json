@@ -15,11 +15,18 @@
     "workspaces": {
       "packages/repo-setup": {
         "entry": [
-          "src/scan-secrets.ts",
-          "src/publish-test-runs.ts"
+          "src/scan-secrets.ts"
+        ]
+      },
+      "packages/report-site": {
+        "entry": [
+          "src/build.ts",
+          "src/worker.ts"
         ],
         "ignoreBinaries": [
-          "allure"
+          "allure",
+          "ffmpeg",
+          "rclone"
         ]
       },
       "apps/galaxy-access": {

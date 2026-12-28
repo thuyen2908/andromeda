@@ -1,5 +1,4 @@
-// The records of all runs of "Tests", and which of them keep their report on the public page.
-// How it works: docs/decisions/evidence-and-reports.md
+// The records of all full runs, and the rules for them. How it works: docs/decisions/evidence-and-reports.md
 
 /** The jobs of "Tests" that test an app. A new platform comes here. */
 export const platforms = [
@@ -8,8 +7,8 @@ export const platforms = [
 ] as const;
 export type Platform = (typeof platforms)[number]["id"];
 
-/** GitHub allows 1 GB for the whole site. */
-const most = { reports: 30, bytes: 800_000_000 };
+/** How many runs keep their report with the videos. */
+const most = 10;
 
 /** How a job ended, in the words of GitHub. */
 export type Conclusion =
@@ -30,7 +29,7 @@ export interface Result {
   seconds: number;
 }
 
-/** One line in `runs.jsonl`. It stays forever, so keep it small, and only add fields that old lines may miss. */
+/** One file in `records/`. It stays forever, so keep it small, and only add fields that old ones may miss. */
 export interface Run {
   number: number;
   /** The number in its address on GitHub. */
@@ -38,78 +37,56 @@ export interface Run {
   attempt: number;
   date: string;
   event: WorkflowRun["event"];
-  title: string;
-  branch: string;
   commit: string;
-  pullRequest?: number;
   platforms: Record<Platform, Result>;
-  /** Missing when the run left nothing to show. `from` is the run of "Publish reports" that keeps the file. */
-  report?: { from: number; bytes: number };
 }
 
-export function readRuns(lines: string): Run[] {
-  return lines
-    .split("\n")
-    .filter((line) => line.trim() !== "")
-    .map((line, index) => {
-      // Only our own script writes this file, so a short look finds a line that somebody broke by hand.
-      const run: Run = JSON.parse(line);
-      if (!run.number || !run.id || !run.date || !platforms.every(({ id }) => run.platforms?.[id])) {
-        throw new Error(`Line ${index + 1} of runs.jsonl is no record of a run. Repair it in the branch.`);
-      }
-      return run;
-    });
+export function readRun(text: string): Run {
+  // Only our own script writes these files, so a short look finds one that somebody broke by hand.
+  const run: Run = JSON.parse(text);
+  if (!run.number || !run.id || !run.date || !platforms.every(({ id }) => run.platforms?.[id])) {
+    throw new Error(`This is no record of a run. Repair it in records/ of the bucket: ${text.slice(0, 200)}`);
+  }
+  return run;
 }
 
-export const writeRuns = (runs: Run[]): string => runs.map((run) => `${JSON.stringify(run)}\n`).join("");
-
-/** In the order of their numbers, whichever finished first. A repeated run replaces its older record. */
+/** In the order of their numbers. A repeated run replaces its older record. */
 export function addRun(runs: Run[], run: Run): Run[] {
   return [...runs.filter(({ number }) => number !== run.number), run].toSorted((a, b) => a.number - b.number);
 }
 
-/** The newest runs that keep their report. Older ones keep only their record. */
-export function runsWithReport(runs: Run[], limit = most): Run[] {
-  const kept: Run[] = [];
-  let bytes = 0;
-  for (const run of runs.toReversed()) {
-    if (!run.report) continue;
-    bytes += run.report.bytes;
-    if (kept.length === limit.reports || bytes > limit.bytes) break;
-    kept.push(run);
-  }
-  return kept;
-}
+/** Of all runs that have a report, those that keep it, newest first. */
+export const keepNewest = (reports: number[]): number[] => reports.toSorted((a, b) => b - a).slice(0, most);
 
 /** What GitHub says about a run of a workflow. */
 export interface WorkflowRun {
   id: number;
   run_number: number;
   run_attempt: number;
-  /** The ways to start "Tests". */
-  event: "pull_request" | "workflow_dispatch";
+  event: "schedule" | "workflow_dispatch" | "pull_request";
+  conclusion: Conclusion;
   head_branch: string;
   head_sha: string;
-  display_title: string;
   run_started_at: string;
   head_repository: { full_name: string } | null;
 }
 
 /**
- * The finished runs that have no record yet, the oldest first. Every publish looks for all of them,
+ * The finished full runs that have no record yet, the oldest first. Every publish looks for all of them,
  * so none is lost when two finish together or when a publish fails.
  */
 export function runsToAdd(finished: WorkflowRun[], runs: Run[], repo: string): WorkflowRun[] {
-  // Before run 45 the way of filming still changed, and nobody checked those videos for a public page.
-  const first = 45;
   const attempts = new Map(runs.map(({ number, attempt }) => [number, attempt]));
   return finished
     .filter(
-      ({ run_number, run_attempt, head_repository }) =>
-        run_number >= first &&
-        run_attempt > (attempts.get(run_number) ?? 0) &&
-        // A pull request from a copy of this repo can change "Tests" and leave any file there.
-        head_repository?.full_name === repo,
+      (run) =>
+        // Runs of pull requests test only a change, so they would hide how the app is doing.
+        run.head_branch === "main" &&
+        run.event !== "pull_request" &&
+        run.conclusion !== "cancelled" &&
+        run.run_attempt > (attempts.get(run.run_number) ?? 0) &&
+        // A copy of this repo can have a branch `main` too.
+        run.head_repository?.full_name === repo,
     )
     .toSorted((a, b) => a.run_number - b.run_number);
 }
@@ -165,20 +142,17 @@ export function countResults(jobs: Job[], history?: History): Record<Platform, R
   return { web: count("web"), android: count("android") };
 }
 
-/** "Tests" joins the results also when a platform failed, but not when a newer push cancelled the run. */
-export const isWorthARecord = (jobs: Job[]): boolean =>
-  jobs.some(
-    ({ name, conclusion }) => name === "report" && (conclusion === "success" || conclusion === "failure"),
-  );
+/** One letter for each byte. A run has over 1 GB of videos, and as normal text the search takes minutes. */
+const searchable = (content: Buffer) => content.toString("latin1").toLowerCase();
 
-/** The names of the secrets that a text holds, also an address without its https, or a value as JSON or a link writes it. */
-export function secretsIn(text: string, secrets: Record<string, string>): string[] {
-  const searched = text.toLowerCase();
+/** The names of the secrets that a file holds, also an address without its https, or a value as JSON or a link writes it. */
+export function secretsIn(content: Buffer, secrets: Record<string, string>): string[] {
+  const searched = searchable(content);
   return Object.entries(secrets)
     .filter(([, value]) => {
       const plain = URL.canParse(value) ? new URL(value).host || value : value;
-      const forms = [plain, JSON.stringify(plain).slice(1, -1), encodeURIComponent(plain)];
-      return forms.some((form) => searched.includes(form.toLowerCase()));
+      const forms = new Set([plain, JSON.stringify(plain).slice(1, -1), encodeURIComponent(plain)]);
+      return [...forms].some((form) => searched.includes(searchable(Buffer.from(form))));
     })
     .map(([name]) => name);
 }

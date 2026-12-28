@@ -87,10 +87,27 @@ description = "Join the results of all platforms in reports/ to one report"
 dir = "apps/galaxy-access"
 run = "pnpm exec allure generate --config ../apps/galaxy-access/allurerc.mjs --cwd ../../reports --clean --output ../../reports/report web/results android/results web-ai/results android-ai/results"
 
-[tasks."report:pages"]
-description = "Build the public page with the reports of all runs. GitHub does it after every run"
-# It searches the reports for these values. The page is public, so nothing goes online without that search.
-run = "fnox exec --only STAGING_WEB_URL --only STAGING_WEB_USERNAME --only STAGING_WEB_PASSWORD --only STAGING_PORTAL_URL --only STAGING_PORTAL_USERNAME --only STAGING_PORTAL_PASSWORD -- node packages/repo-setup/src/publish-test-runs.ts"
+[tasks."report:download"]
+description = "Get the numbers of all runs from Cloudflare. Only GitHub has the key"
+tools = { rclone = "1.76.1" }
+run = "node packages/report-site/src/bucket.ts download"
+
+[tasks."report:build"]
+description = "Make the reports of the newest full runs, and the list of all runs"
+tools = { "conda:ffmpeg" = "9.0.2" }
+# It searches the reports for these values. Everybody can open the reports, so nothing goes online without that search.
+run = "fnox exec --only STAGING_WEB_URL --only STAGING_WEB_USERNAME --only STAGING_WEB_PASSWORD --only STAGING_PORTAL_URL --only STAGING_PORTAL_USERNAME --only STAGING_PORTAL_PASSWORD -- node packages/report-site/src/build.ts"
+
+[tasks."report:upload"]
+description = "Put the new reports on Cloudflare, and delete the old ones. Only GitHub has the key"
+tools = { rclone = "1.76.1" }
+run = "node packages/report-site/src/bucket.ts upload"
+
+[tasks."report:deploy"]
+description = "Put the program that shows the reports on Cloudflare. Needs a sign-in there, and a yes of the owner"
+tools = { "npm:wrangler" = "4.176.0" }
+dir = "packages/report-site"
+run = "wrangler deploy"
 
 [tasks."evidence:download"]
 description = "Get what failed tests left on GitHub. For this branch, or with the number of a pull request or run"

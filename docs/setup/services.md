@@ -21,11 +21,57 @@ The person signs up, pays and enters passwords. You explain each click.
 | CodeRabbit | Reviews and approvals of pull requests | It answers on a pull request, and the settings of [CodeRabbit](#coderabbit) are right | Install the GitHub app for this repo only, then follow [CodeRabbit](#coderabbit) |
 | Kodus | More reviews, without a limit | It answers `@kody review` on a pull request | Install the GitHub app for this repo only, then follow [Kodus](#kodus) |
 | Renovate | Library updates | A pull request or issue from Renovate exists | Install the GitHub app for this repo only. Our config is in `renovate.json`, see [the decision](../decisions/library-updates.md) |
-| GitHub Pages | The public page with the [reports](../decisions/evidence-and-reports.md#the-public-page) | The page opens without signing in | Follow [Pages](github.md#pages) |
+| Cloudflare | The [page with the reports](../decisions/evidence-and-reports.md#the-page-with-the-reports) of full runs. Not set up yet | The page opens, and shows the newest full run | Follow [Cloudflare](#cloudflare) |
 | Devin | Doing tickets in the cloud | Devin can be picked as assignee in Linear | Follow [setting up Devin](devin.md). Needs a paid plan |
 
 Come back later for keys for secrets, OpenRouter for the tests with AI, and Argos.
 The repo cannot use them yet, see [tools](../tools.md).
+
+## Cloudflare
+
+It stores the reports of full runs, and shows them.
+The person needs about 15 minutes, for steps 1, 2 and 5. Everything here needs a yes of the owner first, because the reports become public.
+
+1. **Person:** make an account on [dash.cloudflare.com](https://dash.cloudflare.com/sign-up). Open **R2 Object Storage** in it once and switch it on. It may ask for a bank card. [Up to 10 GB are free](https://developers.cloudflare.com/r2/pricing/).
+   Then open **Workers & Pages** once, and choose the name of the account. It becomes a part of the address, such as `andromeda-reports.<name>.workers.dev`.
+2. **Person:** sign in for the agent, and click **Allow** in the browser:
+
+   ```sh
+   mise x npm:wrangler@4.176.0 -- wrangler login
+   ```
+
+3. **Agent:** make the bucket, and put the program online that shows it:
+
+   ```sh
+   mise x npm:wrangler@4.176.0 -- wrangler r2 bucket create andromeda-reports
+   mise run report:deploy
+   ```
+
+4. **Agent:** make the environment `reports` in the repo on GitHub, and allow only the branch `main` in its deployment branches. Without that rule, every branch could read the key.
+   Then save the address that step 3 printed, with a `/` at the end, and the account ID from `wrangler whoami`. Both are no secrets:
+
+   ```sh
+   gh variable set REPORTS_ADDRESS --body "https://andromeda-reports.<name>.workers.dev/"
+   gh variable set CLOUDFLARE_ACCOUNT_ID --body "<account ID>"
+   ```
+
+5. **Person:** in Cloudflare, open **R2 Object Storage, Manage API tokens, Create Account API token**. Choose **Object Read & Write**, and only the bucket `andromeda-reports`.
+   Cloudflare shows the two values only once. Each command asks for one, and does not show it:
+
+   ```sh
+   gh secret set R2_ACCESS_KEY_ID --env reports
+   gh secret set R2_SECRET_ACCESS_KEY --env reports
+   ```
+
+6. **Agent:** after the merge, start "Publish reports" once by hand, and look at the page:
+
+   ```sh
+   gh workflow run publish-reports.yml
+   ```
+
+- **To change the program** in `packages/report-site/src/worker.ts`, sign in as in step 2, and run `mise run report:deploy`. GitHub cannot do it, because its key opens only the bucket.
+- **To put a login in front of the page**, use [Cloudflare Access](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/). It is free for up to 50 people, and sends a code by email.
+- **To take the page down**, run `wrangler delete` in `packages/report-site`. The bucket stays.
 
 ## CodeRabbit
 
