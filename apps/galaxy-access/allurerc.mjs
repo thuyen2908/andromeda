@@ -5,6 +5,8 @@ const platform = (wanted) => ({
 
 export default {
   name: "Galaxy Access",
+  // Only the public page passes it. Then a report shows how each case did in the runs before.
+  historyPath: process.env.ALLURE_HISTORY,
   environments: {
     Web: platform("web"),
     Android: platform("android"),

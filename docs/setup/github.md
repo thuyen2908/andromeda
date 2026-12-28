@@ -7,7 +7,7 @@ type: guide
 
 The settings of the GitHub repo, and why.
 They are not part of the code, and were not copied from the repo that this one started from.
-Everything on this page was set on 2026-12-25, except Pages.
+Everything on this page was set on 2026-12-25, except [Pages](#pages).
 
 1. **Agent:** open each settings page with the person in a browser, and compare it with the tables here.
 2. **Agent:** show what differs, and change it after a yes. When there is no browser that you can use, name the click and let the person do it.
@@ -67,4 +67,35 @@ To check the result, look at **Settings, Rules, Rulesets**: both are active, and
 ## After the first push
 
 - **Advanced Security, CodeQL analysis:** choose **Set up, Default**, and keep the suggested values. GitHub then scans the code on every push to `main`, on pull requests and once a week. It needs code to look at.
-- **Pages:** not needed until reports exist.
+
+## Pages
+
+Not switched on yet.
+It makes the [reports of the tests](../decisions/evidence-and-reports.md#the-public-page) public, so the owner has to say yes first.
+After that yes, an agent can do all of it, in this order:
+
+1. **Make the branch for the list of runs.** It has one empty file and nothing of `main`. It starts in a folder of its own, because our git hook does not work without the files of `main`. "Publish reports" stops when it is missing, because a new list would lose the numbers of all runs.
+
+   ```sh
+   git init --initial-branch test-runs .scratch/tmp/test-runs
+   node -e "fs.writeFileSync('.scratch/tmp/test-runs/runs.jsonl', '')"
+   git -C .scratch/tmp/test-runs add runs.jsonl
+   git -C .scratch/tmp/test-runs commit --message "Start the list of test runs"
+   git -C .scratch/tmp/test-runs push https://github.com/thuyen2908/andromeda.git test-runs
+   ```
+
+2. **Switch on Pages**, with GitHub Actions as its source:
+
+   ```sh
+   gh api --method POST repos/thuyen2908/andromeda/pages --field build_type=workflow
+   ```
+
+3. **Check the environment `github-pages`** under **Settings, Environments**. GitHub makes it in step 2. Only `main` may use it, so a pull request cannot publish.
+4. **Publish once by hand**, when `publish-reports.yml` is in `main`. After that, it runs by itself:
+
+   ```sh
+   gh workflow run publish-reports.yml
+   ```
+
+Never delete the branch `test-runs`.
+To take the page down, run `gh api --method DELETE repos/thuyen2908/andromeda/pages`. The list stays.

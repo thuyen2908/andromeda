@@ -87,6 +87,11 @@ description = "Join the results of all platforms in reports/ to one report"
 dir = "apps/galaxy-access"
 run = "pnpm exec allure generate --config ../apps/galaxy-access/allurerc.mjs --cwd ../../reports --clean --output ../../reports/report web/results android/results web-ai/results android-ai/results"
 
+[tasks."report:pages"]
+description = "Build the public page with the reports of all runs. GitHub does it after every run"
+# It searches the reports for these values. The page is public, so nothing goes online without that search.
+run = "fnox exec --only STAGING_WEB_URL --only STAGING_WEB_USERNAME --only STAGING_WEB_PASSWORD --only STAGING_PORTAL_URL --only STAGING_PORTAL_USERNAME --only STAGING_PORTAL_PASSWORD -- node packages/repo-setup/src/publish-test-runs.ts"
+
 [tasks."evidence:download"]
 description = "Get what failed tests left on GitHub. For this branch, or with the number of a pull request or run"
 run = "node apps/galaxy-access/evidence.ts download"
