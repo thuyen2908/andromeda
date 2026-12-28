@@ -1,5 +1,5 @@
 // Makes the report of every new full run, and the list of all runs, in reports/site/upload.
-// It needs what download.ts got from the bucket. .github/workflows/publish-reports.yml starts it after every run of "Tests".
+// It needs what `bucket.ts download` got from the bucket, for the list and for the history of each case. .github/workflows/publish-reports.yml starts it after every run of "Tests".
 import { existsSync, globSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
@@ -207,10 +207,13 @@ const historyOf = (number: number) =>
 
 /** The numbers of the runs that keep their report, newest first. */
 const reports = (): number[] => {
+  // Not a report without a record, which is from an upload that stopped halfway.
   // A repeated run without a report also loses its older one, because that does not fit its new numbers.
   const all = [
     ...globSync("runs/*/history.json", { cwd: state }).filter(
-      (file) => !existsSync(join(upload, `records/${basename(dirname(file))}.json`)),
+      (file) =>
+        existsSync(join(state, `records/${basename(dirname(file))}.json`)) &&
+        !existsSync(join(upload, `records/${basename(dirname(file))}.json`)),
     ),
     ...globSync("runs/*/history.json", { cwd: upload }),
   ];

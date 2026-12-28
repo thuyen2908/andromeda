@@ -91,12 +91,13 @@ Not online yet: the owner still has to [set up Cloudflare](../setup/services.md#
 
 | Address | What it shows |
 | --- | --- |
-| `/` | The Allure report of the newest full run. "Report" at the top also has "Graphs" and "Timeline", and each case shows how it did in the runs before |
+| `/` | The Allure report of the newest full run. "Report" at the top also has "Graphs" and "Timeline", and each case shows how it did in the runs before. When the newest run left no report, it opens the list |
 | `/runs/` | All full runs, newest first, with charts of their numbers. It says when a platform left no results |
-| `/runs/<number>/` | The Allure report of one of the last 10 full runs |
+| `/runs/<number>/` | The Allure report of one full run. The newest 10 reports are there |
 
 A full run is a run of "Tests" on `main` that GitHub started at night or that somebody started by hand.
-A run that somebody cancelled does not count. A run where a platform took too long does.
+A run that somebody cancelled does not count.
+A run where a platform took too long does.
 
 ```mermaid
 flowchart LR
@@ -112,7 +113,7 @@ flowchart LR
 | In the bucket | What it is | How long |
 | --- | --- | --- |
 | `records/<number>.json` | The numbers of a run: date, commit, and for each platform the cases and the time | Forever |
-| `runs/<number>/` | Its report, with the videos | The last 10 full runs |
+| `runs/<number>/` | Its report, with the videos | The newest 10 reports. A run without a report takes no place |
 | `runs/index.html`, `index.html` | The list, and the first page, which opens the newest report | Until the next run |
 
 All of it is in `packages/report-site`.
@@ -120,7 +121,7 @@ All of it is in `packages/report-site`.
 - **No run is lost.** Each publish adds all full runs that are not there yet. When one fails, start "Publish reports" by hand within 7 days. After that, GitHub has removed the results, and the run is left out.
 - **It searches for our secrets before every upload**, also for an address of staging without its `https`. When it finds one, the report is not uploaded, and the log of the run names the secret. It cannot read videos and pictures, so nothing may film a login.
 - **No package runs next to the key.** The key of Cloudflare can delete the numbers of all runs. So only the first and the last job get it, and they run nothing but `rclone` and our own script. It is in the GitHub environment `reports`, which works only on `main`. In `fnox.toml`, the tests of every pull request could open it.
-- **Videos are MP4.** Playwright records WebM. The same video is about 8 times smaller as MP4, with 12 pictures a second. An Android video stays a small HTML page with an MP4 inside, because the page also draws the steps and the taps.
+- **Videos are MP4.** Playwright records WebM. The same video is about 8 times smaller as MP4, with 12 pictures a second. An Android video stays a small HTML page with an MP4 inside, because the page also draws the steps and the taps. When a video cannot be converted, it stays WebM.
 - **Jobs hand over encrypted files.** The repo is public, so everyone who is signed in to GitHub can download what a job leaves. `seal.ts` encrypts the report for the key that GitHub has already.
 - **Allure takes the commit from git**, not from GitHub. Here that would be the newest one of `main`, so `build.ts` hides git from it and passes the commit of the tests.
 
@@ -132,7 +133,8 @@ The owner said on 2026-12-29 that they may be public.
 
 The owner decided on 2026-12-29 that the page is behind a login from the first day.
 [Cloudflare Access](https://developers.cloudflare.com/workers/configuration/cloudflare-access/) shows a login page before every address, also the direct one of a video.
-A person types an email address and gets a code. Only an address in the rule group "People who can open the reports" gets one.
+A person types an email address and gets a code.
+Only an address in the rule group "People who can open the reports" gets one.
 A login lasts one month, the longest that Cloudflare allows.
 
 - **It stays shut when the login is off.** The program answers only when Access has checked the person. So a wrong click in Cloudflare hides the reports, and does not open them.
@@ -152,7 +154,9 @@ Tried on 2026-12-29 on one computer, with 388 made-up cases on both platforms, c
 
 ### What it costs
 
-R2, the storage of Cloudflare, is [free up to 10 GB](https://developers.cloudflare.com/r2/pricing/). After that, each GB costs $0.015 a month. Downloads are free.
+R2, the storage of Cloudflare, is [free up to 10 GB](https://developers.cloudflare.com/r2/pricing/).
+After that, each GB costs $0.015 a month.
+Downloads are free.
 The program that shows the files is free up to 100,000 requests a day, and the login for up to 50 people.
 
 ### What we did not take

@@ -21,8 +21,9 @@ type Wanted = { name: string } & Record<string, unknown>;
 
 async function findOrMake(ask: Ask, path: string, wanted: Wanted): Promise<Named> {
   const all = await ask<Named[]>("GET", `${path}?per_page=1000`);
-  // There can be only one login by code, whatever its name is.
-  const same = (one: Named) => one.name === wanted.name || one.type === "onetimepin";
+  // There can be only one login by code, whatever its name is. And another login could have the name of ours.
+  const byCode = wanted["type"] === "onetimepin";
+  const same = (one: Named) => (byCode ? one.type === "onetimepin" : one.name === wanted.name);
   const found = all.find((one) => same(one));
   const thing = found ?? (await ask<Named>("POST", path, wanted));
   console.log(`${found ? "Already there" : "Made"}: ${wanted.name}`);
@@ -75,7 +76,8 @@ if (import.meta.main) {
       done();
     },
   });
-  const prompt = createInterface({ input: process.stdin, output, terminal: true });
+  // Without a history, or the arrow key would bring the hidden key back at the next question.
+  const prompt = createInterface({ input: process.stdin, output, terminal: true, historySize: 0 });
   const question = async (text: string, hide = false): Promise<string> => {
     // Only the prompt itself may write a visible question. It clears the line first, also what somebody else wrote there.
     if (hide) process.stdout.write(text);

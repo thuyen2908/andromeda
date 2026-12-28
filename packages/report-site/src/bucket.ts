@@ -40,34 +40,35 @@ function download(): void {
 
 /** The pages come last. When it stops before, they still show only what is there. */
 function publish(): void {
+  if (Number(process.env["GITHUB_RUN_ATTEMPT"] ?? 1) > 1) {
+    // Its files are from the first attempt, and a newer run may have changed the bucket since then.
+    throw new Error('This cannot be repeated. Start a new "Publish reports" by hand instead.');
+  }
   if (!existsSync(join(upload, "index.html"))) throw new Error("First build it: mise run report:build");
   for (const run of globSync("runs/*/", { cwd: upload })) {
     // Unlike `copy`, it also removes the files of an older attempt of the same run.
     rclone("sync", join(upload, run), `${bucket}/runs/${basename(run)}`, "--transfers", "32");
   }
-  for (const record of globSync("records/*.json", { cwd: upload })) {
-    const run = basename(record, ".json");
-    // This attempt left no report, so the one of an older attempt has to go.
-    if (!existsSync(join(upload, `runs/${run}`))) remove(run);
-    rclone("copyto", join(upload, record), `${bucket}/records/${basename(record)}`);
+  const added = globSync("records/*.json", { cwd: upload }).map((record) => basename(record, ".json"));
+  for (const run of added) {
+    rclone("copyto", join(upload, `records/${run}.json`), `${bucket}/records/${run}.json`);
   }
   rclone("copyto", join(upload, "runs/index.html"), `${bucket}/runs/index.html`);
   rclone("copyto", join(upload, "index.html"), `${bucket}/index.html`);
 
-  const online = reportsOnline().map(Number);
-  const kept = keepNewest(online);
-  for (const old of online.filter((number) => !kept.includes(number))) remove(`${old}`);
-}
-
-const reportsOnline = (): string[] =>
-  rclone("lsf", "--dirs-only", bucket, "--recursive", "--max-depth", "2")
-    .split("\n")
-    .flatMap((name) => /^runs\/(\d+)\/$/.exec(name)?.[1] ?? []);
-
-function remove(run: string): void {
-  if (!reportsOnline().includes(run)) return;
-  rclone("purge", `${bucket}/runs/${run}`);
-  console.log(`Deleted the report of run ${run}. Its numbers stay.`);
+  const names = rclone("lsf", bucket, "--recursive", "--max-depth", "2").split("\n");
+  const find = (name: RegExp) => names.flatMap((path) => name.exec(path)?.[1] ?? []);
+  const recorded = new Set(find(/^records\/(\d+)\.json$/));
+  const reports = find(/^runs\/(\d+)\/$/);
+  // A report without a record is from an upload that stopped halfway, so it takes no place of a good one.
+  // And when a repeated run left no report, the one of its older attempt does not fit the new numbers.
+  const fits = (run: string) =>
+    recorded.has(run) && (!added.includes(run) || existsSync(join(upload, `runs/${run}`)));
+  const kept = keepNewest(reports.filter((run) => fits(run)).map(Number));
+  for (const run of reports.filter((name) => !kept.includes(Number(name)))) {
+    rclone("purge", `${bucket}/runs/${run}`);
+    console.log(`Deleted the report of run ${run}.`);
+  }
 }
 
 const [command] = process.argv.slice(2);

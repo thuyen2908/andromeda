@@ -38,6 +38,18 @@ test("only the group knows an email address, and the login asks the group", asyn
   });
 });
 
+test("takes the login by code that is there, and not another login with our name", async () => {
+  const { ask, made, deploy } = account({
+    "/access/identity_providers": [
+      { id: "saml", name: "Code by email", type: "saml" },
+      { id: "code", name: "One-time PIN login", type: "onetimepin" },
+    ],
+  });
+  await setUp(ask, email, deploy);
+  expect(made.map(({ path }) => path)).not.toContain("/access/identity_providers");
+  expect(made.at(-1)?.body).toMatchObject({ allowed_idps: ["code"] });
+});
+
 test("a second run changes nothing, and asks for no address", async () => {
   const { ask, made, deploy } = account();
   await setUp(ask, email, deploy);
