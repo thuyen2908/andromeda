@@ -146,15 +146,42 @@ test("links only to reports that are there", () => {
   expect(html).not.toContain('href="60/"');
 });
 
-test("gives a page of Allure our icon and the link to all runs", () => {
-  const html = makeOurs(`<head><link rel="icon" href="data:image/svg+xml,%3Csvg%3E"></head><body>1</body>`);
-  expect(html).toBe(
-    `<head><link rel="icon" href="../../icon.png"></head><body>1<a href="../" style="position:fixed;left:36%;bottom:10px;font:14px system-ui">All runs</a></body>`,
-  );
+/** The parts of a page of Allure 3.34 that we change. */
+const allure = `<head>
+<meta charset="utf-8">
+<title> Galaxy Access, run 61 </title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%3E">
+<script>window.allureReportOptions = {}</script>
+</head><body>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-1"></script>
+<script>
+  gtag('config', 'G-1');
+</script>
+<script>ours()</script>
+</body>`;
+
+test("a report has our title, our icon and the link to all runs", () => {
+  const html = makeOurs(allure, 61);
+  expect(html).toContain("<title>Andromeda Report, run 61</title>");
+  expect(html).toContain('<link rel="icon" href="../../icon.png">');
+  expect(html).toContain('<a href="../"');
+});
+
+test("a report tells nobody else that somebody opened it", () => {
+  const html = makeOurs(allure, 61);
+  expect(html).not.toMatch(/googletagmanager|gtag/);
+  expect(html).not.toContain("https://");
+  expect(html).toContain("ours()");
+});
+
+test("a report finds its own number in the first page", () => {
+  const [, wanted = ""] = /page\.includes\("([^"]+)"\)/.exec(makeOurs(allure, 61)) ?? [];
+  expect(openNewest(61, [61, 60])).toContain(wanted);
+  expect(openNewest(612, [612, 61])).not.toContain(wanted);
 });
 
 test("stops when a new version of Allure has another page", () => {
-  expect(() => makeOurs("<head></head><body></body>")).toThrow("looks different");
+  expect(() => makeOurs("<head></head><body></body>", 61)).toThrow("Look at makeOurs");
 });
 
 test("the first page opens the report of the newest run", () => {

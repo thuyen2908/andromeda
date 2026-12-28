@@ -195,7 +195,7 @@ async function makeReport(run: WorkflowRun): Promise<History> {
   );
 
   const start = join(from, "report/index.html");
-  writeFileSync(start, makeOurs(readFileSync(start, "utf8")));
+  writeFileSync(start, makeOurs(readFileSync(start, "utf8"), number));
 
   const line = readFileSync(history, "utf8").trim().split("\n").at(-1) ?? "";
   writeFileSync(join(from, "report/history.json"), line);

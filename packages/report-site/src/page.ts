@@ -177,14 +177,15 @@ ${body}
 
 /** `reports` has the numbers of the runs whose report is still there. */
 export function listPage(runs: Run[], repo: string, reports: Set<number>): string {
-  const title = "Galaxy Access, all test runs";
-  if (runs.length === 0) return page(title, `<h1>${title}</h1><p>No run yet.</p>`);
+  const title = "Andromeda Report, all runs";
+  const heading = "<h1>Galaxy Access, all test runs</h1>";
+  if (runs.length === 0) return page(title, `${heading}<p>No run yet.</p>`);
   // shortcut: every run is one row. Split it by year when the page gets over 2 MB, after about 10 years.
   const rows = runs.toReversed().map((run) => row(run, repo, reports));
   const heads = ["Run", "Started", ...platforms.map(({ name }) => name), "Report"];
   return page(
     title,
-    `<h1>${title}</h1>
+    `${heading}
 <p class="quiet">All cases on <code>main</code>, on a test store with made-up customers. <a href="https://github.com/${repo}">The tests are on GitHub.</a></p>
 <h2>All ${runs.length} runs in numbers</h2>
 ${numbers(runs)}
@@ -197,14 +198,27 @@ ${numbers(runs)}
   );
 }
 
-/** Gives a page of Allure our icon, and a link to the list of all runs. */
-export function makeOurs(html: string): string {
-  const icon = /<link rel="icon"[^>]*>/;
-  if (!icon.test(html) || !html.includes("</body>")) {
-    throw new Error("The page of Allure looks different now. Look at makeOurs in page.ts.");
-  }
-  const link = `<a href="../" style="position:fixed;left:36%;bottom:10px;font:14px system-ui">All runs</a>`;
-  return html.replace(icon, '<link rel="icon" href="../../icon.png">').replace("</body>", `${link}</body>`);
+/** Makes a page of Allure ours: the title, the icon, a link to the list of all runs, and nothing from another website. */
+export function makeOurs(html: string, run: number): string {
+  // A report is the newest one only until the next run. So it looks where the first page goes, instead of knowing it.
+  const title = `<title>Andromeda Report, run ${run}</title>
+<script>fetch("../../").then((page) => page.text()).then((page) => { if (page.includes("url=runs/${run}/")) document.title = "Andromeda Report"; })</script>`;
+  const onlyOurs = `<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:">`;
+  const allRuns = `<a href="../" style="position:fixed;left:36%;bottom:10px;font:14px system-ui">All runs</a>`;
+  const changes: [RegExp, string][] = [
+    [/<meta charset="utf-8">/, `<meta charset="utf-8">\n${onlyOurs}`],
+    [/<title>[^<]*<\/title>/, title],
+    [/<link rel="icon"[^>]*>/, '<link rel="icon" href="../../icon.png">'],
+    // Google Analytics of Allure, which has no option to switch it off. It would tell Google the address of our report.
+    [/<script async src="https:\/\/www\.googletagmanager\.com[^]*?<\/script>\s*<script>[^]*?<\/script>/, ""],
+    [/<\/body>/, `${allRuns}</body>`],
+  ];
+  return changes.reduce((result, [from, to]) => {
+    if (!from.test(result)) {
+      throw new Error(`The page of Allure has no ${from.source} any more. Look at makeOurs in page.ts.`);
+    }
+    return result.replace(from, () => to);
+  }, html);
 }
 
 /** The first page of the site. It opens the report of the newest run, or the list, which says why that run has none. */
@@ -215,7 +229,7 @@ export function openNewest(newest: number | undefined, reports: number[]): strin
 <meta charset="utf-8">
 <meta http-equiv="refresh" content="0; url=${place}">
 <link rel="icon" href="icon.png">
-<title>Galaxy Access</title>
+<title>Andromeda Report</title>
 <a href="${place}">Open the newest report</a>
 </html>
 `;

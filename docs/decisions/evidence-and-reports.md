@@ -123,6 +123,8 @@ All of it is in `packages/report-site`.
 - **No package runs next to the key.** The key of Cloudflare can delete the numbers of all runs. So only the first and the last job get it, and they run nothing but `rclone` and our own script. It is in the GitHub environment `reports`, which works only on `main`. In `fnox.toml`, the tests of every pull request could open it.
 - **Videos are MP4.** Playwright records WebM. The same video is about 8 times smaller as MP4, with 12 pictures a second. An Android video stays a small HTML page with an MP4 inside, because the page also draws the steps and the taps. When a video cannot be converted, it stays WebM.
 - **Jobs hand over encrypted files.** The repo is public, so everyone who is signed in to GitHub can download what a job leaves. `seal.ts` encrypts the report for the key that GitHub has already.
+- **A report asks no other website.** Allure puts Google Analytics into every report and has no option for it. `makeOurs` in `page.ts` takes it out, and lets a page load only from our own address. It stops when a new version of Allure has another page.
+- **The title in the browser tab** is "Andromeda Report" for the newest run, and "Andromeda Report, run 66" for an older one. Each report looks itself whether the first page still opens it.
 - **Allure takes the commit from git**, not from GitHub. Here that would be the newest one of `main`, so `build.ts` hides git from it and passes the commit of the tests.
 
 Every video shows the name, the street address and the phone number of the test store, because the app has them at the top.
