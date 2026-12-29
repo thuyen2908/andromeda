@@ -32,8 +32,20 @@ When a run can choose its environment, that prefix goes away.
 ## How to look something up
 
 - **Ask for what matters, not for a name.** The app looks at the role of an employee, so a test asks for a role. Then it also works in a store where nobody has the name that we expect.
-- **Use the login of the merchant** when it can see the data. It opens only its own store, and the admin login opens every one. The time zone is an exception, because only the admin login sees it. So the task `store:time-zone` looks it up before the tests start, and the program with the web tests never has that login.
+- **Use the login of the merchant** when it can see the data. It opens only its own store, and the admin login opens every one. The time zone is an exception, because only the admin login sees it.
 - **Do it in a program of its own.** The answer of the portal holds the PINs of all employees. Playwright writes everything that a test program receives into the trace of a failed test, also what a fixture asked for before the test. We found the PINs of the whole store there on 2026-12-29.
 - **Say what is wrong and where to fix it**, such as: PINK TESTING NATIVE has no active employee with the role "Owner" and a PIN. Look in the portal under Employees, Employee Settings, Employee List.
 
 `lookUpPins()` in `apps/galaxy-access/shared/employees.ts` is the example.
+
+## What every case needs
+
+The time zone is needed before the first case, so a [setup project](https://playwright.dev/docs/test-global-setup-teardown) of Playwright reads it: `shared/time-zone.setup.ts`.
+The owner chose this on 2026-12-29, because it is the way that Playwright recommends. When it fails, no case runs, and the report shows why.
+
+- **It hands over a value with `process.env`.** Playwright gives the changed variables to all cases that come after it.
+- **It removes the admin login on the web.** Only that login sees the time zone, and it can change every store. A web case that still finds it stops at once.
+- **It has no trace, video or screenshot.** Our [cleaned traces](evidence-and-reports.md) hide the secrets that we know. But this page loads the names, phone numbers and accounts of all stores, and we could not list those.
+- **It is no test case.** When it passed, `run-tests.ts` takes it out of the results, so that the numbers of the report stay right.
+
+We also tried a step before Playwright, and `globalSetup`. Both work, but a failure is then missing in the report.

@@ -31,7 +31,7 @@ The addresses and logins are [encrypted](../../docs/decisions/encrypted-secrets.
 | --- | --- | --- | --- |
 | PINK TESTING NATIVE | Mesa, Arizona | Set in the portal, and it can change. See below | The merchant |
 
-- **The time zone must match, and our tests look it up.** The server refuses a sign-in from another one: "Invalid time zone. Please adjust current POS timezone from America/Phoenix to America/New_York". Before each run, `shared/time-zone.ts` reads the right one in the portal, under [Store Management](#settings-of-a-store). On 2026-12-29 somebody changed it there, and every web and Android test failed until our tests looked it up.
+- **The time zone must match, and our tests look it up.** The server refuses a sign-in from another one: "Invalid time zone. Please adjust current POS timezone from America/Phoenix to America/New_York". Before each run, `shared/time-zone.setup.ts` reads the right one in the portal, under [Store Management](#settings-of-a-store). On 2026-12-29 somebody changed it there, and every web and Android test failed until our tests looked it up.
 - **There is one store, made by hand.** Tests that change its data can disturb each other when they run at the same time. Later each worker should get a store of its own.
 
 > [!WARNING]

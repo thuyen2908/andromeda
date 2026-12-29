@@ -22,7 +22,7 @@ A pull request can change a test, and the packages it uses, before anyone has lo
 So a command takes only its own values, with `fnox exec --only <NAME>`, and that key opens nothing that no test there needs.
 
 The admin login of the portal can change every store on staging, and an Android test needs it for an activation code.
-Every run also reads the [time zone of the store](../../apps/galaxy-access/overview.md#settings-of-a-store) with it, in a program of its own.
+Every run also reads the [time zone of the store](../../apps/galaxy-access/overview.md#settings-of-a-store) with it, and web cases [never get it](test-data-in-the-portal.md#what-every-case-needs).
 The owner decided on 2026-12-27 that GitHub may have it: only people with access to this repo can start a run with secrets, tools review every pull request, new packages wait seven days, and staging has no real customers.
 The key of Claude's cloud opens only the list `web`.
 It is an environment variable there, so every command of a session can read it.

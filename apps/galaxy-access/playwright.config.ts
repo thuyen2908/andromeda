@@ -41,9 +41,8 @@ const web: PlaywrightTestConfig["use"] = {
   // A full run on GitHub makes one too, and `traces.ts` takes the secrets out.
   trace: process.env["CI"] && !process.env["TRACES"] ? "off" : "retain-on-failure",
 };
-// The only browser there is the portal, with codes and names of people. So nothing may film or photograph it.
-// The video of the phone is made in mobile/fixtures.ts.
-const android: PlaywrightTestConfig["use"] = { screenshot: "off", video: "off", trace: "off" };
+// For the portal, which shows codes, logins and names of people. So nothing may film, photograph or record it.
+const portal: PlaywrightTestConfig["use"] = { screenshot: "off", video: "off", trace: "off" };
 
 export default defineConfig({
   testDir: defineBddConfig({
@@ -75,5 +74,10 @@ export default defineConfig({
       { resultsDir: join(reports, "results"), detail: false, globalLabels: { platform } },
     ],
   ],
-  use: folder === "web" ? web : android,
+  projects: [
+    { name: "setup", testDir: "shared", testMatch: "*.setup.ts", use: portal },
+    // Without a name, because Allure would take it into the history of each case.
+    // On Android, the only browser is the portal. The video of the phone is made in mobile/fixtures.ts.
+    { dependencies: ["setup"], use: folder === "web" ? web : portal },
+  ],
 });

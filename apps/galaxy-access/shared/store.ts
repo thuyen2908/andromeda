@@ -10,7 +10,7 @@ export interface Store {
 /** The only store that tests may change. */
 export const storeName = "PINK TESTING NATIVE";
 
-// Each run reads it in the portal before, see time-zone.ts. The other one is only for our own unit tests.
+// Each run reads it in the portal first, see time-zone.setup.ts. The other one is only for our own unit tests.
 export const timeZone = process.env["STORE_TIME_ZONE"] ?? "America/Phoenix";
 
 /** The only place that says which store a test uses. So each worker can get a store of its own later. */

@@ -1,6 +1,6 @@
 // Runs the tests of one platform and makes the report, also when a test fails.
 // The tasks in mise.toml start it with the logins, such as `mise run test:web`, or `mise run test:web-ai` for the steps that AI does.
-import { existsSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { existsSync, globSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 import { execa } from "execa";
@@ -39,10 +39,8 @@ for (const address of [process.env["STAGING_WEB_URL"], process.env["STAGING_PORT
   if (process.env["GITHUB_ACTIONS"] && address) console.log(`::add-mask::${new URL(address).host}`);
 }
 
-// For every program that starts after this one. The task `store:time-zone` wrote it just before.
-process.env["STORE_TIME_ZONE"] ??= readFileSync(resolve(app, "../../reports/time-zone.txt"), "utf8");
-
 const steps = [
+  () => run("playwright", "install", "chromium", "--only-shell"),
   () => run("bddgen"),
   () => run("playwright", "test", ...options, ...(only.length > 0 ? ["--grep", patternOf(only)] : [])),
 ];
@@ -68,6 +66,11 @@ if (process.env["TRACES"]) {
 }
 
 const results = join(reports, "results");
+// The look-up before the cases is no case, so the report must not count it. When it failed, the report has to say why nothing ran.
+for (const file of globSync(join(results, "*-result.json"))) {
+  const { fullName, status }: { fullName: string; status: string } = JSON.parse(readFileSync(file, "utf8"));
+  if (fullName.includes(".setup.ts") && status === "passed") rmSync(file);
+}
 if (existsSync(results)) await makeReport();
 // Playwright says it when no case fits. But one part of a run may have none, when there are more parts than cases.
 else console.log("No case ran here, so there is no report.");
