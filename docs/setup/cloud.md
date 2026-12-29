@@ -75,6 +75,8 @@ They fit an API key, but not `fnox`, and not a login that is typed into a page.
 An environment variable works for `fnox`, but every command of the session can read it.
 So never put another key there than the one named `claude-cloud`, which opens only the login of the web app.
 The list `github` also opens the admin login of the portal, which can change every store on staging.
+So a session there cannot look up the time zone of the test store, and `mise run test:web` stops and says so.
+Ask the person for the zone, and set it for the command: `STORE_TIME_ZONE=America/New_York mise run test:web`.
 Keep the environment personal, because everyone who can use it can read the key.
 
 `fnox` stays the one place for secrets, also in the cloud.
