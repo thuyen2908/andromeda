@@ -1,0 +1,30 @@
+---
+title: Logs
+type: feature
+---
+
+# Logs
+
+Pages that show what happened in the store, such as each change of a waiting customer.
+Open them with the menu at the top left of the home page, then **Logging**.
+The app then asks for the [PIN of an employee](../rules/employee-pin.md).
+The cases are in [specs/logs.feature](../specs/logs.feature).
+
+## The pages
+
+| In the menu | Title of the page | What it lists |
+| --- | --- | --- |
+| Waiting Log | Waiting List Log | Changes of the waiting list, with the customer, the service and the technician |
+| Appointment Log | Not opened yet | |
+| Activity Log | Activity Log | What was done on each station, by which login |
+| Promotion Log | Not opened yet | |
+| Inbound SMS | Inbound SMS | Messages that customers sent to the salon |
+| Run Log | Not opened yet | |
+
+Each page starts with the entries of today, and can be empty.
+
+## Good to know for a test
+
+- The menu entry can have the same text as the title of its page, so look for the title in the header.
+- The Activity Log shows the login of the store in its column **User**. It is a secret, and everyone can see our videos. So the steps hide that column.
+- On Android, the entries below **Inbound SMS** are partly outside the menu. Scroll before you tap them.

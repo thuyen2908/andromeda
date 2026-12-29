@@ -1,0 +1,30 @@
+import { expect } from "@playwright/test";
+import { createBdd } from "playwright-bdd";
+
+import { ownerPin } from "../shared/store.ts";
+import { test } from "./fixtures.ts";
+
+const { When, Then } = createBdd(test);
+
+When("I open the log {string} with the PIN of the owner", async ({ page }, log: string) => {
+  // The Activity Log shows the login of the store in its column "User", and everyone can see our videos.
+  await page.addStyleTag({ content: `[role="gridcell"][data-field="userInfo"] { visibility: hidden }` });
+  // The button has no name for screen readers, only its icon tells what it does.
+  await page
+    .getByRole("button")
+    .filter({ has: page.getByTestId("MenuHeaderIconIcon") })
+    .click();
+  await page.getByText("Logging", { exact: true }).click();
+  await page.getByText(log, { exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Enter password" });
+  await expect(dialog).toBeVisible();
+  // With the keyboard, because the video marks every click, and that would show the PIN.
+  await page.keyboard.type(ownerPin());
+  await dialog.getByRole("button", { name: "CONFIRM" }).click();
+});
+
+Then("I see the page {string}", async ({ page }, title: string) => {
+  // The menu can have the same text, so this looks only at the title in the header.
+  await expect(page.getByRole("banner").getByText(title, { exact: true })).toBeVisible();
+  await expect(page.getByRole("grid")).toBeVisible();
+});
