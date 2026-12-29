@@ -5,6 +5,7 @@ import { createBdd, test as base } from "playwright-bdd";
 
 import { Notes } from "../shared/notes.ts";
 import { activate } from "./activate.ts";
+import { around, boxes, drawBoxes } from "./cover.ts";
 import { screenshot, useEmulator } from "./emulator.ts";
 import { Film } from "./film.ts";
 import { installApp } from "./install.ts";
@@ -37,6 +38,7 @@ export const test = base.extend<{ app: Phone; film: Film; notes: Notes }, { phon
   film: async ({ phone }, use, testInfo) => {
     await phone.run({ launchApp: { stopApp: true } });
     await waitForHome(phone);
+    phone.covers = [];
     const film = await Film.start(phone);
     phone.onTap = (x, y) => film.tap(x, y);
     try {
@@ -44,7 +46,7 @@ export const test = base.extend<{ app: Phone; film: Film; notes: Notes }, { phon
       await wait(1500); // So that a person can read the last screen in the video.
     } finally {
       phone.onTap = async () => {};
-      const body = await film.stop(testInfo.outputPath("video.mp4"));
+      const body = await film.stop(testInfo.outputPath("video.mp4"), phone.covers);
       await testInfo.attach("Video", { body, contentType: "text/html" });
     }
   },
@@ -58,7 +60,7 @@ export const test = base.extend<{ app: Phone; film: Film; notes: Notes }, { phon
       const notes = new Notes([]); // Nothing here has seen a login, because the app is activated before.
       await use(notes);
       const picture = testInfo.outputPath("test-finished.png");
-      writeFileSync(picture, await screenshot(phone.device));
+      await savePicture(phone, picture);
       await testInfo.attach("The screen at the end", { path: picture });
       if (testInfo.status === testInfo.expectedStatus) return;
       const file = testInfo.outputPath("what-happened.txt");
@@ -77,4 +79,15 @@ createBdd(test).BeforeStep(({ film, notes, $step }) => {
 /** Like on the web, the technicians come last. */
 export async function waitForHome(phone: Phone): Promise<void> {
   await phone.run({ extendedWaitUntil: { visible: "#1 .*", timeout: 90_000 } });
+}
+
+async function savePicture(phone: Phone, file: string): Promise<void> {
+  const image = await screenshot(phone.device);
+  const covers = phone.covers.filter(({ to }) => to === undefined);
+  if (covers.length === 0) {
+    writeFileSync(file, image);
+    return;
+  }
+  const { right: width, bottom: height } = around(await phone.screen());
+  await drawBoxes(image, file, boxes(covers, { width, height }));
 }
