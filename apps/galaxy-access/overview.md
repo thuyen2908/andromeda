@@ -31,7 +31,7 @@ The addresses and logins are [encrypted](../../docs/decisions/encrypted-secrets.
 | --- | --- | --- | --- |
 | PINK TESTING NATIVE | Mesa, Arizona | Set in the portal, and it can change. See below | The merchant |
 
-- **The time zone must match, and our tests ask for it.** Before each run, `shared/time-zone.ts` signs in from a wrong zone, and the app names the right one. In the portal, only the admin login sees it. On 2026-12-29 somebody changed it from `America/Phoenix` to `America/New_York`, and every web test failed until then. The server refuses the sign-in from another one: "Invalid time zone. Please adjust current POS timezone from Asia/Saigon to America/Phoenix". Seen on the web on 2026-12-26.
+- **The time zone must match, and our tests look it up.** The server refuses a sign-in from another one: "Invalid time zone. Please adjust current POS timezone from America/Phoenix to America/New_York". Before each run, `shared/time-zone.ts` reads the right one in the portal, under [Store Management](#settings-of-a-store). On 2026-12-29 somebody changed it there, and every web and Android test failed until our tests looked it up.
 - **There is one store, made by hand.** Tests that change its data can disturb each other when they run at the same time. Later each worker should get a store of its own.
 
 > [!WARNING]
@@ -49,6 +49,24 @@ We do not test it, but tests may need it before and after:
 
 Employees, their roles and [their PINs](rules/employee-pin.md) are set up there too.
 Tests [look such data up there](../../docs/decisions/test-data-in-the-portal.md), and this repo keeps no copy.
+
+### Settings of a store
+
+**Store Management** shows every store with its settings, such as the time zone, the address and the status.
+Only the admin login sees it. The login of the merchant has no such page, and shows no time zone anywhere else. We looked on 2026-12-29.
+
+1. Choose the menu button in the top right corner, then **Store Management**. Its path is `/manage/stores`.
+2. Type the name of the store into **Search...**, above the table on the right. The column **Time Zone** shows the zone already.
+3. Choose the name in the column **DBA Name**, such as PINK TESTING NATIVE. The page **Edit Store** opens.
+4. The time zone is under **Store Info**. The top of the page says who changed the store last, and when. Ask that person when a setting is a surprise.
+
+> [!WARNING]
+> The list also holds the stores of other people. Open only our test store, and do not choose **Edit** or **Save** without a yes of the owner.
+
+The page writes "Eastern Standard Time (EST)" where the app and the list behind the page say `America/New_York`.
+Our code reads that list, so it needs no translation.
+
+### Activation codes and POS profiles
 
 An activation code belongs to one POS profile and one device, and is a secret, like a PIN.
 To get one, open the profile in the portal and look at **Device ID**:

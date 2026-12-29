@@ -1,34 +1,47 @@
-// Prints the time zone of the test store. `run-tests.ts` starts it before the tests, because the app refuses a sign-in from another zone.
+// Prints the time zone of our test store. `run-tests.ts` starts it before the tests, because the app refuses a sign-in from another zone.
+// Only the admin login of the portal sees it, and that one can change every store. So this is a program of its own, and only reads.
 import { chromium } from "@playwright/test";
 
-import { testStore } from "./store.ts";
+import { signIn } from "./portal.ts";
+import { env, storeName } from "./store.ts";
 
-/** Reads "Invalid time zone. Please adjust current POS timezone from UTC to America/Phoenix". */
-export const zoneIn = (message: string): string | undefined =>
-  /timezone from \S+ to ([\w/+-]+)/.exec(message)?.[1];
+/** Finds our store in the list of all stores, and returns a zone such as "America/Phoenix". */
+export function zoneOf(stores: { dbaName: string; timeZone?: string | null }[]): string {
+  const ours = stores.filter(({ dbaName }) => dbaName === storeName);
+  const zone = ours[0]?.timeZone;
+  if (ours.length === 1 && zone) return zone;
+  throw new Error(
+    ours.length === 1
+      ? `${storeName} has no time zone.`
+      : `The portal has ${ours.length} stores with the name ${storeName}, and there must be one.`,
+  );
+}
 
-if (import.meta.main) {
-  const { address, username, password } = testStore();
+async function readStores(): Promise<Parameters<typeof zoneOf>[0]> {
   const browser = await chromium.launch();
   try {
-    // No salon has this zone, so the app refuses it and names the right one.
-    // In the portal, only the admin login sees the zone, and that one can change every store, so web tests do not have it.
-    const context = await browser.newContext({ baseURL: address, timezoneId: "UTC" });
-    const page = await context.newPage();
+    const page = await browser.newPage({ baseURL: env("STAGING_PORTAL_URL") });
     page.setDefaultTimeout(45_000);
-    await page.goto("/");
-    await page.getByRole("textbox", { name: "Email Address" }).fill(username);
-    await page.getByRole("textbox", { name: "Password" }).fill(password);
-    await page.getByRole("button", { name: "SIGN IN" }).click();
-    const message = await page.getByText("Invalid time zone").first().innerText();
-    const zone = zoneIn(message);
-    if (!zone) throw new Error(`This message names no time zone: ${message}`);
-    console.log(zone);
+    await signIn(page, env("STAGING_PORTAL_USERNAME"), env("STAGING_PORTAL_PASSWORD"));
+    const [answer] = await Promise.all([
+      page.waitForResponse((one) => new URL(one.url()).pathname.endsWith("/merchant/get-all")),
+      page.goto("/manage/stores"),
+    ]);
+    const { dataSource }: { dataSource?: Parameters<typeof zoneOf>[0] } = await answer.json();
+    if (!Array.isArray(dataSource))
+      throw new Error("The portal sent no list of stores, so its format may have changed.");
+    return dataSource;
+  } finally {
+    await browser.close();
+  }
+}
+
+if (import.meta.main) {
+  try {
+    console.log(zoneOf(await readStores()));
   } catch (error) {
     // Only the first line, because the others can show what was typed into the sign-in.
     console.error(String(error).split("\n")[0]);
     process.exitCode = 1;
-  } finally {
-    await browser.close();
   }
 }

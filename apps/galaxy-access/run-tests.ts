@@ -73,17 +73,23 @@ else console.log("No case ran here, so there is no report.");
 
 /** For every program that starts after this one. Without it, each test would fail at the sign-in when somebody changes the store. */
 async function setTimeZone(): Promise<{ failed: boolean }> {
-  if (!process.env["STAGING_WEB_URL"]) return { failed: false };
-  const { stdout, stderr, failed } = await execa("node", ["shared/time-zone.ts"], {
-    cwd: app,
-    reject: false,
-  });
+  if (process.env["STORE_TIME_ZONE"]) return { failed: false };
+  // It gets the admin login by itself, so that the program with the web tests never has it.
+  const login = ["STAGING_PORTAL_URL", "STAGING_PORTAL_USERNAME", "STAGING_PORTAL_PASSWORD"];
+  const { stdout, stderr, failed } = await execa(
+    "fnox",
+    ["exec", ...login.flatMap((name) => ["--only", name]), "--", "node", "shared/time-zone.ts"],
+    { cwd: app, reject: false },
+  );
   if (failed)
     console.error(
-      `Could not find out the time zone of the test store. See whether the web app on staging opens and lets the merchant sign in, then try again. ${stderr}`,
+      `Could not read the time zone of the test store in the portal. ${stderr}
+To go on without the look-up, set the variable STORE_TIME_ZONE, such as to America/Phoenix. A person finds the right one in the portal: apps/galaxy-access/overview.md#settings-of-a-store`,
     );
-  else console.log(`The test store has the time zone ${stdout}.`);
-  process.env["STORE_TIME_ZONE"] = stdout;
+  else {
+    console.log(`The test store has the time zone ${stdout}.`);
+    process.env["STORE_TIME_ZONE"] = stdout;
+  }
   return { failed };
 }
 
