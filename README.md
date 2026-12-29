@@ -81,9 +81,29 @@ mise installs every other tool at the right version.
 | --- | --- |
 | `mise run setup` | Prepares the checkout. Run it again when skills change |
 | `mise run test:web` | Runs the web tests on staging. Needs your key for the secrets |
+| `mise run test:android` | Runs the Android tests on staging. Needs your key, and [Android Studio](docs/onboarding.md) |
+| `mise run test:web --only APT` | Runs only the appointments. `APT-11` is one case, and `APT,LOG-3` is a mix |
 | `mise run test:web-ai` | Runs the web tests that AI does. Costs less than a cent for each case |
 | `mise run check` | Runs everything a pull request must pass |
 | `mise run fix` | Formats the code and fixes simple lint problems |
+
+## Run the tests on GitHub ▶️
+
+You need no setup for this, only a browser and access to the repo.
+
+1. Open [Actions, Tests](https://github.com/thuyen2908/andromeda/actions/workflows/tests.yml) and click **Run workflow**.
+2. Choose what to run, or change nothing to run everything:
+
+   | You want | Feature | Or only these cases | Platform |
+   | --- | --- | --- | --- |
+   | Everything | all cases | | all |
+   | All appointment tests | appointments (APT) | | all |
+   | Two features, or single cases | | `APT, ONLINE` or `APT-11` | all |
+   | Everything on the web | all cases | | web |
+
+3. When everything ran, the result is on [the dashboard](https://andromeda-reports.thylia.workers.dev) a few minutes later. A smaller run has its report, with videos, on its own page on GitHub.
+
+[Run only some cases](docs/decisions/where-tests-run.md#run-only-some-cases) has the details.
 
 ## Work on something
 
