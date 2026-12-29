@@ -1,11 +1,10 @@
-// Packs a folder of reports/site into one encrypted file, and opens it again in the next job.
+// Packs a folder into one encrypted file, and opens it again in the next job. `state` and `upload` are in reports/site.
 // Everyone who is signed in to GitHub can download what a job of a public repo leaves, but the report is behind a login.
 import { execFileSync } from "node:child_process";
 import { readFileSync, rmSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "../../..");
-const site = join(root, "reports/site");
 
 /** The public key of GitHub. Only its private key opens the file. */
 function publicKey(): string {
@@ -16,19 +15,21 @@ function publicKey(): string {
 }
 
 const [command, folder] = process.argv.slice(2);
-if (folder !== "state" && folder !== "upload") throw new Error("Name the folder: state or upload.");
-const packed = join(site, `${folder}.tar`);
+if (!folder) throw new Error("Name the folder: state, upload, or a path in this repo.");
+const place = resolve(root, folder.includes("/") ? folder : join("reports/site", folder));
+const [name, parent] = [basename(place), dirname(place)];
+const packed = `${place}.tar`;
 const sealed = `${packed}.age`;
 
 if (command === "seal") {
-  execFileSync("tar", ["-cf", packed, folder], { cwd: site });
+  execFileSync("tar", ["-cf", packed, name], { cwd: parent });
   execFileSync("age", ["--encrypt", "--recipient", publicKey(), "--output", sealed, packed]);
 } else if (command === "open") {
   const key = process.env["FNOX_AGE_KEY"];
   if (!key) throw new Error("FNOX_AGE_KEY is missing. Only GitHub has it.");
   execFileSync("age", ["--decrypt", "--identity", "-", "--output", packed, sealed], { input: key });
-  rmSync(join(site, folder), { recursive: true, force: true });
-  execFileSync("tar", ["-xf", packed], { cwd: site });
+  rmSync(place, { recursive: true, force: true });
+  execFileSync("tar", ["-xf", packed], { cwd: parent });
 } else {
   throw new Error("Use one of: seal, open.");
 }

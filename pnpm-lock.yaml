@@ -215,6 +215,9 @@ importers:
       execa:
         specifier: 10.2.1
         version: 10.2.1
+      fflate:
+        specifier: 0.8.4
+        version: 0.8.4
       trash:
         specifier: 10.1.1
         version: 10.1.1

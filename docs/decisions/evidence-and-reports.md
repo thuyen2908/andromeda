@@ -42,7 +42,7 @@ So the pull request also says how the test failed on purpose.
 | `video.webm` | Everything after the sign-in | Yes |
 | `test-failed-1.png` | The screen at the end | Yes |
 | `error-context.md` | The text of the page at the end, for agents | Yes |
-| `trace.zip` | Every click, server call and message of the browser | **Never**. It holds the login |
+| `trace.zip` | Every click, server call and message of the browser | **Never as it is**, because it holds a login. A full run leaves [a cleaned one](#the-trace-of-a-failed-web-case) for the report behind the login |
 
 - **Start with the notes.** A message of the app is gone after about 6 seconds, but a check waits 30. So the screenshot often misses it.
 - **When the sign-in fails**, the folder is `sign-in`, and its screenshot covers the fields. There is no video.
@@ -88,6 +88,25 @@ When one platform fails or cannot start, the report still appears with the other
 The report of a pull request is one file with all videos inside, because one file is easy to open from GitHub.
 The report of a full run has its videos in files of their own. With all cases, the browser would otherwise load hundreds of MB before it shows anything.
 
+## The trace of a failed web case
+
+In the report of a full run, a failed web case has the link **Open the trace**.
+It shows every step with the page as it was, the calls to the server with their answers, and the messages of the browser.
+The owner decided on 2026-12-29 that only failed web cases have one, to save space, and that comfort matters: hide only real secrets.
+Android has no trace. There, the video and the steps are enough.
+
+A trace holds much more than a video, so it goes a longer way:
+
+1. **The tests clean it on the machine that made it.** `apps/galaxy-access/shared/trace.ts` hides our logins, every address of staging, PINs, everything that a test types, cookies, session keys, and fields such as `password`, `pin` and `token`.
+2. **Then it searches the result for our secrets**, also in files that are no text. When one is left, or when it cannot read the trace, there is none, and the case says so in the report.
+3. **The raw trace is deleted**, and the job encrypts the cleaned one. The repo is public, so everyone who is signed in to GitHub can download what a job leaves.
+4. **The publisher puts it next to the report**, with the viewer of Playwright. So a trace opens on our own site, behind the login, and goes to no other website.
+
+- **Left out:** the pictures between the steps, because nobody can search a picture, and the video shows the same. Also the code and the fonts of the app, so a page can have other letters. A trace of 38 MB becomes 3.5 MB.
+- **A pull request has no trace.** Its report is not behind the login. Run the case on your own computer, and read the trace there with `mise run evidence:trace`.
+- **A trace on your own computer stays as it is**, with all secrets. Never upload it.
+- **A new kind of secret needs a new rule** and a test in `shared/trace.test.ts`. The search in step 2 finds only the values that we know.
+
 ## The page with the reports
 
 Only people on a list can open it, with a code by email, see [the login](#the-login).
@@ -120,7 +139,8 @@ flowchart LR
 | In the bucket | What it is | How long |
 | --- | --- | --- |
 | `records/<number>.json` | The numbers of a run: date, commit, the cases and the time of each platform, and whether it made a report | Forever |
-| `runs/<number>/` | Its report, with the videos | The newest 10 reports. A run without a report takes no place |
+| `runs/<number>/` | Its report, with the videos and the traces | The newest 10 reports. A run without a report takes no place |
+| `trace/<version>/` | The viewer of Playwright for the traces, 1.7 MB | Forever, because older reports use it |
 | `runs/index.html`, `index.html`, `icon.png` | The list, the first page, which opens the newest report, and the icon of XSofts for the browser tab | Until the next run |
 
 All of it is in `packages/report-site`.

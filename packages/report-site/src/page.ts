@@ -198,15 +198,21 @@ ${numbers(runs)}
   );
 }
 
+/** Lets a page load only from our own address. */
+export function onlyOurs(html: string): string {
+  const start = /<head>|<meta charset="utf-8">/i;
+  if (!start.test(html)) throw new Error("This page has no <head>. Look at onlyOurs in page.ts.");
+  const policy = `<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:">`;
+  return html.replace(start, (found) => `${found}\n${policy}`);
+}
+
 /** Makes a page of Allure ours: the title, the icon, a link to the list of all runs, and nothing from another website. */
 export function makeOurs(html: string, run: number): string {
   // A report is the newest one only until the next run. So it looks where the first page goes, instead of knowing it.
   const title = `<title>Andromeda Report, run ${run}</title>
 <script>fetch("../../").then((page) => page.text()).then((page) => { if (page.includes("url=runs/${run}/")) document.title = "Andromeda Report"; })</script>`;
-  const onlyOurs = `<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:">`;
   const allRuns = `<a href="../" style="position:fixed;left:36%;bottom:10px;font:14px system-ui">All runs</a>`;
   const changes: [RegExp, string][] = [
-    [/<meta charset="utf-8">/, `<meta charset="utf-8">\n${onlyOurs}`],
     [/<title>[^<]*<\/title>/, title],
     [/<link rel="icon"[^>]*>/, '<link rel="icon" href="../../icon.png">'],
     // Google Analytics of Allure, which has no option to switch it off. It would tell Google the address of our report.
@@ -218,7 +224,7 @@ export function makeOurs(html: string, run: number): string {
       throw new Error(`The page of Allure has no ${from.source} any more. Look at makeOurs in page.ts.`);
     }
     return result.replace(from, () => to);
-  }, html);
+  }, onlyOurs(html));
 }
 
 /** The first page of the site. It opens the report of the newest run, or the list, which says why that run has none. */

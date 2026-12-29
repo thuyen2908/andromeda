@@ -94,7 +94,7 @@ run = "node packages/report-site/src/bucket.ts download"
 
 [tasks."report:build"]
 description = "Make the reports of the newest full runs, and the list of all runs"
-tools = { "conda:ffmpeg" = "9.0.2" }
+tools = { "conda:ffmpeg" = "9.0.2", age = "1.4.0" }
 # It searches the reports for these values. Everybody can open the reports, so nothing goes online without that search.
 run = "fnox exec --only STAGING_WEB_URL --only STAGING_WEB_USERNAME --only STAGING_WEB_PASSWORD --only STAGING_PORTAL_URL --only STAGING_PORTAL_USERNAME --only STAGING_PORTAL_PASSWORD -- node packages/report-site/src/build.ts"
 
