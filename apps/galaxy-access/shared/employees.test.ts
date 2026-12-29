@@ -2,27 +2,22 @@ import { expect, test } from "vitest";
 
 import { type Employee, findPin } from "./employees.ts";
 
-const employee = (nickName: string, changes: Partial<Employee> = {}): Employee => ({
-  nickName,
+const owner = (changes: Partial<Employee> = {}): Employee => ({
+  role: "Owner",
   isActive: true,
-  password: "0815",
+  pin: "0815",
   ...changes,
 });
 
-test("finds the PIN by the whole name, and keeps a zero at its start", () => {
-  const employees = [employee("Anna Lee", { password: "1111" }), employee("Anna")];
-  expect(findPin(employees, "Anna")).toBe("0815");
-});
-
-test("skips somebody who does not work there any more", () => {
-  const employees = [employee("Anna", { isActive: false, password: "1111" }), employee("Anna")];
-  expect(findPin(employees, "Anna")).toBe("0815");
+test("takes the first one with the role, and keeps a zero at the start of the PIN", () => {
+  const employees = [owner({ role: "Manager", pin: "1111" }), owner(), owner({ pin: "2222" })];
+  expect(findPin(employees, "Owner")).toBe("0815");
 });
 
 test.each([
-  ["nobody has the name", [employee("Freya")], 'no active employee "Anna"'],
-  ["two people have the name", [employee("Anna"), employee("Anna")], 'more than one active employee "Anna"'],
-  ["the employee has no PIN", [employee("Anna", { password: "" })], '"Anna" has no PIN'],
-])("says what is wrong in the portal when %s", (_name, employees, message) => {
-  expect(() => findPin(employees, "Anna")).toThrow(message);
+  ["does not work there any more", { isActive: false }],
+  ["has no PIN", { pin: "" }],
+])("skips somebody who %s", (_name, changes) => {
+  expect(findPin([owner({ ...changes }), owner({ pin: "2222" })], "Owner")).toBe("2222");
+  expect(() => findPin([owner(changes)], "Owner")).toThrow('no active employee with the role "Owner"');
 });

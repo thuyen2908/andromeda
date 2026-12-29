@@ -51,16 +51,24 @@ for (const step of steps) {
 // It says so when it fails. That is no reason to fail a good test, because the profile is free again after 30 minutes.
 if (platform.startsWith("android")) await run("node", "mobile/give-back.ts");
 
-const report = join(reports, "report");
-const made = await run(
-  "allure",
-  "awesome",
-  join(reports, "results"),
-  "--single-file",
-  "--name",
-  `Galaxy Access, ${platform}`,
-  "--output",
-  report,
-);
-if (made.failed) process.exitCode = 1;
-else console.log(`Report: ${join(report, "index.html")}`);
+const results = join(reports, "results");
+if (existsSync(results)) await makeReport();
+// Playwright says it when no case fits. But one part of a run may have none, when there are more parts than cases.
+else console.log("No case ran here, so there is no report.");
+
+async function makeReport(): Promise<void> {
+  const report = join(reports, "report");
+  const name = `Galaxy Access, ${platform}`;
+  const { failed } = await run(
+    "allure",
+    "awesome",
+    results,
+    "--single-file",
+    "--name",
+    name,
+    "--output",
+    report,
+  );
+  if (failed) process.exitCode = 1;
+  else console.log(`Report: ${join(report, "index.html")}`);
+}

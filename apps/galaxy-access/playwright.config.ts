@@ -58,10 +58,13 @@ export default defineConfig({
   outputDir: join(reports, "files"),
   // One test store, so one test at a time.
   workers: 1,
+  // With one worker it runs nothing at the same time. It splits the cases of one file too, when GitHub runs them in parts.
+  fullyParallel: true,
   // The recorder of Android stops after 3 minutes.
   timeout: ai ? 170_000 : 90_000,
-  // Other runs may take its POS profile 30 minutes after the activation, see shared/profiles.ts.
-  globalTimeout: folder === "mobile" ? 25 * 60_000 : 0,
+  // On your own computer, other runs may take its POS profile 30 minutes after the activation, see shared/profiles.ts.
+  // On GitHub nobody can, because runs with the same profile wait for each other. The limit only stops a run that hangs.
+  globalTimeout: folder === "mobile" ? (process.env["GITHUB_ACTIONS"] ? 60 : 25) * 60_000 : 0,
   expect: { timeout: 30_000 },
   reporter: [
     ["list", { printSteps: true }],

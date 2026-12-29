@@ -17,8 +17,8 @@ Then only the store changes, and not the tests.
 
 | Step | What it does | State |
 | --- | --- | --- |
-| Look up | A test names the employee, such as "Owner", and the code reads the PIN in the portal | Works for PINs. Android runs also take their POS profile there |
-| Check before a run | Is everything there that the tests need, such as an active employee "Owner" and enough POS profiles? When not, the run stops before the first test, and says what is missing and where to set it up | Not built yet |
+| Look up | A test names a role, such as "Owner", and the code reads the PIN of somebody with that role in the portal | Works for PINs. Android runs also take their POS profile there |
+| Check before a run | Is everything there that the tests need, such as an active employee with the role "Owner", and enough POS profiles? When not, the run stops before the first test, and says what is missing and where to set it up | Not built yet |
 | Create by code | The code sets up what is missing. Today a QA does it by hand | Not built yet |
 
 ## What stays in this repo
@@ -31,8 +31,9 @@ When a run can choose its environment, that prefix goes away.
 
 ## How to look something up
 
+- **Ask for what matters, not for a name.** The app looks at the role of an employee, so a test asks for a role. Then it also works in a store where nobody has the name that we expect.
 - **Use the login of the merchant** when it can see the data. It opens only its own store, and the admin login opens every one.
 - **Do it in a program of its own.** The answer of the portal holds the PINs of all employees. Playwright writes everything that a test program receives into the trace of a failed test, also what a fixture asked for before the test. We found the PINs of the whole store there on 2026-12-29.
-- **Say what is wrong and where to fix it**, such as: PINK TESTING NATIVE has no active employee "Owner". Look in the portal under Employees, Employee Settings, Employee List.
+- **Say what is wrong and where to fix it**, such as: PINK TESTING NATIVE has no active employee with the role "Owner" and a PIN. Look in the portal under Employees, Employee Settings, Employee List.
 
 `lookUpPins()` in `apps/galaxy-access/shared/employees.ts` is the example.

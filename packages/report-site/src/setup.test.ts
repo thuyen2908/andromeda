@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 
-import { type Ask, setUp } from "./setup.ts";
+import type { Ask } from "./cloudflare.ts";
+import { setUp } from "./setup.ts";
 
 type Thing = Record<string, unknown> & { id: string; name: string };
 

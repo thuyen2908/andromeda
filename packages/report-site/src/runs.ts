@@ -104,16 +104,22 @@ export interface Artifact {
   expired: boolean;
 }
 
+/** The jobs of a platform, one for each part of the run, such as "web 1" and "web 2". Before 2026-12-29 it was only "web". */
+const jobsOf = (platform: Platform, jobs: Job[]): Job[] =>
+  jobs.filter(({ name }) => name === platform || name.startsWith(`${platform} `));
+
 /**
  * The results of the newest attempt. A repeated run still lists the files of the attempts before.
  * A job that was not repeated keeps the time of its start, so its file still counts.
  */
 export const currentResults = (files: Artifact[], jobs: Job[]): Artifact[] =>
-  platforms.flatMap(({ id }) => {
-    const start = jobs.find(({ name }) => name === id)?.started_at;
-    const ofJob = files.filter(({ name, created_at }) => name === id && start && created_at >= start);
-    return ofJob.toSorted((one, other) => one.created_at.localeCompare(other.created_at)).slice(-1);
-  });
+  platforms
+    .flatMap(({ id }) => jobsOf(id, jobs))
+    .flatMap((job) => {
+      const file = job.name.replace(" ", "-");
+      const ofJob = files.filter(({ name, created_at }) => name === file && created_at >= job.started_at);
+      return ofJob.toSorted((one, other) => one.created_at.localeCompare(other.created_at)).slice(-1);
+    });
 
 export interface Job {
   name: string;
@@ -136,21 +142,34 @@ export interface History {
   testResults: Record<string, { status: string; labels?: { name: string; value?: string }[] }>;
 }
 
+/** The worst comes first, because one part that failed makes the whole platform fail. */
+const worst: Conclusion[] = [
+  "failure",
+  "timed_out",
+  "cancelled",
+  "action_required",
+  "skipped",
+  "neutral",
+  "success",
+];
+
 export function countResults(jobs: Job[], history?: History): Record<Platform, Result> {
   const count = (platform: Platform): Result => {
-    const job = jobs.find(({ name }) => name === platform);
+    const parts = jobsOf(platform, jobs);
     const statuses = Object.values(history?.testResults ?? {})
       .filter(({ labels }) => labels?.some(({ name, value }) => name === "platform" && value === platform))
       .map(({ status }) => status);
     const passed = statuses.filter((status) => status === "passed").length;
     const failed = statuses.filter((status) => status === "failed" || status === "broken").length;
-    const time = job ? Date.parse(job.completed_at) - Date.parse(job.started_at) : 0;
+    // The parts run at the same time, so this is how long a person waited.
+    const start = Math.min(...parts.map(({ started_at }) => Date.parse(started_at)));
+    const end = Math.max(...parts.map(({ completed_at }) => Date.parse(completed_at)));
     return {
-      job: job?.conclusion ?? "missing",
+      job: worst.find((conclusion) => parts.some((part) => part.conclusion === conclusion)) ?? "missing",
       passed,
       failed,
       skipped: statuses.length - passed - failed,
-      seconds: Math.max(0, Math.round(time / 1000)),
+      seconds: parts.length > 0 ? Math.max(0, Math.round((end - start) / 1000)) : 0,
     };
   };
   return { web: count("web"), android: count("android") };

@@ -8,13 +8,13 @@ import { enterPin } from "./pin.ts";
 const { When, Then } = createBdd(test);
 
 When(
-  "I open the log {string} with the PIN of {string}",
-  async ({ app, pinOf }, log: string, employee: string) => {
+  "I open the log {string} with the PIN of the role {string}",
+  async ({ app, pinOf }, log: string, role: string) => {
     await openMenu(app);
     await app.tapText("Logging");
     await app.tapText(log);
-    if (log === "Activity Log") await hideLogins(app, pinOf(employee));
-    else await enterPin(app, pinOf(employee));
+    if (log === "Activity Log") await hideLogins(app, pinOf(role));
+    else await enterPin(app, pinOf(role));
   },
 );
 

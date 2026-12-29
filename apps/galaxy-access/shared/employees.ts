@@ -4,15 +4,14 @@ import { execa } from "execa";
 import { signIn } from "./portal.ts";
 import { env, storeName, timeZone } from "./store.ts";
 
-/** An employee as the portal sends it. It calls the PIN "password". */
 export interface Employee {
-  nickName: string;
+  role: string;
   isActive: boolean;
-  password: string;
+  pin: string;
 }
 
-/** Gives the PIN of an employee, by the name that the app shows. */
-export type PinOf = (name: string) => string;
+/** Gives the PIN of somebody with this role, such as "Owner". */
+export type PinOf = (role: string) => string;
 
 /**
  * Asks the portal in a program of its own. Playwright writes every answer that a test program gets into the trace
@@ -23,7 +22,7 @@ export async function lookUpPins(): Promise<PinOf> {
   if (failed) throw new Error(`Could not look up the employees in the portal. ${stderr}`);
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- printed below
   const employees = JSON.parse(stdout) as Employee[];
-  return (name) => findPin(employees, name);
+  return (role) => findPin(employees, role);
 }
 
 /** Reads the employees of our test store, with the login of the merchant. */
@@ -34,30 +33,39 @@ async function readEmployees(): Promise<Employee[]> {
     const page = await context.newPage();
     page.setDefaultTimeout(30_000);
     await signIn(page, env("STAGING_WEB_USERNAME"), env("STAGING_WEB_PASSWORD"));
-    const [response] = await Promise.all([
-      page.waitForResponse((answer) => new URL(answer.url()).pathname.endsWith("/employee/get-all")),
+    const answerTo = (path: string) =>
+      page.waitForResponse((answer) => new URL(answer.url()).pathname.endsWith(path));
+    const [employees, roles] = await Promise.all([
+      answerTo("/employee/get-all"),
+      answerTo("/role/get-data-lookup"),
       page.goto("/employees"),
     ]);
     await expect(page.getByRole("banner").getByText(storeName, { exact: true })).toBeVisible();
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the format of the portal
-    const { dataSource } = (await response.json()) as { dataSource?: Employee[] };
-    if (!Array.isArray(dataSource)) {
-      throw new Error("The answer of the portal has no list of employees, so its format may have changed.");
+    const { dataSource }: { dataSource?: { roleId: string; isActive: boolean; password: string }[] } =
+      await employees.json();
+    const roleList: { id: string; name: string }[] = await roles.json();
+    if (!Array.isArray(dataSource) || !Array.isArray(roleList)) {
+      throw new Error("The portal sent no list of employees or roles, so its format may have changed.");
     }
-    return dataSource.map(({ nickName, isActive, password }) => ({ nickName, isActive, password }));
+    const names = new Map(roleList.map(({ id, name }) => [id, name]));
+    // The portal calls the PIN "password".
+    return dataSource.map(({ roleId, isActive, password }) => ({
+      role: names.get(roleId) ?? "",
+      isActive,
+      pin: password,
+    }));
   } finally {
     await browser.close();
   }
 }
 
-export function findPin(employees: Employee[], name: string): string {
-  const [employee, ...others] = employees.filter(({ nickName, isActive }) => isActive && nickName === name);
-  const place = "Look in the portal under Employees, Employee Settings, Employee List.";
-  if (!employee) throw new Error(`${storeName} has no active employee "${name}". ${place}`);
-  if (others.length > 0)
-    throw new Error(`${storeName} has more than one active employee "${name}". ${place}`);
-  if (!/^\d+$/.test(employee.password)) throw new Error(`The employee "${name}" has no PIN. ${place}`);
-  return employee.password;
+/** Takes the first one, because the app looks only at the role. */
+export function findPin(employees: Employee[], role: string): string {
+  const found = employees.find((one) => one.isActive && one.role === role && /^\d+$/.test(one.pin));
+  if (found) return found.pin;
+  throw new Error(
+    `${storeName} has no active employee with the role "${role}" and a PIN. Look in the portal under Employees, Employee Settings, Employee List.`,
+  );
 }
 
 if (import.meta.main) {

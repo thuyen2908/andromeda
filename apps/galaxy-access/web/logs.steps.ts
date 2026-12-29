@@ -6,8 +6,8 @@ import { test } from "./fixtures.ts";
 const { When, Then } = createBdd(test);
 
 When(
-  "I open the log {string} with the PIN of {string}",
-  async ({ page, pinOf }, log: string, employee: string) => {
+  "I open the log {string} with the PIN of the role {string}",
+  async ({ page, pinOf }, log: string, role: string) => {
     // The Activity Log shows the login of the store in its column "User", and everyone can see our videos.
     await page.addStyleTag({ content: `[role="gridcell"][data-field="userInfo"] { visibility: hidden }` });
     // The button has no name for screen readers, only its icon tells what it does.
@@ -20,7 +20,7 @@ When(
     const dialog = page.getByRole("dialog", { name: "Enter password" });
     await expect(dialog).toBeVisible();
     // With the keyboard, because the video marks every click, and that would show the PIN.
-    await page.keyboard.type(pinOf(employee));
+    await page.keyboard.type(pinOf(role));
     await dialog.getByRole("button", { name: "CONFIRM" }).click();
   },
 );
