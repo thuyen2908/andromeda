@@ -41,6 +41,7 @@ for (const address of [process.env["STAGING_WEB_URL"], process.env["STAGING_PORT
 
 const steps = [
   () => run("playwright", "install", "chromium", "--only-shell"),
+  setTimeZone,
   () => run("bddgen"),
   () => run("playwright", "test", ...options, ...(only.length > 0 ? ["--grep", patternOf(only)] : [])),
 ];
@@ -69,6 +70,19 @@ const results = join(reports, "results");
 if (existsSync(results)) await makeReport();
 // Playwright says it when no case fits. But one part of a run may have none, when there are more parts than cases.
 else console.log("No case ran here, so there is no report.");
+
+/** For every program that starts after this one. Without it, each test would fail at the sign-in when somebody changes the store. */
+async function setTimeZone(): Promise<{ failed: boolean }> {
+  if (!process.env["STAGING_WEB_URL"]) return { failed: false };
+  const { stdout, stderr, failed } = await execa("node", ["shared/time-zone.ts"], {
+    cwd: app,
+    reject: false,
+  });
+  if (failed) console.error(`Could not find out the time zone of the test store. ${stderr}`);
+  else console.log(`The test store has the time zone ${stdout}.`);
+  process.env["STORE_TIME_ZONE"] = stdout;
+  return { failed };
+}
 
 function takeOnly(all: string[]): { only: string[]; options: string[] } {
   const place = all.findIndex((option) => /^--only(=|$)/.test(option));

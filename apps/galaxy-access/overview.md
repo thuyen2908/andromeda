@@ -29,9 +29,9 @@ The addresses and logins are [encrypted](../../docs/decisions/encrypted-secrets.
 
 | Test store | Place | Time zone | Who can sign in |
 | --- | --- | --- | --- |
-| PINK TESTING NATIVE | Mesa, Arizona | Mountain Standard Time, `America/Phoenix` | The merchant |
+| PINK TESTING NATIVE | Mesa, Arizona | Set in the portal, and it can change. See below | The merchant |
 
-- **The time zone must match.** The server refuses the sign-in from another one: "Invalid time zone. Please adjust current POS timezone from Asia/Saigon to America/Phoenix". Seen on the web on 2026-12-26.
+- **The time zone must match, and our tests ask for it.** Before each run, `shared/time-zone.ts` signs in from a wrong zone, and the app names the right one. In the portal, only the admin login sees it. On 2026-12-29 somebody changed it from `America/Phoenix` to `America/New_York`, and every web test failed until then. The server refuses the sign-in from another one: "Invalid time zone. Please adjust current POS timezone from Asia/Saigon to America/Phoenix". Seen on the web on 2026-12-26.
 - **There is one store, made by hand.** Tests that change its data can disturb each other when they run at the same time. Later each worker should get a store of its own.
 
 > [!WARNING]

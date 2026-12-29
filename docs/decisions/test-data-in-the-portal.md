@@ -17,7 +17,7 @@ Then only the store changes, and not the tests.
 
 | Step | What it does | State |
 | --- | --- | --- |
-| Look up | A test names a role, such as "Owner", and the code reads the PIN of somebody with that role in the portal | Works for PINs. Android runs also take their POS profile there |
+| Look up | A test names a role, such as "Owner", and the code reads the PIN of somebody with that role in the portal | Works for PINs, and for the time zone of the store, which the app itself names. Android runs also take their POS profile there |
 | Check before a run | Is everything there that the tests need, such as an active employee with the role "Owner", and enough POS profiles? When not, the run stops before the first test, and says what is missing and where to set it up | Not built yet |
 | Create by code | The code sets up what is missing. Today a QA does it by hand | Not built yet |
 

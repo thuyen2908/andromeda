@@ -10,8 +10,8 @@ export interface Store {
 /** The only store that tests may change. */
 export const storeName = "PINK TESTING NATIVE";
 
-// The app refuses the sign-in when the browser or device has another one: "Invalid time zone".
-export const timeZone = "America/Phoenix";
+// `run-tests.ts` asks the app for it before each run, see time-zone.ts. The other one is only for our own unit tests, and for Android with AI.
+export const timeZone = process.env["STORE_TIME_ZONE"] ?? "America/Phoenix";
 
 /** The only place that says which store a test uses. So each worker can get a store of its own later. */
 export function testStore(): Store {
