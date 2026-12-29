@@ -1,5 +1,9 @@
-// Prints the time zone of our test store. `run-tests.ts` starts it before the tests, because the app refuses a sign-in from another zone.
-// Only the admin login of the portal sees it, and that one can change every store. So this is a program of its own, and only reads.
+// Writes down the time zone of our test store for `run-tests.ts`, because the app refuses a sign-in from another zone.
+// Only the admin login of the portal sees it, and that one can change every store. So this only reads, and is a task of its own:
+// the program with the web tests never gets that login.
+import { mkdirSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+
 import { chromium } from "@playwright/test";
 
 import { signIn } from "./portal.ts";
@@ -36,12 +40,21 @@ async function readStores(): Promise<Parameters<typeof zoneOf>[0]> {
   }
 }
 
-if (import.meta.main) {
+// Whoever cannot open the admin login, such as Claude's cloud, sets the variable instead.
+if (import.meta.main && !process.env["STORE_TIME_ZONE"]) {
   try {
-    console.log(zoneOf(await readStores()));
+    const zone = zoneOf(await readStores());
+    const reports = resolve(import.meta.dirname, "../../../reports");
+    mkdirSync(reports, { recursive: true });
+    writeFileSync(resolve(reports, "time-zone.txt"), zone);
+    console.log(`The test store has the time zone ${zone}.`);
   } catch (error) {
-    // Only the first line, because the others can show what was typed into the sign-in.
-    console.error(String(error).split("\n")[0]);
+    // Only the first line, because the others can show what was typed into the sign-in. And no address, because everyone can read the log on GitHub.
+    const reason = String(error)
+      .split("\n")[0]
+      ?.replace(/https?:\/\/\S+/g, "the portal");
+    console.error(`Could not read the time zone of the test store in the portal. ${reason}
+To go on without the look-up, set the variable STORE_TIME_ZONE, such as to America/Phoenix. A person finds the right one in the portal: apps/galaxy-access/overview.md#settings-of-a-store`);
     process.exitCode = 1;
   }
 }

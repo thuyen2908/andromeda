@@ -1,6 +1,6 @@
 // Runs the tests of one platform and makes the report, also when a test fails.
 // The tasks in mise.toml start it with the logins, such as `mise run test:web`, or `mise run test:web-ai` for the steps that AI does.
-import { existsSync, renameSync, rmSync } from "node:fs";
+import { existsSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 import { execa } from "execa";
@@ -39,9 +39,10 @@ for (const address of [process.env["STAGING_WEB_URL"], process.env["STAGING_PORT
   if (process.env["GITHUB_ACTIONS"] && address) console.log(`::add-mask::${new URL(address).host}`);
 }
 
+// For every program that starts after this one. The task `store:time-zone` wrote it just before.
+process.env["STORE_TIME_ZONE"] ??= readFileSync(resolve(app, "../../reports/time-zone.txt"), "utf8");
+
 const steps = [
-  () => run("playwright", "install", "chromium", "--only-shell"),
-  setTimeZone,
   () => run("bddgen"),
   () => run("playwright", "test", ...options, ...(only.length > 0 ? ["--grep", patternOf(only)] : [])),
 ];
@@ -70,28 +71,6 @@ const results = join(reports, "results");
 if (existsSync(results)) await makeReport();
 // Playwright says it when no case fits. But one part of a run may have none, when there are more parts than cases.
 else console.log("No case ran here, so there is no report.");
-
-/** For every program that starts after this one. Without it, each test would fail at the sign-in when somebody changes the store. */
-async function setTimeZone(): Promise<{ failed: boolean }> {
-  if (process.env["STORE_TIME_ZONE"]) return { failed: false };
-  // It gets the admin login by itself, so that the program with the web tests never has it.
-  const login = ["STAGING_PORTAL_URL", "STAGING_PORTAL_USERNAME", "STAGING_PORTAL_PASSWORD"];
-  const { stdout, stderr, failed } = await execa(
-    "fnox",
-    ["exec", ...login.flatMap((name) => ["--only", name]), "--", "node", "shared/time-zone.ts"],
-    { cwd: app, reject: false },
-  );
-  if (failed)
-    console.error(
-      `Could not read the time zone of the test store in the portal. ${stderr}
-To go on without the look-up, set the variable STORE_TIME_ZONE, such as to America/Phoenix. A person finds the right one in the portal: apps/galaxy-access/overview.md#settings-of-a-store`,
-    );
-  else {
-    console.log(`The test store has the time zone ${stdout}.`);
-    process.env["STORE_TIME_ZONE"] = stdout;
-  }
-  return { failed };
-}
 
 function takeOnly(all: string[]): { only: string[]; options: string[] } {
   const place = all.findIndex((option) => /^--only(=|$)/.test(option));
