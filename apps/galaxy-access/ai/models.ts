@@ -14,5 +14,5 @@ export const models: Record<string, Model> = {
   helium: { name: "google/gemini-helium", family: "gemini" },
 };
 
-/** Runs every case whose tag names a model. */
+/** Runs every case whose tag names no model. */
 export const defaultModel = "luna";
