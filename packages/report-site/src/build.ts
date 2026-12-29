@@ -16,7 +16,8 @@ import { basename, dirname, join, resolve } from "node:path";
 
 import { execa } from "execa";
 
-import { dashboardPage, firstPage, listPage, onlyOurs, reportPage } from "./page.ts";
+import { dashboardPage, readCounts, readFeatures } from "./dashboard.ts";
+import { firstPage, listPage, onlyOurs, reportPage } from "./page.ts";
 import {
   addRun,
   type Artifact,
@@ -186,6 +187,7 @@ async function makeReport(run: WorkflowRun, parts: string[]): Promise<History> {
     .map((other) => `${readFileSync(historyOf(other), "utf8").trim()}\n`);
   writeFileSync(history, before.join(""));
 
+  for (const part of parts) nameFeatures(join(from, part, "results"));
   await execa(
     "allure",
     [
@@ -244,26 +246,64 @@ async function makeReport(run: WorkflowRun, parts: string[]): Promise<History> {
 
   // A run can also be older than the newest one, when it took longer or was repeated.
   if (runs.every((other) => other.number <= number)) {
-    const dashboard = join(from, "report/dashboard");
-    const first = join(dashboard, "index.html");
-    writeFileSync(first, dashboardPage(readFileSync(first, "utf8"), number, timesOf(lines)));
     rmSync(join(upload, "dashboard"), { recursive: true, force: true });
-    renameSync(dashboard, join(upload, "dashboard"));
+    renameSync(join(from, "report/dashboard"), join(upload, "dashboard"));
+    newestHistory = lines;
   }
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the format of the pinned Allure version
   return JSON.parse(line) as History;
 }
 
-/** The number of each run, by its time in the history of Allure. */
-function timesOf(history: string[]): Map<number, number> {
-  const entries = history.map((line): { name: string; timestamp: number } => JSON.parse(line));
-  return new Map(entries.map(({ name, timestamp }) => [timestamp, Number(/\d+$/.exec(name)?.[0])]));
+/** Adds the label that the charts of Allure group by. Playwright writes "Feature: Logs" of a spec only into `subSuite`. */
+function nameFeatures(place: string): void {
+  for (const file of globSync(join(place, "*-result.json"))) {
+    const result: { labels: { name: string; value: string }[] } = JSON.parse(readFileSync(file, "utf8"));
+    const value = result.labels.find(({ name }) => name === "subSuite")?.value;
+    if (!value) continue;
+    result.labels.push({ name: "feature", value });
+    writeFileSync(file, JSON.stringify(result));
+  }
+}
+
+/** How many cases each feature should have. The owner adds cases in a sheet, and one tab of it gives out only these numbers. */
+async function countsOfSheet(): Promise<Map<string, number>> {
+  const sheet = process.env["CASE_COUNTS_ADDRESS"];
+  if (!sheet) return new Map();
+  try {
+    const answer = await fetch(sheet, { signal: AbortSignal.timeout(20_000) });
+    if (!answer.ok) throw new Error(`It answered ${answer.status}.`);
+    return readCounts(await answer.text());
+  } catch (error) {
+    // Only the totals of "Progress" depend on it, so the reports go online anyway.
+    console.log(
+      `::warning::The sheet with the cases gave no counts, so the table in overview.md counts. ${String(error)}`,
+    );
+    return new Map();
+  }
+}
+
+/** Comes after all runs are added, because it shows the numbers of every run. */
+async function makeDashboard(): Promise<void> {
+  const place = join(upload, "dashboard");
+  if (!existsSync(place)) return;
+  const page = join(place, "index.html");
+  const charts = readFileSync(join(place, "widgets/charts.json"), "utf8");
+  const [, newestTime] =
+    /"timestamp":([\d.]+),"name":"current"|"id":"current","timestamp":([\d.]+)/
+      .exec(charts)
+      ?.filter(Boolean) ?? [];
+  const features = readFeatures(readFileSync(join(app, "overview.md"), "utf8"), await countsOfSheet());
+  const data = { runs, history: newestHistory, features, repo, newestTime: Number(newestTime) };
+  writeFileSync(page, dashboardPage(readFileSync(page, "utf8"), data));
 }
 
 const historyOf = (number: number) =>
   [upload, state]
     .map((place) => join(place, `runs/${number}/history.json`))
     .find((file) => existsSync(file)) ?? "";
+
+/** The history up to the run that the dashboard shows. */
+let newestHistory: string[] = [];
 
 /** All full runs so far, with those that this publish adds. */
 let runs: Run[] = [];
@@ -338,7 +378,10 @@ for (const run of runsToAdd(await finishedRuns(), runs, repo)) {
 
 mkdirSync(join(upload, "runs"), { recursive: true });
 writeFileSync(join(upload, "runs/index.html"), listPage(runs, repo, new Set(reports())));
-cpSync(join(import.meta.dirname, "icon.png"), join(upload, "icon.png"));
+await makeDashboard();
+for (const picture of ["icon.png", "xsofts.webp", "andromeda.webp"]) {
+  cpSync(join(import.meta.dirname, picture), join(upload, picture));
+}
 const place = join(upload, "trace", viewer.version);
 cpSync(viewer.folder, place, { recursive: true });
 writeFileSync(join(place, "index.html"), onlyOurs(readFileSync(join(place, "index.html"), "utf8")));

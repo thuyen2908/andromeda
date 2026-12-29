@@ -2,7 +2,7 @@
 import { platforms, type Result, type Run } from "./runs.ts";
 
 /** Everything that is not ours goes through here, so that it can never become HTML. */
-const text = (value: string | number): string =>
+export const text = (value: string | number): string =>
   String(value).replaceAll(/[&<>"']/g, (character) => `&#${character.codePointAt(0)};`);
 
 const day = (date: string) =>
@@ -111,7 +111,7 @@ export function onlyOurs(html: string): string {
 }
 
 /** Makes a page of Allure ours: the title, the icon, our own links, and nothing from another website. */
-function makeOurs(html: string, title: string, changes: [RegExp, string][]): string {
+export function makeOurs(html: string, title: string, changes: [RegExp, string][]): string {
   const all: [RegExp, string][] = [
     [/<title>[^<]*<\/title>/, `<title>${title}</title>`],
     // Google Analytics of Allure, which has no option to switch it off. It would tell Google the address of our report.
@@ -126,37 +126,15 @@ function makeOurs(html: string, title: string, changes: [RegExp, string][]): str
   }, onlyOurs(html));
 }
 
-const icon = /<link rel="icon"[^>]*>/;
+export const icon = /<link rel="icon"[^>]*>/;
 /** Where the link "Back to overview" of Allure leads. */
-const overview = /"overviewHref":"[^"]*"/;
+export const overview = /"overviewHref":"[^"]*"/;
 
 export const reportPage = (html: string, run: number): string =>
   makeOurs(html, `Andromeda Report, run ${run}`, [
     [icon, '<link rel="icon" href="../../icon.png">'],
     [overview, '"overviewHref":"../../"'],
   ]);
-
-/** `times` says when each run was, because Allure names a run only by its date, and a day has several. */
-export function dashboardPage(html: string, newest: number, times: Map<number, number>): string {
-  // When a new version of Allure writes the date in another way, the date comes back, and nothing breaks.
-  const names = `<script>{
-  const runs = ${JSON.stringify(Object.fromEntries(times))};
-  const { get } = Object.getOwnPropertyDescriptor(Intl.DateTimeFormat.prototype, "format");
-  Object.defineProperty(Intl.DateTimeFormat.prototype, "format", { get() {
-    const format = get.call(this);
-    return (time) => runs[time] ? "Run " + runs[time] + (this.resolvedOptions().hour ? ", " + format(time) : "") : format(time);
-  } });
-}</script>`;
-  // The colors of Allure, so that it follows its switch for light and dark.
-  const link = 'style="color:var(--color-link-text)"';
-  const links = `<nav style="display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;padding:.75rem 2rem 0;font:1rem/1.5 system-ui;color:var(--color-text-primary)">
-<b style="font-weight:600">Andromeda Report</b> <a ${link} href="../runs/${newest}/">Report of run ${newest}, with videos</a> <a ${link} href="../runs/">All runs</a></nav>`;
-  return makeOurs(html, "Andromeda Report", [
-    [icon, `<link rel="icon" href="../icon.png">\n${names}`],
-    [overview, '"overviewHref":""'],
-    [/<div id="app">/, `${links}\n<div id="app">`],
-  ]);
-}
 
 /** The first page of the site. It opens the dashboard, or the list, when the newest run has no report. The list says why. */
 export function firstPage(newest: number | undefined, reports: number[]): string {

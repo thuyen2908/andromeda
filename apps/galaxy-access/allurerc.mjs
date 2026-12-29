@@ -3,15 +3,12 @@ const platform = (wanted) => ({
   matcher: ({ labels }) => labels.some(({ name, value }) => name === "platform" && value === wanted),
 });
 
-/** The first page of the reports. The kinds of charts: https://allurereport.org/docs/v3/configure/#dashboard */
+/** The charts below our own ones on the first page of the reports, see packages/report-site/src/dashboard.ts. The kinds of charts: https://allurereport.org/docs/v3/configure/#dashboard */
 const dashboard = [
   { type: "currentStatus", title: "The newest run" },
-  { type: "statusDynamics", title: "Cases in each run" },
   { type: "statusTransitions", title: "New failures and fixes" },
-  // Our results name the feature only there.
-  { type: "stabilityDistribution", title: "Stability by feature", groupBy: "label-name:subSuite" },
+  { type: "stabilityDistribution", title: "Stability by feature" },
   { type: "durationDynamics", title: "Time of each run" },
-  { type: "durations", title: "How long cases take" },
 ];
 
 export default {
