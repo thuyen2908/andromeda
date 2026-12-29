@@ -1,5 +1,5 @@
 /**
- * Minutes after the activation. `globalTimeout` in playwright.config.ts stops every run earlier.
+ * Minutes after the activation. `globalTimeout` in playwright.config.ts stops every run earlier, except on GitHub, where runs with the same profile wait for each other.
  * So a profile that is taken for longer was left behind by a run that could not clean up.
  */
 const longestRun = 30;

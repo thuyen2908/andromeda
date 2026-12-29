@@ -1,8 +1,52 @@
 # Runs the tests of the apps on staging, and joins the results of all platforms in one report.
 name: Tests
+# The publisher of the reports leaves out every run that starts with "Only", see packages/report-site/src/runs.ts.
+run-name: ${{ github.event_name == 'workflow_dispatch' && (inputs.feature != 'all cases' || inputs.cases != '' || inputs.platform != 'all') && format('Only {0}, platform {1}', inputs.cases || inputs.feature, inputs.platform) || github.event_name == 'workflow_dispatch' && 'Full run' || '' }}
 
 on:
+  # When nothing is changed, it is a full run.
   workflow_dispatch:
+    inputs:
+      feature:
+        description: Feature
+        type: choice
+        default: all cases
+        options:
+          - all cases
+          - appointments (APT)
+          - booking-online (ONLINE)
+          - check-in (CHECKIN)
+          - kiosk (KIOSK)
+          - tickets (TKT)
+          - card-fees (FEE)
+          - gift-cards (GC)
+          - loyalty (LOY)
+          - membership (MEM)
+          - referral (REF)
+          - closed-tickets (CLOSED)
+          - ticket-adjustment (ADJ)
+          - ticket-drafts (DRAFT)
+          - queue (QUEUE)
+          - multi-station (SYNC)
+          - close-out (CLOSEOUT)
+          - payments (PAY)
+          - payroll (PAYROLL)
+          - timesheet (TIME)
+          - employees (EMP)
+          - back-office (ADMIN)
+          - logs (LOG)
+      cases:
+        description: "Or only these cases, such as: APT, LOG-3"
+        type: string
+        default: ""
+      platform:
+        description: Platform
+        type: choice
+        default: all
+        options:
+          - all
+          - web
+          - android
   pull_request:
     paths:
       - .github/workflows/tests.yml
@@ -13,7 +57,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: tests-${{ github.ref }}
+  # A small run waits for no other run.
+  group: tests-${{ github.event_name == 'workflow_dispatch' && (inputs.feature != 'all cases' || inputs.cases != '' || inputs.platform != 'all') && github.run_id || github.ref }}
   # A new commit makes the older run of a pull request useless. A full run is never stopped by the next one.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
@@ -26,24 +71,30 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
+      full: ${{ steps.split.outputs.full }}
+      only: ${{ steps.split.outputs.only }}
       web: ${{ steps.split.outputs.web }}
       android: ${{ steps.split.outputs.android }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          install_args: node
       - id: split
-        # A POS profile works for one phone at a time, and GitHub has POS-1 to POS-5.
-        # Parts and pull requests with the same one wait for each other.
-        run: |
-          if [ -n "$PULL_REQUEST" ]; then WEB_PARTS=1; ANDROID_PARTS=1; fi
-          echo "web=$(jq -nc --argjson parts "$WEB_PARTS" '[range($parts) + 1]')" >> "$GITHUB_OUTPUT"
-          echo "android=$(jq -nc --argjson parts "$ANDROID_PARTS" --argjson first "${PULL_REQUEST:-0}" \
-            '[range($parts) | {part: (. + 1), profile: "POS-\(($first + .) % 5 + 1)"}]')" >> "$GITHUB_OUTPUT"
+        run: node apps/galaxy-access/plan.ts
         env:
           WEB_PARTS: 2
           ANDROID_PARTS: 2
           PULL_REQUEST: ${{ github.event.pull_request.number }}
+          FEATURE: ${{ inputs.feature }}
+          CASES: ${{ inputs.cases }}
+          PLATFORM: ${{ inputs.platform }}
 
   web:
     needs: plan
+    if: needs.plan.outputs.web != '[]'
     # The publisher of the reports knows the jobs by these names, see packages/report-site/src/runs.ts.
     name: web ${{ matrix.part }}
     strategy:
@@ -63,11 +114,12 @@ jobs:
         run: fnox ci-redact --if-missing ignore
         env:
           FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
-      - run: mise run test:web --shard=${{ matrix.part }}/${{ strategy.job-total }}
+      - run: mise run test:web --shard=${{ matrix.part }}/${{ strategy.job-total }} --only "$ONLY"
         env:
+          ONLY: ${{ needs.plan.outputs.only }}
           FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
-          # Only for the report behind the login, and a pull request is not in it.
-          TRACES: ${{ github.event_name != 'pull_request' && 'yes' || '' }}
+          # Only for the report behind the login, and only a full run is in it.
+          TRACES: ${{ needs.plan.outputs.full }}
       # Anyone can download the report, so it must not hold a login or an address of staging.
       - name: Search the report for our secrets
         id: search
@@ -98,6 +150,7 @@ jobs:
 
   android:
     needs: plan
+    if: needs.plan.outputs.android != '[]'
     name: android ${{ matrix.part }}
     strategy:
       fail-fast: false
@@ -135,8 +188,9 @@ jobs:
           profile: pixel_6
           cores: 4
           ram-size: 4096M
-          script: mise run test:android --shard=${{ matrix.part }}/${{ strategy.job-total }}
+          script: mise run test:android --shard=${{ matrix.part }}/${{ strategy.job-total }} --only "$ONLY"
         env:
+          ONLY: ${{ needs.plan.outputs.only }}
           FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
           POS_PROFILES: ${{ matrix.profile }}
       - name: Search the report for our secrets

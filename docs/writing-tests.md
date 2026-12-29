@@ -62,7 +62,7 @@ The [features of the app](../apps/galaxy-access/overview.md#features) have the p
 The cases that [AI runs](decisions/ai-tests.md#how-it-works) have commands of their own, `mise run test:web-ai` and `mise run test:android-ai`.
 With [our model](decisions/ai-tests.md#which-model), they cost less than a cent for each case.
 
-Run one case with `mise run test:web --grep "@APT-1\b"`. Without `\b`, it also finds `@APT-11`.
+Run one case with `mise run test:web --only APT-1`, and all cases of its feature with `--only APT`, see [run only some cases](decisions/where-tests-run.md#run-only-some-cases).
 A test checks the numbers in `mise run check`.
 
 ## Tags
