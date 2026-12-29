@@ -48,6 +48,7 @@ We do not test it, but tests may need it before and after:
 - **After:** clean up what the test created.
 
 Employees, their roles and [their PINs](rules/employee-pin.md) are set up there too.
+Tests [look such data up there](../../docs/decisions/test-data-in-the-portal.md), and this repo keeps no copy.
 
 An activation code belongs to one POS profile and one device, and is a secret, like a PIN.
 To get one, open the profile in the portal and look at **Device ID**:
