@@ -25,6 +25,9 @@ The tool can change, and these stay:
 | At most three reviews from each tool: one, one after the fixes, and one more when something is still open | Two AI tools can go on forever, and use up our limits. The owner chose three |
 | Each tool reads our own rules: `AGENTS.md`, and our pages about code, tests and writing | They are written only once. Add an extra instruction for the tool only when it misses the same thing twice |
 
+[thylia-bot](thylia-bot.md) is none of these tools.
+It can fix something small when a person asks, and its review does not replace one of theirs.
+
 To change a tool, change the first lines of `packages/repo-setup/src/review.ts`, its config, this page, and the lines about it in [tools](../tools.md), [services](../setup/services.md) and [GitHub](../setup/github.md).
 
 ## CodeRabbit, for a high risk

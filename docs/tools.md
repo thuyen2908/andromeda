@@ -44,6 +44,7 @@ Versions are in `mise.toml` and the `package.json` files.
 | Linear | Board | See [the decision](decisions/linear-board.md) | `.mcp.json`, [board](board.md) |
 | DeepWiki | Answers questions of agents about public projects on GitHub | Free, and needs no account | `.mcp.json` |
 | Claude Code | Local agent | See [the decision](decisions/devin-and-claude-code.md) | `AGENTS.md`, `.mcp.json` |
+| claude-code-action | Runs Claude on GitHub when someone tags `@thylia-bot` | Made by Anthropic, and uses the Claude plan of the owner. See [the decision](decisions/thylia-bot.md) | `.github/workflows/thylia-bot.yml`, [thylia-bot](thylia-bot.md) |
 
 ## Next steps
 

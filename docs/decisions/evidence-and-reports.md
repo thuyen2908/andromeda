@@ -170,6 +170,18 @@ A person types an email address and gets a code.
 Only an address in the rule group "People who can open the reports" gets one.
 A login lasts one month, the longest that Cloudflare allows.
 
+#### Who may open it
+
+The list of people is in `fnox.toml`, one `REPORT_<NAME ON GITHUB>` for each, so a merged pull request is enough.
+[Open the reports](../onboarding.md#open-the-reports) has the command.
+
+When that file changes on `main`, the workflow "People who can open the reports" writes the whole list to Cloudflare.
+Then it ends the login of everyone who is not in the list, because a login would go on for a month.
+
+- **A mistake locks nobody out.** With an empty list, or a value that it cannot read, it stops before the first change.
+- **A run that broke off is no problem.** Each one writes everything again. You can also start it by hand under "Actions".
+- **Do not add a person in Cloudflare.** The next run takes them out again.
+
 - **It stays shut when the login is off.** The program answers only when Access has checked the person. So a wrong click in Cloudflare hides the reports, and does not open them.
 - **The bucket has no address of its own.** Only the program can read it.
 - **The results of a full run are still on GitHub for 7 days**, with the videos, for everyone who is signed in there. "Tests" leaves them for "Publish reports". So a trace may not go there, also not a cleaned one, unless it is encrypted like the report.

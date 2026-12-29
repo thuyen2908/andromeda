@@ -21,12 +21,6 @@ export function testStore(): Store {
   return { address, username, password, timeZone, secrets: [new URL(address).host, username, password] };
 }
 
-/**
- * The PIN of the employee "Owner", who may do everything. The app asks for it to know who is in front of the device.
- * Never click or tap it where a video marks the place, because that shows the PIN.
- */
-export const ownerPin = () => env("STAGING_STORE_PIN");
-
 export function env(name: string): string {
   const value = process.env[name];
   if (!value)
