@@ -19,6 +19,7 @@ These pages say what we chose, not what is ready.
 - [Evidence stays out of git](evidence-and-reports.md)
 - [Heavy tests run on GitHub](where-tests-run.md)
 - [Secrets are encrypted in the repo](encrypted-secrets.md)
+- [The portal is the source of truth for test data](test-data-in-the-portal.md)
 - [Knowledge is linked Markdown](linked-markdown.md)
 - [One folder for Galaxy Access](one-product-folder.md)
 - [The Windows tool depends on how the app is built](windows-tool.md)

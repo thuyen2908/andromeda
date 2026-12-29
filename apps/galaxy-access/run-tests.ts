@@ -30,8 +30,9 @@ if (existsSync(reports)) {
 }
 
 // Everyone can read the log on GitHub. `fnox ci-redact` hides our values there, but not the address without https.
-const address = process.env["STAGING_WEB_URL"] ?? process.env["STAGING_PORTAL_URL"];
-if (process.env["GITHUB_ACTIONS"] && address) console.log(`::add-mask::${new URL(address).host}`);
+for (const address of [process.env["STAGING_WEB_URL"], process.env["STAGING_PORTAL_URL"]]) {
+  if (process.env["GITHUB_ACTIONS"] && address) console.log(`::add-mask::${new URL(address).host}`);
+}
 
 const steps = [
   () => run("playwright", "install", "chromium", "--only-shell"),
