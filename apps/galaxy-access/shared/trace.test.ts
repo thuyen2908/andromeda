@@ -40,6 +40,16 @@ test.each([
     String.raw`"{\"accessToken\":\"<hidden>\",\"name\":\"Freya\"}"`,
   ],
   [
+    "a whole value with quotes in it",
+    String.raw`{"token":"ab\"cd","body":"{\"pin\":\"1\\\"2\",\"name\":\"Freya\"}"}`,
+    String.raw`{"token":"<hidden>","body":"{\"pin\":\"<hidden>\",\"name\":\"Freya\"}"}`,
+  ],
+  [
+    "what stands in a field for a password, but not in others",
+    '["INPUT",{"type":"password","__playwright_value_":"0815"}],["INPUT",{"type":"text","__playwright_value_":"Freya"}]',
+    '["INPUT",{"type":"password","__playwright_value_":"<hidden>"}],["INPUT",{"type":"text","__playwright_value_":"Freya"}]',
+  ],
+  [
     "a key in an address",
     "/listen?database=x&gsessionid=AbC-1&SID=q_2&page=2",
     "/listen?database=x&gsessionid=<hidden>&SID=<hidden>&page=2",
@@ -74,8 +84,11 @@ test("hides cookies and keys of a call, and keeps the rest", () => {
   });
 });
 
-test("hides what a test types, also a PIN that we do not know", () => {
-  const typed = { type: "before", method: "keyboardType", title: 'Type "0815"', params: { text: "0815" } };
+test.each([
+  { method: "keyboardType", title: 'Type "0815"', params: { text: "0815" } },
+  { method: "fill", title: 'Fill "0815"', params: { selector: "input", value: "0815" } },
+])("hides what a test types with $method, also a PIN that we do not know", (action) => {
+  const typed = { type: "before", ...action };
   expect(clean("0-trace.trace", JSON.stringify(typed))).not.toContain("0815");
 });
 

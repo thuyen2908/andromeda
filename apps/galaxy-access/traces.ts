@@ -23,11 +23,15 @@ const isTrace = ({ type }: Attachment) => type === "application/vnd.allure.playw
  * because everyone can download the files of a run on GitHub. The job encrypts `traces/`, and only the report shows them.
  */
 export function handOverTraces(reports: string, secrets: string[]): void {
+  const raw = new Set(globSync("files/**/trace.zip", { cwd: reports }));
   try {
     for (const file of globSync("results/*-result.json", { cwd: reports })) {
       const place = join(reports, file);
       const result: Result = JSON.parse(readFileSync(place, "utf8"));
-      const [trace] = takeTraces(result);
+      const traces = takeTraces(result);
+      // By the names in the results, because Allure chooses them.
+      for (const { source } of traces) raw.add(join("results", basename(source)));
+      const [trace] = traces;
       if (!trace) continue;
       try {
         const cleaned = cleanTrace(readFileSync(join(reports, "results", trace.source)), secrets);
@@ -45,7 +49,7 @@ export function handOverTraces(reports: string, secrets: string[]): void {
     }
   } finally {
     // Also when something above went wrong. Our own ones are in `traces/`.
-    const raw = globSync(["files/**/trace.zip", "results/*-attachment.zip"], { cwd: reports });
+    for (const file of globSync("results/*-attachment.zip", { cwd: reports })) raw.add(file);
     for (const file of raw) rmSync(join(reports, file), { force: true });
   }
 }

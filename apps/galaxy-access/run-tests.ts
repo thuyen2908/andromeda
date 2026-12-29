@@ -54,7 +54,7 @@ if (platform.startsWith("android")) await run("node", "mobile/give-back.ts");
 
 // Before the report, because that takes everything that it finds.
 if (process.env["TRACES"]) {
-  const secrets = Object.entries(process.env).filter(([name]) => name.startsWith("STAGING_"));
+  const secrets = Object.entries(process.env).filter(([name, value]) => name.startsWith("STAGING_") && value);
   handOverTraces(
     reports,
     secrets.map(([, value = ""]) => value),
