@@ -44,13 +44,14 @@ It cannot merge, and it cannot run anything.
 So it does not know whether its fix works before the checks have run.
 
 It may change only files in `apps/`, `docs/` and `packages/`.
-Not in there: `packages/repo-setup/`, every `package.json`, `AGENTS.md`, `.toml` and hidden file.
+Not in there: `packages/repo-setup/`, every `package.json`, `AGENTS.md`, `CLAUDE.md`, `.toml` and hidden file.
 With one of these in its change, it commits nothing, and says which file needs a person.
 The exact list is `mayChange` in `packages/repo-setup/src/thylia-bot.ts`.
 
 ## What it costs
 
-It costs no money. Each start uses a part of the Claude plan of the owner, also when someone else asks.
+It costs no money.
+Each start uses a part of the Claude plan of the owner, also when someone else asks.
 How much is not measured yet.
 When the plan is used up, the bot says that it could not finish.
 A start stops by itself after 20 minutes, and GitHub is free for public repos.
@@ -94,8 +95,10 @@ mise exec -- env GH_CONFIG_DIR=$HOME/.config/gh-thylia-bot gh pr comment <number
 
 ## Set it up
 
-Both keys belong to the owner. No agent ever sees them.
-The environments of step 1 have to exist before `thylia-bot.yml` is in `main`. Otherwise GitHub makes them by itself at the first start, without the rule that protects the keys.
+Both keys belong to the owner.
+No agent ever sees them.
+The environments of step 1 have to exist before `thylia-bot.yml` is in `main`.
+Otherwise GitHub makes them by itself at the first start, without the rule that protects the keys.
 
 | Key | Where it goes | What it may do |
 | --- | --- | --- |

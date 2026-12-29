@@ -26,7 +26,7 @@ export function isTrusted({ login, type }: Author, mayWrite: (login: string) => 
 }
 
 /**
- * Whether the bot may change this file. A list of what is allowed, so that a new kind of settings file starts as forbidden.
+ * Whether the bot may change this file. Only three folders are allowed, so that a new file in another place starts as forbidden.
  * Left out are the files that guard the repo or steer agents, and those that decide which programs run next to our secrets.
  */
 export function mayChange(path: string): boolean {
@@ -37,7 +37,7 @@ export function mayChange(path: string): boolean {
     parts.length > 1 &&
     !parts.some((part) => part.startsWith(".")) &&
     !path.toLowerCase().startsWith("packages/repo-setup/") &&
-    !/^(?:agents|claude)\..*|^package\.json$|\.toml$/.test(name)
+    !/^(?:agents|claude)\.(?:.*\.)?md$|^package\.json$|\.toml$/.test(name)
   );
 }
 

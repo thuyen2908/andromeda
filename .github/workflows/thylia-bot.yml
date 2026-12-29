@@ -118,7 +118,7 @@ jobs:
 
             Rules:
 
-            - You may change only files in `apps/`, `docs/` and `packages/`. Not `packages/repo-setup/`, and no `package.json`, `AGENTS.md`, `.toml` or hidden file. When the fix needs one of these, change nothing, and say what a person should change.
+            - You may change only files in `apps/`, `docs/` and `packages/`. Not `packages/repo-setup/`, and no `package.json`, `AGENTS.md`, `CLAUDE.md`, `.toml` or hidden file. When the fix needs one of these, change nothing, and say what a person should change.
             - You cannot delete, move or rename a file. When the fix needs that, change nothing, and say what a person should do.
             - Never weaken a test, or change its expected result to make it pass.
             - You have no shell. So never say that something was tested, and never write that you made a commit. A script does that after you, and then the checks run.
