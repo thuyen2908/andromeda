@@ -35,7 +35,8 @@ So Playwright splits the cases, and GitHub runs the parts at the same time.
 
 ## Run only some cases
 
-**Run workflow** has three fields. When nothing is changed, it is a full run.
+**Run workflow** has three fields.
+When nothing is changed, it is a full run.
 
 | Field | What it takes |
 | --- | --- |

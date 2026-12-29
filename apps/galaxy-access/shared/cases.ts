@@ -5,7 +5,7 @@ export function wordsOf(only: string): string[] {
     .filter(Boolean)
     .map((word) => word.replace(/^@/, ""));
   const wrong = words.find((word) => !/^[\w-]+$/.test(word));
-  if (wrong !== undefined || (only.trim() !== "" && words.length === 0)) {
+  if (wrong !== undefined || (only !== "" && words.length === 0)) {
     throw new Error(`"${wrong ?? only}" is no tag. Write them like this: APT, LOG-3`);
   }
   return words;

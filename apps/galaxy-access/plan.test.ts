@@ -42,6 +42,8 @@ test.each<[string, Partial<Choice>, string]>([
   ["the feature is not on this platform", { cases: "LOG", platform: "android" }, 'platform "android"'],
   ["the text could run as a command", { cases: 'APT"; ls' }, "is no tag"],
   ["the text has no word", { cases: "," }, "is no tag"],
+  // Its name on GitHub would say "Only", but it would run everything.
+  ["the text has only spaces", { cases: " " }, "is no tag"],
 ])("stops when %s", (_name, choice, message) => {
   expect(() => plan(choice)).toThrow(message);
 });
