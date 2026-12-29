@@ -51,7 +51,7 @@ jobs:
       matrix:
         part: ${{ fromJSON(needs.plan.outputs.web) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -96,7 +96,8 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.android) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # A little longer than `globalTimeout` in playwright.config.ts, so that a run can still give its profile back.
+    timeout-minutes: 70
     # Taking a profile signs out the run before, so runs with the same one wait for each other.
     # Without `queue: max`, only one can wait, and the next one cancels it.
     concurrency:
