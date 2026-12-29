@@ -9,7 +9,7 @@ type: guide
 Tag it in a pull request, and it answers, fixes something small, or reviews the change.
 It is a normal GitHub account of the owner, and the AI behind it is Claude.
 
-It works after the [setup](#set-it-up), which needs keys that only the owner can make.
+It works since 2026-12-29, see [the first test](https://github.com/thuyen2908/andromeda/pull/76).
 Why it is built like this is in [the decision](decisions/thylia-bot.md).
 
 ## Ask it
@@ -52,7 +52,10 @@ The exact list is `mayChange` in `packages/repo-setup/src/thylia-bot.ts`.
 
 It costs no money.
 Each start uses a part of the Claude plan of the owner, also when someone else asks.
-How much is not measured yet.
+The first answer took about a minute.
+With an API key, each of the first three would have cost 7 to 11 cents.
+A review of a big change costs more.
+How much of the plan that is, Claude does not say.
 When the plan is used up, the bot says that it could not finish.
 A start stops by itself after 20 minutes, and GitHub is free for public repos.
 
@@ -127,7 +130,7 @@ Otherwise GitHub makes them by itself at the first start, without the rule that 
    gh secret set CLAUDE_CODE_OAUTH_TOKEN --env claude
    ```
 
-6. **Agent, after the merge:** tag the bot in a draft with a small mistake in a comment of a `.ts` file in `apps/galaxy-access/`. Check that the answer and a Verified commit come, and that Checks and Tests run on it. A mistake in a page is not enough, because Tests do not run for pages.
+6. **Agent, after the merge:** tag the bot in a draft with a small mistake in a comment of a `.ts` file in `apps/galaxy-access/`. Check that the answer and a Verified commit come, and that Checks and Tests run on it. A mistake in a page is not enough, because Tests do not run for pages. Make a second change there that stays, because Tests also do not run when the fix takes back everything in the draft.
 
 When one of the tokens ends, the bot stops or says that it could not finish.
 Then do step 3 and 4, or step 5, again.

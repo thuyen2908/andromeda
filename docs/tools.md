@@ -44,6 +44,7 @@ Versions are in `mise.toml` and the `package.json` files.
 | Linear | Board | See [the decision](decisions/linear-board.md) | `.mcp.json`, [board](board.md) |
 | DeepWiki | Answers questions of agents about public projects on GitHub | Free, and needs no account | `.mcp.json` |
 | Claude Code | Local agent | See [the decision](decisions/devin-and-claude-code.md) | `AGENTS.md`, `.mcp.json` |
+| claude-code-action | Runs Claude on GitHub when someone tags `@thylia-bot` | Made by Anthropic, and uses the Claude plan of the owner. See [the decision](decisions/thylia-bot.md) | `.github/workflows/thylia-bot.yml`, [thylia-bot](thylia-bot.md) |
 
 ## Next steps
 
@@ -62,7 +63,6 @@ Versions are in `mise.toml` and the `package.json` files.
 | Argos | Screenshot comparison | Free plan, and a page to approve changes |
 | Renovate | Opens pull requests for library updates | Also updates mise tools and GitHub actions, see [the decision](decisions/library-updates.md) |
 | Safe Chain | Blocks malicious packages in GitHub Actions | Checks each download |
-| claude-code-action | Runs Claude on GitHub when someone tags `@thylia-bot` | Made by Anthropic, and uses the Claude plan of the owner. The workflow is there, but needs two tokens, see [thylia-bot](thylia-bot.md#set-it-up) |
 
 Move a tool to the first table when it has one working example.
 
