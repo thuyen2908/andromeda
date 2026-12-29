@@ -26,7 +26,7 @@ All three run only code of `main`, and none has a key for our secrets of staging
 | A stranger starts it | `check` refuses, and the action asks once more |
 | Text of a stranger steers Claude | Claude gets only texts of people with write access, and of CodeRabbit, Kodus and Devin. Not of Renovate, which quotes release notes |
 | Claude is steered anyway | It has no tool to merge, approve, open a page or read a key. The worst it can give back is a bad text or a bad change |
-| It changes the rules or the packages | A script allows only some folders, and there no settings and packages that we know of, see [what it can do](../thylia-bot.md#what-it-can-do). When a tool gets a new settings file in one of these folders, add it to `mayChange` |
+| It changes the rules or the packages | A script allows only [three folders](../thylia-bot.md#what-it-can-do), and blocks the settings and package files in them that we know. When a tool gets a new settings file in one of these folders, add it to `mayChange` |
 | A pull request changes the workflow to get the keys | They are in environments that work only on `main`. GitHub also refuses a workflow file from the token of the bot |
 | Its answer orders another tool to approve | The script takes the `@` away from the names of these tools |
 | It answers itself without end | Its own comments start nothing |
