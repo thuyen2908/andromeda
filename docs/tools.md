@@ -31,7 +31,7 @@ Versions are in `mise.toml` and the `package.json` files.
 | Allure Report 3 | One report for all tests | Reads the results of every test tool here | `mise run report` joins the platforms |
 | Cloudflare R2, Workers and Access, with wrangler | Store the reports of full runs, show them, and ask for a login | Free up to 10 GB and 50 people, see [the decision](decisions/evidence-and-reports.md#the-page-with-the-reports). | `packages/report-site`, [setup](setup/services.md#cloudflare) |
 | rclone | Uploads the reports, and deletes old ones | One program for upload and delete, on every system. Installed by the task that needs it | `mise run report:upload` |
-| ffmpeg | Makes the videos of the web tests smaller | Installed by the task that needs it | `mise run report:build` |
+| ffmpeg | Makes the videos of the web tests smaller, and hides secrets in those of Android | Installed by the task that needs it | `mise run report:build`, `apps/galaxy-access/mobile/cover.ts` |
 | age | Encrypts the report between two jobs on GitHub | The same method as fnox. Installed by the task that needs it | `mise run report:seal` |
 | Maestro, with Java | Coded tests for Android, later iOS | One simple format for both. Installed by the task that needs it, see [the decision](decisions/one-spec-for-all-platforms.md#maestro-starts-once) | `mise run test:android`, `apps/galaxy-access/mobile/phone.ts` |
 | Midscene, with OpenRouter | Does the steps with AI on web and Android. OpenRouter pays for the AI model | See [the decision](decisions/ai-tests.md) | `mise run test:web-ai`, `mise run test:android-ai`, `apps/galaxy-access/ai` |
