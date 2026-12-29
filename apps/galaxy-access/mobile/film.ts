@@ -35,6 +35,7 @@ export class Film {
   readonly #recorder;
   readonly #earliestStart = Date.now();
   #start = 0;
+  #hasStarted = false;
 
   private constructor(device: string, screen: { width: number; height: number }) {
     this.#device = device;
@@ -63,7 +64,10 @@ export class Film {
     while (Date.now() < end) {
       // oxlint-disable-next-line no-await-in-loop -- looks again and again until the file grows
       const size = await adb("-s", this.#device, "shell", "stat", "-c", "%s", onPhone).catch(() => "0");
-      if (Number(size) > 0) break;
+      if (Number(size) > 0) {
+        this.#hasStarted = true;
+        break;
+      }
       // oxlint-disable-next-line no-await-in-loop
       await wait(50);
     }
@@ -94,7 +98,11 @@ export class Film {
         throw new Error(`There is no video of this test. The recorder says: ${stderr}`, { cause: error });
       });
       const start = { earliest: this.#earliestStart, latest: this.#start };
-      if (covers.length > 0) await drawBoxes(filmed, finished, boxes(covers, this.#screen, start));
+      if (covers.length > 0) {
+        // Then nobody knows where in the video the secret is.
+        if (!this.#hasStarted) throw new Error("The recorder started too late, so its video was deleted.");
+        await drawBoxes(filmed, finished, boxes(covers, this.#screen, start));
+      }
       renameSync(covers.length > 0 ? finished : filmed, file);
     } finally {
       rmSync(folder, { recursive: true, force: true });
