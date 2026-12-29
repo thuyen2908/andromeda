@@ -124,7 +124,7 @@ export class Ai {
   }
 }
 
-/** Every `When` and `Then` goes to the AI as one sentence, so it also sees a table below it. */
+/** Every `When` and `Then` goes to the AI as one sentence, so it would never see a table below it. */
 export const anyStep = /^(.+)$/;
 export function refuseTable(table: unknown): void {
   if (table !== undefined)
