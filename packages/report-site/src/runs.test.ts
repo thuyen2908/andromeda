@@ -1,6 +1,8 @@
+import { runInNewContext } from "node:vm";
+
 import { expect, test } from "vitest";
 
-import { listPage, makeOurs, openNewest } from "./page.ts";
+import { dashboardPage, firstPage, listPage, reportPage } from "./page.ts";
 import {
   addRun,
   type Conclusion,
@@ -177,8 +179,9 @@ const allure = `<head>
 <meta charset="utf-8">
 <title> Galaxy Access, run 61 </title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%3E">
-<script>window.allureReportOptions = {}</script>
+<script>window.allureReportOptions = {"overviewHref":"../index.html"}</script>
 </head><body>
+<div id="app"></div>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1"></script>
 <script>
   gtag('config', 'G-1');
@@ -186,39 +189,59 @@ const allure = `<head>
 <script>ours()</script>
 </body>`;
 
-test("a report has our title, our icon and the link to all runs", () => {
-  const html = makeOurs(allure, 61);
+test("a report has our title and our icon, and leads back to the first page", () => {
+  const html = reportPage(allure, 61);
   expect(html).toContain("<title>Andromeda Report, run 61</title>");
   expect(html).toContain('<link rel="icon" href="../../icon.png">');
-  expect(html).toContain('<a href="../"');
+  expect(html).toContain('"overviewHref":"../../"');
 });
 
-test("a report tells nobody else that somebody opened it", () => {
-  const html = makeOurs(allure, 61);
+test("the dashboard links to the newest report and to all runs", () => {
+  const html = dashboardPage(allure, 61, new Map());
+  expect(html).toContain("<title>Andromeda Report</title>");
+  expect(html).toContain('href="../runs/61/"');
+  expect(html).toContain('href="../runs/"');
+});
+
+test("the dashboard says the number of a run, and leaves every other date alone", () => {
+  const time = Date.parse("2027-01-04T09:40:00Z");
+  const [, script = ""] =
+    /<script>(\{[^]*?)<\/script>/.exec(dashboardPage(allure, 61, new Map([[time, 61]]))) ?? [];
+  const day = { timeZone: "UTC", day: "numeric", month: "numeric", year: "numeric" };
+  const write = `[new Intl.DateTimeFormat("en-GB", ${JSON.stringify(day)}).format(time),
+    new Intl.DateTimeFormat("en-GB", ${JSON.stringify({ ...day, hour: "numeric", minute: "numeric" })}).format(time),
+    new Intl.DateTimeFormat("en-GB", ${JSON.stringify(day)}).format(time + 1)]`;
+  // In a world of its own, because the script changes how dates are written.
+  expect(runInNewContext(`${script}; ${write}`, { time })).toEqual([
+    "Run 61",
+    "Run 61, 04/01/2027, 09:40",
+    "04/01/2027",
+  ]);
+});
+
+test.each([
+  ["a report", () => reportPage(allure, 61)],
+  ["the dashboard", () => dashboardPage(allure, 61, new Map())],
+])("%s tells nobody else that somebody opened it", (_name, make) => {
+  const html = make();
   expect(html).not.toMatch(/googletagmanager|gtag/);
   expect(html).not.toContain("https://");
   expect(html).toContain("ours()");
 });
 
-test("a report finds its own number in the first page", () => {
-  const [, wanted = ""] = /page\.includes\("([^"]+)"\)/.exec(makeOurs(allure, 61)) ?? [];
-  expect(openNewest(61, [61, 60])).toContain(wanted);
-  expect(openNewest(612, [612, 61])).not.toContain(wanted);
-});
-
 test("stops when a new version of Allure has another page", () => {
-  expect(() => makeOurs("<head></head><body></body>", 61)).toThrow("Look at makeOurs");
+  expect(() => reportPage("<head></head><body></body>", 61)).toThrow("Look at makeOurs");
 });
 
-test("the first page opens the report of the newest run", () => {
-  expect(openNewest(61, [61, 60])).toContain("url=runs/61/");
+test("the first page opens the dashboard", () => {
+  expect(firstPage(61, [61, 60])).toContain("url=dashboard/");
 });
 
 test.each([
   ["the newest run has no report", 62],
   ["there is no run yet", undefined],
 ])("the first page opens the list when %s", (_name, newest) => {
-  expect(openNewest(newest, [61, 60])).toContain('url=runs/"');
+  expect(firstPage(newest, [61, 60])).toContain('url=runs/"');
 });
 
 test.each<[string, Result, string]>([

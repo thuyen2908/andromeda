@@ -116,9 +116,12 @@ Runs at fixed times are not built yet.
 
 | Address | What it shows |
 | --- | --- |
-| `/` | The Allure report of the newest full run. "Report" at the top also has "Graphs" and "Timeline", and each case shows how it did in the runs before. When the newest run left no report, it opens the list |
-| `/runs/` | All full runs, newest first, with charts of their numbers. It says when a platform left no results |
-| `/runs/<number>/` | The Allure report of one full run. The newest 10 reports are there |
+| `/` | The dashboard: charts over the newest 10 runs, such as failed cases, stability of each feature and time. Links lead to the newest report and to the list. When the newest run left no report, it opens the list, so that old green charts never hide a broken run |
+| `/runs/` | All full runs, newest first, with their numbers. It says when a platform left no results |
+| `/runs/<number>/` | The Allure report of one full run, with every step and the videos. The newest 10 reports are there. **Back to overview** leads to the dashboard |
+
+The owner chose a dashboard as the first page on 2026-12-29, and the new one of Allure 3, not the look of Allure 2.
+Its charts are in `apps/galaxy-access/allurerc.mjs`. Our results have no label `feature`, so a chart that can only use that one stays empty.
 
 A full run is a run of "Tests" on `main` that GitHub started at night or that somebody started by hand.
 A run that somebody cancelled does not count.
@@ -141,7 +144,8 @@ flowchart LR
 | `records/<number>.json` | The numbers of a run: date, commit, the cases and the time of each platform, and whether it made a report | Forever |
 | `runs/<number>/` | Its report, with the videos and the traces | The newest 10 reports. A run without a report takes no place |
 | `trace/<version>/` | The viewer of Playwright for the traces, 1.7 MB | Forever, because older reports use it |
-| `runs/index.html`, `index.html`, `icon.png` | The list, the first page, which opens the newest report, and the icon of XSofts for the browser tab | Until the next run |
+| `dashboard/` | The dashboard, 1.9 MB | Until the next run with a report |
+| `runs/index.html`, `index.html`, `icon.png` | The list, the first page, which opens the dashboard, and the icon of XSofts for the browser tab | Until the next run |
 
 All of it is in `packages/report-site`.
 
@@ -151,7 +155,7 @@ All of it is in `packages/report-site`.
 - **Videos are MP4.** Playwright records WebM. The same video is about 8 times smaller as MP4, with 12 pictures a second. An Android video stays a small HTML page with an MP4 inside, because the page also draws the steps and the taps. When a video cannot be converted, it stays WebM.
 - **Jobs hand over encrypted files.** The repo is public, so everyone who is signed in to GitHub can download what a job leaves. `seal.ts` encrypts the report for the key that GitHub has already.
 - **A report asks no other website.** Allure puts Google Analytics into every report and has no option for it. `makeOurs` in `page.ts` takes it out, and lets a page load only from our own address. It stops when a new version of Allure has another page.
-- **The title in the browser tab** is "Andromeda Report" for the newest run, and "Andromeda Report, run 66" for an older one. Each report looks itself whether the first page still opens it.
+- **The dashboard names a run by its number.** Allure writes only the date, and a day has several runs. So `dashboardPage` in `page.ts` puts the number there. When a new version of Allure writes dates in another way, the date comes back, and nothing breaks.
 - **Allure takes the commit from git**, not from GitHub. Here that would be the newest one of `main`, so `build.ts` hides git from it and passes the commit of the tests.
 
 Every video shows the name, the street address and the phone number of the test store, because the app has them at the top.
