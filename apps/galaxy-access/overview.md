@@ -47,6 +47,8 @@ We do not test it, but tests may need it before and after:
 - **Before:** stores, merchants, settings, employees and services. The Android and Windows apps also need an **activation code** to start. It is in the portal under Settings, Device Profiles, POS.
 - **After:** clean up what the test created.
 
+Employees, their roles and [their PINs](rules/employee-pin.md) are set up there too.
+
 An activation code belongs to one POS profile and one device, and is a secret, like a PIN.
 To get one, open the profile in the portal and look at **Device ID**:
 
@@ -94,7 +96,10 @@ We saw this while testing. It helps to write a test, but it is not a [rule](../.
 
 | Word | Meaning |
 | --- | --- |
-| Technician | The person who does the nails or the beauty service |
+| Merchant | The salon as a customer of XSofts. Its login opens the app for the store, and says nothing about who uses it |
+| Employee | Someone who works in the store, with a role such as Employee, Manager or Owner |
+| PIN | The number that tells the app which employee is there. The app and the portal call it "password", see [the PIN of an employee](rules/employee-pin.md) |
+| Technician | The employee who does the nails or the beauty service |
 | Turn | The place of a technician in the queue, so that customers are shared fairly |
 | Ticket | The bill of a customer: services, products, tips and payments. Work on our own board is also called a ticket, so say "salon ticket" when it could be either |
 | Waiting list | Customers who walked in without an appointment |
@@ -134,5 +139,7 @@ The prefix and the number are for the [number of a test case](../../docs/writing
 | Page | What it holds |
 | --- | --- |
 | [Appointments](features/appointments.md) | The book, its first rule, and probable bugs |
+| [Logs](features/logs.md) | The pages under Logging, and how to open them |
+| [The PIN of an employee](rules/employee-pin.md) | Who may do what, where it is set up, and how a test uses it |
 
 The other features have no page yet. Write one with the first test of a feature.

@@ -16,7 +16,7 @@ One change in git then reaches all of them.
 | --- | --- | --- |
 | `age`, used when nothing else is said | People and Devin | Everything that a test on GitHub does not need, such as the key for the AI model |
 | `github` | People, Devin and GitHub Actions | The admin login of the portal, which an Android test needs |
-| `web` | People, Devin, GitHub Actions and Claude's cloud | Only the login of the web app in the test store, which a web test needs |
+| `web` | People, Devin, GitHub Actions and Claude's cloud | Only the login of the web app in the test store, and the PIN of its employee "Owner". A web test needs both |
 
 A pull request can change a test, and the packages it uses, before anyone has looked at it. Then it runs on GitHub with the key of GitHub.
 So a command takes only its own values, with `fnox exec --only <NAME>`, and that key opens nothing that no test there needs.

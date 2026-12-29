@@ -21,14 +21,25 @@ interface Node {
   c?: Node[];
 }
 
-export interface Element {
-  text: string;
-  kind: string;
-  clickable: boolean;
+export interface Area {
   left: number;
   top: number;
   right: number;
   bottom: number;
+}
+
+export interface Element extends Area {
+  text: string;
+  kind: string;
+  clickable: boolean;
+}
+
+/** A part of the screen that the video and the pictures do not show. The times are milliseconds, like `Date.now()`. */
+export interface Cover {
+  area: Area;
+  from: number;
+  /** Missing as long as it is still covered. */
+  to?: number;
 }
 
 /**
@@ -39,6 +50,7 @@ export class Phone {
   readonly device: string;
   /** Called before every tap, so that the video can show its place. */
   onTap: (x: number, y: number) => Promise<void> = async () => {};
+  covers: Cover[] = [];
   readonly #maestro;
   readonly #waiting = new Map<number, (answer: Answer) => void>();
   #lastId = 0;
@@ -85,6 +97,18 @@ export class Phone {
   async tap(x: number, y: number): Promise<void> {
     await this.onTap(x, y);
     await this.run({ tapOn: { point: `${Math.round(x)},${Math.round(y)}` } });
+  }
+
+  /**
+   * Hides a secret in the video and in the picture at the end, because everyone can see them.
+   * `from` can be in the past. Call what it returns when the secret is gone from the screen.
+   */
+  cover(area: Area, from = Date.now()): () => void {
+    const cover: Cover = { area, from };
+    this.covers.push(cover);
+    return () => {
+      cover.to = Date.now();
+    };
   }
 
   /** Everything on the screen now, for what has no text of its own and is found by its place. */

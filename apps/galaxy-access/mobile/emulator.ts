@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
@@ -28,18 +29,36 @@ export async function screenshot(device: string): Promise<Uint8Array> {
   return stdout;
 }
 
-/** Never picks a real phone, because tests install an app and change settings. */
-export function findEmulator(devices: string): string | undefined {
-  return /^(emulator-\d+)\s+device$/m.exec(devices)?.[1];
+/** Every emulator that is ready. Never a real phone, because tests install an app and change settings. */
+export function emulators(devices: string): string[] {
+  return [...devices.matchAll(/^(emulator-\d+)\s+device$/gm)].flatMap(([, device]) => device ?? []);
 }
 
-/** Uses the emulator that is running, or starts the first one of this computer, without a window. */
+/** Finds the emulator that we started. The others belong to somebody else, so we only ask them for their ID. */
+export async function findOurs(
+  devices: string,
+  id: string,
+  idOf: (device: string) => Promise<string>,
+): Promise<string | undefined> {
+  // One that does not answer is no error, because it can be the one of somebody else. We ask again a second later.
+  const ids = await Promise.all(
+    emulators(devices).map(async (device) => ({ device, id: await idOf(device).catch(() => "") })),
+  );
+  return ids.find((emulator) => emulator.id === id)?.device;
+}
+
+/** One that hangs must not keep us waiting, because it can be the one of somebody else. */
+async function askId(device: string): Promise<string> {
+  const { stdout } = await execa(adbProgram, ["-s", device, "emu", "avd", "id"], { timeout: 5000 });
+  return stdout.split(/\r?\n/)[0] ?? ""; // The next line is "OK".
+}
+
+/** Starts the first emulator of this computer, without a window. Never uses one that is already running. */
 export async function useEmulator(): Promise<{ device: string; stop: () => Promise<void> }> {
-  const running = findEmulator(await adb("devices").catch(explainMissingSdk));
-  if (running) {
-    console.log(
-      `Using ${running}, which is already running. Its time zone changes, and the staging app starts empty.`,
-    );
+  const [running] = emulators(await adb("devices").catch(explainMissingSdk));
+  // There, the workflow has started one for this run, and nobody else uses that computer.
+  if (running && process.env["GITHUB_ACTIONS"]) {
+    console.log(`Using ${running}, which the workflow has started.`);
     await waitForBoot(running);
     return { device: running, stop: async () => {} };
   }
@@ -55,7 +74,9 @@ export async function useEmulator(): Promise<{ device: string; stop: () => Promi
   }
 
   console.log(`Starting the emulator ${name}. It has no window.`);
-  const options = ["-no-window", "-no-audio", "-no-boot-anim", "-no-snapshot-save"];
+  // Not a port of our own: when it is taken, the emulator moves to another one and does not say so.
+  const id = randomUUID();
+  const options = ["-id", id, "-no-window", "-no-audio", "-no-boot-anim", "-no-snapshot-save"];
   // Without a window, the emulator draws with the processor. On a small Mac, Android then stops responding.
   if (process.platform === "darwin") options.push("-gpu", "host");
   mkdirSync(reports, { recursive: true });
@@ -70,7 +91,7 @@ export async function useEmulator(): Promise<{ device: string; stop: () => Promi
     if (!stopped) return;
     const lastLines = readFileSync(log.file, "utf8").trim().split(/\r?\n/).slice(-5).join("\n");
     throw new Error(
-      `The emulator ${name} stopped while it was starting. Start it in Android Studio, Device Manager, to repair it. Its last lines, all are in ${log.file}:\n${lastLines}`,
+      `The emulator ${name} stopped while it was starting. If it is already open, close it, or wait for the other run. When you see no window, docs/decisions/where-tests-run.md says how. If it is not open, start it in Android Studio, Device Manager, to repair it. Its last lines, all are in ${log.file}:\n${lastLines}`,
     );
   };
   const stop = async () => {
@@ -78,10 +99,13 @@ export async function useEmulator(): Promise<{ device: string; stop: () => Promi
     await emulator;
   };
   try {
-    const device = await waitFor("The emulator did not start", async () => {
-      failWhenStopped();
-      return findEmulator(await adb("devices"));
-    });
+    const device = await waitFor(
+      "The emulator did not start, or did not answer `adb emu avd id`,",
+      async () => {
+        failWhenStopped();
+        return findOurs(await adb("devices"), id, askId);
+      },
+    );
     await waitForBoot(device, failWhenStopped);
     return { device, stop };
   } catch (error) {
