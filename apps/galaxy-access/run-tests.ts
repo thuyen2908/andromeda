@@ -35,8 +35,9 @@ if (existsSync(reports)) {
 }
 
 // Everyone can read the log on GitHub. `fnox ci-redact` hides our values there, but not the address without https.
-const address = process.env["STAGING_WEB_URL"] ?? process.env["STAGING_PORTAL_URL"];
-if (process.env["GITHUB_ACTIONS"] && address) console.log(`::add-mask::${new URL(address).host}`);
+for (const address of [process.env["STAGING_WEB_URL"], process.env["STAGING_PORTAL_URL"]]) {
+  if (process.env["GITHUB_ACTIONS"] && address) console.log(`::add-mask::${new URL(address).host}`);
+}
 
 const steps = [
   () => run("playwright", "install", "chromium", "--only-shell"),
@@ -57,7 +58,7 @@ if (platform.startsWith("android")) await run("node", "mobile/give-back.ts");
 
 // Before the report, because that takes everything that it finds.
 if (process.env["TRACES"]) {
-  const secrets = Object.entries(process.env).filter(([name]) => name.startsWith("STAGING_"));
+  const secrets = Object.entries(process.env).filter(([name, value]) => name.startsWith("STAGING_") && value);
   handOverTraces(
     reports,
     secrets.map(([, value = ""]) => value),

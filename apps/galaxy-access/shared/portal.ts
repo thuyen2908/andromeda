@@ -15,7 +15,7 @@ export async function withPortal<T>(browser: Browser, work: (portal: Portal) => 
   try {
     const page = await context.newPage();
     page.setDefaultTimeout(30_000);
-    await signIn(page);
+    await signIn(page, env("STAGING_PORTAL_USERNAME"), env("STAGING_PORTAL_PASSWORD"));
     await selectTestStore(page);
     return await work(new Portal(page));
   } finally {
@@ -100,10 +100,10 @@ export class Portal {
   }
 }
 
-async function signIn(page: Page): Promise<void> {
+export async function signIn(page: Page, username: string, password: string): Promise<void> {
   await page.goto("/login");
-  await page.locator('input[name="email"]').fill(env("STAGING_PORTAL_USERNAME"));
-  await page.locator('input[name="password"]').fill(env("STAGING_PORTAL_PASSWORD"));
+  await page.locator('input[name="email"]').fill(username);
+  await page.locator('input[name="password"]').fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL("**/dashboard");
 }

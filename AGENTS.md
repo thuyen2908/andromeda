@@ -22,6 +22,7 @@ The first web test runs on staging with `mise run test:web`. What works so far i
 | Which services are connected, and how do I connect one? | [docs/setup/services.md](docs/setup/services.md) |
 | Why was something chosen? | [docs/decisions/](docs/decisions/index.md) |
 | Which reviews does my change get, and how do I ask for one? | [docs/pull-requests.md](docs/pull-requests.md#how-risky-is-it) |
+| What does `thylia-bot` do when I tag it, and how does an agent comment with it? | [docs/thylia-bot.md](docs/thylia-bot.md) |
 | How do I write code? | [docs/writing-code.md](docs/writing-code.md) |
 | How do I write a test? | [docs/writing-tests.md](docs/writing-tests.md) |
 | Why did a test fail, or can you confirm this bug? | The skill [tests-investigate](.agents/skills/tests-investigate/SKILL.md) |

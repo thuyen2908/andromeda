@@ -4,16 +4,16 @@ const hidden = "<hidden>";
 
 /** Fields that hold a secret, whatever the app calls them exactly, such as `portalPassword` or `accessToken`. */
 const secretField = String.raw`[\w-]*(?:password|passcode|token|secret|api_?key|activation_?code)|pin|pin_?code`;
-/** In a text of a text, such as the body of a call, each quote has backslashes in front. */
-const quote = String.raw`\\*"`;
-const value = String.raw`${quote}(?:[^"\\]|\\+[^"\\])*${quote}|-?\d+(?:\.\d+)?`;
-/** The answers of Firestore write {"pin":{"stringValue":"1234"}}. */
-const fields = new RegExp(
-  String.raw`(${quote}(?:${secretField})${quote}\s*:\s*(?:\{\s*${quote}\w+Value${quote}\s*:\s*)?)(?:${value})`,
+/** The answers of Firestore write {"pin":{"stringValue":"1234"}}. In a text of a text, each quote has backslashes in front. */
+const field = new RegExp(
+  String.raw`(\\*)"(?:${secretField})\1"\s*:\s*(?:\{\s*\\*"\w+Value\\*"\s*:\s*)?`,
   "gi",
 );
 /** Names of headers, and of the parts of an address behind the "?". */
 const secretName = /cookie|auth|token|key|secret|session|password|^g?sid$/i;
+/** A picture of the page keeps the text of its fields, also behind the stars. */
+const passwordInput = /\{[^{}]*"type":"password"[^{}]*\}/gi;
+const typedValue = /("(?:__playwright_value_|value)":)"(?:[^"\\]|\\.)*"/gi;
 const sessionKey = /eyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]*/g;
 const inAddress = /([?&;](?:[\w-]*(?:token|key|secret|session|auth|password)[\w-]*|g?sid)=)[^&"'\\\s<>]+/gi;
 
@@ -79,15 +79,43 @@ function cleanText(name: string, text: string, known: Known[]): string {
   let clean = text;
   if (name.endsWith(".network")) clean = eachLine(text, cleanCall);
   if (name.endsWith(".trace")) clean = eachLine(text, cleanAction);
-  clean = clean
-    .replaceAll(
-      fields,
-      (_all, start: string) => `${start}${start.includes("\\") ? `\\"${hidden}\\"` : `"${hidden}"`}`,
-    )
+  clean = hideFields(clean)
+    .replaceAll(passwordInput, (input) => input.replace(typedValue, `$1"${hidden}"`))
     .replaceAll(sessionKey, hidden)
     .replaceAll(inAddress, `$1${hidden}`);
   for (const { find, instead } of known) clean = clean.replaceAll(find, instead);
   return clean;
+}
+
+function hideFields(text: string): string {
+  let clean = "";
+  let from = 0;
+  for (const { 0: name, 1: backslashes = "", index } of text.matchAll(field)) {
+    const start = index + name.length;
+    const end = endOfValue(text, start);
+    // The second one is inside a value that is hidden already.
+    if (end === undefined || index < from) continue;
+    clean += `${text.slice(from, start)}${backslashes}"${hidden}${backslashes}"`;
+    from = end;
+  }
+  return clean + text.slice(from);
+}
+
+/** Finds the end of a text or a number. A quote inside a text has more backslashes in front than the one that ends it. */
+function endOfValue(text: string, start: number): number | undefined {
+  const number = /-?\d+(?:\.\d+)?/y;
+  number.lastIndex = start;
+  if (number.test(text)) return number.lastIndex;
+  const quote = /(\\*)"/y;
+  quote.lastIndex = start;
+  const depth = quote.exec(text)?.[1]?.length;
+  if (depth === undefined) return undefined;
+  const next = /(\\*)"/g;
+  next.lastIndex = quote.lastIndex;
+  for (let found = next.exec(text); found; found = next.exec(text)) {
+    if ((found[1] ?? "").length % (2 * (depth + 1)) === depth) return next.lastIndex;
+  }
+  return text.length;
 }
 
 function eachLine(text: string, change: (event: Event) => Event | undefined): string {
@@ -110,7 +138,7 @@ interface Event {
   type: string;
   method?: string;
   title?: string;
-  params?: { text?: string };
+  params?: { text?: string; value?: string; key?: string };
   snapshot?: Record<"request" | "response", { headers: Pair[]; cookies: Pair[]; queryString?: Pair[] }>;
 }
 
@@ -128,8 +156,13 @@ function cleanCall(event: Event): Event {
 function cleanAction(event: Event): Event | undefined {
   if (event.type === "screencast-frame") return undefined;
   // Tests type a PIN with the keyboard, and it can be the one of any employee.
-  if (/keyboard|^type$/i.test(event.method ?? "") || event.title?.startsWith('Type "')) {
-    if (event.params?.text !== undefined) event.params.text = hidden;
+  if (
+    /keyboard|^(?:type|fill|press)$/i.test(event.method ?? "") ||
+    /^(?:Type|Fill|Press) "/.test(event.title ?? "")
+  ) {
+    for (const name of ["text", "value", "key"] as const) {
+      if (event.params?.[name] !== undefined) event.params[name] = hidden;
+    }
     if (event.title) event.title = event.title.replace(/".*"/s, `"${hidden}"`);
   }
   return event;

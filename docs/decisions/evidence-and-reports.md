@@ -121,7 +121,8 @@ Runs at fixed times are not built yet.
 | `/runs/<number>/` | The Allure report of one full run, with every step and the videos. The newest 10 reports are there. **Back to overview** leads to the dashboard |
 
 The owner chose a dashboard as the first page on 2026-12-29, and the new one of Allure 3, not the look of Allure 2.
-Its charts are in `apps/galaxy-access/allurerc.mjs`. Our results have no label `feature`, so a chart that can only use that one stays empty.
+Its charts are in `apps/galaxy-access/allurerc.mjs`.
+Our results have no label `feature`, so a chart that can only use that one stays empty.
 
 A full run is a run of "Tests" on `main` that GitHub started at night or that somebody started by hand.
 A run that somebody cancelled does not count.
@@ -169,6 +170,18 @@ The owner decided on 2026-12-29 that the page is behind a login from the first d
 A person types an email address and gets a code.
 Only an address in the rule group "People who can open the reports" gets one.
 A login lasts one month, the longest that Cloudflare allows.
+
+#### Who may open it
+
+The list of people is in `fnox.toml`, one `REPORT_<NAME ON GITHUB>` for each, so a merged pull request is enough.
+[Open the reports](../onboarding.md#open-the-reports) has the command.
+
+When that file changes on `main`, the workflow "People who can open the reports" writes the whole list to Cloudflare.
+Then it ends the login of everyone who is not in the list, because a login would go on for a month.
+
+- **A mistake locks nobody out.** With an empty list, or a value that it cannot read, it stops before the first change.
+- **A run that broke off is no problem.** Each one writes everything again. You can also start it by hand under "Actions".
+- **Do not add a person in Cloudflare.** The next run takes them out again.
 
 - **It stays shut when the login is off.** The program answers only when Access has checked the person. So a wrong click in Cloudflare hides the reports, and does not open them.
 - **The bucket has no address of its own.** Only the program can read it.

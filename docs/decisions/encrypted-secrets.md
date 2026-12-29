@@ -16,7 +16,7 @@ One change in git then reaches all of them.
 | --- | --- | --- |
 | `age`, used when nothing else is said | People and Devin | Everything that a test on GitHub does not need, such as the key for the AI model |
 | `github` | People, Devin and GitHub Actions | The admin login of the portal, which an Android test needs |
-| `web` | People, Devin, GitHub Actions and Claude's cloud | Only the login of the web app in the test store, and the PIN of its employee "Owner". A web test needs both |
+| `web` | People, Devin, GitHub Actions and Claude's cloud | The address of the web app and the portal, and the login of the merchant for the test store. A web test signs in with it, and [looks up PINs](test-data-in-the-portal.md) with it |
 
 A pull request can change a test, and the packages it uses, before anyone has looked at it. Then it runs on GitHub with the key of GitHub.
 So a command takes only its own values, with `fnox exec --only <NAME>`, and that key opens nothing that no test there needs.
@@ -33,6 +33,10 @@ Use one when it can open the POS profiles, see [the portal](../../apps/galaxy-ac
 Test usernames, the PINs of technicians, and every address of staging count as secrets too.
 With a public address, a stranger could flood staging with requests.
 Store names, business rules and business words do not.
+
+**`REPORT_<NAME ON GITHUB>` holds the email address of a person who may open [the reports](evidence-and-reports.md#who-may-open-it).**
+The reviewer of a pull request sees who is added, and strangers do not see the address.
+It is in the list `github`, because a workflow has to read it. So everyone with a key can read it too.
 
 Two places still show some of them, and the owner accepted that on 2026-12-26: the history of this repo has the address of the portal, and anyone can look inside an `.apk` in our releases.
 

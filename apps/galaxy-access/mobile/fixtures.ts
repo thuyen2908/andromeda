@@ -3,6 +3,7 @@ import { setTimeout as wait } from "node:timers/promises";
 
 import { createBdd, test as base } from "playwright-bdd";
 
+import { lookUpPins, type PinOf } from "../shared/employees.ts";
 import { Notes } from "../shared/notes.ts";
 import { activate } from "./activate.ts";
 import { around, boxes, drawBoxes } from "./cover.ts";
@@ -11,7 +12,7 @@ import { Film } from "./film.ts";
 import { installApp } from "./install.ts";
 import { Phone } from "./phone.ts";
 
-export const test = base.extend<{ app: Phone; film: Film; notes: Notes }, { phone: Phone }>({
+export const test = base.extend<{ app: Phone; film: Film; notes: Notes }, { phone: Phone; pinOf: PinOf }>({
   /** Installs and activates the app once per worker. After that, the app needs no sign-in. */
   phone: [
     async ({ browser }, use) => {
@@ -33,6 +34,10 @@ export const test = base.extend<{ app: Phone; film: Film; notes: Notes }, { phon
     },
     { scope: "worker", timeout: 10 * 60_000 },
   ],
+
+  /** Only a run with a step that needs a PIN looks them up. */
+  // oxlint-disable-next-line eslint/no-empty-pattern -- Playwright reads the names from this pattern
+  pinOf: [async ({}, use) => use(await lookUpPins()), { scope: "worker", timeout: 90_000 }],
 
   /** Starts the app new for every test, so that no test sees the screen of another one, and films it. */
   film: async ({ phone }, use, testInfo) => {

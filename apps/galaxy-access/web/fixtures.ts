@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { type BrowserContextOptions, expect, type Page } from "@playwright/test";
 import { createBdd, test as base } from "playwright-bdd";
 
+import { lookUpPins, type PinOf } from "../shared/employees.ts";
 import { Notes } from "../shared/notes.ts";
 import { type Store, testStore } from "../shared/store.ts";
 import { watch } from "./watch.ts";
@@ -17,7 +18,7 @@ export async function waitForHome(page: Page): Promise<void> {
   await expect(page.getByRole("listitem").filter({ hasText: "#1" }).first()).toBeVisible();
 }
 
-export const test = base.extend<{ notes: Notes }, { store: Store; signIn: SignIn }>({
+export const test = base.extend<{ notes: Notes }, { store: Store; signIn: SignIn; pinOf: PinOf }>({
   // oxlint-disable-next-line eslint/no-empty-pattern -- Playwright reads the names from this pattern
   store: [async ({}, use) => use(testStore()), { scope: "worker" }],
 
@@ -50,6 +51,10 @@ export const test = base.extend<{ notes: Notes }, { store: Store; signIn: SignIn
     },
     { scope: "worker", timeout: 90_000 },
   ],
+
+  /** Only a run with a step that needs a PIN looks them up. */
+  // oxlint-disable-next-line eslint/no-empty-pattern -- Playwright reads the names from this pattern
+  pinOf: [async ({}, use) => use(await lookUpPins()), { scope: "worker", timeout: 90_000 }],
 
   baseURL: ({ store }, use) => use(store.address),
   timezoneId: ({ store }, use) => use(store.timeZone),

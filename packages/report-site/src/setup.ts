@@ -6,9 +6,11 @@ import { Writable } from "node:stream";
 
 import { execaSync } from "execa";
 
+import { type Ask, askCloudflare } from "./cloudflare.ts";
+
 const name = "andromeda-reports";
 /** Who may open the reports. Only this group decides it, so nothing else has to change for a new person. */
-const groupName = "People who can open the reports";
+export const groupName = "People who can open the reports";
 const appName = "Test reports";
 
 interface Named {
@@ -20,8 +22,6 @@ interface App extends Named {
   destinations?: { type: string; worker_id?: string }[];
   policies?: { decision: string; include: { group?: { id: string } }[] }[];
 }
-/** Asks Cloudflare, for one account. The answer is what stands under `result`. */
-export type Ask = <Answer>(method: "GET" | "POST", path: string, body?: object) => Promise<Answer>;
 
 type Wanted = { name: string } & Record<string, unknown>;
 
@@ -110,24 +110,8 @@ if (import.meta.main) {
     return answer;
   };
 
-  const base = "https://api.cloudflare.com/client/v4";
   const key = await question("Paste the key from Cloudflare. It stays hidden: ", true);
-  const ask = async <Answer>(method: string, path: string, body?: object): Promise<Answer> => {
-    const answer = await fetch(`${base}${path}`, {
-      method,
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      ...(body ? { body: JSON.stringify(body) } : {}),
-    });
-    const { success, errors, result }: { success: boolean; errors: { message: string }[]; result: Answer } =
-      await answer.json();
-    if (!success) {
-      const why = errors.map(({ message }) => message).join(", ");
-      throw new Error(
-        `Cloudflare refused ${method} ${path}: ${why}. Does the key have every right on the page?`,
-      );
-    }
-    return result;
-  };
+  const ask = askCloudflare(key);
 
   const [account, ...others] = await ask<Named[]>("GET", "/accounts");
   if (!account || others.length > 0) throw new Error("The key must be for exactly one account.");
