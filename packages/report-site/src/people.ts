@@ -16,7 +16,6 @@ interface User {
   email?: string;
 }
 
-/** The names of the entries, in the order of the file. */
 export const entries = (config: string): string[] =>
   [...config.matchAll(/^\s*(REPORT_\w+)\s*=/gm)].map(([, name = ""]) => name);
 
@@ -37,7 +36,10 @@ export async function letIn(
   const group = groups.find(({ name }) => name === groupName);
   if (!group) throw new Error(`Cloudflare has no group "${groupName}". First run mise run report:setup.`);
   const include = [...allowed].map((email) => ({ email: { email } }));
-  await ask("PUT", `/access/groups/${group.id}`, { name: groupName, include });
+  // The answer of Cloudflare may repeat an address, so it is not passed on. The same below.
+  await ask("PUT", `/access/groups/${group.id}`, { name: groupName, include }).catch(() => {
+    throw new Error("Cloudflare did not take the new list, so nothing changed. Run this again.");
+  });
 
   // A login lasts a month, so it has to end here. For everyone who is not in the list, and not only for those who left it now:
   // then the next run repeats what this one did not finish.
@@ -64,7 +66,9 @@ if (import.meta.main) {
     const email = stdout.trim();
     if (!email)
       throw new Error(`${name} cannot be opened here. Set it again with \`fnox set ${name} -p github\`.`);
-    if (process.env["GITHUB_ACTIONS"]) console.log(`::add-mask::${email}`);
+    // GitHub hides only the exact text, and Cloudflare gets the address in lowercase.
+    if (process.env["GITHUB_ACTIONS"])
+      console.log(`::add-mask::${email}\n::add-mask::${email.toLowerCase()}`);
     people.set(name, email);
   }
   const ask = askCloudflare(key);

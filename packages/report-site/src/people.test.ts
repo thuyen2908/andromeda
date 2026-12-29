@@ -58,9 +58,9 @@ test.each([
   expect(changes).toEqual([]);
 });
 
-test("never names an address in an error", async () => {
+test.each(["PUT", "POST"])("never names an address in an error of %s", async (failing) => {
   const { ask } = cloudflare(["john@salon.test"]);
   const broken: Ask = (method, path, body) =>
-    method === "POST" ? Promise.reject(new Error("john@salon.test not found")) : ask(method, path, body);
+    method === failing ? Promise.reject(new Error("john@salon.test not found")) : ask(method, path, body);
   await expect(letIn(broken, jane)).rejects.toThrow(/^(?!.*@).*$/);
 });

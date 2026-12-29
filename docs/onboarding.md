@@ -124,7 +124,8 @@ Add `-p github` only when a test on GitHub needs it, and `-p web` only for the l
 ### Open the reports
 
 [The reports](decisions/evidence-and-reports.md#the-page-with-the-reports) of all full runs are behind a login.
-To get in, put your email address into `fnox.toml`, encrypted. This needs no private key, so a new developer does it in the same pull request as the public key.
+To get in, put your email address into `fnox.toml`, encrypted.
+This needs no private key, so a new developer does it in the same pull request as the public key.
 
 1. Run this in your own terminal, with your name on GitHub in capital letters, and `_` for `-`. It asks for the address and does not show it:
 
@@ -134,7 +135,8 @@ To get in, put your email address into `fnox.toml`, encrypted. This needs no pri
 
 2. After the merge, wait a minute, open [the reports](https://andromeda-reports.thylia.workers.dev), and type the same address. The code comes by email.
 
-To let in somebody else, run the same command with their name. An agent may do it only when the person typed the address, because nobody pastes one into a chat.
+To let in somebody else, run the same command with their name.
+An agent may do it only when the person typed the address, because nobody pastes one into a chat.
 
 ### The private key in 1Password
 
