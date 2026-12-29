@@ -121,7 +121,8 @@ Runs at fixed times are not built yet.
 | `/runs/<number>/` | The Allure report of one full run, with every step and the videos. The newest 10 reports are there. **Back to overview** leads to the dashboard |
 
 The owner chose a dashboard as the first page on 2026-12-29, and the new one of Allure 3, not the look of Allure 2.
-Its charts are in `apps/galaxy-access/allurerc.mjs`. Our results have no label `feature`, so a chart that can only use that one stays empty.
+Its charts are in `apps/galaxy-access/allurerc.mjs`.
+Our results have no label `feature`, so a chart that can only use that one stays empty.
 
 A full run is a run of "Tests" on `main` that GitHub started at night or that somebody started by hand.
 A run that somebody cancelled does not count.
