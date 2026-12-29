@@ -30,7 +30,7 @@ So Playwright splits the cases, and GitHub runs the parts at the same time.
 - **Raise a number when one of its parts takes more than 15 minutes.** The page of the run shows the time of each part, such as `android 2`.
 - **Each Android part takes one of the POS profiles of GitHub**, POS-1 to POS-5. With more than five parts, the others wait. Pull requests use the same profiles, so with five parts their Android tests wait too, until the part with their profile is done.
 - **A pull request has one part**, so that it takes only one profile. When its Android tests take too long, it needs parts too, or only the cases that it changes.
-- **A part stops after 60 minutes**, because then something hangs. Nobody can take its profile before that: runs with the same one wait for each other. So the limit of [25 minutes](../../apps/galaxy-access/overview.md#galaxy-portal) counts only on other computers.
+- **A part that hangs is stopped.** The Android tests stop after 60 minutes and then give their profile back, and GitHub ends every part after 70 minutes. Nobody can take the profile before that: runs with the same one wait for each other. So the limit of [25 minutes](../../apps/galaxy-access/overview.md#galaxy-portal) counts only on other computers.
 - **Repeat only the parts that failed** with **Re-run failed jobs**. The report then has the new results of these, and the old ones of the others.
 
 ## The checks skip macOS
