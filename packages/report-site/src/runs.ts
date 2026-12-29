@@ -71,6 +71,8 @@ export interface WorkflowRun {
   run_number: number;
   run_attempt: number;
   event: "schedule" | "workflow_dispatch" | "pull_request";
+  /** `run-name` in tests.yml writes it. */
+  display_title: string;
   head_branch: string;
   head_sha: string;
   run_started_at: string;
@@ -89,6 +91,8 @@ export function runsToAdd(finished: WorkflowRun[], runs: Run[], repo: string): W
         // Runs of pull requests test only a change, so they would hide how the app is doing.
         run.head_branch === "main" &&
         run.event !== "pull_request" &&
+        // Somebody chose a part of the cases. In the charts, it would look as if the others were gone.
+        !run.display_title.startsWith("Only ") &&
         run.run_attempt > (attempts.get(run.run_number) ?? 0) &&
         // A copy of this repo can have a branch `main` too.
         run.head_repository?.full_name === repo,

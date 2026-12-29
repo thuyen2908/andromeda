@@ -1,0 +1,55 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { expect, test } from "vitest";
+
+import { type Choice, makePlan } from "./plan.ts";
+
+const cases = ["@APT-1 @web @android", "@APT-11 @web @android", "@LOG-3 @web @smoke", "@TKT-2 @web-ai"];
+const everything: Choice = { feature: "all cases", cases: "", platform: "all" };
+const plan = (choice: Partial<Choice>, pullRequest?: number) =>
+  makePlan(cases, { ...everything, ...choice }, { web: 5, android: 5 }, pullRequest);
+
+const read = (file: string) => readFileSync(join(import.meta.dirname, file), "utf8");
+
+test("a full run has everything, but no more parts than cases", () => {
+  expect(plan({})).toMatchObject({ only: "", web: [1, 2, 3], android: [{ part: 1 }, { part: 2 }] });
+});
+
+test.each<[string, Partial<Choice>, string, number, number]>([
+  ["a feature", { feature: "appointments (APT)" }, "APT", 2, 2],
+  ["one case, and not the one with a longer number", { cases: "APT-1" }, "APT-1", 1, 1],
+  [
+    "a list, instead of the feature",
+    { feature: "logs (LOG)", cases: "apt-11, @LOG-3" },
+    "apt-11,LOG-3",
+    2,
+    1,
+  ],
+  ["any other tag", { cases: "smoke" }, "smoke", 1, 0],
+  ["one platform", { platform: "web" }, "", 3, 0],
+])("chooses %s", (_name, choice, only, web, android) => {
+  const made = plan(choice);
+  expect([made.only, made.web.length, made.android.length]).toEqual([only, web, android]);
+});
+
+test("each phone has a POS profile of its own", () => {
+  expect(plan({}, 74).android.map(({ profile }) => profile)).toEqual(["POS-5", "POS-1"]);
+});
+
+test.each<[string, Partial<Choice>, string]>([
+  ["nothing fits", { cases: "NOPE" }, "These have cases: APT, LOG, TKT"],
+  ["the feature is not on this platform", { cases: "LOG", platform: "android" }, 'platform "android"'],
+  ["the text could run as a command", { cases: 'APT"; ls' }, "is no tag"],
+  ["the text has no word", { cases: "," }, "is no tag"],
+])("stops when %s", (_name, choice, message) => {
+  expect(() => plan(choice)).toThrow(message);
+});
+
+test("the dropdown on GitHub has every feature of the app", () => {
+  const features = read("overview.md").matchAll(/^\| `([\w-]+)` \| `([A-Z]+)` \|/gm);
+  const options = read("../../.github/workflows/tests.yml").matchAll(/^ +- ([\w-]+ \([A-Z]+\))$/gm);
+  expect([...options].map(([, option]) => option)).toEqual(
+    [...features].map(([, name, prefix]) => `${name} (${prefix})`),
+  );
+});

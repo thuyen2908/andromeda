@@ -60,6 +60,7 @@ const finished = (run_number: number, changes: Partial<WorkflowRun> = {}): Workf
   run_attempt: 1,
   event: "schedule",
   head_branch: "main",
+  display_title: "Full run",
   head_sha: "96edff9",
   run_started_at: "",
   head_repository: { full_name: repo },
@@ -75,6 +76,7 @@ test("adds every finished run without a record, the oldest first", () => {
 test.each<[string, Partial<WorkflowRun>]>([
   ["a run of a pull request", { event: "pull_request" }],
   ["a run on another branch", { head_branch: "past-date" }],
+  ["a run with only some cases", { display_title: "Only logs (LOG), platform all" }],
   ["a run of a copy of this repo", { head_repository: { full_name: "x/r" } }],
   ["a run of a copy that is gone", { head_repository: null }],
 ])("never adds %s", (_name, changes) => {

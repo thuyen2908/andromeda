@@ -5,13 +5,16 @@ import { join, resolve } from "node:path";
 
 import { execa } from "execa";
 
+import { patternOf, wordsOf } from "./shared/cases.ts";
 import { handOverTraces } from "./traces.ts";
 
 const app = import.meta.dirname;
-const [platform, ...options] = process.argv.slice(2);
+const [platform, ...rest] = process.argv.slice(2);
 if (!platform || !["web", "android", "web-ai", "android-ai"].includes(platform)) {
   throw new Error("Say which platform: web, android, web-ai or android-ai.");
 }
+/** `--only APT,LOG-3` chooses cases by their tags. Everything else goes to Playwright as it is. */
+const { only, options } = takeOnly(rest);
 const reports = resolve(app, "../../reports", platform);
 const run = (program: string, ...args: string[]) =>
   execa(program, args, {
@@ -38,7 +41,7 @@ if (process.env["GITHUB_ACTIONS"] && address) console.log(`::add-mask::${new URL
 const steps = [
   () => run("playwright", "install", "chromium", "--only-shell"),
   () => run("bddgen"),
-  () => run("playwright", "test", ...options),
+  () => run("playwright", "test", ...options, ...(only.length > 0 ? ["--grep", patternOf(only)] : [])),
 ];
 for (const step of steps) {
   // oxlint-disable-next-line no-await-in-loop -- each step needs the one before it
@@ -65,6 +68,15 @@ const results = join(reports, "results");
 if (existsSync(results)) await makeReport();
 // Playwright says it when no case fits. But one part of a run may have none, when there are more parts than cases.
 else console.log("No case ran here, so there is no report.");
+
+function takeOnly(all: string[]): { only: string[]; options: string[] } {
+  const place = all.findIndex((option) => /^--only(=|$)/.test(option));
+  if (place === -1) return { only: [], options: all };
+  const [, written] = /^--only=(.*)$/s.exec(all[place] ?? "") ?? [];
+  const value = written ?? all[place + 1];
+  if (value === undefined) throw new Error("Say which cases, such as --only APT,LOG-3");
+  return { only: wordsOf(value), options: all.toSpliced(place, written === undefined ? 2 : 1) };
+}
 
 async function makeReport(): Promise<void> {
   const report = join(reports, "report");

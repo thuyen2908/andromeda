@@ -23,6 +23,26 @@ Start one on GitHub under [Actions, Tests](https://github.com/thuyen2908/androme
 Its [report](evidence-and-reports.md) goes online by itself.
 Runs at fixed times are not built yet.
 
+### Run only some cases
+
+**Run workflow** has three fields. When nothing is changed, it is a full run.
+
+| Field | What it takes |
+| --- | --- |
+| Feature | One feature, such as `appointments (APT)` |
+| Or only these cases | A list of features, cases or other tags, such as `APT, ONLINE` or `APT-11`. It counts instead of the first field |
+| Platform | All, web or Android |
+
+On your own computer it is `mise run test:web --only APT,LOG-3`, and with GitHub's command `gh workflow run tests.yml -f cases=APT -f platform=web`.
+
+- **No case needs a new tag for this**, because its number starts with the prefix of its feature, see the [features](../../apps/galaxy-access/overview.md#features).
+- **A small run is not on the report page.** There, it would look as if all the other cases were gone. Its page on GitHub has the report with the videos for 7 days, but no traces.
+- **A small run waits for no other run**, only for a phone when it needs the same POS profile.
+- **When nothing fits, the run stops at once** and names the features that have cases.
+- **A new feature** comes into the list of `tests.yml` and into the table of the features. A test finds it when one is missing.
+
+### Its parts
+
 One phone would need 2 to 3 hours for the 388 cases of the owner's list, and five phones about 35 minutes.
 So Playwright splits the cases, and GitHub runs the parts at the same time.
 `WEB_PARTS` and `ANDROID_PARTS` in `.github/workflows/tests.yml` say how many there are.
