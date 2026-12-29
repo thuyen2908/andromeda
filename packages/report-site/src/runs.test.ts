@@ -1,8 +1,6 @@
-import { runInNewContext } from "node:vm";
-
 import { expect, test } from "vitest";
 
-import { dashboardPage, firstPage, listPage, reportPage } from "./page.ts";
+import { firstPage, listPage, reportPage } from "./page.ts";
 import {
   addRun,
   type Conclusion,
@@ -198,34 +196,8 @@ test("a report has our title and our icon, and leads back to the first page", ()
   expect(html).toContain('"overviewHref":"../../"');
 });
 
-test("the dashboard links to the newest report and to all runs", () => {
-  const html = dashboardPage(allure, 61, new Map());
-  expect(html).toContain("<title>Andromeda Report</title>");
-  expect(html).toContain('href="../runs/61/"');
-  expect(html).toContain('href="../runs/"');
-});
-
-test("the dashboard says the number of a run, and leaves every other date alone", () => {
-  const time = Date.parse("2027-01-04T09:40:00Z");
-  const [, script = ""] =
-    /<script>(\{[^]*?)<\/script>/.exec(dashboardPage(allure, 61, new Map([[time, 61]]))) ?? [];
-  const day = { timeZone: "UTC", day: "numeric", month: "numeric", year: "numeric" };
-  const write = `[new Intl.DateTimeFormat("en-GB", ${JSON.stringify(day)}).format(time),
-    new Intl.DateTimeFormat("en-GB", ${JSON.stringify({ ...day, hour: "numeric", minute: "numeric" })}).format(time),
-    new Intl.DateTimeFormat("en-GB", ${JSON.stringify(day)}).format(time + 1)]`;
-  // In a world of its own, because the script changes how dates are written.
-  expect(runInNewContext(`${script}; ${write}`, { time })).toEqual([
-    "Run 61",
-    "Run 61, 04/01/2027, 09:40",
-    "04/01/2027",
-  ]);
-});
-
-test.each([
-  ["a report", () => reportPage(allure, 61)],
-  ["the dashboard", () => dashboardPage(allure, 61, new Map())],
-])("%s tells nobody else that somebody opened it", (_name, make) => {
-  const html = make();
+test("a report tells nobody else that somebody opened it", () => {
+  const html = reportPage(allure, 61);
   expect(html).not.toMatch(/googletagmanager|gtag/);
   expect(html).not.toContain("https://");
   expect(html).toContain("ours()");

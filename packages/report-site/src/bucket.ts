@@ -55,7 +55,9 @@ function publish(): void {
     rclone("copyto", join(upload, record), `${bucket}/records/${basename(record)}`);
   }
   rclone("copyto", join(upload, "runs/index.html"), `${bucket}/runs/index.html`);
-  rclone("copyto", join(upload, "icon.png"), `${bucket}/icon.png`);
+  for (const picture of globSync("*.{png,webp}", { cwd: upload })) {
+    rclone("copyto", join(upload, picture), `${bucket}/${picture}`);
+  }
   rclone("copyto", join(upload, "index.html"), `${bucket}/index.html`);
 
   // The other ones are too old, from an upload that stopped halfway, or from an older attempt of a run.

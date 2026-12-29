@@ -116,13 +116,11 @@ Runs at fixed times are not built yet.
 
 | Address | What it shows |
 | --- | --- |
-| `/` | The dashboard: charts over the newest 10 runs, such as failed cases, stability of each feature and time. Links lead to the newest report and to the list. When the newest run left no report, it opens the list, so that old green charts never hide a broken run |
+| `/` | The [dashboard](#the-dashboard): how far we are, what fails, and how the runs did. Links lead to the newest report, to the list, and to GitHub, where a person starts a run. When the newest run left no report, it opens the list, so that old green charts never hide a broken run |
 | `/runs/` | All full runs, newest first, with their numbers. It says when a platform left no results |
 | `/runs/<number>/` | The Allure report of one full run, with every step and the videos. The newest 10 reports are there. **Back to overview** leads to the dashboard |
 
-The owner chose a dashboard as the first page on 2026-12-29, and the new one of Allure 3, not the look of Allure 2.
-Its charts are in `apps/galaxy-access/allurerc.mjs`.
-Our results have no label `feature`, so a chart that can only use that one stays empty.
+The owner chose a dashboard as the first page on 2026-12-29, see [what is on it](#the-dashboard).
 
 A full run is a run of "Tests" on `main` that GitHub started at night or that somebody started by hand.
 A run that somebody cancelled does not count.
@@ -146,7 +144,7 @@ flowchart LR
 | `runs/<number>/` | Its report, with the videos and the traces | The newest 10 reports. A run without a report takes no place |
 | `trace/<version>/` | The viewer of Playwright for the traces, 1.7 MB | Forever, because older reports use it |
 | `dashboard/` | The dashboard, 1.9 MB | Until the next run with a report |
-| `runs/index.html`, `index.html`, `icon.png` | The list, the first page, which opens the dashboard, and the icon of XSofts for the browser tab | Until the next run |
+| `runs/index.html`, `index.html`, and the pictures | The list, the first page, which opens the dashboard, the icon for the browser tab, and both logos | Until the next run |
 
 All of it is in `packages/report-site`.
 
@@ -156,12 +154,42 @@ All of it is in `packages/report-site`.
 - **Videos are MP4.** Playwright records WebM. The same video is about 8 times smaller as MP4, with 12 pictures a second. An Android video stays a small HTML page with an MP4 inside, because the page also draws the steps and the taps. When a video cannot be converted, it stays WebM.
 - **Jobs hand over encrypted files.** The repo is public, so everyone who is signed in to GitHub can download what a job leaves. `seal.ts` encrypts the report for the key that GitHub has already.
 - **A report asks no other website.** Allure puts Google Analytics into every report and has no option for it. `makeOurs` in `page.ts` takes it out, and lets a page load only from our own address. It stops when a new version of Allure has another page.
-- **The dashboard names a run by its number.** Allure writes only the date, and a day has several runs. So `dashboardPage` in `page.ts` puts the number there. When a new version of Allure writes dates in another way, the date comes back, and nothing breaks.
 - **Allure takes the commit from git**, not from GitHub. Here that would be the newest one of `main`, so `build.ts` hides git from it and passes the commit of the tests.
 
 Every video shows the name, the street address and the phone number of the test store, because the app has them at the top.
 They belong to our [test store](../../apps/galaxy-access/overview.md#test-environment), not to a real salon.
 The owner said on 2026-12-29 that they may be public.
+
+### The dashboard
+
+The upper part is ours, `packages/report-site/src/dashboard.ts`.
+The lower part is the dashboard of Allure 3, set up in `apps/galaxy-access/allurerc.mjs`.
+The owner chose both on 2026-12-29, after a trial page.
+
+| Part | What it shows | Where the numbers come from |
+| --- | --- | --- |
+| Progress | How many cases of each feature are automated | The newest run, and [the totals](#the-totals-of-progress) |
+| Failing the longest | The cases that fail, since when, and their last 10 runs | The history of Allure, from the newest 10 reports |
+| Problems by platform | How often web and Android fail, and why | The same. `reasons` in `dashboard.ts` finds the reason in the message of the error. Add a line there when many land in "Another reason" |
+| Slowest cases | The 8 slowest, and their usual time | The same |
+| All runs so far | Passed and failed cases of every run, by month from 120 runs on | `records/`, which stays forever |
+| The charts of Allure | The newest run, new failures and fixes, stability, and time | Allure. Its filter "Environment" counts only for these |
+
+- **Why not only Allure:** its charts count, but name no case. Its "Problems by platform" shows which feature fails, not why. To use it, add `problemsDistribution` to `allurerc.mjs`.
+- **The label `feature`** is what the charts of Allure group by. Playwright writes the first line of a spec, such as `Feature: Logs`, only into `subSuite`, so `build.ts` adds the label.
+- **A run has its number, not only its date**, because a day has several. A script on the page puts it into the dates of Allure. When a new version of Allure writes them in another way, the date comes back, and nothing breaks.
+- **Allure 3.34 makes no report when a case has a time such as 12.5 ms**, if a chart of the kind `durations` is there. Playwright writes whole milliseconds, so it never happened to us.
+
+#### The totals of Progress
+
+The owner adds cases in a Google Sheet that is not public.
+Its tab "Counts" counts them by feature with a formula, and Google publishes only that tab, as text such as `APT,77`.
+The publisher reads it before each dashboard.
+The address is in the variable `CASE_COUNTS_ADDRESS` on GitHub.
+When the sheet does not answer, or a feature is not in it, the column "Next free number" of the [features](../../apps/galaxy-access/overview.md#features) counts.
+To publish the tab: **File, Share, Publish to web**, open "Published content and settings", and choose only "Counts" there too.
+That second setting decides what goes public, and it starts with the whole sheet.
+After the sheet is retired, delete the variable, and that table is the only source.
 
 ### The login
 

@@ -143,7 +143,16 @@ export const isWorthARecord = (jobs: Job[]): boolean =>
 
 /** The part of a line in Allure's history that we count. */
 export interface History {
-  testResults: Record<string, { status: string; labels?: { name: string; value?: string }[] }>;
+  name: string;
+  timestamp: number;
+  testResults: Record<string, HistoryResult>;
+}
+interface HistoryResult {
+  name: string;
+  status: string;
+  duration?: number;
+  message?: string;
+  labels?: { name: string; value?: string }[];
 }
 
 /** The worst comes first, because one part that failed makes the whole platform fail. */
@@ -157,7 +166,10 @@ const worst: Conclusion[] = [
   "success",
 ];
 
-export function countResults(jobs: Job[], history?: History): Record<Platform, Result> {
+export function countResults(
+  jobs: Job[],
+  history?: { testResults: Record<string, Pick<HistoryResult, "status" | "labels">> },
+): Record<Platform, Result> {
   const count = (platform: Platform): Result => {
     const parts = jobsOf(platform, jobs);
     const statuses = Object.values(history?.testResults ?? {})
@@ -178,6 +190,9 @@ export function countResults(jobs: Job[], history?: History): Record<Platform, R
   };
   return { web: count("web"), android: count("android") };
 }
+
+export const sum = ({ platforms: { web, android } }: Run, what: "passed" | "failed"): number =>
+  web[what] + android[what];
 
 /** One letter for each byte. A run has over 1 GB of videos, and as normal text the search takes minutes. */
 const searchable = (content: Buffer) => content.toString("latin1").toLowerCase();
