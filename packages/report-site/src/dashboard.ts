@@ -1,6 +1,6 @@
 // Draws our own part of the dashboard, above the charts of Allure. How it works: docs/decisions/evidence-and-reports.md#the-dashboard
 import { icon, makeOurs, overview, text } from "./page.ts";
-import { type History, type Run, sum } from "./runs.ts";
+import { type History, platforms, type Run, sum } from "./runs.ts";
 
 interface Feature {
   name: string;
@@ -50,13 +50,15 @@ function readHistory(line: string): Recent {
   const { name: title, timestamp, testResults }: History = JSON.parse(line);
   const cases = Object.values(testResults)
     .filter(({ status }) => status !== "skipped")
-    .map(({ name, status, environment = "", duration = 0, message = "", labels = [] }): Case => {
+    .map(({ name, status, duration = 0, message = "", labels = [] }): Case => {
       const tags = labels.filter((label) => label.name === "tag").map(({ value = "" }) => value);
       const number = tags.find((tag) => /^[A-Z]+-\d+$/.test(tag)) ?? "";
       return {
         number,
         name,
-        platform: environment,
+        platform:
+          platforms.find(({ id }) => labels.some((label) => label.name === "platform" && label.value === id))
+            ?.name ?? "",
         good: status === "passed",
         seconds: duration / 1000,
         message,
@@ -113,8 +115,9 @@ function failing(recent: Recent[], newest: Recent): string {
     .filter(({ good }) => !good)
     .map((one) => {
       const before = recent.map(({ run, cases }) => ({ run, was: cases.get(keyOf(one)) }));
-      const lastGood = before.findLastIndex(({ was }) => !was || was.good);
-      return { one, before, runs: before.length - 1 - lastGood, since: before[lastGood + 1]?.run };
+      // A run without the case says nothing, for example when its platform could not start.
+      const bad = before.slice(before.findLastIndex(({ was }) => was?.good) + 1).filter(({ was }) => was);
+      return { one, before, runs: bad.length, since: bad[0]?.run };
     })
     .toSorted((a, b) => b.runs - a.runs);
   if (rows.length === 0) return card(title, "Cases that failed in the newest run", "Nothing failed 🎉");
@@ -144,8 +147,7 @@ const reasons: [string, RegExp][] = [
 
 function problems(recent: Recent[]): string {
   const all = recent.flatMap(({ cases }) => [...cases.values()]);
-  const platforms = [...new Set(all.map(({ platform }) => platform))].toSorted((a, b) => b.localeCompare(a));
-  const counted = platforms.map((platform) => {
+  const counted = platforms.map(({ name: platform }) => {
     const ofPlatform = all.filter((one) => one.platform === platform);
     const bad = ofPlatform.filter(({ good }) => !good);
     const found = bad.map(({ message }) => reasons.find(([, sign]) => sign.test(message))?.[0]);

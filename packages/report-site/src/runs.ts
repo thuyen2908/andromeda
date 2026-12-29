@@ -150,8 +150,6 @@ export interface History {
 interface HistoryResult {
   name: string;
   status: string;
-  /** The platform, such as "Android". */
-  environment?: string;
   duration?: number;
   message?: string;
   labels?: { name: string; value?: string }[];

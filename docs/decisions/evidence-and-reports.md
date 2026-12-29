@@ -162,7 +162,8 @@ The owner said on 2026-12-29 that they may be public.
 
 ### The dashboard
 
-The upper part is ours, `packages/report-site/src/dashboard.ts`. The lower part is the dashboard of Allure 3, set up in `apps/galaxy-access/allurerc.mjs`.
+The upper part is ours, `packages/report-site/src/dashboard.ts`.
+The lower part is the dashboard of Allure 3, set up in `apps/galaxy-access/allurerc.mjs`.
 The owner chose both on 2026-12-29, after a trial page.
 
 | Part | What it shows | Where the numbers come from |
@@ -183,8 +184,11 @@ The owner chose both on 2026-12-29, after a trial page.
 
 The owner adds cases in a Google Sheet that is not public.
 Its tab "Counts" counts them by feature with a formula, and Google publishes only that tab, as text such as `APT,77`.
-The publisher reads it before each dashboard. The address is in the variable `CASE_COUNTS_ADDRESS` on GitHub.
+The publisher reads it before each dashboard.
+The address is in the variable `CASE_COUNTS_ADDRESS` on GitHub.
 When the sheet does not answer, or a feature is not in it, the column "Next free number" of the [features](../../apps/galaxy-access/overview.md#features) counts.
+To publish the tab: **File, Share, Publish to web**, open "Published content and settings", and choose only "Counts" there too.
+That second setting decides what goes public, and it starts with the whole sheet.
 After the sheet is retired, delete the variable, and that table is the only source.
 
 ### The login

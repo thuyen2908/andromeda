@@ -57,9 +57,12 @@ const line = (number: number, cases: Case[]) =>
           name,
           status,
           message,
-          environment: "Android",
+
           duration: seconds * 1000,
-          labels: [{ name: "tag", value: tag }],
+          labels: [
+            { name: "tag", value: tag },
+            { name: "platform", value: "android" },
+          ],
         },
       ]),
     ),
@@ -98,6 +101,11 @@ test("says since when a case fails, and names the oldest first", () => {
   expect(html).toContain(
     'Something is missing on the screen</span><span class="bar"><i style="width:100.0%"></i><em>3</em>',
   );
+});
+
+test("a run without the case does not make an old failure new", () => {
+  const bad = [{ tag: "GC-1", status: "failed" }];
+  expect(draw([line(61, bad), line(62, []), line(63, bad)])).toContain("<td>Run 61</td>");
 });
 
 test("shows the slowest first, with its usual time", () => {
