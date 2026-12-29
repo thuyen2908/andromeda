@@ -41,8 +41,8 @@ The [log pages](../features/logs.md) ask too, although that list has no switch f
 
 ## In a test
 
-- **Write the role into the step**, such as "with the PIN of the owner". Never write the PIN itself, because it is a secret.
-- `ownerPin()` in `shared/store.ts` gives the PIN of the employee "Owner", who may do everything. It is encrypted as `STAGING_STORE_PIN`.
+- **Write the name of the employee into the step**, as the portal shows it, such as `with the PIN of "Owner"`. In our test store, "Owner" may do everything. Never write the PIN itself, because it is a secret.
+- **The code looks the PIN up in the portal**, once per run, see [test data](../../../docs/decisions/test-data-in-the-portal.md). A step gets it with the fixture `pinOf`. So nobody stores a PIN, and a new one in the portal works at once.
 - **A video must not show which keys are pressed**, because everyone can see our reports, and no search finds a PIN in a picture.
   - **Web:** type it with the keyboard. The app shows only stars, and the video marks no key.
   - **Android:** the number pad takes only taps, and a key stays grey after one. Use `enterPin()` in `mobile/pin.ts`. It covers the pad with a black box in the video.
