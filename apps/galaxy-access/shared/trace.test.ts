@@ -39,6 +39,7 @@ test.each([
     String.raw`"{\"accessToken\":\"abc\",\"name\":\"Freya\"}"`,
     String.raw`"{\"accessToken\":\"<hidden>\",\"name\":\"Freya\"}"`,
   ],
+  ["a whole number", '{"pin":1.5e+3,"id":2}', '{"pin":"<hidden>","id":2}'],
   [
     "a whole value with quotes in it",
     String.raw`{"token":"ab\"cd","body":"{\"pin\":\"1\\\"2\",\"name\":\"Freya\"}"}`,
@@ -46,7 +47,7 @@ test.each([
   ],
   [
     "what stands in a field for a password, but not in others",
-    '["INPUT",{"type":"password","__playwright_value_":"0815"}],["INPUT",{"type":"text","__playwright_value_":"Freya"}]',
+    '["INPUT",{"type":"password","__playwright_value_":"0}8{15"}],["INPUT",{"type":"text","__playwright_value_":"Freya"}]',
     '["INPUT",{"type":"password","__playwright_value_":"<hidden>"}],["INPUT",{"type":"text","__playwright_value_":"Freya"}]',
   ],
   [
