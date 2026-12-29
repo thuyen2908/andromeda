@@ -46,6 +46,7 @@ The owner chose this on 2026-12-29, because it is the way that Playwright recomm
 - **It hands over a value with `process.env`.** Playwright gives the changed variables to all cases that come after it.
 - **It removes the admin login on the web.** Only that login sees the time zone, and it can change every store. A web case that still finds it stops at once.
 - **It has no trace, video or screenshot.** Our [cleaned traces](evidence-and-reports.md) hide the secrets that we know. But this page loads the names, phone numbers and accounts of all stores, and we could not list those.
+  Playwright also saves the text of the open page as `error-context.md` when a test runs out of time, also with `trace: "off"`. The variable `PLAYWRIGHT_NO_COPY_PROMPT` stops that, and the documentation does not name it. We found it in the source of 1.66.1, so try it again when Playwright gets a new version.
 - **It is no test case.** When it passed, `run-tests.ts` takes it out of the results, so that the numbers of the report stay right.
 
 We also tried a step before Playwright, and `globalSetup`. Both work, but a failure is then missing in the report.

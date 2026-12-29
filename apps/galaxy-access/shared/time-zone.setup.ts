@@ -4,6 +4,9 @@ import { test } from "@playwright/test";
 import { lookUpTimeZone } from "./time-zone.ts";
 
 test("Read the time zone of the test store in the portal", async ({ browser }) => {
+  // Without it, Playwright writes the text of the open page into `error-context.md` when the time is over, and everyone can download that on GitHub.
+  // The portal shows data of all stores here, and activation codes in the Android cases, so there it stays switched off.
+  process.env["PLAYWRIGHT_NO_COPY_PROMPT"] = "1";
   try {
     // Playwright hands changed variables on to the cases. Whoever cannot open the admin login, such as Claude's cloud, sets this one before.
     process.env["STORE_TIME_ZONE"] ||= await lookUpTimeZone(browser);
@@ -21,5 +24,6 @@ To go on without the look-up, set the variable STORE_TIME_ZONE, such as to Ameri
   if (!process.env["PLATFORM"]?.startsWith("android")) {
     delete process.env["STAGING_PORTAL_USERNAME"];
     delete process.env["STAGING_PORTAL_PASSWORD"];
+    delete process.env["PLAYWRIGHT_NO_COPY_PROMPT"];
   }
 });
