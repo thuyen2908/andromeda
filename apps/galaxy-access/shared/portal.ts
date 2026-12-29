@@ -18,6 +18,11 @@ export async function withPortal<T>(browser: Browser, work: (portal: Portal) => 
     await signIn(page, env("STAGING_PORTAL_USERNAME"), env("STAGING_PORTAL_PASSWORD"));
     await selectTestStore(page);
     return await work(new Portal(page));
+  } catch (error) {
+    // Only its message. The error of a failed `expect` also holds the text of the page, such as an activation code,
+    // and Playwright writes that into `error-context.md`, which everyone can download on GitHub.
+    // oxlint-disable-next-line preserve-caught-error -- the cause would bring the text back
+    throw new Error(error instanceof Error ? error.message : String(error));
   } finally {
     await context.close();
   }
