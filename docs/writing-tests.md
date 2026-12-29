@@ -139,9 +139,12 @@ A value that differs, with everything else shared:
 ## Web tests with Playwright
 
 **Look at the documentation of Playwright before you build something around it**, such as a set-up, a sign-in, a wait or data that cases share.
-It often has a way for that, and it says which one it recommends. Take that one.
-When it does not fit here, say why to the person, and write it into the second table below. Do not trust your memory, also not for what Playwright cannot do: try it.
-On 2026-12-29 an agent built a step of its own for the time zone of the store, although Playwright recommends a [setup project](https://playwright.dev/docs/test-global-setup-teardown). It named two reasons against it, and both were wrong.
+It often has a way for that, and it says which one it recommends.
+Take that one.
+When it does not fit here, say why to the person, and write it into the second table below.
+Do not trust your memory, also not for what Playwright cannot do: try it.
+On 2026-12-29 an agent built a step of its own for the time zone of the store, although Playwright recommends a [setup project](https://playwright.dev/docs/test-global-setup-teardown).
+It named two reasons against it, and both were wrong.
 
 | For | We do | Read |
 | --- | --- | --- |
@@ -150,10 +153,10 @@ On 2026-12-29 an agent built a step of its own for the time zone of the store, a
 | Waiting | Wait for what a person would wait for, with such a check. No `waitForTimeout()`, no `networkidle`, no `force: true` | [Actionability](https://playwright.dev/docs/actionability) |
 | The sign-in | `web/fixtures.ts` signs in once for each worker, and every case starts with a copy. Playwright recommends this for tests that change data on the server. So no case signs in by itself. The copy stays in memory, because a file with it would be a login | [Authentication](https://playwright.dev/docs/auth) |
 | What a case needs before and after | A fixture, because it cleans up in the same place, also after a failure, and runs only for cases that use it. Not `Before` and `After` | [Fixtures](https://playwright.dev/docs/test-fixtures) |
-| What all cases need once | A setup project | [Global setup](https://playwright.dev/docs/test-global-setup-teardown) |
-| A screen that several steps use | A page object: a class in `web/` with the locators and actions of that screen, which the steps get as a fixture. The checks stay in the `Then` steps. A screen that only one step uses needs none | [Page object models](https://playwright.dev/docs/pom) |
+| What all cases need once | A setup project, such as `shared/time-zone.setup.ts` | [Global setup](https://playwright.dev/docs/test-global-setup-teardown) |
+| A screen that several steps use | A page object, not built yet: a class in `web/` with the locators and actions of that screen, which the steps get as a fixture. The checks stay in the `Then` steps. A screen that only one step uses needs none | [Page object models](https://playwright.dev/docs/pom) |
 | Cases that do not disturb each other | Each case makes its own data, with a name that no other case has. No case needs that another one ran before | [Parallel tests](https://playwright.dev/docs/test-parallel) |
-| A server that is not ours, or an answer that staging cannot give, such as an error of the server | `page.route()` gives the answer | [Mock APIs](https://playwright.dev/docs/mock) |
+| A server that is not ours | `page.route()` gives the answer. For our own server, see the next table | [Mock APIs](https://playwright.dev/docs/mock) |
 
 [Best practices](https://playwright.dev/docs/best-practices) is the page to start with.
 
@@ -161,8 +164,8 @@ On 2026-12-29 an agent built a step of its own for the time zone of the store, a
 
 | Playwright says | We | Why |
 | --- | --- | --- |
-| Mock what you do not control | Never mock the server of Galaxy Access | The test has to find out whether the real app works with its real server. And the same scenario runs on Android, where `page.route()` does not exist, so a case with a mock is only for the web |
-| A trace on the first retry | A trace of every failed case, and no retries | It holds secrets, so it is [cleaned first](decisions/evidence-and-reports.md). A retry hides a case that fails only sometimes, so [find out why](../.agents/skills/tests-investigate/SKILL.md) instead |
+| Mock what you do not control | Never mock the server of Galaxy Access, with one exception: an error that staging cannot give when we need it | The test has to find out whether the real app works with its real server. And the same scenario runs on Android, where `page.route()` does not exist, so a case with a mock is only for the web |
+| A trace on the first retry | No retries. A failed web case keeps its trace on your own computer. A full run on GitHub [cleans it first](decisions/evidence-and-reports.md), and a pull request makes none | A trace holds secrets, and everyone can download the files of a pull request. A retry hides a case that fails only sometimes, so [find out why](../.agents/skills/tests-investigate/SKILL.md) instead |
 | Test in all browsers | Only Chromium | Nobody has asked for the others yet |
 | Tests in TypeScript files | Gherkin and steps | [One text for all platforms](decisions/one-spec-for-all-platforms.md) |
 | Its [test agents](https://playwright.dev/docs/test-agents) plan, write and repair tests | We do not use them | They write TypeScript files without our Gherkin. The one that repairs changes a failed test until it passes, or skips it, and here an agent must never weaken a test |
