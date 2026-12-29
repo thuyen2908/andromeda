@@ -53,7 +53,8 @@ export const test = base.extend<{ notes: Notes }, { store: Store; signIn: SignIn
   ],
 
   /** Only a run with a step that needs a PIN looks them up. */
-  pinOf: [async ({ browser }, use) => use(await lookUpPins(browser)), { scope: "worker", timeout: 90_000 }],
+  // oxlint-disable-next-line eslint/no-empty-pattern -- Playwright reads the names from this pattern
+  pinOf: [async ({}, use) => use(await lookUpPins()), { scope: "worker", timeout: 90_000 }],
 
   baseURL: ({ store }, use) => use(store.address),
   timezoneId: ({ store }, use) => use(store.timeZone),

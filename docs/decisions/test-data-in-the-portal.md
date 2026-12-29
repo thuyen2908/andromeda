@@ -32,7 +32,7 @@ When a run can choose its environment, that prefix goes away.
 ## How to look something up
 
 - **Use the login of the merchant** when it can see the data. It opens only its own store, and the admin login opens every one.
-- **Do it before the test starts.** The answer of the portal holds the PINs of all employees, and a trace or a video would record it.
+- **Do it in a program of its own.** The answer of the portal holds the PINs of all employees. Playwright writes everything that a test program receives into the trace of a failed test, also what a fixture asked for before the test. We found the PINs of the whole store there on 2026-12-29.
 - **Say what is wrong and where to fix it**, such as: PINK TESTING NATIVE has no active employee "Owner". Look in the portal under Employees, Employee Settings, Employee List.
 
 `lookUpPins()` in `apps/galaxy-access/shared/employees.ts` is the example.
