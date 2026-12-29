@@ -12,7 +12,7 @@ const field = new RegExp(
 /** Names of headers, and of the parts of an address behind the "?". */
 const secretName = /cookie|auth|token|key|secret|session|password|^g?sid$/i;
 /** A picture of the page keeps the text of its fields, also behind the stars. */
-const passwordInput = /\{[^{}]*"type":"password"[^{}]*\}/gi;
+const passwordInput = /\{(?:"(?:[^"\\]|\\.)*"|[^{}"])*"type":"password"(?:"(?:[^"\\]|\\.)*"|[^{}"])*\}/gi;
 const typedValue = /("(?:__playwright_value_|value)":)"(?:[^"\\]|\\.)*"/gi;
 const sessionKey = /eyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]*/g;
 const inAddress = /([?&;](?:[\w-]*(?:token|key|secret|session|auth|password)[\w-]*|g?sid)=)[^&"'\\\s<>]+/gi;
@@ -103,7 +103,7 @@ function hideFields(text: string): string {
 
 /** Finds the end of a text or a number. A quote inside a text has more backslashes in front than the one that ends it. */
 function endOfValue(text: string, start: number): number | undefined {
-  const number = /-?\d+(?:\.\d+)?/y;
+  const number = /-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/iy;
   number.lastIndex = start;
   if (number.test(text)) return number.lastIndex;
   const quote = /(\\*)"/y;
