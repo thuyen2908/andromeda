@@ -16,6 +16,23 @@ So that one only needs to run the test you work on.
 | Windows | Windows, [not tried yet](windows-tool.md) | A Windows computer. Not in a virtual machine on a small Mac |
 | iOS, later | Simulator on macOS | A Mac with Xcode |
 
+## A full run has parts
+
+A full run tests all cases on `main`, on web and Android.
+Start one on GitHub under [Actions, Tests](https://github.com/thuyen2908/andromeda/actions/workflows/tests.yml) with **Run workflow**, or with `gh workflow run tests.yml --ref main`.
+Its [report](evidence-and-reports.md) goes online by itself.
+Runs at fixed times are not built yet.
+
+One phone would need 2 to 3 hours for the 388 cases of the owner's list, and five phones about 35 minutes.
+So Playwright splits the cases, and GitHub runs the parts at the same time.
+`WEB_PARTS` and `ANDROID_PARTS` in `.github/workflows/tests.yml` say how many there are.
+
+- **Raise a number when one of its parts takes more than 15 minutes.** The page of the run shows the time of each part, such as `android 2`.
+- **Each Android part takes one of the POS profiles of GitHub**, POS-1 to POS-5. With more than five parts, the others wait. Pull requests use the same profiles, so with five parts their Android tests wait too, until the part with their profile is done.
+- **A pull request has one part**, so that it takes only one profile. When its Android tests take too long, it needs parts too, or only the cases that it changes.
+- **A part that hangs is stopped.** The Android tests stop after 60 minutes and then give their profile back, and GitHub ends every part after 70 minutes. Nobody can take the profile before that: runs with the same one wait for each other. So the limit of [25 minutes](../../apps/galaxy-access/overview.md#galaxy-portal) counts only on other computers.
+- **Repeat only the parts that failed** with **Re-run failed jobs**. The report then has the new results of these, and the old ones of the others.
+
 ## The checks skip macOS
 
 `mise run check` runs on GitHub on Linux and Windows only.
