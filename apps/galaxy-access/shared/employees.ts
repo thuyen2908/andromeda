@@ -40,7 +40,10 @@ async function readEmployees(): Promise<Employee[]> {
     ]);
     await expect(page.getByRole("banner").getByText(storeName, { exact: true })).toBeVisible();
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the format of the portal
-    const { dataSource } = (await response.json()) as { dataSource: Employee[] };
+    const { dataSource } = (await response.json()) as { dataSource?: Employee[] };
+    if (!Array.isArray(dataSource)) {
+      throw new Error("The answer of the portal has no list of employees, so its format may have changed.");
+    }
     return dataSource.map(({ nickName, isActive, password }) => ({ nickName, isActive, password }));
   } finally {
     await browser.close();
