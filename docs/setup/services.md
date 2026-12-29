@@ -41,12 +41,13 @@ Do this with a yes of the owner, and before `publish-reports.yml` is in `main`.
 - The title of the login page is a setting of its own, and keeps the random name: **Zero Trust, Reusable components, Custom pages, Access login page, Your organization's name**.
 - Set a budget alert, because R2 has no limit that stops it.
 
-Then there are two keys. The person makes and types both, and no agent ever sees them.
+Then there are three keys. The person makes and types them, and no agent ever sees them.
 
 | Key | Where it goes | What it may do |
 | --- | --- | --- |
 | For the setup | Only into the command of step 2. Nobody saves it, and it ends after a day | Everything in the table of step 1 |
 | For the uploads | The GitHub environment `reports`, which works only on `main` | Read, write and delete files in this one bucket |
+| For the people | The same environment | Say who may open the reports, and sign people out |
 
 1. **Person:** open [API Tokens](https://dash.cloudflare.com/profile/api-tokens), **Create Token, Create Custom Token**. Give it these rights, choose only your account under **Account Resources**, and let it end tomorrow under **TTL**:
 
@@ -84,8 +85,15 @@ Then there are two keys. The person makes and types both, and no agent ever sees
    gh secret set R2_SECRET_ACCESS_KEY --env reports
    ```
 
-5. **Agent:** after the merge, start "Publish reports" once by hand with `gh workflow run publish-reports.yml`.
-6. **Person:** open the address, type the email address, then the code from the email. Then open it in a private window, where only the login page may appear.
+5. **Person:** make the key for [the people](../decisions/evidence-and-reports.md#who-may-open-it). Open [API Tokens](https://dash.cloudflare.com/profile/api-tokens), **Create Token, Create Custom Token**, with one right: **Account, Access: Organizations, Identity Providers, and Groups, Edit**. Choose only your account, and no end, or a reminder to make a new one:
+
+   ```sh
+   gh secret set CLOUDFLARE_ACCESS_TOKEN --env reports
+   ```
+
+   Add your own address first, see [open the reports](../onboarding.md#open-the-reports). The first run takes out everyone who is not in the list, also you.
+6. **Agent:** after the merge, start "Publish reports" once by hand with `gh workflow run publish-reports.yml`.
+7. **Person:** open the address, type the email address, then the code from the email. Then open it in a private window, where only the login page may appear.
 
 - **To change the program** in `packages/report-site/src/worker.ts`, do steps 1 and 2 again. GitHub cannot do it, because its key opens only the bucket.
 - **Who may open the reports** stands only in the rule group "People who can open the reports", under **Zero Trust, Access controls, Policies, Rule groups**. A login lasts one month.

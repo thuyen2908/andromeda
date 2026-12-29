@@ -34,6 +34,10 @@ Test usernames, the PINs of technicians, and every address of staging count as s
 With a public address, a stranger could flood staging with requests.
 Store names, business rules and business words do not.
 
+**`REPORT_<NAME ON GITHUB>` holds the email address of a person who may open [the reports](evidence-and-reports.md#who-may-open-it).**
+The reviewer of a pull request sees who is added, and strangers do not see the address.
+It is in the list `github`, because a workflow has to read it. So everyone with a key can read it too.
+
 Two places still show some of them, and the owner accepted that on 2026-12-26: the history of this repo has the address of the portal, and anyone can look inside an `.apk` in our releases.
 
 A run can show one too, and everybody can see the runs of a public repo. So the jobs in `tests.yml` do three things:
