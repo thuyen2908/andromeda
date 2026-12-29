@@ -1,10 +1,12 @@
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 
 import { execa } from "execa";
 
+import { boxes, drawBoxes } from "./cover.ts";
 import { adb, adbProgram } from "./emulator.ts";
-import type { Phone } from "./phone.ts";
+import type { Cover, Phone } from "./phone.ts";
 
 interface Mark {
   /** Milliseconds since the start of the video. */
@@ -15,6 +17,9 @@ interface Mark {
 }
 
 const onPhone = "/sdcard/andromeda.mp4";
+
+/** For the video before its secrets are covered. Never in `reports/`, because GitHub uploads that folder. */
+const uncovered = resolve(import.meta.dirname, "../../../.scratch/tmp");
 
 /** Half of a length, because the file goes into the report. The recorder takes only even numbers. */
 const half = (length: number) => Math.round(length / 4) * 2;
@@ -28,7 +33,9 @@ export class Film {
   readonly #screen: { width: number; height: number };
   readonly #marks: Mark[] = [];
   readonly #recorder;
+  readonly #earliestStart = Date.now();
   #start = 0;
+  #hasStarted = false;
 
   private constructor(device: string, screen: { width: number; height: number }) {
     this.#device = device;
@@ -57,7 +64,10 @@ export class Film {
     while (Date.now() < end) {
       // oxlint-disable-next-line no-await-in-loop -- looks again and again until the file grows
       const size = await adb("-s", this.#device, "shell", "stat", "-c", "%s", onPhone).catch(() => "0");
-      if (Number(size) > 0) break;
+      if (Number(size) > 0) {
+        this.#hasStarted = true;
+        break;
+      }
       // oxlint-disable-next-line no-await-in-loop
       await wait(50);
     }
@@ -75,14 +85,28 @@ export class Film {
     await wait(500);
   }
 
-  /** Saves the video in `file`, and returns a page that plays it with the steps and the taps. */
-  async stop(file: string): Promise<string> {
+  /** Saves the video in `file` without what is covered, and returns a page that plays it with the steps and the taps. */
+  async stop(file: string, covers: Cover[]): Promise<string> {
     // Only this signal lets it finish the file. Without that, the video cannot be opened.
     await adb("-s", this.#device, "shell", "pkill", "-INT", "screenrecord").catch(() => {}); // It ended by itself.
     const { stderr } = await this.#recorder;
-    await adb("-s", this.#device, "pull", onPhone, file).catch((error: unknown) => {
-      throw new Error(`There is no video of this test. The recorder says: ${stderr}`, { cause: error });
-    });
+    mkdirSync(uncovered, { recursive: true });
+    const folder = mkdtempSync(join(uncovered, "video-"));
+    const [filmed, finished] = [join(folder, "filmed.mp4"), join(folder, "finished.mp4")];
+    try {
+      await adb("-s", this.#device, "pull", onPhone, filmed).catch((error: unknown) => {
+        throw new Error(`There is no video of this test. The recorder says: ${stderr}`, { cause: error });
+      });
+      const start = { earliest: this.#earliestStart, latest: this.#start };
+      if (covers.length > 0) {
+        // Then nobody knows where in the video the secret is.
+        if (!this.#hasStarted) throw new Error("The recorder started too late, so its video was deleted.");
+        await drawBoxes(filmed, finished, boxes(covers, this.#screen, start));
+      }
+      renameSync(covers.length > 0 ? finished : filmed, file);
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
     return page(readFileSync(file).toString("base64"), this.#marks);
   }
 }

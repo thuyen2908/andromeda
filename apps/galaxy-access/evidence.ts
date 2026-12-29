@@ -29,7 +29,7 @@ async function download(which?: string): Promise<void> {
   mkdirSync(join(reports, "github"), { recursive: true });
   const unfinished = mkdtempSync(`${folder}-unfinished-`);
   // Not the joined report, because it is no zip and `gh` fails on it. It has nothing that the parts do not have.
-  const wanted = ["--pattern", "web-*", "--pattern", "android-*"];
+  const wanted = ["--pattern", "web*", "--pattern", "android*"];
   await execa("gh", ["run", "download", run, ...wanted, "--dir", unfinished], {
     cwd: root,
     stdio: "inherit",

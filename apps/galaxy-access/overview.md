@@ -47,6 +47,8 @@ We do not test it, but tests may need it before and after:
 - **Before:** stores, merchants, settings, employees and services. The Android and Windows apps also need an **activation code** to start. It is in the portal under Settings, Device Profiles, POS.
 - **After:** clean up what the test created.
 
+Employees, their roles and [their PINs](rules/employee-pin.md) are set up there too.
+
 An activation code belongs to one POS profile and one device, and is a secret, like a PIN.
 To get one, open the profile in the portal and look at **Device ID**:
 
@@ -63,7 +65,7 @@ Our Android tests do this by themselves. They share these profiles, so many runs
 
 - **Free** means that the Device ID is empty. A run gives its profile back at the end, also when a test failed.
 - **When a run was stopped**, its profile stays taken. The next run on the same computer finds it and gives it back. Other computers may take it 30 minutes after its activation.
-- **A run may take 25 minutes**, then it stops by itself, so nobody takes the profile of a run that is still working. A longer one has to be split: on GitHub into [parts](../../docs/decisions/where-tests-run.md#a-full-run-has-parts), and on your own computer with `--grep`.
+- **A run may take 25 minutes**, then it stops by itself, so nobody takes the profile of a run that is still working. Split a longer one with `--grep`. On GitHub it may take 60 minutes, because nobody else can take its profile there, and a full run has [parts](../../docs/decisions/where-tests-run.md#a-full-run-has-parts).
 - **When none is free**, the run stops and says how long to wait.
 - **When two runs want the same one**, the app accepts only the first, and the other run takes another one.
 - `POS_PROFILES=POS-11,POS-12 mise run test:android` uses others. With only one name, the run takes it even when somebody uses it.
@@ -94,7 +96,10 @@ We saw this while testing. It helps to write a test, but it is not a [rule](../.
 
 | Word | Meaning |
 | --- | --- |
-| Technician | The person who does the nails or the beauty service |
+| Merchant | The salon as a customer of XSofts. Its login opens the app for the store, and says nothing about who uses it |
+| Employee | Someone who works in the store, with a role such as Employee, Manager or Owner |
+| PIN | The number that tells the app which employee is there. The app and the portal call it "password", see [the PIN of an employee](rules/employee-pin.md) |
+| Technician | The employee who does the nails or the beauty service |
 | Turn | The place of a technician in the queue, so that customers are shared fairly |
 | Ticket | The bill of a customer: services, products, tips and payments. Work on our own board is also called a ticket, so say "salon ticket" when it could be either |
 | Waiting list | Customers who walked in without an appointment |
@@ -134,5 +139,7 @@ The prefix and the number are for the [number of a test case](../../docs/writing
 | Page | What it holds |
 | --- | --- |
 | [Appointments](features/appointments.md) | The book, its first rule, and probable bugs |
+| [Logs](features/logs.md) | The pages under Logging, and how to open them |
+| [The PIN of an employee](rules/employee-pin.md) | Who may do what, where it is set up, and how a test uses it |
 
 The other features have no page yet. Write one with the first test of a feature.

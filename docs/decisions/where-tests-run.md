@@ -20,15 +20,17 @@ So that one only needs to run the test you work on.
 
 A full run tests all cases on `main`, on web and Android.
 Start one on GitHub under [Actions, Tests](https://github.com/thuyen2908/andromeda/actions/workflows/tests.yml) with **Run workflow**, or with `gh workflow run tests.yml --ref main`.
-Its [report](evidence-and-reports.md) goes online by itself. Runs at fixed times are not built yet.
+Its [report](evidence-and-reports.md) goes online by itself.
+Runs at fixed times are not built yet.
 
-One phone would need 2 to 3 hours for the 388 cases of the owner's list, and an Android run [stops after 25 minutes](../../apps/galaxy-access/overview.md#galaxy-portal).
+One phone would need 2 to 3 hours for the 388 cases of the owner's list, and five phones about 35 minutes.
 So Playwright splits the cases, and GitHub runs the parts at the same time.
 `WEB_PARTS` and `ANDROID_PARTS` in `.github/workflows/tests.yml` say how many there are.
 
 - **Raise a number when one of its parts takes more than 15 minutes.** The page of the run shows the time of each part, such as `android 2`.
-- **Each Android part takes one of the POS profiles of GitHub**, POS-1 to POS-5. With more than five parts, the others wait. Pull requests use the same profiles, so with five parts their Android tests wait too.
-- **A pull request has one part**, so that it takes only one profile. When its Android tests come close to 25 minutes, it needs parts too, or only the cases that it changes.
+- **Each Android part takes one of the POS profiles of GitHub**, POS-1 to POS-5. With more than five parts, the others wait. Pull requests use the same profiles, so with five parts their Android tests wait too, until the part with their profile is done.
+- **A pull request has one part**, so that it takes only one profile. When its Android tests take too long, it needs parts too, or only the cases that it changes.
+- **A part that hangs is stopped.** The Android tests stop after 60 minutes and then give their profile back, and GitHub ends every part after 70 minutes. Nobody can take the profile before that: runs with the same one wait for each other. So the limit of [25 minutes](../../apps/galaxy-access/overview.md#galaxy-portal) counts only on other computers.
 - **Repeat only the parts that failed** with **Re-run failed jobs**. The report then has the new results of these, and the old ones of the others.
 
 ## The checks skip macOS
@@ -46,13 +48,26 @@ It runs only 64-bit ARM apps, so an `.apk` must contain `arm64-v8a`.
 
 Without a window, the emulator draws with the processor instead of the graphics chip.
 On that Mac, Android then stopped responding, and the app never showed its first screen.
-So `mise run android:open` tells it to use the graphics chip, with `-gpu host`. From nothing to the open app took about 50 seconds, on 2026-12-26.
+So on a Mac, `mise run android:open` and the Android tests start it with `-gpu host`, to use the graphics chip.
+That counts only for an emulator that the command starts.
+One that you open in Android Studio has its own setting, and the command does not use it.
+From nothing to the open app took about 50 seconds, on 2026-12-26.
 
 GitHub's machines have no graphics chip, but more power, and the app opens there too. The whole job takes about 2.5 minutes.
 There, messages of Android itself covered the app, such as "Pixel Launcher isn't responding", so the command switches them off.
 
 Google also makes smaller images for tests, called ATD.
 They leave out apps and services that tests do not need. We have not tried them yet.
+
+## Only our own emulator
+
+A test installs an app, changes settings and empties the staging app.
+So on your own computer, the command uses only the emulator that it started, and never one that is already open.
+
+- **It knows its emulator by an ID**, which it gives with `-id` and asks for with `adb emu avd id`. The port cannot tell them apart: when the port in `-port` is taken, the emulator starts anyway and moves to another one.
+- **The same phone runs only once.** When it is already open, the command stops after a few seconds and says so. `-read-only` would allow a second one. We did not try it, because both should then have the same device ID, and a [POS profile](../../apps/galaxy-access/overview.md#galaxy-portal) belongs to one device.
+- **A run that was killed can leave its emulator behind**, without a window. When no other run uses it, look for its name with `adb devices`, and stop it with `adb -s <name> emu kill`. The program `adb` is in the folder `platform-tools` of the Android SDK.
+- **On GitHub** the workflow starts the emulator, so there the command uses the one that is running.
 
 ## No paid device provider
 

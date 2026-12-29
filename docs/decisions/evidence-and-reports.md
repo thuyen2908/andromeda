@@ -59,6 +59,11 @@ So the pull request also says how the test failed on purpose.
 
 When the app could not be activated, there is only the message of the app, because a picture would show the activation code.
 
+**A black box in a video or a picture hides a secret**, such as the keys of a PIN.
+A step calls `app.cover()` with the place before the secret appears, and what that returns when it is gone, see `apps/galaxy-access/mobile/phone.ts`.
+ffmpeg draws the boxes on the computer that runs the test.
+When it cannot, there is no video, so nothing uncovered gets out.
+
 ## Commands
 
 | Command | What it does |
@@ -106,7 +111,8 @@ A trace holds much more than a video, so it goes a longer way:
 
 Only people on a list can open it, with a code by email, see [the login](#the-login).
 
-Somebody starts a [full run](where-tests-run.md#a-full-run-has-parts) by hand. Runs at fixed times are not built yet.
+Somebody starts a [full run](where-tests-run.md#a-full-run-has-parts) by hand.
+Runs at fixed times are not built yet.
 
 | Address | What it shows |
 | --- | --- |

@@ -64,13 +64,13 @@ run = ["pnpm exec oxlint --fix", "pnpm exec oxfmt"]
 [tasks."test:web"]
 description = "Run the web tests on staging. Needs your key for the secrets"
 # Only the values that this command needs. So a mistake in a test, or a bad package, never gets the login of the portal.
-run = "fnox exec --only STAGING_WEB_URL --only STAGING_WEB_USERNAME --only STAGING_WEB_PASSWORD -- node apps/galaxy-access/run-tests.ts web"
+run = "fnox exec --only STAGING_WEB_URL --only STAGING_WEB_USERNAME --only STAGING_WEB_PASSWORD --only STAGING_STORE_PIN -- node apps/galaxy-access/run-tests.ts web"
 
 [tasks."test:android"]
 description = "Run the Android tests on staging. Needs your key for the secrets, and Android Studio with a phone"
-depends = ["app:download"]
-tools = { java = "temurin-21.0.13+9.0.LTS", maestro = "cli-2.14.0" }
-run = "fnox exec --only STAGING_PORTAL_URL --only STAGING_PORTAL_USERNAME --only STAGING_PORTAL_PASSWORD -- node apps/galaxy-access/run-tests.ts android"
+depends = ["app:download --app galaxy-access"]
+tools = { java = "temurin-21.0.13+9.0.LTS", maestro = "cli-2.14.0", "conda:ffmpeg" = "9.0.2" }
+run = "fnox exec --only STAGING_PORTAL_URL --only STAGING_PORTAL_USERNAME --only STAGING_PORTAL_PASSWORD --only STAGING_STORE_PIN -- node apps/galaxy-access/run-tests.ts android"
 
 [tasks."test:web-ai"]
 description = "Run the web tests that AI does. Costs a few cents. Needs your key for the secrets"
@@ -78,7 +78,7 @@ run = "fnox exec --only STAGING_WEB_URL --only STAGING_WEB_USERNAME --only STAGI
 
 [tasks."test:android-ai"]
 description = "Run the Android tests that AI does. Costs a few cents. Needs the same as test:android"
-depends = ["app:download"]
+depends = ["app:download --app galaxy-access"]
 tools = { java = "temurin-21.0.13+9.0.LTS", maestro = "cli-2.14.0" }
 run = "fnox exec --only STAGING_PORTAL_URL --only STAGING_PORTAL_USERNAME --only STAGING_PORTAL_PASSWORD --only OPENROUTER_API_KEY -- node apps/galaxy-access/run-tests.ts android-ai"
 
@@ -138,7 +138,7 @@ run = "node apps/galaxy-access/evidence.ts clean"
 
 [tasks."android:open"]
 description = "Open the Android app in an emulator, the first step of every Android test"
-depends = ["app:download"]
+depends = ["app:download --app galaxy-access"]
 tools = { java = "temurin-21.0.13+9.0.LTS", maestro = "cli-2.14.0" }
 run = "node apps/galaxy-access/mobile/open-app.ts"
 
