@@ -30,11 +30,11 @@ All under **Settings** of the repo.
 | General | Automatically delete head branches: on | No old branches |
 | General | Always suggest updating pull request branches: on | Shows when a branch is behind |
 | Actions | Allow the owner's actions, actions by GitHub, and `jdx/mise-action@*, reactivecircus/android-emulator-runner@*` | An unknown action cannot run |
-| Actions | Allow `anthropics/claude-code-action@*, oven-sh/setup-bun@*` too. Not set yet | [thylia-bot](../thylia-bot.md#set-it-up) needs the first one, and that one uses the second |
+| Actions | Allow `anthropics/claude-code-action@*, oven-sh/setup-bun@*` too, since 2026-12-29 | [thylia-bot](../thylia-bot.md) needs the first one, and that one uses the second |
 | Actions | Require a full-length commit SHA: on | A changed tag cannot bring in bad code |
 | Actions | Workflow permissions: read only | A workflow asks for more when it needs it |
 | Actions | Approval for all external contributors | Strangers cannot use our machines without a yes. Public repos only |
-| Environments | `claude` and `thylia-bot`, both only for the branch `main`. Not made yet | They hold the keys of [thylia-bot](../thylia-bot.md#set-it-up). Without the rule for `main`, every branch could use them |
+| Environments | `claude` and `thylia-bot`, both only for the branch `main`, since 2026-12-29 | They hold the keys of [thylia-bot](../thylia-bot.md#set-it-up). Without the rule for `main`, every branch could use them |
 | Advanced Security | Private vulnerability reporting, dependency graph, Dependabot alerts, malware alerts, secret scanning and push protection: on | Free for public repos |
 | Advanced Security | Dependabot security updates: off | Renovate opens these pull requests |
 
