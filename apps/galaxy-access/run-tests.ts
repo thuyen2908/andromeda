@@ -21,7 +21,15 @@ const run = (program: string, ...args: string[]) =>
     cwd: app,
     // The log of Midscene can hold the address of staging. This folder is never uploaded.
     // `_TESTING` keeps the adb of Midscene from printing every command.
-    env: { PLATFORM: platform, MIDSCENE_RUN_DIR: join(reports, "midscene"), _TESTING: "1" },
+    env: {
+      PLATFORM: platform,
+      MIDSCENE_RUN_DIR: join(reports, "midscene"),
+      _TESTING: "1",
+      // Only the tests, and `node` that gives a POS profile back, may get the admin login of the portal.
+      ...(args[0] === "test" || program === "node"
+        ? {}
+        : { STAGING_PORTAL_USERNAME: undefined, STAGING_PORTAL_PASSWORD: undefined }),
+    },
     preferLocal: true,
     reject: false,
     stdio: "inherit",
@@ -67,7 +75,8 @@ if (process.env["TRACES"]) {
 
 const results = join(reports, "results");
 // The look-up before the cases is no case, so the report must not count it. When it failed, the report has to say why nothing ran.
-for (const file of globSync(join(results, "*-result.json"))) {
+for (const name of globSync("*-result.json", { cwd: results })) {
+  const file = join(results, name);
   const { fullName, status }: { fullName: string; status: string } = JSON.parse(readFileSync(file, "utf8"));
   if (fullName.includes(".setup.ts") && status === "passed") rmSync(file);
 }

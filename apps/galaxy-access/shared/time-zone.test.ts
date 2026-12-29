@@ -14,4 +14,6 @@ test("says what is wrong when our store is missing, there twice, or has no time 
   expect(() => zoneOf([other])).toThrow("0 stores");
   expect(() => zoneOf([ours, ours])).toThrow("2 stores");
   expect(() => zoneOf([{ dbaName: storeName, timeZone: null }])).toThrow("has no time zone");
+  const label = { dbaName: storeName, timeZone: "Eastern Standard Time (EST)" };
+  expect(() => zoneOf([label])).toThrow("Invalid time zone");
 });

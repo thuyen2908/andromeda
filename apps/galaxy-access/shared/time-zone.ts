@@ -31,7 +31,11 @@ export async function lookUpTimeZone(browser: Browser): Promise<string> {
 export function zoneOf(stores: StoreRow[]): string {
   const ours = stores.filter(({ dbaName }) => dbaName === storeName);
   const zone = ours[0]?.timeZone;
-  if (ours.length === 1 && zone) return zone;
+  if (ours.length === 1 && zone) {
+    // Fails with "Invalid time zone" on another text, such as "Eastern Standard Time (EST)".
+    new Date().toLocaleString("en-US", { timeZone: zone });
+    return zone;
+  }
   throw new Error(
     ours.length === 1
       ? `${storeName} has no time zone.`

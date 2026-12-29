@@ -53,7 +53,9 @@ Tests [look such data up there](../../docs/decisions/test-data-in-the-portal.md)
 ### Settings of a store
 
 **Store Management** shows every store with its settings, such as the time zone, the address and the status.
-Only the admin login sees it. The login of the merchant has no such page, and shows no time zone anywhere else. We looked on 2026-12-29.
+Only the admin login sees it.
+The login of the merchant has no such page, and shows no time zone anywhere else.
+We looked on 2026-12-29.
 
 1. Choose the menu button in the top right corner, then **Store Management**. Its path is `/manage/stores`.
 2. Type the name of the store into **Search...**, above the table on the right. The column **Time Zone** shows the zone already.
