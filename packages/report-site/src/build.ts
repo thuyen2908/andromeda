@@ -16,7 +16,7 @@ import { basename, dirname, join, resolve } from "node:path";
 
 import { execa } from "execa";
 
-import { listPage, makeOurs, onlyOurs, openNewest } from "./page.ts";
+import { dashboardPage, firstPage, listPage, onlyOurs, reportPage } from "./page.ts";
 import {
   addRun,
   type Artifact,
@@ -230,17 +230,34 @@ async function makeReport(run: WorkflowRun, parts: string[]): Promise<History> {
     },
   );
 
-  const start = join(from, "report/index.html");
-  writeFileSync(start, makeOurs(readFileSync(start, "utf8"), number));
+  const report = join(from, "report/awesome");
+  const start = join(report, "index.html");
+  writeFileSync(start, reportPage(readFileSync(start, "utf8"), number));
 
-  const line = readFileSync(history, "utf8").trim().split("\n").at(-1) ?? "";
-  writeFileSync(join(from, "report/history.json"), line);
+  const lines = readFileSync(history, "utf8").trim().split("\n");
+  const line = lines.at(-1) ?? "";
+  writeFileSync(join(report, "history.json"), line);
   if (existsSync(join(from, "traces")))
-    cpSync(join(from, "traces"), join(from, "report/traces"), { recursive: true });
+    cpSync(join(from, "traces"), join(report, "traces"), { recursive: true });
   mkdirSync(join(upload, "runs"), { recursive: true });
-  renameSync(join(from, "report"), join(upload, `runs/${number}`));
+  renameSync(report, join(upload, `runs/${number}`));
+
+  // A run can also be older than the newest one, when it took longer or was repeated.
+  if (runs.every((other) => other.number <= number)) {
+    const dashboard = join(from, "report/dashboard");
+    const first = join(dashboard, "index.html");
+    writeFileSync(first, dashboardPage(readFileSync(first, "utf8"), number, timesOf(lines)));
+    rmSync(join(upload, "dashboard"), { recursive: true, force: true });
+    renameSync(dashboard, join(upload, "dashboard"));
+  }
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the format of the pinned Allure version
   return JSON.parse(line) as History;
+}
+
+/** The number of each run, by its time in the history of Allure. */
+function timesOf(history: string[]): Map<number, number> {
+  const entries = history.map((line): { name: string; timestamp: number } => JSON.parse(line));
+  return new Map(entries.map(({ name, timestamp }) => [timestamp, Number(/\d+$/.exec(name)?.[0])]));
 }
 
 const historyOf = (number: number) =>
@@ -327,7 +344,7 @@ cpSync(viewer.folder, place, { recursive: true });
 writeFileSync(join(place, "index.html"), onlyOurs(readFileSync(join(place, "index.html"), "utf8")));
 // Not for the bucket. It tells `bucket.ts` which reports to leave there.
 writeFileSync(join(upload, "keep.json"), JSON.stringify(reports()));
-writeFileSync(join(upload, "index.html"), openNewest(runs.at(-1)?.number, reports()));
+writeFileSync(join(upload, "index.html"), firstPage(runs.at(-1)?.number, reports()));
 
 // Everybody can open these files, so the last look is at exactly what goes online.
 const found = findSecrets(upload);

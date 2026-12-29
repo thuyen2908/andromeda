@@ -49,6 +49,8 @@ function publish(): void {
     // Unlike `copy`, it also removes the files of an older attempt of the same run.
     rclone("sync", join(upload, run), `${bucket}/runs/${basename(run)}`, "--transfers", "32");
   }
+  // Only a new report brings a new one. It comes after the report, because it links to it.
+  if (existsSync(join(upload, "dashboard"))) rclone("sync", join(upload, "dashboard"), `${bucket}/dashboard`);
   for (const record of globSync("records/*.json", { cwd: upload })) {
     rclone("copyto", join(upload, record), `${bucket}/records/${basename(record)}`);
   }
