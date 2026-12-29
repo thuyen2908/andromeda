@@ -78,7 +78,10 @@ async function setTimeZone(): Promise<{ failed: boolean }> {
     cwd: app,
     reject: false,
   });
-  if (failed) console.error(`Could not find out the time zone of the test store. ${stderr}`);
+  if (failed)
+    console.error(
+      `Could not find out the time zone of the test store. See whether the web app on staging opens and lets the merchant sign in, then try again. ${stderr}`,
+    );
   else console.log(`The test store has the time zone ${stdout}.`);
   process.env["STORE_TIME_ZONE"] = stdout;
   return { failed };
