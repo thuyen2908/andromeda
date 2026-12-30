@@ -52,8 +52,8 @@ Playwright cannot drive an app on a phone, so Maestro does that part.
 
 - **People** decide: what gets tested, what is merged, who gets access, what money is spent.
 - **Agents** do the work of a ticket, up to a pull request: Claude Code on a computer or in the cloud, and Devin. See [from idea to done](workflow.md).
-- **Tools** check every pull request: our own checks and [AI reviews](pull-requests.md#ask-for-a-review).
-  The tests on staging run too when the code of the tests changed.
+- **Tools** check every pull request with our own checks. When it is ready, it also gets [AI reviews](pull-requests.md#ask-for-a-review).
+  The tests on staging run too when the code of the tests changed, but not for a copy of the repo, because GitHub gives it no secrets.
 
 ## Why it is like this
 
