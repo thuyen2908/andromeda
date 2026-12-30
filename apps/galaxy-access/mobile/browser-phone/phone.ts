@@ -64,9 +64,8 @@ async function installAdb(): Promise<void> {
   );
   if (isThere || process.env["CLAUDE_CODE_REMOTE"] !== "true") return;
   console.log("Installing adb.");
-  await execa("apt-get", ["install", "-y", "adb"]).catch(() =>
-    execa("sh", ["-c", "apt-get update && apt-get install -y adb"]),
-  );
+  const install = "apt-get install -y adb";
+  await execa("sh", ["-c", `${install} || (apt-get update && ${install})`]);
 }
 
 /** Its terminal is a root shell. It starts Android's own part of `adb`, and connects that to our bridge. */
