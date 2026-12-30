@@ -20,7 +20,10 @@ beforeAll(async () => {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- it listens on a port, and not on a file
   address = `127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
-afterAll(() => server.close());
+afterAll(() => {
+  vi.unstubAllEnvs();
+  server.close();
+});
 
 test("gives the page with what a browser needs for shared memory", async () => {
   const answer = await fetch(`http://${address}/`);
@@ -49,8 +52,10 @@ test("no other page can use our way to the internet", async () => {
 vi.mock("node:dns/promises", () => ({ lookup: () => Promise.resolve([{ address: "10.0.0.1", family: 4 }]) }));
 
 test.each(["127.0.0.1", "192.168.1.1", "localhost", "localhost.", "127.1", "leads-inside.example.com"])(
-  "the phone cannot reach %s",
+  "the phone cannot reach %s, also with another proxy than the one of Claude's cloud",
   async (host) => {
+    vi.stubEnv("CLAUDE_CODE_REMOTE", "");
+    vi.stubEnv("HTTPS_PROXY", `http://${address}`);
     const socket = new WebSocket(`ws://${address}/wisp/`, { origin: new URL(pageAddress).origin });
     const messages: Buffer[] = [];
     socket.on("message", (message: Buffer) => messages.push(message));
