@@ -122,8 +122,8 @@ The **private key** opens it, and never leaves your computer.
    mkdir -p ~/AppData/Local/fnox
    mise x age -- age-keygen -pq=false -o ~/AppData/Local/fnox/age.txt
    ```
-2. **New developer:** adds the public key with their name to **all three** lists in `fnox.toml`, `[providers.age.recipients]`, `[providers.github.recipients]` and `[providers.web.recipients]`, and opens a pull request. The agent does this part: a worktree, the title "secrets: let <name> open them", the label `repo:setup`, and "Risk: high, it gives access". It adds the line for [the reports](#open-the-reports) too, and asks the owner in the pull request for step 3.
-3. **Someone who already has access:** checks that the key is really theirs, and locks all secrets again on that branch, now also for the new key: `fnox reencrypt -p age`, `fnox reencrypt -p github` and `fnox reencrypt -p web`. With a key in 1Password or a keychain, their own config needs a block for each list, see [the example](#the-private-key-in-1password).
+2. **New developer:** adds the public key with their name to **all three** lists in `fnox.toml`, `[providers.age.recipients]`, `[providers.github.recipients]` and `[providers.agents.recipients]`, and opens a pull request. The agent does this part: a worktree, the title "secrets: let <name> open them", the label `repo:setup`, and "Risk: high, it gives access". It adds the line for [the reports](#open-the-reports) too, and asks the owner in the pull request for step 3.
+3. **Someone who already has access:** checks that the key is really theirs, and locks all secrets again on that branch, now also for the new key: `fnox reencrypt -p age`, `fnox reencrypt -p github` and `fnox reencrypt -p agents`. With a key in 1Password or a keychain, their own config needs a block for each list, see [the example](#the-private-key-in-1password).
    The owner's agent does this, and first reads the diff: it may only add this one person.
 4. **The owner** approves it on GitHub.
 5. **New developer:** merges it, pulls `main`, and can open the secrets. The agent may do the merge after the approval, see [merge](pull-requests.md#merge).
@@ -133,7 +133,7 @@ Their own email is different: everyone can lock a new value.
 
 To add or change a secret, run `fnox set <NAME>` in your own terminal. It asks for the value and does not show it.
 GitHub cannot open it.
-Add `-p github` only when a test on GitHub needs it, and `-p web` only for the login of the web app, see [who can open what](decisions/encrypted-secrets.md).
+Add `-p github` only when a test on GitHub needs it, and `-p agents` when only a test needs it that never runs there, see [who can open what](decisions/encrypted-secrets.md).
 
 ### Open the reports
 
@@ -179,7 +179,7 @@ type = "age"
 merge = true
 identity = { provider = "op", value = "op://<vault>/<item>/password" }
 
-[providers.web]
+[providers.agents]
 type = "age"
 merge = true
 identity = { provider = "op", value = "op://<vault>/<item>/password" }

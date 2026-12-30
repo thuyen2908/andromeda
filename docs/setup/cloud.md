@@ -21,6 +21,7 @@ What this page says about its limits and prices comes from [its documentation](h
 | Our instructions and skills | Tried | The repo is cloned, so they are there |
 | `mise run setup` and `mise run check` | Tried | Tried. Setup takes about 10 seconds, and the check about 6. A setup script should end within 5 minutes, or it runs again for every session |
 | Web tests | Tried | Tried. Both tests passed in under a minute |
+| AI tests of the web | Not tried | Allowed since 2026-12-31, not tried |
 | Android tests | Tried, with `POS-1` | **Does not work**, see [below](#no-android-in-claudes-cloud). Give Android tickets to Devin, or do them on your own computer |
 | Signed commits | Tried, see [Devin](devin.md#signed-commits) | Tried. They are Verified without any setup |
 | Open a pull request | Tried | Tried, but not with `gh pr`, see [below](#github-in-claudes-cloud) |
@@ -65,17 +66,17 @@ In Claude, switch off the other connectors when you start a session, because eac
 
 | Where | What it needs | Why |
 | --- | --- | --- |
-| GitHub Actions | `FNOX_AGE_KEY`, for the lists `github` and `web` in `fnox.toml` | It runs the tests |
+| GitHub Actions | `FNOX_AGE_KEY`, for the list `github` in `fnox.toml` | It runs the tests |
 | Devin | `FNOX_AGE_KEY`, for everything | It runs tests itself, and signs its commits |
-| Claude's cloud | `FNOX_AGE_KEY`, for the list `web` only | It runs web tests before it pushes |
+| Claude's cloud | `FNOX_AGE_KEY`, for the lists `github` and `agents` | It runs web tests and AI tests before it pushes |
 
 Claude's cloud has "network secrets", which the session never sees.
 They fit an API key, but not `fnox`, and not a login that is typed into a page.
 An environment variable works for `fnox`, but every command of the session can read it.
-So never put another key there than the one named `claude-cloud`, which opens only the login of the web app.
-The list `github` also opens the admin login of the portal, which can change every store on staging.
-So a session there cannot look up the time zone of the test store, and `mise run test:web` stops and says so.
-Ask the person for the zone, and set it for the command: `STORE_TIME_ZONE=America/New_York mise run test:web`.
+So never put another key there than the one named `claude-cloud`.
+It opens everything that a test needs, also the admin login of the portal, which can change every store on staging, and the key for the AI model, which has a spending limit.
+The owner accepted that on 2026-12-31, so that a session there can do the same as Devin or an own computer.
+It does not open the key that signs Devin's commits.
 Keep the environment personal, because everyone who can use it can read the key.
 
 `fnox` stays the one place for secrets, also in the cloud.
@@ -120,7 +121,7 @@ Follow these steps again for another account.
 
 1. **Person:** open [claude.ai/code](https://claude.ai/code), connect GitHub, and give it only this repo.
 2. **Person:** see that Linear is connected under the connectors of the account.
-3. **Together:** make an environment `andromeda`. Network access: **Limited**, with package managers, and these extra hosts: `mise.jdx.dev`, `mise-versions.jdx.dev` and `mise-java.jdx.dev` for mise, `ppa.launchpadcontent.net` and `api.launchpad.net` for Git and its signing key, `cdn.playwright.dev` for the browser of the tests, GitHub's own hosts for the logs and videos of a run, and the hosts of the web app. See [below](#hosts-to-allow) for the last two.
+3. **Together:** make an environment `andromeda`. Network access: **Limited**, with package managers, and these extra hosts: `mise.jdx.dev`, `mise-versions.jdx.dev` and `mise-java.jdx.dev` for mise, `ppa.launchpadcontent.net` and `api.launchpad.net` for Git and its signing key, `cdn.playwright.dev` for the browser of the tests, `openrouter.ai` for the AI tests, GitHub's own hosts for the logs and videos of a run, and the hosts of the web app. See [below](#hosts-to-allow) for the last two.
 4. **Person:** paste this as its setup script. mise comes from npm, which is allowed there already. Our git hooks need Git 2.54, and Ubuntu 24.04 has 2.43. Without them, nothing looks for secrets before a commit. A test of `mise run check` needs `ssh-keygen`, which is in `openssh-client`:
 
    ```sh
@@ -131,7 +132,7 @@ Follow these steps again for another account.
    ```
 
 5. **Person:** add the environment variable `FNOX_AGE_KEY` with the private key `claude-cloud`. An agent never types it.
-6. **Agent in the cloud:** run `mise trust` and `mise run setup`, then `mise run check` and `STORE_TIME_ZONE=<zone> mise run test:web`, with the [time zone](#secrets) that the person tells you. All of them should pass. When setup cannot get `java`, the host `mise-java.jdx.dev` is missing.
+6. **Agent in the cloud:** run `mise trust` and `mise run setup`, then `mise run check`, `mise run test:web` and `mise run test:web-ai`. All of them should pass. When setup cannot get `java`, the host `mise-java.jdx.dev` is missing.
 7. **Agent in the cloud:** do one small ticket up to the pull request. Open `.agents/skills/tickets-claim/SKILL.md` as a file, because Claude finds our skills by name only when `mise run setup` ran before the session started. Check that its commits are **Verified**.
 8. Write down here what is different from this page.
 
@@ -190,10 +191,35 @@ What we found on 2026-12-30, the best first:
 | Devin | An emulator that the agent sees and touches | In its plan | Works today |
 | [Remote Control](https://code.claude.com/docs/en/remote-control) of Claude Code | The session runs on a computer at home, with its emulator, and a phone or browser steers it. That computer has to stay on | In the plan of Claude | Not tried |
 | A workflow that opens a screen on GitHub and sends back its picture and its elements | The agent can look at the app before it writes a step | Free | Not built yet |
+| [wasmdroid](#wasmdroid-an-android-in-a-browser-tab) | A real Android 17 inside a browser tab, without `/dev/kvm` and without binder. Our own tests run in it | Free, MIT license | APT-7 passed there on 2026-12-31, on a Mac. Not built into our commands yet |
 | A rented virtual phone that speaks MCP, such as [Mobilebox](https://mobilebox.dev/blog/cloud-android-for-ai-agents-compared) or [Phonebox](https://phonebox.dev/guides/android-mcp-server) | The agent installs our `.apk` there, sees the screen, taps and types, over a normal web connection. Good to look around and to write a step. Our own Android tests need `adb`, so they still run on GitHub. That company sees our test store, and the phone needs a POS profile | About $0.01 to $0.06 a minute | Not tried. The numbers are their own |
 | [Self-hosted environments](https://code.claude.com/docs/en/self-hosted-environments) of Claude | A cloud session on our own Linux computer with `/dev/kvm` | Only in the Team and Enterprise plans | Not possible with a personal plan |
 
 Codex in the cloud has no `/dev/kvm` either, as [this list](https://phonebox.dev/guides/android-emulator-in-cloud-sandboxes) shows.
+
+### wasmdroid, an Android in a browser tab
+
+Only for Claude's cloud.
+GitHub, Devin and own computers have a real emulator, so they never use it.
+
+The owner decided on 2026-12-31 that an agent there uses both:
+
+1. **wasmdroid, while you work.** Look at the app, and run the case that you change, before you push.
+2. **The run on GitHub, as the proof.** Only a green Android run there makes a change ready, because wasmdroid is only some weeks old and has another Android version.
+
+There is no command for it in this repo yet, see [AND-42](https://linear.app/thylia/issue/AND-42).
+Until then, use only the run on GitHub.
+
+What the trials on 2026-12-31 showed:
+
+- **It fits the computer there.** On a GitHub computer with 4 processors and 16 GB, in the browser of our web tests, without a graphics card and without `/dev/kvm`, Android runs after 8 seconds, and our app is installed after 45. Before the first start it downloads 1.3 GB from GitHub.
+- **Our tests run.** On a Mac, Maestro opened the app, and APT-7 passed with our own steps, also the activation. The case took a bit more than a minute.
+- **`adb` needs a bridge.** Nothing can call into the phone, so the phone calls out: `nc` in its root terminal connects its `adbd` with a small program on the computer. One fixed address in the relay of wasmdroid leads there. The code is on the branch `and-42-wasmdroid-trial`, in `trial/adb.ts`.
+- **Give the browser a profile on disk.** In a private window the phone has too little space, and its disk turns read-only while Maestro installs its helpers.
+- **Turn the phone**, because our app needs a wide screen: `settings put system user_rotation 1`. The browser still draws the phone upright, so the app lies on its side there. Pictures through `adb` are right.
+- **Take the version for the own computer**, `node local/run.mjs` in [its repo](https://github.com/Aditya1404Sal/wasmdroid), and never the website. The website asks for a captcha before it gives out the phone, and an agent must not pass one.
+
+Nobody has tried it in Claude's cloud itself yet.
 
 ## What else is different from a session on your computer
 
@@ -202,7 +228,7 @@ The emulator is the biggest difference, but not the only one:
 | | On your computer | In Claude's cloud |
 | --- | --- | --- |
 | Own settings, skills and memory | There | Only what is in this repo |
-| Secrets | Everything that your key opens | Only the list `web`. The login of the merchant is in it, so web tests and look-ups in the portal work, such as PINs and settings. The admin login and the key for AI tests are not, so it cannot look up the [time zone](#secrets) or run AI tests |
+| Secrets | Everything that your key opens | Everything that a test needs, see [secrets](#secrets) |
 | Browser with your sign-ins | There | No |
 | Internet | Open | Only the hosts of the environment |
 | GitHub | `gh` | [Without GraphQL](#github-in-claudes-cloud), and no pushes of tags |
