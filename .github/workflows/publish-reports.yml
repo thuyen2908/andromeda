@@ -75,7 +75,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
           REPORTS_ADDRESS: ${{ vars.REPORTS_ADDRESS }}
-          CASE_COUNTS_ADDRESS: ${{ vars.CASE_COUNTS_ADDRESS }}
       - run: mise run report:seal upload
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

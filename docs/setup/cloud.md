@@ -54,12 +54,11 @@ Connect only what a ticket needs, because each connection gives the agent more t
 | --- | --- | --- | --- |
 | GitHub | Its own app, for this repo only | The login or the app of Claude, for this repo only | **Yes** |
 | Linear | Built in, for this team only | The connector of the person's Claude account. It is the same one as on their computer | **Yes** |
-| Google Sheets, with the test cases of the owner | A plugin, "Google Drive, Docs, Sheets & Slides" | The connector of the person's account | **Only to write tickets from the sheet.** The one who writes a ticket copies the case into it, so nobody needs the sheet to do the ticket |
 | Library docs, web search | Built in | Built in, and the pages it reads must be allowed in the environment | No |
 | CodeRabbit, Kodus | They answer on GitHub, nothing to connect | The same | No |
 
 The connectors of Claude belong to the account, not to a computer.
-So whoever connected Linear and Google Sheets once has them in the cloud and on every new computer too.
+So whoever connected Linear once has it in the cloud and on every new computer too.
 In Claude, switch off the other connectors when you start a session, because each one takes space from the ticket.
 
 ## Secrets
@@ -120,7 +119,7 @@ Done on 2026-12-27.
 Follow these steps again for another account.
 
 1. **Person:** open [claude.ai/code](https://claude.ai/code), connect GitHub, and give it only this repo.
-2. **Person:** see that Linear is connected under the connectors of the account, and Google Sheets when you write tickets.
+2. **Person:** see that Linear is connected under the connectors of the account.
 3. **Together:** make an environment `andromeda`. Network access: **Limited**, with package managers, and these extra hosts: `mise.jdx.dev`, `mise-versions.jdx.dev` and `mise-java.jdx.dev` for mise, `ppa.launchpadcontent.net` and `api.launchpad.net` for Git and its signing key, `cdn.playwright.dev` for the browser of the tests, GitHub's own hosts for the logs and videos of a run, and the hosts of the web app. See [below](#hosts-to-allow) for the last two.
 4. **Person:** paste this as its setup script. mise comes from npm, which is allowed there already. Our git hooks need Git 2.54, and Ubuntu 24.04 has 2.43. Without them, nothing looks for secrets before a commit. A test of `mise run check` needs `ssh-keygen`, which is in `openssh-client`:
 

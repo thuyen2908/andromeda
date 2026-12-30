@@ -17,6 +17,7 @@ const scenarios = globSync("specs/**/*.feature", { cwd: app }).flatMap((file) =>
     .split(/^(?= *@.*\n *Scenario)/m)
     .slice(1)
     .map((text) => ({
+      hasSteps: /^ *(?:Given|When|Then|And|But|\*) /m.test(text),
       name: /Scenario(?: Outline)?: *(.*)/.exec(text)?.[1] ?? "",
       // The tags of the scenario stay in front, because the tests below take the first one for its number.
       tags: [...text.matchAll(/^ *(@.*)\n *(?:Scenario|Examples)/gm)].flatMap(([, tags = ""]) =>
@@ -49,7 +50,7 @@ const names = Object.keys(models).map((name) => RegExp.escape(name));
 const platform = new RegExp(`^@(web|android|windows|ios)(?:-ai(?::(?:${names.join("|")}))?)?$`);
 
 test("every tag is one that we know, because a case with a wrong one would never run", () => {
-  const known = [platform, /^@no-(?:web|android|windows|ios)$/, /^@[A-Z]+-\d+$/];
+  const known = [platform, /^@no-(?:web|android|windows|ios)$/, /^@[A-Z]+-\d+$/, /^@(?:todo|skip)$/];
   const unknown = scenarios.flatMap(({ tags }) => tags.filter((tag) => !known.some((one) => one.test(tag))));
   expect(unknown).toEqual([]);
 });
@@ -62,4 +63,68 @@ test("a number is used twice only for different platforms", () => {
     }),
   );
   expect(used.filter((entry, index) => used.indexOf(entry) !== index)).toEqual([]);
+});
+
+test("a case is either automated, or a placeholder that never runs", () => {
+  const wrong = scenarios.filter(({ tags, hasSteps }) => {
+    const runs = tags.some((tag) => platform.test(tag));
+    // Without steps, a case that runs would always pass. Without a platform, it would never run.
+    return tags.includes("@todo") ? runs || hasSteps : !runs || !hasSteps;
+  });
+  expect(wrong.map(({ name }) => name)).toEqual([]);
+});
+
+test("a placeholder goes when its case is automated", () => {
+  const all = scenarios.map(({ tags: [number = "", ...others] }) => ({
+    number,
+    isTodo: others.includes("@todo"),
+  }));
+  const todo = all.filter(({ isTodo }) => isTodo).map(({ number }) => number);
+  expect(todo.filter((number) => all.filter((one) => one.number === number).length > 1)).toEqual([]);
+});
+
+// After the word PIN, or a placeholder for one, every number counts, except a price.
+// So a placeholder with two digits in a row stays, because it could hold the PIN.
+const hasPin = (line: string) =>
+  /\b(?:PIN|password|passcode)\b\D{0,40}(?<!\$)\d{2,}/i.test(
+    line
+      .replaceAll(/<PIN: *[a-z](?:(?!\d\d)[^<>])*>/gi, "PIN")
+      .replaceAll(/<(?!PIN\b)(?:(?!\d\d)[^<>])*>/gi, "it"),
+  );
+
+test.each([
+  "PIN: 0000",
+  "PIN is 0000",
+  "PIN of Owner: 0000",
+  "PIN of <technician>: 0000",
+  "PIN <0000>",
+  "<PIN: 0000>",
+  "<PIN: Owner 0000>",
+  "PIN: <code 0000>",
+  '"<PIN: Owner>" is 0000',
+  "PIN of <technician 2>: 0000",
+  'the PIN "0000"',
+  "Password (Owner) 0000",
+])("%s counts as a readable PIN", (line) => {
+  expect(hasPin(line)).toBe(true);
+});
+
+test.each([
+  "<PIN: Owner>",
+  'PIN "<PIN: Jaml4>"',
+  'the PIN of the role "Owner"',
+  "Opens 2 windows for the PIN",
+  'PIN "<PIN: Owner>" and refund $10',
+])("%s counts as no PIN", (line) => {
+  expect(hasPin(line)).toBe(false);
+});
+
+test("no case holds a PIN, because everyone can read them", () => {
+  const readable = globSync("specs/**/*.feature", { cwd: app }).flatMap((file) =>
+    read(file)
+      .split("\n")
+      .flatMap((line, index) => (hasPin(line) ? [`${file}:${index + 1}`] : [])),
+  );
+  // Only the place, because the log of this test is public too.
+  expect(readable, "write <PIN: Owner> instead").toEqual([]);
 });
