@@ -1,4 +1,4 @@
-Feature: Queue, not automated yet
+Feature: Queue
 
   @QUEUE-1 @todo
   Scenario: Queue shows total, last service and clock-in time
@@ -603,6 +603,7 @@ Feature: Queue, not automated yet
   @QUEUE-15 @todo
   Scenario: Move a technician to the first position and undo it
     The position in the queue follows the adjustment
+    Note: Not clear in the old text. Steps 5 and 6 only press Delete. Find out what is in the field before, and which position to type.
 
     Before:
     - Logged in to the salon; HOME page is available

@@ -1,4 +1,4 @@
-Feature: Back office, not automated yet
+Feature: Back office
 
   @ADMIN-1 @todo
   Scenario: Open the Customers page

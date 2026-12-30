@@ -1,4 +1,4 @@
-Feature: Kiosk, not automated yet
+Feature: Kiosk
 
   @KIOSK-1 @todo
   Scenario: Confirm a POS appointment on the kiosk

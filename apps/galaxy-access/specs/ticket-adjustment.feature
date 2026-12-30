@@ -1,4 +1,4 @@
-Feature: Ticket adjustment, not automated yet
+Feature: Ticket adjustment
 
   @ADJ-1 @todo
   Scenario: Add a service, replace Cash by Credit and adjust the tip

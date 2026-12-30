@@ -1,4 +1,4 @@
-Feature: Tickets, not automated yet
+Feature: Tickets
 
   @TKT-1 @todo
   Scenario: Create a blank ticket from the waiting list
@@ -1063,6 +1063,7 @@ Feature: Tickets, not automated yet
   @TKT-27 @todo
   Scenario: Allow Tip On Product ON
     The technician who sold a product shares the tip
+    Note: Not clear in the old text. Dylan clocks in twice and Laura never, although step 9 needs Laura. Steps 3 and 22 are probably for Laura.
 
     Before:
     - Logged in to the salon; HOME page is available
@@ -1116,6 +1117,7 @@ Feature: Tickets, not automated yet
   @TKT-28 @todo
   Scenario: Allow Tip On Product OFF
     The whole tip goes to the technician of the service
+    Note: Not clear in the old text. Dylan clocks in twice and Laura never, although step 9 needs Laura. Steps 3 and 22 are probably for Laura.
 
     Before:
     - Logged in to the salon; HOME page is available

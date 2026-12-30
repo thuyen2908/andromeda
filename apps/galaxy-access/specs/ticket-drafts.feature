@@ -1,4 +1,4 @@
-Feature: Ticket drafts, not automated yet
+Feature: Ticket drafts
 
   @DRAFT-1 @todo
   Scenario: Ticket Draft OFF: waiting list creates a real ticket

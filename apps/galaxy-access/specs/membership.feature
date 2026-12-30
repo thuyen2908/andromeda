@@ -1,4 +1,4 @@
-Feature: Membership, not automated yet
+Feature: Membership
 
   @MEM-1 @todo
   Scenario: Sell and renew membership cards with every sale guard, then void the sale
@@ -291,6 +291,7 @@ Feature: Membership, not automated yet
   @MEM-4 @todo
   Scenario: Platinum: flat discount, free services and gift card discount
     Each benefit is applied within its limit
+    Note: Not clear in the old text. It says that a card with used benefits cannot have its sale voided, but no step tries it. Add the try before step 48.
 
     Before:
     - Logged in to the salon; HOME page is available

@@ -1,4 +1,4 @@
-Feature: Employees, not automated yet
+Feature: Employees
 
   @EMP-1 @todo
   Scenario: Create an employee, find it, then delete it

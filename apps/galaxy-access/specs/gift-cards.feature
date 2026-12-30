@@ -1,4 +1,4 @@
-Feature: Gift cards, not automated yet
+Feature: Gift cards
 
   @GC-1 @todo
   Scenario: Customer ticket is not duplicated in Loyalty history after a gift card payment
@@ -280,6 +280,7 @@ Feature: Gift cards, not automated yet
   @GC-6 @todo
   Scenario: Pay with two gift cards and check both histories
     Each card shows the amount it paid
+    Note: Not clear in the old text. The second card is "01578" in step 14 and "8" in step 20. Find out which card the old test meant.
 
     Before:
     - Logged in to the salon; HOME page is available

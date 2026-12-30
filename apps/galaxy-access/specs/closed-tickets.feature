@@ -1,4 +1,4 @@
-Feature: Closed tickets, not automated yet
+Feature: Closed tickets
 
   @CLOSED-1 @todo
   Scenario: Reopen a ticket and close it again

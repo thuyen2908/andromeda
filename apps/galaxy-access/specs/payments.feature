@@ -1,4 +1,4 @@
-Feature: Payments, not automated yet
+Feature: Payments
 
   @PAY-1 @todo
   Scenario: Ticket Payments: Services/Products tab amounts
@@ -163,6 +163,7 @@ Feature: Payments, not automated yet
   @PAY-3 @todo
   Scenario: Ticket Payments: title, tabs and tables
     Every tab opens with its table and the date defaults to today
+    Note: Not clear in the old text. It expects no results for an invalid search, but no step searches. Add the search.
 
     Before:
     - Logged in to the salon; HOME page is available

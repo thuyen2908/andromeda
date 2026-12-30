@@ -1,4 +1,4 @@
-Feature: Loyalty, not automated yet
+Feature: Loyalty
 
   @LOY-1 @todo
   Scenario: New customer form shows the default loyalty program and the program list
@@ -575,6 +575,7 @@ Feature: Loyalty, not automated yet
   @LOY-14 @todo
   Scenario: Reset Points By Inactivity: customer seen 10 days ago
     The customer still pays with points
+    Note: Not clear in the old text. The steps only look at the option, and nobody pays with the points. Add that, or say less in the name.
 
     Before:
     - Logged in to the salon; HOME page is available
