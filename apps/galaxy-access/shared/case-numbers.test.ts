@@ -86,7 +86,7 @@ test("a placeholder goes when its case is automated", () => {
 // After the word PIN, or a placeholder for one, every number counts, except a price.
 const hasPin = (line: string) =>
   /\b(?:PIN|password|passcode)\b\D{0,40}(?<!\$)\d{2,}/i.test(
-    line.replaceAll(/<PIN: *[a-z][^<>]*>/gi, "PIN").replaceAll(/<(?!PIN\b)[^<>]*[a-z][^<>]*>/gi, ""),
+    line.replaceAll(/<PIN: *[a-z][^<>]*>/gi, "PIN").replaceAll(/<(?!PIN\b)[^<>]*[a-z][^<>]*>/gi, "it"),
   );
 
 test.each([
