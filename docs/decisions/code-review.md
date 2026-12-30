@@ -47,15 +47,18 @@ It never approves, and it asks for changes only when a finding is critical.
 
 | Model | What it does |
 | --- | --- |
-| Kimi K3.2 Flash | Everything: the reviews, the check of our own rules, and the question how risky a change is. The owner chose it on 2026-12-28 |
+| Kimi K3.2 Flash | The reviews, and the check of our own rules. The owner chose it on 2026-12-28 |
 | DeepSeek V4.1 Flash 1214 | Only when Kimi fails |
 
-We use the [free plan](https://docs.kodus.io/en/how_to_use/pricing). The owner chose it on 2026-12-30, when the trial of the paid one ended.
+We use the [free plan](https://docs.kodus.io/en/how_to_use/pricing).
+The owner chose it on 2026-12-30, when the trial of the paid one ended.
 It reviews without a limit, with our own key and our own rules.
-The Teams plan costs $10 a month for each developer. It adds a risk assessment, a heavy mode with a deeper review, and approvals that depend on the risk.
+The Teams plan costs $10 a month for each developer.
+It adds a risk assessment, a heavy mode with a deeper review, and approvals that depend on the risk.
 The free plan knows neither the risk nor the files that guard the repo, so its approval would only mean "I found nothing", and we keep it switched off.
 
-What changed with it: no tool approves by itself any more, except CodeRabbit when we ask it. So a person who says yes to a merge replaces the approval, see [merge](../pull-requests.md#merge).
+What changed with it: no tool approves by itself any more, except CodeRabbit when we ask it.
+So a person who says yes to a merge replaces the approval, see [merge](../pull-requests.md#merge).
 
 The [benchmark of Kodus](https://codereviewbench.com/leaderboard) uses the same tool as we do, with 250 known bugs.
 We looked on 2026-12-27:
