@@ -109,6 +109,7 @@ You need no setup for this, only a browser and access to the repo.
 
 Open the repo in Claude Code and ask.
 It reads [AGENTS.md](AGENTS.md) by itself from version 2.1.277, and can explain the project, the workflow and the tools.
+Try "explain this repo to me". [How it works](docs/how-it-works.md) has the same on one page.
 
 To work through a ticket, see [docs/workflow.md](docs/workflow.md).
 

@@ -167,6 +167,28 @@ When `fnox exec -- node --version` works that way, move `age.txt` to the trash a
 Do the same when you keep the key in the keychain or in another password manager.
 Keep the copy there, because nobody else has it.
 
+## Your own second computer
+
+For someone who works here already, and gets another Mac or a Windows laptop.
+Tell the agent on the new computer:
+
+> Set up this computer for me. I am not new: I already work on this repo from another computer. My key for the secrets is in 1Password. Clone https://github.com/thuyen2908/andromeda, read `.agents/skills/computer-setup/SKILL.md` and follow it. First show me what is ready and what is missing.
+
+What is different from a new person:
+
+| Step | What to do |
+| --- | --- |
+| Git, name and email | Only check them |
+| Signed commits | With the SSH agent of 1Password, take the same key again: nothing to add on GitHub. Otherwise a new key for this computer |
+| Secrets | With the private key in 1Password, no new key and no pull request. Install 1Password and its command line tool, `brew install 1password-cli` or `winget install AgileBits.1Password.CLI`. In the app, switch on **Settings, Developer, Integrate with 1Password CLI**. Then write the [config](#the-private-key-in-1password) with your vault and item |
+| Without the key in 1Password | Make a new key on this computer, and let it in from the other one, see [your key](#your-key-for-secrets) |
+| GitHub and Linear | Sign in again with `gh auth login`, and connect Linear in the agent |
+
+The passwords for staging stay in `fnox.toml`, also when 1Password has a copy.
+Then a test runs the same everywhere, and a changed password is changed in one place.
+
+It works when `fnox exec -- node --version` prints a version, and `mise run test:web --only LOG-1` passes.
+
 ## After the setup
 
 Explain the way of working in a few sentences, from [the workflow](workflow.md): ticket, claim, worktree, pull request, and a person who decides what is merged.

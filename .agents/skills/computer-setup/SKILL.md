@@ -102,8 +102,9 @@ When the person wants to work on that Mac anyway:
 2. Do one step at a time, in the order of the table in [onboarding](../../../docs/onboarding.md#steps). Say why it is needed, do it, and run its check before the next one.
 3. The person signs in, pays, types passwords and creates keys. Never ask to see one.
 4. Ask before you change a setting of the system or a file in the home folder, and show the line.
-5. **Never copy a private key from another computer.** Each computer gets its own key for commits and for secrets. A lost laptop can then be locked out alone.
-6. When the person already has access on another computer, they can let the new key in from there, see [your key](../../../docs/onboarding.md#your-key-for-secrets).
+5. **The same person, with the key in 1Password?** Then nothing has to be copied and no pull request is needed, see [your own second computer](../../../docs/onboarding.md#your-own-second-computer).
+6. **Otherwise never copy a private key from another computer.** Each computer gets its own key for commits and for secrets. A lost laptop can then be locked out alone.
+7. When the person already has access on another computer, they can let the new key in from there, see [your key](../../../docs/onboarding.md#your-key-for-secrets).
 
 ## 6. Prove it
 
