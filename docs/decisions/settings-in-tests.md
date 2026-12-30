@@ -9,7 +9,7 @@ date: 2026-12-30
 A store has more than 500 switches in the portal, see [the settings](../../apps/galaxy-access/settings.md).
 All combinations of only 20 switches are already a million.
 So we need a way to choose, and a way to set them.
-**It is not built yet.** A small case comes first, to try it on the web and on Android.
+**It is not built yet**, but the way works on the web and on Android, as two trials showed. A small case comes first, see [AND-41](https://linear.app/thylia/issue/AND-41).
 
 ## How the switches work
 
@@ -21,7 +21,15 @@ Tried on 2026-12-30 with PINK TESTING NATIVE, without the code of the app:
 
 So a web test can have its own settings, without touching the store, and at the same time as other tests.
 
-Not known yet: whether the server checks some of them again when something is saved, and how the Android app gets them.
+On Android, tried on 2026-12-31 with APT-7 and version 0.1.6 of the app:
+
+- The app asks the same address, and its code has the same names. It keeps the answer in a database on the phone, in the table `company_profiles`, and reads the switches from there.
+- Changing the value in that table is not enough, because the app gets the answer again when it starts, and writes over it. The case then ran as if nothing had changed.
+- With a trigger in that database, which puts our value back after each write, it stayed. We switched **Go Back to Current Date** off, and the book kept tomorrow when we opened it again.
+- This needs an emulator that gives us admin rights with `adb root`. The one on GitHub does, with the image `google_apis`. A phone with the Play Store does not, and Android Studio suggests one of those first.
+- Only about half of the switches stand in the code of the Android app by name. So look there first when a switch seems to do nothing on Android.
+
+Not known yet: whether the server checks some of them again when something is saved.
 
 ## Which ones to test
 
@@ -45,24 +53,25 @@ Scenario: Book on a past day when the store allows it
 - **A check in `mise run check`** compares each tag with [the settings](../../apps/galaxy-access/settings.md), so a misspelled one fails at once and never runs with the wrong store.
 - **The tags are known before the app opens.** A step comes too late, because the `Background` has opened the app already.
 - **On the web**, a fixture changes these values in the answer with [`page.route()`](https://playwright.dev/docs/mock#modify-api-responses). The rest of the answer stays real.
-- **On Android** we do not know yet how the app gets them. Until then, a case only checks in the portal that the store has the value, and stops with a clear message when not.
+- **On Android**, a fixture stops the app, puts a trigger into its database as described above, and starts the app again. Without admin rights, the case stops with a message that names the right image for the emulator.
+- **A case without these tags** runs with the store as it is.
 - **`--only toggle-on:add-edit-past-appts`** runs all cases of one switch.
 - **Each case names what it depends on**, also when the store has it already. Today APT-11 and APT-7 break when somebody moves a switch in the portal, and nobody would see why.
 
 Our rule is to [never mock our own server](../writing-tests.md#web-tests-with-playwright), except for an error that staging cannot give.
-This would be a second exception, and the owner has to agree: only the switches are changed, and the data and every save stay real.
+This is a second exception, and the owner agreed to it on 2026-12-31: only the switches are changed, and the data and every save stay real.
 
 ## What is the default
 
-Nobody has a list of it yet:
+**What PINK TESTING NATIVE has.** The owner chose it on 2026-12-31, because it started as a new store.
+On 2026-12-30 it had 96 switches on and 374 off.
 
-- The manual of tech support names the default of 18 settings.
-- The page **Global Setting Profile** of the portal holds only payment keys and the address of the company.
-- PINK TESTING NATIVE had 96 switches on and 374 off on 2026-12-30, but people have changed them.
+The manual of tech support names the default of 18 switches, and 16 of them are the same in our store.
+Two are on there, although the manual says off: **Allow Same Tech in Appointment Group** and **Allow Create Ticket When Status Check In**.
+Either somebody changed them, or the manual is old. So give a case that depends on one of these two its tag.
 
-The best source would be a new store that nobody changes.
-A QA creates one in the portal, and our code compares the test store with it: it reads all switches with the login of the merchant in one answer.
-Then a run can say "7 switches differ from a new store", and name them.
+A person can still change a switch in the portal, and then a case fails for no clear reason.
+So AND-41 also decides whether we keep a list of all values here, and let a run say which ones have changed since.
 
 ## When the short way does not work
 
