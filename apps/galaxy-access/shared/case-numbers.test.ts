@@ -83,9 +83,11 @@ test("a placeholder goes when its case is automated", () => {
   expect(todo.filter((number) => all.filter((one) => one.number === number).length > 1)).toEqual([]);
 });
 
-// A placeholder such as `<PIN: Owner>` ends the search, so a price behind it is fine.
+// After the word PIN, or a placeholder for one, every number counts, except a price.
 const hasPin = (line: string) =>
-  /\b(?:PIN|password|passcode)\b[^\d\n]{0,40}\d{2,}/i.test(line.replaceAll(/<PIN: *[a-z][^<>]*>/gi, "\n"));
+  /\b(?:PIN|password|passcode)\b\D{0,40}(?<!\$)\d{2,}/i.test(
+    line.replaceAll(/<PIN: *[a-z][^<>]*>/gi, "PIN").replaceAll(/<(?!PIN\b)[^<>]*[a-z][^<>]*>/gi, ""),
+  );
 
 test.each([
   "PIN: 0000",
@@ -94,6 +96,8 @@ test.each([
   "PIN of <technician>: 0000",
   "PIN <0000>",
   "<PIN: 0000>",
+  '"<PIN: Owner>" is 0000',
+  "PIN of <technician 2>: 0000",
   'the PIN "0000"',
   "Password (Owner) 0000",
 ])("%s counts as a readable PIN", (line) => {
@@ -106,6 +110,7 @@ test.each([
   'the PIN of the role "Owner"',
   "Opens 2 windows for the PIN",
   'PIN "<PIN: Owner>" and refund $10',
+  "PIN for <technician 10>",
 ])("%s counts as no PIN", (line) => {
   expect(hasPin(line)).toBe(false);
 });
