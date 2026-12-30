@@ -50,7 +50,7 @@ A ticket is **ready** when:
 ```
 
 - **Tick a box only when you checked it yourself**, and add the pull request behind it.
-- **A pull request that does only a part** says "Part of" and not "Closes". Then tick what is finished, and write down the next steps as open boxes, so that nobody has to ask what is left. The ticket is In Review while the pull request is open, and goes back to Todo after the merge.
+- **A pull request that does only a part** says "Part of" and not "Closes". Then tick what is finished, and write down the next steps as open boxes, so that nobody has to ask what is left. The ticket follows the pull request while that is open, a draft too, and goes back to Todo after the merge.
 - **When all boxes are ticked and the pull request is merged, it is Done.** When nobody can say what the next box is, it is not ready, and goes to Backlog.
 - **Nobody works on it?** Then it is not In Progress, also when only one box is left.
 
