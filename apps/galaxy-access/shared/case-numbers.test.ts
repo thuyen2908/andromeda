@@ -83,22 +83,29 @@ test("a placeholder goes when its case is automated", () => {
   expect(todo.filter((number) => all.filter((one) => one.number === number).length > 1)).toEqual([]);
 });
 
-// `<PIN: Owner>` is fine, and so is a name with digits in it.
+// `<PIN: Owner>` is fine, and so are a name with digits in it and a price behind it.
 const hasPin = (line: string) =>
-  /\b(?:PIN|password|passcode)\b\D{0,40}\d{2,}/i.test(line.replaceAll(/<[^<>]*>/g, "<>"));
+  /\b(?:PIN|password|passcode)\b[^\d<]{0,40}\d{2,}/i.test(
+    line.replaceAll(/<PIN:[^<>]*>/g, "<").replaceAll(/<[^<>]*>/g, ""),
+  );
 
-test.each(["PIN: 0000", "PIN is 0000", "PIN of Owner: 0000", 'the PIN "0000"', "Password (Owner) 0000"])(
-  "%s counts as a readable PIN",
-  (line) => {
-    expect(hasPin(line)).toBe(true);
-  },
-);
+test.each([
+  "PIN: 0000",
+  "PIN is 0000",
+  "PIN of Owner: 0000",
+  "PIN of <technician>: 0000",
+  'the PIN "0000"',
+  "Password (Owner) 0000",
+])("%s counts as a readable PIN", (line) => {
+  expect(hasPin(line)).toBe(true);
+});
 
 test.each([
   "<PIN: Owner>",
   'PIN "<PIN: Jaml4>"',
   'the PIN of the role "Owner"',
   "Opens 2 windows for the PIN",
+  'PIN "<PIN: Owner>" and refund $10',
 ])("%s counts as no PIN", (line) => {
   expect(hasPin(line)).toBe(false);
 });
