@@ -55,6 +55,9 @@ async function askId(device: string): Promise<string> {
 
 /** Starts the first emulator of this computer, without a window. Never uses one that is already running. */
 export async function useEmulator(): Promise<{ device: string; stop: () => Promise<void> }> {
+  // Trial for AND-42: a phone that is there already, such as the one in the browser tab.
+  const given = process.env["ANDROID_DEVICE"];
+  if (given) return { device: given, stop: async () => {} };
   const [running] = emulators(await adb("devices").catch(explainMissingSdk));
   // There, the workflow has started one for this run, and nobody else uses that computer.
   if (running && process.env["GITHUB_ACTIONS"]) {
