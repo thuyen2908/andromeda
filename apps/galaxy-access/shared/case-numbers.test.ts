@@ -83,13 +83,31 @@ test("a placeholder goes when its case is automated", () => {
   expect(todo.filter((number) => all.filter((one) => one.number === number).length > 1)).toEqual([]);
 });
 
+// `<PIN: Owner>` is fine, and so is a name with digits in it.
+const hasPin = (line: string) =>
+  /\b(?:PIN|password|passcode)\b\D{0,40}\d{2,}/i.test(line.replaceAll(/<[^<>]*>/g, "<>"));
+
+test.each(["PIN: 0000", "PIN is 0000", "PIN of Owner: 0000", 'the PIN "0000"', "Password (Owner) 0000"])(
+  "%s counts as a readable PIN",
+  (line) => {
+    expect(hasPin(line)).toBe(true);
+  },
+);
+
+test.each([
+  "<PIN: Owner>",
+  'PIN "<PIN: Jaml4>"',
+  'the PIN of the role "Owner"',
+  "Opens 2 windows for the PIN",
+])("%s counts as no PIN", (line) => {
+  expect(hasPin(line)).toBe(false);
+});
+
 test("no case holds a PIN, because everyone can read them", () => {
   const readable = globSync("specs/**/*.feature", { cwd: app }).flatMap((file) =>
     read(file)
       .split("\n")
-      .flatMap((line, index) =>
-        /(?<!<)\b(?:PIN|password|passcode)\b[^<\w]{0,8}\d/i.test(line) ? [`${file}:${index + 1}`] : [],
-      ),
+      .flatMap((line, index) => (hasPin(line) ? [`${file}:${index + 1}`] : [])),
   );
   // Only the place, because the log of this test is public too.
   expect(readable, "write <PIN: Owner> instead").toEqual([]);
