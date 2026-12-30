@@ -9,7 +9,8 @@ date: 2026-12-30
 A store has more than 500 switches in the portal, see [the settings](../../apps/galaxy-access/settings.md).
 All combinations of only 20 switches are already a million.
 So we need a way to choose, and a way to set them.
-**It is not built yet**, but the way works on the web and on Android, as two trials showed. A small case comes first, see [AND-41](https://linear.app/thylia/issue/AND-41).
+**It is not built yet**, but the way works on the web and on Android, as two trials showed.
+A small case comes first, see [AND-41](https://linear.app/thylia/issue/AND-41).
 
 ## How the switches work
 
@@ -53,9 +54,9 @@ Scenario: Book on a past day when the store allows it
 - **A check in `mise run check`** compares each tag with [the settings](../../apps/galaxy-access/settings.md), so a misspelled one fails at once and never runs with the wrong store.
 - **The tags are known before the app opens.** A step comes too late, because the `Background` has opened the app already.
 - **On the web**, a fixture changes these values in the answer with [`page.route()`](https://playwright.dev/docs/mock#modify-api-responses). The rest of the answer stays real.
-- **On Android**, a fixture stops the app, puts a trigger into its database as described above, and starts the app again. Without admin rights, the case stops with a message that names the right image for the emulator.
+- **On Android**, a fixture stops the app, puts a trigger into its database as described above, and starts the app again. After the case it stops the app, takes the trigger away and puts the old value back, also when the case failed. Otherwise the next case on the same phone would run with it. Without admin rights, the case stops with a message that names the right image for the emulator.
 - **A case without these tags** runs with the store as it is.
-- **`--only toggle-on:add-edit-past-appts`** runs all cases of one switch.
+- **`--only toggle-on:add-edit-past-appts`** should run all cases of one switch. Today it refuses the `:`, so AND-41 has to teach it that in `shared/cases.ts`.
 - **Each case names what it depends on**, also when the store has it already. Today APT-11 and APT-7 break when somebody moves a switch in the portal, and nobody would see why.
 
 Our rule is to [never mock our own server](../writing-tests.md#web-tests-with-playwright), except for an error that staging cannot give.
@@ -65,7 +66,8 @@ This is a second exception, and the owner agreed to it on 2026-12-31: only the s
 
 **What PINK TESTING NATIVE has.** The owner chose it on 2026-12-31, because it started as a new store.
 The list is [default-switches.json](../../apps/galaxy-access/default-switches.json), saved on 2026-12-31: 469 switches with their label, their name inside, and whether they are on. 96 are on.
-So the default stays the same when somebody changes the store. Change the list only when the owner says that the default itself has changed.
+So the default stays the same when somebody changes the store.
+Change the list only when the owner says that the default itself has changed.
 We compared the portal with the answer that the web app gets, and all switches agree.
 Three things in it need care:
 
@@ -75,7 +77,8 @@ Three things in it need care:
 
 The manual of tech support names the default of 18 switches, and 16 of them are the same in our store.
 Two are on there, although the manual says off: **Allow Same Tech in Appointment Group** and **Allow Create Ticket When Status Check In**.
-Either somebody changed them, or the manual is old. So give a case that depends on one of these two its tag.
+Either somebody changed them, or the manual is old.
+So give a case that depends on one of these two its tag.
 
 A person can still change a switch in the portal, and then a case fails for no clear reason.
 So with AND-41, a run compares the store with the list, and names what is different.
