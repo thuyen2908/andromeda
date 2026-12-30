@@ -19,10 +19,10 @@ Read this before suggesting one of them again.
 | agent-browser, by Vercel, and its skill dogfood | agent-browser drives a browser with short commands. We chose Playwright, which also drives a browser and records videos. With dogfood, an agent explores an app and reports bugs. It clicks everywhere, so it would need a store of its own. The owner decided that we need neither |
 | Ready-made QA skills, such as [qa-skills](https://github.com/petrkindlmann/qa-skills) with 50 of them, or the ones of [Saleor](https://github.com/saleor/saleor-dashboard) and [Sharon Mathew](https://github.com/sharon-e-mathew/claude-qa-skills) | They know other apps and tools, and nobody would read 50. Their best ideas are in `tests-investigate`: messages disappear before the screenshot, make the steps shorter one by one, and say how often it happened |
 | i-have-adhd | Changes how an agent answers one person. A personal choice, not part of the repo |
-| playwright-best-practices, by Currents | Playwright is not set up yet. Look at it with the first web test |
+| playwright-best-practices, by Currents | We follow the documentation of the Playwright team itself, see [web tests with Playwright](../writing-tests.md#web-tests-with-playwright) |
 | Paseo | Runs local agents. A personal choice, not part of the repo |
 | Shannon | Looks for security holes, and needs WSL on Windows |
-| cubic, open-code-review | CodeRabbit is enough |
+| cubic, open-code-review | CodeRabbit and Kodus are enough |
 | Codex, pi, Crush | One local agent is enough for now |
 | Graphify | Our pages are Markdown, and it needs an AI run to refresh those |
 | promptfoo, Ollama, Inspect AI | They test AI features. Galaxy Access has none that we know of |

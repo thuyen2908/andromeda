@@ -56,7 +56,7 @@ It shows the person that the work is right, without running anything. A list of 
 
 Open a **draft** as long as one of these is true:
 
-- The work is not finished, or a point under "Done when" in the ticket is open.
+- The work is not finished, or a point under "Done when" in the ticket is open. A pull request that does only [a part](board.md#checklists) names the points that it does, and only those count.
 - `mise run check` or a check on GitHub fails.
 - A question is open, and its answer could change the work. Write it under "Not sure about".
 
@@ -243,3 +243,4 @@ Merge after a yes that names this pull request.
 
 When another pull request starts from this branch, first give that one the base `main`, or GitHub closes it.
 Then move on: the ticket goes to Done by itself, and the worktree can go.
+When the pull request says "Part of", or boxes are still open, set the ticket to Todo when the rest is [ready](board.md#statuses), and otherwise to Backlog.

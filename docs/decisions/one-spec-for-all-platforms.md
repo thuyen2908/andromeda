@@ -30,7 +30,7 @@ flowchart TD
 
 ## Who does what
 
-Playwright is the **runner**: it reads the files, chooses the scenarios, starts them, tries again after a failure, and writes the report.
+Playwright is the **runner**: it reads the files, chooses the scenarios, starts them, and writes the report.
 For each platform another tool is the **hands**, which tap and look.
 
 | Could be the runner | Why not |

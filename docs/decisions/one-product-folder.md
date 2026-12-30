@@ -13,7 +13,7 @@ So they share one folder, `apps/galaxy-access`, and not one project per platform
 | --- | --- | --- |
 | `features/`, `rules/` | Pages about the product | Yes |
 | `specs/` | [Test cases](one-spec-for-all-platforms.md). Tags name the platforms | Yes |
-| `shared/` | Code for `Given` steps, such as signing in and preparing data, and for business rules | Yes |
+| `shared/` | Code that all platforms use, such as the test store, the portal, and preparing data | Yes |
 | `web/` | Code for the steps on the web | No |
 | `mobile/` | Code and Maestro files for Android, later also iOS and iPadOS | No |
 | `windows/` | Code for the steps on Windows | No |

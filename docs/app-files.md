@@ -68,7 +68,7 @@ The number is `supportedVersions` in `packages/app-files/src/builds.ts`.
 
 ## Not built yet
 
-- **Local tests:** `mise run test` will use the default version, or let you pick a file from the folder, with the newest first.
+- **Local tests:** the tests use the default version. Later you can pick another file from the folder, with the newest first.
 - **GitHub Actions:** the "Tests" workflow will offer the supported versions as a list. GitHub cannot fill such a list by itself, so a script will write it from `builds.json`, and a check will fail when the two differ.
 - **Old versions:** a test for a new feature will say `since: 2.2.0`, and be skipped on older versions instead of failing.
 - **The report** will show the version and the checksum that were tested.

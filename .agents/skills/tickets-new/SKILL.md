@@ -35,10 +35,10 @@ For "support Windows", "run our tests on iOS too" and the like.
 The text of a case is the same on every platform, so most cases only need a tag. The work is to find the ones that need more.
 
 1. **Is the platform connected?** It is when [tools](../../../docs/tools.md) lists its tool as set up, and one case runs there. If not, suggest only one `repo:setup` ticket: connect it, with the simplest existing case as proof. Stop here. Groups planned before that are guesses.
-2. **List the cases that say nothing about it.** This shows the tags and the name of every case. Leave out those with `@<platform>`, `@<platform>-ai` or `@no-<platform>`:
+2. **List the cases that say nothing about it.** This shows the tags and the name of every case. Leave out those with `@<platform>`, `@<platform>-ai` or `@no-<platform>`. The command leaves out the [placeholders](../../../docs/writing-tests.md#a-case-that-nobody-has-automated-yet), because they have no steps yet:
 
    ```sh
-   git grep -nE -A1 "^ *@" -- "*.feature"
+   git grep -nE -A1 -e "^ *@" --and --not -e "@todo" -- "*.feature"
    ```
 
    Say how many there are, per feature.
@@ -48,7 +48,7 @@ The text of a case is the same on every platform, so most cases only need a tag.
 
 Each ticket of a group has the label `tc:ai-test`, the names of its cases, and this under "Done when":
 
-- Every case in the list says something about the platform:
+- [ ] Every case in the list says something about the platform:
 
   | What happened | What to do |
   | --- | --- |
@@ -57,13 +57,13 @@ Each ticket of a group has the label `tc:ai-test`, the names of its cases, and t
   | The feature is missing there | `@no-<platform>`, with the reason |
   | The result is wrong | Ask the person if it is a bug. Never change the expected result |
 
-- The pull request names the cases in each row.
+- [ ] The pull request names the cases in each row.
 
 ## What a ticket says
 
 - **Title:** the area and the result, such as "tickets: close a $0.00 ticket". It starts with a small letter, like the [title of a pull request](../../../docs/pull-requests.md#title).
 - **Why:** one or two sentences.
-- **Done when:** a short list that someone can check.
+- **Done when:** a [checklist](../../../docs/board.md#checklists), with one `- [ ]` for each result that someone can check. Also in Backlog.
 - **Open questions**, only in Backlog: what a person still has to decide.
 - **A case from our list:** search for its number in `apps/<app>/specs/`, and name that file in the ticket. The text stays there, so do not copy it.
 - **Test case**, for `tc:ai-test` and `tc:coded-test`: its [number](../../../docs/writing-tests.md#the-number-of-a-case), the feature, the platforms, as many as the case makes sense on, the role of the user, the steps and the expected results.

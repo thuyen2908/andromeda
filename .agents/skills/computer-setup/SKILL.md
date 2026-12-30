@@ -28,7 +28,7 @@ Ask these together, with your guess for each:
 
 | Level | What it needs | What works |
 | --- | --- | --- |
-| **Cloud** | A browser, and accounts for GitHub, Linear and a [cloud tool](../../../docs/setup/cloud.md) | Tickets, code, pull requests and reviews. The tests run on GitHub |
+| **Cloud** | A browser, and accounts for GitHub, Linear and a [cloud tool](../../../docs/setup/cloud.md) | Tickets, code, pull requests, reviews and web tests. Android runs in Devin or on GitHub |
 | **Light** | Also Git, mise and an agent | All of that, and web tests here. Android runs on GitHub |
 | **Full** | Also an Android emulator, about 20 GB and 16 GB of memory | Everything |
 

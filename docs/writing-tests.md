@@ -7,7 +7,7 @@ type: guide
 
 `mise run test:web` and `mise run test:android` run the tests on staging, and make a report in `reports/web` or `reports/android`.
 They need [your key for secrets](onboarding.md#your-key-for-secrets).
-Run only one Android test at a time on a computer, because a second one takes the phone away from the first.
+Run only one Android test at a time on a computer, because the same phone starts only once.
 Add `--grep "past date"` to run only the cases with these words in their name.
 When a case fails, start with `what-happened.txt` in `reports/<platform>/files`. [Evidence](decisions/evidence-and-reports.md#what-a-failed-web-test-leaves) lists the other files and the commands to read them.
 Tests on Windows cannot run yet, see [tools](tools.md).
@@ -21,7 +21,7 @@ All in `apps/galaxy-access`:
 | --- | --- |
 | Test cases, one file per feature | `specs/<feature>.feature` |
 | Code that all platforms use, such as the test store and preparing data | `shared/` |
-| Code for the steps on one platform. On the web in files named `<feature>.steps.ts` | `web/`, `mobile/`, `windows/` |
+| Code for the steps on one platform, in files named `<feature>.steps.ts` | `web/`, `mobile/`, `windows/` |
 
 `<feature>` is a name from the [overview](../apps/galaxy-access/overview.md#features).
 When a file gets long, split it: `tickets-refund.feature`.
@@ -171,7 +171,7 @@ The appointment book looked as if it had no names, but each slot has one with it
 
 | Playwright says | We | Why |
 | --- | --- | --- |
-| Mock what you do not control | Never mock the server of Galaxy Access, with one exception: an error that staging cannot give when we need it | The test has to find out whether the real app works with its real server. And the same scenario runs on Android, where `page.route()` does not exist, so a case with a mock is only for the web |
+| Mock what you do not control | Never mock the server of Galaxy Access, with two exceptions: an error that staging cannot give when we need it, and the [switches of the store](decisions/settings-in-tests.md) | The test has to find out whether the real app works with its real server. And the same scenario runs on Android, where `page.route()` does not exist, so a case with a mock is only for the web |
 | A trace on the first retry | No retries. A failed web case keeps its trace on your own computer. A full run on GitHub [cleans it first](decisions/evidence-and-reports.md), and a pull request makes none | A trace holds secrets, and everyone can download the files of a pull request. A retry hides a case that fails only sometimes, so [find out why](../.agents/skills/tests-investigate/SKILL.md) instead |
 | Test in all browsers | Only Chromium | Nobody has asked for the others yet |
 | Tests in TypeScript files | Gherkin and steps | [One text for all platforms](decisions/one-spec-for-all-platforms.md) |

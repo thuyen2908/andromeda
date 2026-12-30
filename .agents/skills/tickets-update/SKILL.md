@@ -17,8 +17,10 @@ When asked to clean up or check the board, compare each ticket with its pull req
 
 | Pull request | Status should be |
 | --- | --- |
-| Merged | Done |
-| Open | In Review |
+| Merged, and every box under "Done when" is ticked | Done |
+| Merged, but boxes are open | Todo, with the finished boxes [ticked](../../../docs/board.md#checklists). Backlog when nobody can say what the next box is |
+| Open as a draft | In Progress |
+| Open and ready | In Review |
 | Closed without merging | Todo, after asking |
 | None, but the ticket is In Progress or Done | Ask the assignee |
 

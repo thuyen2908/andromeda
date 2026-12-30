@@ -122,7 +122,7 @@ Runs at fixed times are not built yet.
 
 The owner chose a dashboard as the first page on 2026-12-29, see [what is on it](#the-dashboard).
 
-A full run is a run of "Tests" on `main` that GitHub started at night or that somebody started by hand.
+A full run is a run of "Tests" on `main` that somebody started by hand.
 A run that somebody cancelled does not count.
 A run where a platform took too long does.
 When one part of a platform fails, the whole platform counts as failed, and its report still has the cases of the other parts.

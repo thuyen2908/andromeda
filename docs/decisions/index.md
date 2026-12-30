@@ -20,12 +20,12 @@ These pages say what we chose, not what is ready.
 - [Heavy tests run on GitHub](where-tests-run.md)
 - [Secrets are encrypted in the repo](encrypted-secrets.md)
 - [The portal is the source of truth for test data](test-data-in-the-portal.md)
-- [Tests that need a setting](settings-in-tests.md), not decided yet
+- [Tests that need a setting](settings-in-tests.md), not built yet
 - [Knowledge is linked Markdown](linked-markdown.md)
 - [One folder for Galaxy Access](one-product-folder.md)
 - [The Windows tool depends on how the app is built](windows-tool.md)
 - [App files are in GitHub Releases](app-files-in-releases.md)
 - [Renovate updates our libraries once a week](library-updates.md)
-- [An AI tool reviews our code](code-review.md)
+- [AI tools review our code](code-review.md)
 - [The bot never holds a key and an AI in one job](thylia-bot.md)
 - [Tools we left out](tools-we-left-out.md)

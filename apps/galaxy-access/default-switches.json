@@ -1,0 +1,1222 @@
+{
+  "Email & SMS": [
+    { "label": "Notify New Appt to TECH APP", "name": "emailSMS.isNotifyNewApptToGalaxyme", "on": true },
+    {
+      "label": "Allow multi-store owners to receive appointment notifications",
+      "name": "emailSMS.isNotifyMultiStoreOwnerAppt",
+      "on": false
+    },
+    {
+      "label": "Notify New Online Appt On POS Dashboard",
+      "name": "emailSMS.isNotifyNewOnlineApptOnPOS",
+      "on": false
+    },
+    { "label": "Online Appt OTP Verify", "name": "emailSMS.isVerifyOnlinePhone", "on": false },
+    {
+      "label": "Hide Service Duration On Confirmation",
+      "name": "emailSMS.isServiceDurationHiddenOnConfirm",
+      "on": false
+    },
+    {
+      "label": "Mark Edited Appt As Updated On TECH APP",
+      "name": "emailSMS.isNotifyEditApptToGalaxyme",
+      "on": false
+    },
+    {
+      "label": "Show Next Available Instead Of Technician Name On Confirmation",
+      "name": "emailSMS.isShowNextAvailableOnConfirm",
+      "on": false
+    },
+    { "label": "Notify New Appt to Owner’s Phone", "name": "emailSMS.isNotifyOwnerNewAppt", "on": false },
+    { "label": "Notify New Appt to Tech’s Phone", "name": "emailSMS.isNotifyTechNewAppt", "on": false },
+    {
+      "label": "Hide Service Price On Confirmation",
+      "name": "emailSMS.isServicePriceHiddenOnConfirm",
+      "on": false
+    },
+    {
+      "label": "Hide Technician Name On Confirmation",
+      "name": "emailSMS.isTechnicianNameHiddenOnConfirm",
+      "on": false
+    },
+    {
+      "label": "SMS Customer After Received Appt",
+      "name": "emailSMS.isTextCustomerAfterMaking",
+      "on": false
+    },
+    {
+      "label": "Email Customer After Making Appt",
+      "name": "emailSMS.isEmailCustomerAfterMaking",
+      "on": false
+    },
+    { "label": "Auto Confirm Appt", "name": "emailSMS.isAutoConfirm", "on": false },
+    {
+      "label": "SMS Customer After Auto Confirm Appt",
+      "name": "emailSMS.isSmsAfterAutoConfirm",
+      "on": false
+    },
+    {
+      "label": "Email Customer After Auto Confirm Appt",
+      "name": "emailSMS.isEmailAfterAutoConfirm",
+      "on": false
+    },
+    {
+      "label": "SMS Customer For Received Appt",
+      "name": "emailSMS.isTextCustomerOnlineAfterMaking",
+      "on": true
+    },
+    {
+      "label": "Email Customer After Making Online Appt",
+      "name": "emailSMS.isEmailCustomerOnlineAfterMaking",
+      "on": false
+    },
+    { "label": "Auto-Confirm Online Appt", "name": "emailSMS.isAutoConfirmOnline", "on": true },
+    {
+      "label": "SMS Customer After Auto-Confirm Online Appt",
+      "name": "emailSMS.isTextCustomerAfterAutoConfirm",
+      "on": false
+    },
+    {
+      "label": "Email Customer After Auto-Confirm Online Appt",
+      "name": "emailSMS.isEmailCustomerAfterAutoConfirm",
+      "on": false
+    },
+    {
+      "label": "Send Reminder for Online Appt Without Confirmation",
+      "name": "emailSMS.isIncludeOnlineAppts",
+      "on": false
+    },
+    {
+      "label": "SMS Customer After Confirmed Appt",
+      "name": "emailSMS.isTextCustomerAfterConfirm",
+      "on": false
+    },
+    {
+      "label": "SMS Customer After Canceled Appt",
+      "name": "emailSMS.isTextCustomerAfterCancel",
+      "on": false
+    },
+    {
+      "label": "Email Customer After Confirm Appointment",
+      "name": "emailSMS.isEmailCustomerAfterConfirm",
+      "on": false
+    },
+    {
+      "label": "Email Customer After Cancel Appointment",
+      "name": "emailSMS.isEmailCustomerAfterCancel",
+      "on": false
+    },
+    {
+      "label": "Show Opt to Cancel/Confirm Appointment",
+      "name": "emailSMS.isShowApptReminderOnlineOptions",
+      "on": false
+    },
+    { "label": "Notify On POS Dashboard", "name": "emailSMS.isNotifyOnlineGiftCardOnPOS", "on": false },
+    { "label": "SMS Owner After GC Purchased", "name": "emailSMS.isNotifyOnlineGiftCardBySMS", "on": false },
+    {
+      "label": "Email Owner After GC Purchased",
+      "name": "emailSMS.isNotifyOnlineGiftCardByEmail",
+      "on": false
+    }
+  ],
+  "Appointments > POS Appointment Book": [
+    {
+      "label": "Add / Edit Past Appts",
+      "name": "appointments.isAllowAppointmentPriorToCurrentDate",
+      "on": false
+    },
+    { "label": "Hide Time Interval", "name": "appointments.isHideTimeInterval", "on": false },
+    { "label": "Turn on Horizontal Mode", "name": "appointments.isHorizontalMode", "on": true },
+    { "label": "Enable Zoom In / Zoom Out", "name": "appointments.isEnableZoom", "on": true },
+    { "label": "Alternate Time Box Color", "name": "appointments.isAlternateTimeBoxColor", "on": false },
+    {
+      "label": "Use Employee Color for Appt Header",
+      "name": "appointments.isUseEmployeeColorForAppointmentHeader",
+      "on": false
+    },
+    {
+      "label": "Use Separate Color for Group Online Appt",
+      "name": "appointments.isUseGroupOnlineColor",
+      "on": false
+    },
+    {
+      "label": "Combine Services",
+      "name": "appointments.isCombineAppointmentServiceOnAppointmentBook",
+      "on": false
+    },
+    { "label": "Hide Appt Time", "name": "appointments.isHideApptTime", "on": false },
+    { "label": "Hide Appointment End Time", "name": "appointments.isHideApptEndTime", "on": false },
+    { "label": "Hide Event Tooltip", "name": "appointments.isHideEventTooltip", "on": false },
+    {
+      "label": "Show Created At in Appointment Tooltip",
+      "name": "appointments.isShowCreatedAtInApptTooltip",
+      "on": false
+    },
+    {
+      "label": "Hide Service Name in Appointment Tooltip",
+      "name": "appointments.isHideServiceNameInApptTooltip",
+      "on": false
+    },
+    {
+      "label": "Show Online Appt Note on Confirm Dialog",
+      "name": "appointments.isShowOnlineApptNote",
+      "on": false
+    },
+    { "label": "Show Dash Before Service Name", "name": "appointments.isSvDash", "on": false },
+    { "label": "Hide Total Services", "name": "appointments.isHideTotalServices", "on": false },
+    { "label": "Hide Star Icon", "name": "appointments.isHideStarIcon", "on": false },
+    { "label": "Hide Service Duration", "name": "appointments.isHideServiceDuration", "on": false },
+    { "label": "Hide Confirmed Status", "name": "appointments.isHideConfirmStatus", "on": false },
+    { "label": "Show Turn Detail", "name": "appointments.isShowTurnDetailInAppt", "on": false },
+    { "label": "Go Back to Current Date", "name": "appointments.isBackToCurrentDate", "on": true },
+    { "label": "Turn Off Auto Scroll Appt", "name": "appointments.isTurnOffAutoScrollAppt", "on": false },
+    { "label": "Show Customer Information", "name": "appointments.isShowCustomerInfo", "on": true },
+    { "label": "Auto Open Customer History", "name": "appointments.isAutoOpenCustomerHistory", "on": false },
+    { "label": "Hide Customer Last Name", "name": "appointments.isHideLastNameCustomer", "on": false },
+    { "label": "Capitalize Customer Name", "name": "appointments.isCapitalizeCustomerName", "on": false },
+    { "label": "Highlight Customer Name", "name": "appointments.isHighlightCustomerName", "on": false },
+    { "label": "Hide Customer Icon", "name": "appointments.isHideCustomerIcon", "on": false },
+    { "label": "Show Customer Received", "name": "appointments.isListenCustomerReceived", "on": false },
+    {
+      "label": "Sort Employees by Order",
+      "name": "appointments.isSortEmployeesByOrderOnAppointmentBook",
+      "on": false
+    },
+    {
+      "label": "Group Technicians With Appointments First",
+      "name": "appointments.isSortEmployeesWithAppointmentsFirst",
+      "on": false
+    },
+    { "label": "Hide Column Any Tech", "name": "appointments.isHideAnyTech", "on": false },
+    { "label": "Hide Blocked Technicians", "name": "appointments.isHideBlockedTechnicians", "on": false },
+    {
+      "label": "Hide Hours Technician Not Working",
+      "name": "appointments.isHideHourTechnicianNotWorking",
+      "on": false
+    },
+    {
+      "label": "Force Technician Selection At Confirmation/Edit UnAssign",
+      "name": "appointments.isForceTechSelection",
+      "on": true
+    },
+    {
+      "label": "Allow Same Tech in Appointment Group",
+      "name": "appointments.isAllowSameTechInApptGroup",
+      "on": true
+    },
+    {
+      "label": "Check Perform Unassign Tech",
+      "name": "appointments.isCheckPerformUnassignTech",
+      "on": false
+    },
+    { "label": "Use Select Unassign Holder", "name": "appointments.isUseSelectUnassignHolder", "on": false },
+    {
+      "label": "Allow Change Technician When Not Clock In",
+      "name": "appointments.isAllowChangeTechWhenNotClockIn",
+      "on": false
+    },
+    {
+      "label": "Show Only Clocked-In Technicians",
+      "name": "appointments.isShowOnlyClockedInTech",
+      "on": false
+    },
+    {
+      "label": "Use Appointment Start Time For Any Tech Assignment",
+      "name": "appointments.isUseApptStartTimeForAnyTechAssignment",
+      "on": false
+    },
+    {
+      "label": "Click for Creating New Appointment (Off will double click)",
+      "name": "appointments.isClickToCreateAppt",
+      "on": true
+    },
+    { "label": "Allow Quick Create Appt", "name": "appointments.isAllowQuickAppt", "on": false },
+    { "label": "Resize Appt", "name": "appointments.isShowResize", "on": false },
+    { "label": "Hide Move Button", "name": "appointments.isHideButtonMove", "on": false },
+    {
+      "label": "Hold Slot to Create Blocked Time",
+      "name": "appointments.isHoldSlotToCreateBlockedTime",
+      "on": false
+    },
+    { "label": "Allow UnBlock Appt", "name": "appointments.isAllowUnBlockAppt", "on": true },
+    {
+      "label": "Edit Appt Before Confirm (Online Appointment Only)",
+      "name": "appointments.isEditApptBeforeConfirmOnline",
+      "on": false
+    },
+    {
+      "label": "Require Price Before Adding Item",
+      "name": "appointments.isRequirePriceBeforeAddingItem",
+      "on": false
+    },
+    {
+      "label": "Auto Assign Technician to Combo Services",
+      "name": "appointments.isAutoAssignComboTech",
+      "on": false
+    },
+    {
+      "label": "Keep Appointment Start Time on Service Removal",
+      "name": "appointments.isKeepApptStartTimeOnServiceRemoval",
+      "on": false
+    },
+    { "label": "Auto Cascade Start Time", "name": "appointments.isAutoCascadeStartTime", "on": false },
+    { "label": "Auto Cascade Duration", "name": "appointments.isAutoCasDur", "on": false },
+    {
+      "label": "Warn Existing Appt on Select Customer",
+      "name": "appointments.isWarnExistingApptOnSelectCustomer",
+      "on": false
+    },
+    { "label": "Allow Appt After Tech Hours", "name": "appointments.allowAfterHours", "on": true },
+    { "label": "Allow Threshold", "name": "appointments.isAllowApptNextAvailableThreshold", "on": false },
+    { "label": "Show Appt No Show Status", "name": "appointments.isShowNoShowAppt", "on": false },
+    { "label": "Allow Confirm Status None", "name": "appointments.isAllowConfirmStatusNone", "on": false },
+    {
+      "label": "Keep Status New When CheckIn",
+      "name": "appointments.isKeepStatusNewWhenCheckIn",
+      "on": false
+    },
+    { "label": "Enable New Button", "name": "appointments.isEnableButtonNew", "on": false },
+    { "label": "Show No Answer Button", "name": "appointments.isShowBtnNoAnswer", "on": false },
+    {
+      "label": "Sort Confirm Online Appt By Date & Time",
+      "name": "appointments.isSortConfirmOnlineApptByApptDate",
+      "on": false
+    },
+    {
+      "label": "Show Appointment Cancel Popup",
+      "name": "appointments.isShowAppointmentCancelPopup",
+      "on": false
+    },
+    {
+      "label": "Hide Unconfirmed Online Appointments",
+      "name": "appointments.isHideUnconfirmedOnlineAppt",
+      "on": false
+    },
+    {
+      "label": "Update Visit Count When Appointment Completed",
+      "name": "appointments.isUpdateVisitCountWhenAppointmentCompleted",
+      "on": false
+    },
+    { "label": "Check Conflict on Move", "name": "appointments.isCheckConflictOnMove", "on": false },
+    { "label": "Show Confirm When Action", "name": "appointments.isCheckConflictAction", "on": false },
+    {
+      "label": "Update Appt When Ticket Changes",
+      "name": "appointments.syncTicketToAppointment",
+      "on": false
+    },
+    {
+      "label": "Allow Update Waiting From Appt",
+      "name": "appointments.isAllowUpdateApptCheckIn",
+      "on": false
+    },
+    {
+      "label": "Allow Create Ticket When Status Check In",
+      "name": "appointments.isAllowCreateTicketStatusCheckIn",
+      "on": true
+    },
+    {
+      "label": "Keep Appt Complete After Ticket Combine",
+      "name": "appointments.isKeepApptWhenTicketChanges",
+      "on": false
+    },
+    { "label": "Keep Time Appointment Sync", "name": "appointments.isKeepTimeAppointmentSync", "on": false },
+    { "label": "Retention Type For Each Item", "name": "appointments.isRetentionTypeMode", "on": false },
+    {
+      "label": "Auto Change Item Retention Type for All Items",
+      "name": "appointments.autoChangeRetentionTypeForAllItems",
+      "on": false
+    },
+    {
+      "label": "Unused Override Schedule (Only POS)",
+      "name": "appointments.isApptUseOverrideSchedulePOS",
+      "on": false
+    },
+    { "label": "Use Mouse Drag On Android", "name": "appointments.useMouseDragOnAndroid", "on": false },
+    { "label": "Use Right Mouse Drag Scroll", "name": "appointments.useMouseDragScroll", "on": false }
+  ],
+  "Company Profile": [
+    { "label": "Auto Reset", "name": "isAutoReset", "on": true },
+    {
+      "label": "Allow Payroll Payment Via Paya ACH",
+      "name": "companySalon.allowPayrollPaymentViaPayaAch",
+      "on": false
+    },
+    { "label": "Monday", "name": "businessHours.isMon", "on": true },
+    { "label": "Tuesday", "name": "businessHours.isTue", "on": true },
+    { "label": "Wednesday", "name": "businessHours.isWed", "on": true },
+    { "label": "Thursday", "name": "businessHours.isThu", "on": true },
+    { "label": "Friday", "name": "businessHours.isFri", "on": true },
+    { "label": "Saturday", "name": "businessHours.isSat", "on": true },
+    { "label": "Sunday", "name": "businessHours.isSun", "on": true },
+    { "label": "Monday", "name": "onlineHours.isMon", "on": true },
+    { "label": "Tuesday", "name": "onlineHours.isTue", "on": true },
+    { "label": "Wednesday", "name": "onlineHours.isWed", "on": true },
+    { "label": "Thursday", "name": "onlineHours.isThu", "on": true },
+    { "label": "Friday", "name": "onlineHours.isFri", "on": true },
+    { "label": "Saturday", "name": "onlineHours.isSat", "on": true },
+    { "label": "Sunday", "name": "onlineHours.isSun", "on": true },
+    {
+      "label": "Block NoShow Customer Check In",
+      "name": "checkInProfile.isBlockNoShowCustomerCheckIn",
+      "on": false
+    },
+    { "label": "Show Customer BirthDay", "name": "checkInProfile.isShowBirthDay", "on": false },
+    { "label": "Check-in Audio Announcement", "name": "checkInProfile.isCheckInAudioEnabled", "on": false }
+  ],
+  "Check In Online > Workstation": [
+    { "label": "Attached", "name": "checkInProfile.isPrintAttached", "on": false },
+    { "label": "Full Name", "name": "checkInProfile.isGetFirstName", "on": true },
+    { "label": "DOB", "name": "checkInProfile.isGetDob", "on": true },
+    { "label": "Email Address", "name": "checkInProfile.isGetEmail", "on": false },
+    { "label": "Points Balance", "name": "checkInProfile.isShowPointBalance", "on": true },
+    { "label": "Choose Category", "name": "checkInProfile.isCategory", "on": true },
+    { "label": "Choose Service(s)", "name": "checkInProfile.isShowService", "on": false },
+    { "label": "Choose Technician", "name": "checkInProfile.isTech", "on": true },
+    { "label": "Get Log", "name": "checkInProfile.isGetLog", "on": true },
+    { "label": "Show Store Name", "name": "checkInProfile.isShowStoreName", "on": true },
+    { "label": "Show Company Logo", "name": "checkInProfile.isShowCompanyLogo", "on": true },
+    { "label": "Show Service Price", "name": "checkInProfile.isShowServicePrice", "on": true },
+    { "label": "Show Service Duration", "name": "checkInProfile.isShowServiceDuration", "on": true },
+    { "label": "Select Multiple Categories", "name": "checkInProfile.isSelectMultiCategory", "on": false },
+    { "label": "Select Multiple Technicians", "name": "checkInProfile.isSelectMultiTech", "on": false },
+    { "label": "All In One", "name": "checkInProfile.isAllInOne", "on": false },
+    {
+      "label": "Confirm Existing Appt Only",
+      "name": "checkInProfile.isConfirmExistingApptOnly",
+      "on": false
+    },
+    { "label": "New Customer Any Tech Only", "name": "checkInProfile.isNewCustomerAnyTechOnly", "on": false },
+    { "label": "Hide Reward Value", "name": "checkInProfile.isHideRewardValue", "on": false },
+    { "label": "Hide Technician Name", "name": "checkInProfile.isHideTechnicianName", "on": false },
+    { "label": "Require Enter Address", "name": "checkInProfile.isRequireEnterAddress", "on": false },
+    { "label": "Allow Skip Enter Address", "name": "checkInProfile.isAllowSkipEnterAddress", "on": false },
+    { "label": "Hide Skip Button", "name": "checkInProfile.isHideSkipButton", "on": false },
+    { "label": "Show Ask First Name", "name": "checkInProfile.isShowEnterFirstName", "on": false },
+    { "label": "Show Membership", "name": "checkInProfile.isShowMembership", "on": false },
+    { "label": "Hide Sign Up Loyalty Title", "name": "checkInProfile.isHideSignUpLoyaltyTitle", "on": false },
+    {
+      "label": "Auto Done After Select Service",
+      "name": "checkInProfile.isAutoDoneAfterSelectService",
+      "on": false
+    }
+  ],
+  "Appointments > Online Appointment": [
+    {
+      "label": "Disable Next Available",
+      "name": "appointments.isDisableNextAvailableOnlineAppt",
+      "on": false
+    },
+    { "label": "Limit Online Booking Window", "name": "appointments.isLimitFutureOnlineAppt", "on": false },
+    {
+      "label": "Allow Early Booking Before Online Hours",
+      "name": "appointments.isAllowBookingAtBusinessTime",
+      "on": false
+    },
+    { "label": "Allow Overtime", "name": "appointments.isOvertimeAllowed", "on": false },
+    {
+      "label": "Use Override Schedule (Unscheduled, yet Clocked In Today)",
+      "name": "appointments.isOnlineApptUseOverrideSchedule",
+      "on": false
+    },
+    {
+      "label": "Book Multi Services Same Tech",
+      "name": "appointments.isBookMultiServiceSameTech",
+      "on": false
+    },
+    {
+      "label": "Turn Off Group Booking Online",
+      "name": "appointments.isTurnOffGroupBookingOnline",
+      "on": false
+    },
+    { "label": "Always Show Add Service Button", "name": "appointments.isAlwaysShowAddService", "on": false },
+    {
+      "label": "Show Add Service Button On Left",
+      "name": "appointments.isShowAddServiceOnLeft",
+      "on": false
+    },
+    {
+      "label": "Block Booking Same Service On Same Day",
+      "name": "appointments.isBlockSameServiceSameDayOnlineBooking",
+      "on": false
+    },
+    { "label": "Check Employee Available", "name": "appointments.isCheckEmpAvailable", "on": true },
+    {
+      "label": "Allow Booking All Technicians At The Same Time",
+      "name": "appointments.allowAllTechSameTimeOnline",
+      "on": false
+    },
+    {
+      "label": "Not Allow Same Tech At The Same Time For Group Appointments",
+      "name": "appointments.isAllowGroupBookingForSameTech",
+      "on": false
+    },
+    {
+      "label": "Restrict Any Technician When No Tech Available For Service",
+      "name": "appointments.isCheckAnyTechServiceAvailability",
+      "on": false
+    },
+    {
+      "label": "Check Perform Unassign Tech",
+      "name": "appointments.isCheckPerformUnassignTechOnline",
+      "on": false
+    },
+    { "label": "Block No-Show", "name": "appointments.isBlockNoShowCustomers", "on": false },
+    {
+      "label": "Show Required Field DOB And Last Name",
+      "name": "appointments.isRequireDOBAndLastNameBooking",
+      "on": false
+    },
+    { "label": "Show Store Policy Modal", "name": "appointments.isShowStoreBookingPolicyModal", "on": false },
+    {
+      "label": "Show SMS Consent On Online Booking",
+      "name": "appointments.isShowSmsConsentOnlineBooking",
+      "on": false
+    },
+    {
+      "label": "Display Confirmation When Confirming The Online Appointment",
+      "name": "appointments.isDisplayConfirmOnlineAppt",
+      "on": false
+    },
+    {
+      "label": "Set Default Retention Type After Confirming Online Appt",
+      "name": "appointments.isSetDefaultRetentionTypeAfterConfirmOnlineAppt",
+      "on": false
+    },
+    {
+      "label": "Set Retention Type For Any Tech Online",
+      "name": "appointments.isSetRetentionTypeForAnyTechOnline",
+      "on": false
+    },
+    {
+      "label": "Set Retention Type For Select Technician",
+      "name": "appointments.isSetRetentionTypeForSelectedTechOnlineV2",
+      "on": false
+    },
+    { "label": "Hide Online Appt Price", "name": "appointments.isHideOnlineApptPrice", "on": false },
+    { "label": "Hide Online Duration", "name": "appointments.isHideOnlineDuration", "on": false },
+    { "label": "Hide Booking Online Header", "name": "appointments.isHideOnlineHeader", "on": true },
+    {
+      "label": "Hide Technician Avatar On Online Booking",
+      "name": "appointments.isHideEmployeeAvatarOnlineBooking",
+      "on": false
+    },
+    { "label": "Block Online Booking Time", "name": "appointments.isBlockOnlineBookingTime", "on": false },
+    {
+      "label": "Enable Employee Online Booking Extension",
+      "name": "appointments.isEmployeeOnlineBookingExtensionEnabled",
+      "on": false
+    },
+    { "label": "Require Email", "name": "appointments.isRequireEmail", "on": false }
+  ],
+  "Appointments > Deposit": [
+    { "label": "Request Pre Deposit", "name": "appointments.isRequestPreDeposit", "on": false },
+    { "label": "Show Pre Deposit", "name": "appointments.isShowPreDeposit", "on": false },
+    { "label": "Not Required Visit Count", "name": "appointments.isNotRequiredVisitCount", "on": false },
+    {
+      "label": "Deposit Required for Specific Customers",
+      "name": "appointments.isDepositRequiredForSpecificCustomers",
+      "on": false
+    },
+    { "label": "Enable Missed Appointment Fee", "name": "appointments.isEnableMissedApptFee", "on": false },
+    {
+      "label": "Collect Unpaid Fee On Online Booking",
+      "name": "appointments.isEnforceMissedApptFeeOnlineBooking",
+      "on": false
+    },
+    {
+      "label": "Block Check-In While Fee Unpaid",
+      "name": "appointments.isEnforceMissedApptFeeCheckIn",
+      "on": false
+    },
+    {
+      "label": "Block New POS Appointment While Fee Unpaid",
+      "name": "appointments.isEnforceMissedApptFeePosAppt",
+      "on": false
+    }
+  ],
+  "Required Passwords": [
+    { "label": "Cancel Appointment", "name": "requiredLogon.isEnforceLogonCancelAppt", "on": false },
+    { "label": "Quick Sale", "name": "requiredLogon.isEnforceLogonForFastSale", "on": true },
+    { "label": "Refund", "name": "requiredLogon.isEnforceLogonForRefund", "on": true },
+    { "label": "Appointment", "name": "requiredLogon.isEnforceLogonForAppointment", "on": false },
+    { "label": "Waiting List", "name": "requiredLogon.isEnforceLogonForWaitingList", "on": false },
+    { "label": "Add Waiting", "name": "requiredLogon.isEnforceLogonForAddWaiting", "on": false },
+    { "label": "Open Ticket", "name": "requiredLogon.isEnforceLogonToOpenTicket", "on": false },
+    { "label": "Void Ticket", "name": "requiredLogon.isEnforceLogonForVoidTicketOrItems", "on": true },
+    { "label": "Void Items", "name": "requiredLogon.isEnforceLogonForVoidItems", "on": false },
+    { "label": "Turn Detail", "name": "requiredLogon.isEnforceLogonForTurnDetail", "on": false },
+    { "label": "View Turn Receipt", "name": "requiredLogon.isEnforceViewTurnReceipt", "on": false },
+    { "label": "Manual Cash Drawer", "name": "requiredLogon.isEnforceLogonForManualCashDrawer", "on": false },
+    { "label": "Adjust Turn", "name": "requiredLogon.isEnforceAdjustTurn", "on": false },
+    { "label": "Add/Remove Late Turn", "name": "requiredLogon.isEnforceAddRemoveLateTurn", "on": false },
+    {
+      "label": "Change Discount Commission Type",
+      "name": "requiredLogon.isEnforceChangeDiscountCommissionType",
+      "on": false
+    },
+    { "label": "Closed Ticket", "name": "requiredLogon.isEnforceCloseTicket", "on": false },
+    { "label": "Cash Payment", "name": "requiredLogon.isEnforceForCashPayment", "on": true },
+    { "label": "Reopen Ticket", "name": "requiredLogon.isEnforceForReopenTicket", "on": true },
+    { "label": "Create Ticket", "name": "requiredLogon.isEnforceForCreateTicket", "on": false },
+    { "label": "Skip Link Customer", "name": "requiredLogon.isSkipLinkCustomer", "on": false },
+    { "label": "Skip Link Appt", "name": "requiredLogon.isSkipLinkDepositAppt", "on": false },
+    { "label": "Technician View Report", "name": "requiredLogon.isEnforceViewTechnicianReport", "on": false },
+    { "label": "Skip Waiting Customer", "name": "requiredLogon.isSkipWaitingCustomer", "on": false },
+    { "label": "View Customer Detail", "name": "requiredLogon.isEnforceLogonForCustomerDetail", "on": false }
+  ],
+  "Gift Setup": [
+    { "label": "Keyboard for Gift Card", "name": "giftCardInfo.isKeyboardForGiftCard", "on": false },
+    { "label": "Manual Entry", "name": "giftCardInfo.isManualEntry", "on": true },
+    { "label": "Track 1", "name": "giftCardInfo.isTrack1", "on": false },
+    { "label": "Track 2", "name": "giftCardInfo.isTrack2", "on": true },
+    { "label": "Track 3", "name": "giftCardInfo.isTrack3", "on": false }
+  ],
+  "Printing > Appointment": [
+    { "label": "Print Customer", "name": "miscPrinting.isPrintCustomerInAppointment", "on": true },
+    { "label": "Print Phone", "name": "miscPrinting.isPrintPhoneInAppointment", "on": true },
+    { "label": "Appointment Receipt Other View", "name": "miscPrinting.isApptReceiptAltView", "on": false }
+  ],
+  "Advanced > General": [
+    {
+      "label": "Enable Filter By Customer Group",
+      "name": "miscellaneous.isEnableFilterByCustomerGroup",
+      "on": false
+    },
+    {
+      "label": "Enable Ticket Item Commission Deduction",
+      "name": "miscellaneous.enableTicketItemCommissionDeduction",
+      "on": false
+    },
+    { "label": "Item Prices on Menu", "name": "miscellaneous.isShowPriceOnMenu", "on": true },
+    { "label": "Tip on Service", "name": "miscellaneous.isAllowTipOnService", "on": true },
+    { "label": "Tip On Service Package", "name": "miscellaneous.isAllowTipOnServicePackage", "on": true },
+    { "label": "Tip on Product", "name": "miscellaneous.isAllowTipOnProduct", "on": false },
+    { "label": "Tip By Original Price", "name": "miscellaneous.isTipByOriginalPrice", "on": false },
+    { "label": "Show Negative Sign", "name": "miscellaneous.isShowNegativeSign", "on": false },
+    { "label": "No Tip on Gift Card", "name": "miscellaneous.isNoTipOnGiftCard", "on": false },
+    {
+      "label": "Enforce Service Duration",
+      "name": "miscellaneous.isEnforceServiceDurationBeforePay",
+      "on": false
+    },
+    {
+      "label": "Override Default Technician",
+      "name": "miscellaneous.isOverrideDefaultTechnician",
+      "on": true
+    },
+    {
+      "label": "Hide Waiting List In Dashboard",
+      "name": "miscellaneous.isHideWaitingListDashboard",
+      "on": false
+    },
+    { "label": "Show Deduction", "name": "waitingList.isShowDeduction", "on": false },
+    { "label": "Show Payroll Formula", "name": "miscellaneous.isShowPayrollFormula", "on": true },
+    { "label": "Allow Modify Turn", "name": "miscellaneous.isAllowModifyTurn", "on": false },
+    { "label": "Show Overtime Ticket Item", "name": "miscellaneous.isShowOvertimeOnTicketItem", "on": false },
+    { "label": "Use Numeric Keyboard", "name": "miscellaneous.isUseNumericKeyboard", "on": false },
+    {
+      "label": "Show Virtual Keyboard (Only Windows)",
+      "name": "miscellaneous.isShowVirtualKeyboard",
+      "on": false
+    },
+    {
+      "label": "Enable Search Last 4 Digits Phone",
+      "name": "miscellaneous.isEnableLast4PhoneSearch",
+      "on": false
+    },
+    { "label": "Enable Swiper Password", "name": "miscellaneous.isEnableSwiperPassword", "on": false },
+    { "label": "Allow Alpha In Gift Card", "name": "companySalon.isAllowAlphaInGiftCard", "on": false },
+    {
+      "label": "Allow Edit Customer Without Click",
+      "name": "miscellaneous.allowEditCustomerWithOutClick",
+      "on": false
+    },
+    { "label": "Warning No Show Customer", "name": "miscellaneous.isWarnNoShowCustomer", "on": false },
+    { "label": "Show Earnings Today", "name": "miscellaneous.isShowSummarySales", "on": false },
+    { "label": "Show Incoming SMS", "name": "miscellaneous.isShowIncomingSMS", "on": false },
+    {
+      "label": "Use Full Background For Menu Items",
+      "name": "miscellaneous.isMenuItemFullBackground",
+      "on": false
+    },
+    {
+      "label": "Hide Birthday Pop-up Notification",
+      "name": "miscellaneous.isHideBirthdayNotification",
+      "on": false
+    },
+    {
+      "label": "Auto Hide Sales Report On Transactions",
+      "name": "miscellaneous.isAutoHideSalesReportOnTransactions",
+      "on": false
+    },
+    { "label": "Hide Main Layout Buttons", "name": "miscellaneous.isHideMainLayoutButtons", "on": false },
+    {
+      "label": "Allow Check/Cash Recalculation",
+      "name": "miscPrinting.allowCheckCashRecalculation",
+      "on": false
+    },
+    { "label": "Use New Close Out Flow", "name": "miscellaneous.useNewCloseOutFlow", "on": false }
+  ],
+  "Printing > Customer": [
+    {
+      "label": "Disable Print Before Payment",
+      "name": "miscPrinting.isDisablePrintBeforePayment",
+      "on": false
+    },
+    { "label": "Show Original Price For Item", "name": "miscPrinting.showOriginalPriceForItem", "on": false },
+    { "label": "Show Total Original Price", "name": "miscPrinting.isShowTotalOriginalPrice", "on": false },
+    { "label": "Hide Tip In Itemized Receipt", "name": "miscPrinting.hideTipInItemizedReceipt", "on": false },
+    {
+      "label": "Hide Tip Guide Itemized Receipt",
+      "name": "miscPrinting.hideTipGuideInItemizedReceipt",
+      "on": false
+    },
+    {
+      "label": "Use Same Tip Guide For Receipts",
+      "name": "miscPrinting.useSameTipGuideForReceipts",
+      "on": false
+    },
+    { "label": "Loyalty Balance", "name": "miscPrinting.isPrintLoyaltyBalance", "on": true },
+    {
+      "label": "Show Signature Box In Itemized Receipt",
+      "name": "miscPrinting.showSignatureBoxInItemizedReceipt",
+      "on": false
+    },
+    {
+      "label": "CC Payment with Itemized Receipt",
+      "name": "miscPrinting.isPrintCCSlipOnReceipt",
+      "on": false
+    },
+    {
+      "label": "Show Tip Guide On CCSlips Receipt",
+      "name": "miscPrinting.showTipOnCCSlipsReceipt",
+      "on": false
+    },
+    { "label": "Show Employee On CC Slips", "name": "miscPrinting.isShowEmployeeOnCCSlips", "on": false },
+    {
+      "label": "Hide Cash Price On CC Slips Receipt",
+      "name": "miscPrinting.isHideCashPriceOnCCSlipsReceipt",
+      "on": false
+    },
+    {
+      "label": "Expand Row Spacing On CC Slips Receipt",
+      "name": "miscPrinting.isExpandRowSpacingOnCCSlipsReceipt",
+      "on": true
+    },
+    {
+      "label": "Consolidate Amount On CCSlips",
+      "name": "miscPrinting.consolidateAmountOnCCSlips",
+      "on": false
+    },
+    {
+      "label": "Send Receipt When Close Ticket",
+      "name": "miscPrinting.sendReceiptWhenCloseTicket",
+      "on": false
+    },
+    {
+      "label": "Show Retention Type Customer",
+      "name": "miscPrinting.isShowRetentionTypeCustomer",
+      "on": false
+    }
+  ],
+  "Advanced > Ticket": [
+    { "label": "Scan QR Code Open Ticket", "name": "miscellaneous.isAllowScanQrOpenTicket", "on": false },
+    { "label": "Enable Swipe Tab", "name": "miscellaneous.isEnableSwipeTab", "on": false },
+    {
+      "label": "Confirm Ticket Creation From Check-Ins",
+      "name": "miscellaneous.isConfirmTicketCreationFromCheckIn",
+      "on": false
+    },
+    { "label": "Require Tech Before Work", "name": "miscellaneous.isRequireTechBeforeWork", "on": false },
+    {
+      "label": "Auto Start Timing On Ticket Create",
+      "name": "miscellaneous.autoStartTimingOnTicketCreate",
+      "on": false
+    },
+    { "label": "Keep Last Selected Technician", "name": "miscellaneous.useLastSelectedTech", "on": false },
+    { "label": "Keep Assigned Tech", "name": "miscellaneous.isKeepAssignedTech", "on": false },
+    {
+      "label": "Disable Back To Home On Print",
+      "name": "miscellaneous.isBackToHomeDisabledOnPrint",
+      "on": false
+    },
+    { "label": "Show Next Appt", "name": "employeeQueue.isShowNextAppt", "on": false },
+    { "label": "Show Next Appt Type", "name": "employeeQueue.isShowNextApptType", "on": false },
+    { "label": "Overtime Ticket Status", "name": "miscellaneous.isShowOvertimeStatus", "on": false },
+    {
+      "label": "Vertical Technician Queue Layout",
+      "name": "employeeQueue.useVerticalQueueLayout",
+      "on": false
+    },
+    { "label": "Split Ticket View by Technician", "name": "miscellaneous.isShowSingleTicket", "on": false },
+    { "label": "Skip Change Due Dialog", "name": "miscellaneous.isSkipChangeDueDialog", "on": false },
+    {
+      "label": "Restrict Employee Discount",
+      "name": "miscellaneous.isRestrictEmployeeDiscount",
+      "on": false
+    },
+    { "label": "Auto Return to Queue", "name": "miscellaneous.isAutoDoneOnDuration", "on": false },
+    { "label": "Sum Service Duration", "name": "miscellaneous.isSumDuration", "on": false },
+    { "label": "Keep Create Time", "name": "miscellaneous.isKeepCreateTime", "on": false },
+    { "label": "Enable Referral Program", "name": "miscellaneous.isReferralProgramEnabled", "on": false },
+    { "label": "Ticket Draft", "name": "miscellaneous.isTicketDraft", "on": false },
+    { "label": "Allow Uncombine Ticket", "name": "miscellaneous.isAllowUncombineTicket", "on": false },
+    { "label": "Blank Ticket Draft", "name": "miscellaneous.isBlankTicketDraft", "on": false },
+    { "label": "Auto Clock In On Ticket", "name": "miscellaneous.isAutoClockInOnTicket", "on": false },
+    {
+      "label": "Tip Guide Based On Subtotal",
+      "name": "miscellaneous.tipGuideBasedOnTotalTicket",
+      "on": true
+    },
+    { "label": "Split Tip With Zero Amount", "name": "miscellaneous.splitTipForceZero", "on": true },
+    { "label": "Skip Confirm Adjust Tip", "name": "miscellaneous.skipConfirmAdjustTip", "on": false },
+    { "label": "Skip Adjust Tip Screen", "name": "miscellaneous.skipScreenAdjust", "on": false },
+    { "label": "Prefill Tip", "name": "miscellaneous.isPrefillTip", "on": false },
+    { "label": "Multiple Discounts", "name": "isEnableMultiDiscount", "on": true },
+    { "label": "Hide Discount Commission", "name": "isHideDiscountCommission", "on": false },
+    {
+      "label": "Allow Manual Cash Discount Changes",
+      "name": "miscellaneous.allowManualCashDiscountChange",
+      "on": false
+    },
+    {
+      "label": "Auto Apply Discount Commission",
+      "name": "miscellaneous.isAutoApplyDiscountCommission",
+      "on": false
+    },
+    { "label": "Apply Discount After Loyalty", "name": "miscellaneous.isDiscountAfterLoyalty", "on": false },
+    { "label": "Tip Input By Cent", "name": "miscellaneous.isTipInputByCent", "on": false },
+    { "label": "Show Notes In Ticket", "name": "miscellaneous.isShowNotesInTicket", "on": true },
+    { "label": "Show Service Note", "name": "miscellaneous.isShowServiceNote", "on": false },
+    { "label": "Horizontal Ticket Layout", "name": "miscellaneous.isTicketViewHorizontal", "on": false },
+    { "label": "Show Closed Ticket Summary", "name": "companySalon.isShowClosedTicketSummary", "on": false },
+    { "label": "Show Paid Ticket Summary", "name": "companySalon.isShowPaidTicketSummary", "on": false },
+    {
+      "label": "Hold To View Ticket Details",
+      "name": "miscellaneous.enableHoldViewTicketDetails",
+      "on": false
+    },
+    { "label": "Hide Card Value Gift Card", "name": "miscellaneous.isHideCardValueGiftCard", "on": false },
+    {
+      "label": "Show Technician Color Indicator",
+      "name": "miscellaneous.isShowTechnicianColor",
+      "on": false
+    },
+    { "label": "Show Link Appointment", "name": "miscellaneous.isEnableLinkApptDeposit", "on": false },
+    {
+      "label": "Require Deposit To Link Appointment",
+      "name": "miscellaneous.isNotRequireDeposit",
+      "on": true,
+      "opposite": true
+    },
+    {
+      "label": "Disable Skip CheckOut Process",
+      "name": "miscellaneous.isAllowSkipCheckOutProcess",
+      "on": false
+    },
+    {
+      "label": "Manual Close Ticket (Only Blue Version)",
+      "name": "miscellaneous.isManualCloseTicket",
+      "on": false
+    },
+    {
+      "label": "Disable Drawer Permission On Cash",
+      "name": "miscellaneous.disableDrawerOnCash",
+      "on": false
+    },
+    { "label": "Hide Unlock Station", "name": "miscellaneous.isHideUnlockStation", "on": true },
+    { "label": "Show Notification When No Tip", "name": "miscellaneous.isSkipPaymentWhenNoTip", "on": false },
+    { "label": "Show Enter Link Customer", "name": "miscellaneous.isShowEnterLinkCustomer", "on": false },
+    {
+      "label": "Require Tender Amount For Cash Payments",
+      "name": "miscellaneous.isRequireCashTender",
+      "on": false
+    },
+    {
+      "label": "Group Ticket Items By Technician",
+      "name": "miscellaneous.isGroupItemsByTechnician",
+      "on": false
+    },
+    { "label": "Signature Pad Auto Process", "name": "miscellaneous.isSignatureAutoProcess", "on": true },
+    { "label": "Show Survey Confirm", "name": "miscellaneous.isConfirmSendSurvey", "on": false },
+    {
+      "label": "Hide All Ticket Status In Ticket View",
+      "name": "miscellaneous.hideAllStatusTicket",
+      "on": false
+    },
+    { "label": "Apply Sort By Status", "name": "miscellaneous.applySortByStatus", "on": false },
+    { "label": "Allow Tip Receptionist", "name": "miscellaneous.isAllowNonCashTipOther", "on": false }
+  ],
+  "Printing > Employees": [
+    { "label": "Individual Employee Slips", "name": "miscPrinting.isPrintSeparateSlip", "on": false },
+    { "label": "Hide QR Code On The Receipt", "name": "miscPrinting.isHideQRCodeReceipt", "on": false },
+    { "label": "Hide Ticket Total Tip", "name": "miscPrinting.isHideTicketTotalTip", "on": true },
+    { "label": "Show Customer", "name": "miscPrinting.isShowCustomerOnPaid", "on": false },
+    { "label": "Show Payment Details", "name": "miscPrinting.isShowPaymentOnPaid", "on": false },
+    { "label": "Show Service Deductions", "name": "miscPrinting.isShowServiceDeductions", "on": false },
+    { "label": "Print Gift Card", "name": "miscPrinting.shouldPrintGiftCards", "on": true },
+    { "label": "Hide Last Used Amount", "name": "miscPrinting.isHideLastUsedAmount", "on": false },
+    {
+      "label": "Technician Report (Auto Print After Clock Out)",
+      "name": "miscPrinting.isPrintEmployeeSaleOnClockOut",
+      "on": true
+    },
+    { "label": "Timesheet", "name": "miscPrinting.isPrintClockInOutTime", "on": true },
+    { "label": "Sales by Payment Type", "name": "miscPrinting.isPrintSalesByType", "on": false },
+    { "label": "Show Cash Received", "name": "miscPrinting.isShowCashReceived", "on": true },
+    { "label": "Check/Cash Payments", "name": "miscPrinting.isPrintCashCheckPayments", "on": true },
+    { "label": "Daily Details", "name": "miscPrinting.isPrintDetails", "on": true },
+    { "label": "Mode Summary Other View", "name": "miscellaneous.isModeSummaryOther", "on": true },
+    {
+      "label": "Show Days Off In Daily Details",
+      "name": "miscPrinting.isShowTechnicianOffDays",
+      "on": false
+    },
+    {
+      "label": "Show Net Total Payout Daily Detail",
+      "name": "miscPrinting.isShowNetTotalPayoutDailyDetail",
+      "on": false
+    },
+    {
+      "label": "Show Net Non Cash Tip Daily Detail",
+      "name": "miscPrinting.isShowNetNCTipDailyDetail",
+      "on": false
+    },
+    { "label": "Hide Daily Details", "name": "miscPrinting.isHideDailyDetailQuickPayroll", "on": false },
+    {
+      "label": "Hide Commission Details",
+      "name": "miscPrinting.isHideCommissionDetailQuickPayroll",
+      "on": false
+    },
+    { "label": "Show Total Payout Percent", "name": "miscPrinting.isShowPayoutPercent", "on": false },
+    { "label": "Show Employee Deductions", "name": "miscPrinting.isShowEmployeeDeductions", "on": false },
+    {
+      "label": "Show Total Sale In Employee Report",
+      "name": "miscPrinting.isShowEmployeeTotalSale",
+      "on": true
+    },
+    {
+      "label": "Show Daily Maintenance In Employee Report",
+      "name": "miscPrinting.isShowEmployeeDailyMaintenance",
+      "on": false
+    },
+    { "label": "Show Commission Hourly", "name": "miscPrinting.showCommissionHourly", "on": false },
+    { "label": "Hide Product Commission", "name": "miscPrinting.isHideProductCommission", "on": false },
+    {
+      "label": "Hide Employee Product Total Sale",
+      "name": "miscPrinting.hideEmployeeProductTotalSale",
+      "on": true
+    },
+    {
+      "label": "Hide Employee Service Total Sale",
+      "name": "miscPrinting.hideEmployeeServiceTotalSale",
+      "on": true
+    },
+    { "label": "Show Summary Daily Details", "name": "miscPrinting.isShowSummaryDailyDetails", "on": false },
+    { "label": "Show Company Name on Payroll", "name": "miscPrinting.isDBANameShownOnPayroll", "on": false },
+    { "label": "Hide Total Pay Out on Daily Details", "name": "miscPrinting.isHideTotalPayout", "on": false },
+    { "label": "Hide Tax With Held On Cash", "name": "miscPrinting.isHideTaxWithHeldOnCash", "on": false },
+    { "label": "Show Legal and Nick Name", "name": "miscPrinting.isShowLegalAndNickName", "on": false },
+    {
+      "label": "Show Net Service/Product Total Sale",
+      "name": "miscPrinting.isShowNetServiceProductTotalSale",
+      "on": false
+    },
+    { "label": "Show Service Charge Label", "name": "miscPrinting.isLabelServiceCharge", "on": false },
+    { "label": "View Detail Pay 1", "name": "miscPrinting.isShowPay1Breakdown", "on": false },
+    {
+      "label": "Show Commission Details",
+      "name": "miscPrinting.isShowEmployeeCommissionDetails",
+      "on": true
+    },
+    { "label": "Hide Check Owner", "name": "miscPrinting.isHideCheckOwner", "on": false },
+    { "label": "Hide Cash Owner", "name": "miscPrinting.isHideCashOwner", "on": false },
+    { "label": "Show Cash Received Report", "name": "miscPrinting.isShowCashReceivedReport", "on": true },
+    { "label": "Cash Reconciliation Report", "name": "miscPrinting.isCashReconciliation", "on": true },
+    {
+      "label": "Show Full Date Time on Close Out Report",
+      "name": "miscPrinting.showFullDateTime",
+      "on": false
+    },
+    {
+      "label": "Show Total & Discount on Close Out Report",
+      "name": "miscPrinting.isShowTotalAndDiscount",
+      "on": false
+    },
+    {
+      "label": "Show Total & GiftCard Sale on Close Out Report",
+      "name": "miscPrinting.isShowTotalAndGiftCardSale",
+      "on": false
+    },
+    {
+      "label": "Show Cash Payment By Technician Report",
+      "name": "miscPrinting.isShowCashPaymentByTechReport",
+      "on": false
+    },
+    { "label": "Show Credit details", "name": "miscPrinting.isShowCreditDetail", "on": false },
+    { "label": "Group Service By Ticket", "name": "miscPrinting.isGroupServiceByTicket", "on": true },
+    {
+      "label": "Show Payment/Employee on Technician Report",
+      "name": "miscPrinting.isShowPaymentAndEmployee",
+      "on": false
+    },
+    {
+      "label": "Show Customer on Technician Report",
+      "name": "miscPrinting.isShowCustomerOnTechReport",
+      "on": true
+    },
+    { "label": "Show Type of Ticket", "name": "miscPrinting.isShowTypeOfTicket", "on": false },
+    {
+      "label": "Hide Drop Cash Note on Close Out Report",
+      "name": "miscPrinting.isHideDropCashNote",
+      "on": false
+    },
+    {
+      "label": "Hide Commission on Close Out Report",
+      "name": "miscPrinting.isHideCommissionOnCloseOut",
+      "on": false
+    },
+    {
+      "label": "Hide Ticket Column on Technician Report",
+      "name": "miscPrinting.hideTicketColumnOnTechReport",
+      "on": false
+    },
+    {
+      "label": "Hide Quantity Column on Technician Report",
+      "name": "miscPrinting.hideQtyColumnOnTechReport",
+      "on": false
+    },
+    {
+      "label": "Hide Tip Column on Technician Report",
+      "name": "miscPrinting.hideTipColumnOnTechReport",
+      "on": false
+    },
+    { "label": "Show Service Fee", "name": "miscPrinting.isShowServiceFee", "on": false },
+    {
+      "label": "Disable Print Clock Out In Closeout",
+      "name": "miscPrinting.isDisablePrintClockOutInCloseout",
+      "on": false
+    },
+    {
+      "label": "Show Sales by Type on Technician Report",
+      "name": "miscPrinting.isShowSalesByType",
+      "on": false
+    },
+    {
+      "label": "Show Total Turn on Technician Report",
+      "name": "miscPrinting.isShowTotalTurnOnTechReport",
+      "on": false
+    }
+  ],
+  "Advanced > Tech App": [
+    {
+      "label": "Show Service Paid Deductions",
+      "name": "miscPrinting.isShowServicePadDeductions",
+      "on": false
+    },
+    { "label": "Show Work Order In Service", "name": "miscellaneous.isShowWorkOrderInservice", "on": false },
+    {
+      "label": "Receive Notify When Check-In Appointment",
+      "name": "miscellaneous.isReceiveNotifyWhenCheckInAppt",
+      "on": false
+    },
+    {
+      "label": "Show Cash Received Work Order",
+      "name": "miscellaneous.isShowCashReceivedWorkOrder",
+      "on": false
+    },
+    { "label": "Hide Service Commission", "name": "miscellaneous.techAppHideServiceCommission", "on": false },
+    { "label": "Hide Net Non-Cash Tip", "name": "miscellaneous.techAppHideNetNonCashTip", "on": false },
+    { "label": "Hide Pay 1", "name": "miscellaneous.techAppHidePay1", "on": false },
+    { "label": "Hide Pay 2", "name": "miscellaneous.techAppHidePay2", "on": false },
+    { "label": "Hide Daily Net Comm", "name": "miscellaneous.techAppHideDailyNetComm", "on": false },
+    { "label": "Hide Daily NC Tip", "name": "miscellaneous.techAppHideDailyNcTip", "on": false },
+    {
+      "label": "Hide Customer Detail For Tech",
+      "name": "miscellaneous.hideCustomerDetailForTech",
+      "on": false
+    },
+    {
+      "label": "Receive Notify When Cancel Appointment",
+      "name": "miscellaneous.isReceiveNotifyWhenCancelAppt",
+      "on": false
+    },
+    { "label": "Pin Switch Store To Top", "name": "miscellaneous.isMoveIconSwitchStoreToTop", "on": false },
+    { "label": "Hide Bell Icon", "name": "miscellaneous.isHideBellIcon", "on": false },
+    {
+      "label": "View All Services in Appointments",
+      "name": "miscellaneous.isViewAllServicesInAppt",
+      "on": false
+    },
+    {
+      "label": "Combine Services By Appointment In List View",
+      "name": "miscellaneous.isCombineApptServicesInListView",
+      "on": false
+    },
+    { "label": "Hide Customer Phone", "name": "miscellaneous.isHideCustomerPhoneTechApp", "on": false },
+    { "label": "Hide Clock In/Out Close Out", "name": "miscellaneous.isHideClockInOutCloseOut", "on": false },
+    { "label": "Hide Earnings Today", "name": "miscellaneous.isHideEarningTodayTechApp", "on": false },
+    {
+      "label": "Allow Tech Receive Notify Review",
+      "name": "miscellaneous.isTechReceiveNotifyReview",
+      "on": false
+    },
+    {
+      "label": "Tech Receive Review Notify Only For Own Tickets",
+      "name": "miscellaneous.isTechReceiveOwnTicketReviewOnly",
+      "on": false
+    },
+    {
+      "label": "Allow technician to view receipt on Review",
+      "name": "miscellaneous.isAllowTechViewReceiptOnReview",
+      "on": true
+    },
+    {
+      "label": "Allow Owner Receive Notify Review",
+      "name": "miscellaneous.isTurnOnNotifyReviewForOwner",
+      "on": true
+    },
+    { "label": "Hide Confirm Email/SMS", "name": "miscellaneous.hideConfirmEmailSMS", "on": false },
+    { "label": "Manual Send Notify Tech", "name": "miscellaneous.isManualSendNotifyTech", "on": false },
+    {
+      "label": "Prevent Sending Notification When Editing Appointment",
+      "name": "miscellaneous.isPreventSendNotifyEditAppt",
+      "on": false
+    },
+    { "label": "Hide Appointment Notes", "name": "miscellaneous.isHideApptNoteTechApp", "on": false },
+    { "label": "Hide Customer Notes", "name": "miscellaneous.isHideCustomerNoteTechApp", "on": false },
+    {
+      "label": "Allow Tech to Receive Ticket Notifications",
+      "name": "miscellaneous.isTechReceiveNotifyTicket",
+      "on": false
+    },
+    {
+      "label": "Hide Non-Request Appointments",
+      "name": "miscellaneous.isHideNonRequestAppointment",
+      "on": false
+    },
+    {
+      "label": "Turn Off Notifications For Non-Request Appointments",
+      "name": "miscellaneous.isTurnOffNotifyForNonRequestAppt",
+      "on": false
+    },
+    {
+      "label": "Show Daily Professional Fee Label On Payroll",
+      "name": "miscPrinting.isLabelDailyServicesFee",
+      "on": false
+    },
+    {
+      "label": "Show Tip & Cash Received On Payroll Preview",
+      "name": "miscellaneous.isShowTipCashReceivedPayrollPreview",
+      "on": false
+    },
+    { "label": "Hide Summary", "name": "miscellaneous.isHideSummary", "on": false },
+    {
+      "label": "Show Payment Details On Tickets",
+      "name": "miscellaneous.isShowPaymentDetailsTechApp",
+      "on": false
+    }
+  ],
+  "Printing > Transactions": [
+    { "label": "Merchant Copy", "name": "miscPrinting.isPrintOwnerCCSlip", "on": true },
+    { "label": "Disable Tip Line", "name": "miscPrinting.isHideTipLine", "on": false },
+    { "label": "EMV Details", "name": "miscPrinting.isPrintEMVInfo", "on": false },
+    { "label": "CC Settlement Report", "name": "miscPrinting.isPrintAfterBatchOut", "on": true },
+    { "label": "Print Batch Out Detail", "name": "miscPrinting.isPrintBatchOutDetail", "on": false },
+    { "label": "Void Summary", "name": "miscPrinting.isVoidSummary", "on": true },
+    { "label": "Void Details", "name": "miscPrinting.isVoidDetails", "on": false },
+    { "label": "Discount Summary", "name": "miscPrinting.isDiscountSummary", "on": true },
+    { "label": "Discount Details", "name": "miscPrinting.isDiscountDetails", "on": false },
+    { "label": "Payment Type Details", "name": "miscPrinting.isPaymentTypeDetails", "on": true },
+    { "label": "Activated Gift Cards", "name": "miscPrinting.isActivatedGiftcards", "on": true },
+    { "label": "Deposit Details", "name": "miscPrinting.isShowDepositDetails", "on": false },
+    { "label": "Report Drawer", "name": "miscPrinting.isShowReportDrawer", "on": false },
+    { "label": "Show Deposit Summary", "name": "miscPrinting.isShowDepositSummary", "on": false },
+    {
+      "label": "Show Return Amount on Batch Out",
+      "name": "miscPrinting.isShowReturnAmountBatchOut",
+      "on": false
+    },
+    {
+      "label": "Show Void Amount on Batch Out",
+      "name": "miscPrinting.isShowVoidAmountBatchOut",
+      "on": false
+    },
+    { "label": "Hide Total Tax Amount", "name": "miscellaneous.isHideTotalTaxBatchOut", "on": false },
+    {
+      "label": "Show Total Cash Discount",
+      "name": "miscellaneous.isShowTotalCashDiscountBatchOut",
+      "on": false
+    }
+  ],
+  "Printing > Sale Report": [
+    {
+      "label": "Hide Tickets/Item Void Tab",
+      "name": "miscellaneous.isHideTicketItemVoidOnSaleReport",
+      "on": false
+    }
+  ],
+  "Advanced > AIO": [{ "label": "Show Service Price", "name": "allInOne.showServicePrice", "on": false }],
+  "Waiting List": [
+    { "label": "Select Checked-in Customer", "name": "waitingList.isUseRequestedTech", "on": true },
+    { "label": "Service Hint", "name": "waitingList.isShowServiceHint", "on": false },
+    { "label": "Ticket Number", "name": "waitingList.isShowTicketNumber", "on": true },
+    { "label": "Technician", "name": "waitingList.isShowTechnician", "on": true },
+    { "label": "Remove Paid Customers", "name": "waitingList.isRemovePaidItems", "on": true },
+    { "label": "Appt Time", "name": "waitingList.isShowApptTime", "on": true },
+    { "label": "Show Status# on CHECK-INS", "name": "waitingList.isShowQueueNumber", "on": true },
+    { "label": "Show Check In Popup", "name": "waitingList.isShowCheckInPopup", "on": true },
+    { "label": "Show Customer Note", "name": "waitingList.isShowCustomerNote", "on": true },
+    { "label": "Show Phone", "name": "waitingList.isShowPhone", "on": false },
+    { "label": "Enable Check In Reward", "name": "waitingList.isEnableCheckInReward", "on": false },
+    { "label": "Highlight Paid Waiting", "name": "waitingList.isHighlightPaidWaiting", "on": false },
+    { "label": "Create Ticket By QR", "name": "waitingList.isCreateTicketByQR", "on": false },
+    { "label": "Show Phone On Print", "name": "waitingList.isShowCustomerOnPrinting", "on": false },
+    { "label": "Display Appt Type (Technician Name)", "name": "waitingList.isDisplayApptType", "on": false },
+    {
+      "label": "Allow Select Same Category/Service Items",
+      "name": "waitingList.allowSelectSameCategory",
+      "on": false
+    },
+    { "label": "Allow Edit Waiting Status", "name": "waitingList.allowEditWaitingStatus", "on": false },
+    { "label": "Allow View Waiting", "name": "waitingList.allowViewWaiting", "on": false },
+    {
+      "label": "Allow Edit Service Duration (BLUE Version)",
+      "name": "waitingList.allowEditServiceDuration",
+      "on": false
+    },
+    {
+      "label": "Change Waiting List Allow Update Ticket",
+      "name": "waitingList.isUpdateTicketWhenWaitingListChange",
+      "on": false
+    },
+    {
+      "label": "Open Create Appt Page When Making an Appt",
+      "name": "waitingList.openCreateApptFromMaking",
+      "on": false
+    },
+    { "label": "Create Ticket Blank", "name": "waitingList.isDontCreateItems", "on": false },
+    { "label": "Highlight Done Waiting", "name": "waitingList.isHighlightDoneWaiting", "on": false },
+    {
+      "label": "Keep Any Tech On Waiting List",
+      "name": "waitingList.isKeepTechnicianNextAvailable",
+      "on": false
+    },
+    {
+      "label": "Hide Customer Name For Any Tech Appt",
+      "name": "waitingList.isHideCustomerNameNonRequest",
+      "on": false
+    },
+    { "label": "Business Policy", "name": "waitingList.isShowPolicy", "on": false },
+    {
+      "label": "Waitlist # (Auto Prompt Wait List Number)",
+      "name": "waitingList.isAutoPromptWaitListNumber",
+      "on": true
+    },
+    {
+      "label": "Ask Customer for Phone# When Pay Ticket",
+      "name": "waitingList.isAskCustomerForPhone",
+      "on": false
+    }
+  ]
+}

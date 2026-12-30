@@ -8,8 +8,9 @@ date: 2026-12-30
 
 A store has more than 500 switches in the portal, see [the settings](../../apps/galaxy-access/settings.md).
 All combinations of only 20 switches are already a million.
-So we suggest a way to choose, and a way to set them.
-**It is not built yet**, and the owner has not decided it.
+So we need a way to choose, and a way to set them.
+**It is not built yet**, but the way works on the web and on Android, as two trials showed.
+A small case comes first, see [AND-41](https://linear.app/thylia/issue/AND-41).
 
 ## How the switches work
 
@@ -21,7 +22,15 @@ Tried on 2026-12-30 with PINK TESTING NATIVE, without the code of the app:
 
 So a web test can have its own settings, without touching the store, and at the same time as other tests.
 
-Not known yet: whether the server checks some of them again when something is saved, and how the Android app gets them.
+On Android, tried on 2026-12-31 with APT-7, APT-11 and version 0.1.6 of the app:
+
+- The app asks the same address, and its code has the same names. It keeps the answer in a database on the phone, in the table `company_profiles`, and reads the switches from there.
+- Changing the value in that table is not enough, because the app gets the answer again when it starts, and writes over it. The case then ran as if nothing had changed.
+- With a trigger in that database, which puts our value back after each write, it stayed. We switched **Go Back to Current Date** off, and the book kept tomorrow when we opened it again. We switched **Add / Edit Past Appts** on, and a slot on a past day opened **Create Appointment**.
+- This needs an emulator that gives us admin rights with `adb root`. The one on GitHub does, with the image `google_apis`. A phone with the Play Store does not, and Android Studio suggests one of those first.
+- Only about half of the switches stand in the code of the Android app by name. So look there first when a switch seems to do nothing on Android.
+
+Not known yet: whether the server checks some of them again when something is saved.
 
 ## Which ones to test
 
@@ -33,29 +42,46 @@ Not known yet: whether the server checks some of them again when something is sa
 
 ## How a case says it
 
-A step at the start, with the label of the portal:
+The owner suggested tags on 2026-12-30, and they fit better than a step at the start:
 
 ```gherkin
-@APT-12 @web
+@APT-12 @web @toggle-on:add-edit-past-appts
 Scenario: Book on a past day when the store allows it
-  Given the setting "Add / Edit Past Appts" is on
-  When I open the appointment book
 ```
 
-- **On the web**, the step changes that one value in the answer with [`page.route()`](https://playwright.dev/docs/mock#modify-api-responses), before the page opens. The rest of the answer stays real. A `Background` that signs in has opened the page already, so the step then has to load it again. We have not tried that yet.
-- **On Android**, it can only look whether the store has the value, and stop with a clear message when not.
+- **`@toggle-on:` and `@toggle-off:`, one tag for each switch.** A list in one tag would get long, and a search would not find it.
+- **The name is the label of the portal** in small letters with `-`, such as `add-edit-past-appts`. We tried it with all switches of the list. Two labels are there twice, `check-perform-unassign-tech` and `show-service-price`, and get the tab of the portal in front, such as `online-appointment-check-perform-unassign-tech`. The weekdays are there twice on one page, and get the group in front: `business-hours-monday` and `online-hours-monday`. The check in `mise run check` also refuses a tag that fits two switches.
+- **A check in `mise run check`** compares each tag with [the settings](../../apps/galaxy-access/settings.md), so a misspelled one fails at once and never runs with the wrong store.
+- **The tags are known before the app opens.** A step comes too late, because the `Background` has opened the app already.
+- **On the web**, a fixture changes these values in the answer with [`page.route()`](https://playwright.dev/docs/mock#modify-api-responses). The rest of the answer stays real.
+- **On Android**, a fixture stops the app, puts a trigger into its database as described above, and starts the app again. After the case it stops the app, takes the trigger away and puts the old value back, also when the case failed. Otherwise the next case on the same phone would run with it. Without admin rights, the case stops with a message that names the right image for the emulator.
+- **A case without these tags** runs with the store as it is.
+- **`--only toggle-on:add-edit-past-appts`** should run all cases of one switch. Today it refuses the `:`, so AND-41 has to teach it that in `shared/cases.ts`.
 - **Each case names what it depends on**, also when the store has it already. Today APT-11 and APT-7 break when somebody moves a switch in the portal, and nobody would see why.
 
 Our rule is to [never mock our own server](../writing-tests.md#web-tests-with-playwright), except for an error that staging cannot give.
-This would be a second exception, and the owner has to agree: only the switches are changed, and the data and every save stay real.
+This is a second exception, and the owner agreed to it on 2026-12-31: only the switches are changed, and the data and every save stay real.
 
-## Why not a tag
+## What is the default
 
-A tag such as `@toggle:feature-1,feature-2` cannot say on or off well, gets long, and hides in the first line what is a condition of the case.
-A step stands in the report and in the video, and AI can read it.
-`--grep` looks only at titles and tags, and not at steps.
-To find all cases of one switch, search for its label in `specs/`.
-For one big topic, such as `@deposit`, a tag is still fine.
+**What PINK TESTING NATIVE has.** The owner chose it on 2026-12-31, because it started as a new store.
+The list is [default-switches.json](../../apps/galaxy-access/default-switches.json), saved on 2026-12-31: 469 switches with their label, their name inside, and whether they are on. 96 are on.
+So the default stays the same when somebody changes the store.
+Change the list only when the owner says that the default itself has changed.
+We compared the portal with the answer that the web app gets, and all switches agree.
+Three things in it need care:
+
+- `"opposite": true` means that the name inside says the opposite of the label. There is one, **Require Deposit To Link Appointment**, which is `isNotRequireDeposit`. Turning it on means `false` inside.
+- Three switches have two labels in the portal, such as **Show Customer** and **Show Customer On Ticket**. The list has the first one.
+- Texts and numbers are not in it, only what is on or off. Seven switches under **Advanced > Payroll Tab Settings** have no label that our program could read.
+
+The manual of tech support names the default of 18 switches, and 16 of them are the same in our store.
+Two are on there, although the manual says off: **Allow Same Tech in Appointment Group** and **Allow Create Ticket When Status Check In**.
+Either somebody changed them, or the manual is old.
+So give a case that depends on one of these two its tag.
+
+A person can still change a switch in the portal, and then a case fails for no clear reason.
+So with AND-41, a run compares the store with the list, and names what is different.
 
 ## When the short way does not work
 

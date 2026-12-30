@@ -25,8 +25,8 @@ The person signs up, pays and enters passwords. You explain each click.
 | Cloudflare | The [page with the reports](../decisions/evidence-and-reports.md#the-page-with-the-reports) of full runs | The page asks for a login, and then shows the newest full run | Follow [Cloudflare](#cloudflare) |
 | Devin | Doing tickets in the cloud | Devin can be picked as assignee in Linear | Follow [setting up Devin](devin.md). Needs a paid plan |
 
-Come back later for keys for secrets, OpenRouter for the tests with AI, and Argos.
-The repo cannot use them yet, see [tools](../tools.md).
+Come back later for Argos.
+The repo cannot use it yet, see [tools](../tools.md).
 
 ## Cloudflare
 
