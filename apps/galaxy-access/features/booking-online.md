@@ -11,6 +11,9 @@ We tried only what the page says we tried.
 
 ## The steps
 
+This is the usual order.
+**Online Booking Step Order** in the portal can change it.
+
 1. **Service:** service, technician and notes. **Add Service** adds one more, and the checkbox **Group Appointment** is for several people. A store can hide both, see the [settings](../settings.md#appointments--online-appointment).
 2. **Time:** a day, then a slot under Morning, Afternoon or Evening.
 3. **Information:** phone, first name and email are required.

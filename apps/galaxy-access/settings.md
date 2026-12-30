@@ -419,4 +419,4 @@ For Overtime Calculation, the manual explains the choices "None", "Daily" and "W
 
 - `APT-11` needs "Add / Edit Past Appts" off, "Hide Column Any Tech" off, and at least one day in "View Appt Prior Days".
 - `APT-7` needs "Go Back to Current Date" on, and "Hide Column Any Tech" off.
-- `APT-3` needs "Enable Zoom In / Zoom Out" on.
+- `APT-3` needs "Enable Zoom In / Zoom Out" on, and "Hide Column Any Tech" off.
