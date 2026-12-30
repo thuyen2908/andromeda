@@ -196,7 +196,7 @@ What is different from a new person:
 | Git, name and email | Only check them |
 | Signed commits | With the SSH agent of 1Password, take the same key again: nothing to add on GitHub. Otherwise a new key for this computer |
 | Secrets | With the private key in 1Password, no new key and no pull request. Install 1Password and its command line tool, `brew install 1password-cli` or `winget install AgileBits.1Password.CLI`. In the app, switch on **Settings, Developer, Integrate with 1Password CLI**. Then write the [config](#the-private-key-in-1password) with your vault and item |
-| Without the key in 1Password | Make a new key on this computer, and let it in from the other one, see [your key](#your-key-for-secrets) |
+| Without the key in 1Password | Make a new key on this computer, and let it in from the other one, see [your key](#your-key-for-secrets). Give it a name of its own, such as `<name>-laptop`, and keep the line of the other computer |
 | GitHub and Linear | Sign in again with `gh auth login`, and connect Linear in the agent |
 
 The passwords for staging stay in `fnox.toml`, also when 1Password has a copy.

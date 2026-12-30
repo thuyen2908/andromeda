@@ -191,7 +191,7 @@ What we found on 2026-12-30, the best first:
 | Devin | An emulator that the agent sees and touches | In its plan | Works today |
 | [Remote Control](https://code.claude.com/docs/en/remote-control) of Claude Code | The session runs on a computer at home, with its emulator, and a phone or browser steers it. That computer has to stay on | In the plan of Claude | Not tried |
 | A workflow that opens a screen on GitHub and sends back its picture and its elements | The agent can look at the app before it writes a step | Free | Not built yet |
-| A rented phone, such as [Genymotion](https://www.genymotion.com/pricing/) | A real device over the internet. `adb` does not speak the only kind of traffic that Claude's cloud lets out, so it needs a bridge | About $0.06 a minute | Not tried |
+| A rented virtual phone, such as [Genymotion](https://www.genymotion.com/pricing/) | An emulator of another company over the internet, no real phone. `adb` does not speak the only kind of traffic that Claude's cloud lets out, so it needs a bridge | About $0.06 a minute | Not tried |
 | [Self-hosted environments](https://code.claude.com/docs/en/self-hosted-environments) of Claude | A cloud session on our own Linux computer with `/dev/kvm` | Only in the Team and Enterprise plans | Not possible with a personal plan |
 
 Codex in the cloud has no `/dev/kvm` either, as [this list](https://phonebox.dev/guides/android-emulator-in-cloud-sandboxes) shows.

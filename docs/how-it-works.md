@@ -10,7 +10,8 @@ Each part links to the page that knows more.
 
 ## In one sentence
 
-A test case is a short text in plain English, code does its steps on the web and on Android, GitHub runs all of them, and a page shows what works.
+A test case is a short text in plain English, code does its steps on the web and on Android, GitHub runs them, and a page shows what works.
+Some cases have no code: [AI does their steps](decisions/ai-tests.md), and only on a computer or in Devin.
 
 ## From an idea to the dashboard
 
@@ -23,7 +24,7 @@ flowchart TD
   W --> P["Pull request: checks, all tests, AI reviews"]
   A --> P
   P -->|"A person says yes"| M["main"]
-  M --> F["Full run on GitHub, in parts"]
+  M -->|"Somebody starts it"| F["Full run on GitHub, in parts"]
   F --> D["Reports and dashboard on Cloudflare, behind a login"]
 ```
 
@@ -51,7 +52,8 @@ Playwright cannot drive an app on a phone, so Maestro does that part.
 
 - **People** decide: what gets tested, what is merged, who gets access, what money is spent.
 - **Agents** do the work of a ticket, up to a pull request: Claude Code on a computer or in the cloud, and Devin. See [from idea to done](workflow.md).
-- **Tools** check every pull request: our own checks, the tests on staging, and [AI reviews](pull-requests.md#ask-for-a-review).
+- **Tools** check every pull request: our own checks and [AI reviews](pull-requests.md#ask-for-a-review).
+  The tests on staging run too when the code of the tests changed.
 
 ## Why it is like this
 
