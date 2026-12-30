@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "vitest run mobile shared plan",
+    "test": "vitest run mobile shared plan ai-costs",
     "typecheck": "tsc"
   },
   "dependencies": {

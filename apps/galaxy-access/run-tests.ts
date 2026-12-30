@@ -13,6 +13,11 @@ const [platform, ...rest] = process.argv.slice(2);
 if (!platform || !["web", "android", "web-ai", "android-ai"].includes(platform)) {
   throw new Error("Say which platform: web, android, web-ai or android-ai.");
 }
+if (platform.endsWith("-ai") && !process.env["OPENROUTER_API_KEY"]) {
+  throw new Error(
+    "AI tests need a key of OpenRouter in OPENROUTER_API_KEY. docs/onboarding.md#ai-tests says how to get one. Without it, GitHub runs the AI tests that your pull request adds or changes.",
+  );
+}
 /** `--only APT,LOG-3` chooses cases by their tags. Everything else goes to Playwright as it is. */
 const { only, options } = takeOnly(rest);
 const reports = resolve(app, "../../reports", platform);

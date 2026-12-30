@@ -66,7 +66,7 @@ In Claude, switch off the other connectors when you start a session, because eac
 
 | Where | What it needs | Why |
 | --- | --- | --- |
-| GitHub Actions | `FNOX_AGE_KEY`, for the list `github` in `fnox.toml` | It runs the tests |
+| GitHub Actions | `FNOX_AGE_KEY`, for the lists `github` and `agents` in `fnox.toml` | It runs the tests |
 | Devin | `FNOX_AGE_KEY`, for everything | It runs tests itself, and signs its commits |
 | Claude's cloud | `FNOX_AGE_KEY`, for the lists `github` and `agents` | It runs web tests and AI tests before it pushes |
 

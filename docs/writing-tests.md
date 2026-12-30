@@ -177,6 +177,18 @@ The appointment book looked as if it had no names, but each slot has one with it
 | Tests in TypeScript files | Gherkin and steps | [One text for all platforms](decisions/one-spec-for-all-platforms.md) |
 | Its [test agents](https://playwright.dev/docs/test-agents) plan, write and repair tests | We do not use them | They write TypeScript files without our Gherkin. The one that repairs changes a failed test until it passes, or skips it, and here an agent must never weaken a test |
 
+## Tests that send messages
+
+Staging sends real text messages.
+**Use only the number in `TEST_PHONE_NUMBER`**, in `fnox.toml`.
+Everyone at XSofts tests messages with it, and the owner decided on 2026-12-31 that we use no other real one.
+
+- **Never the number of a person**, also not your own, and never one that you made up when the app really sends something to it. A made-up number can belong to a stranger.
+- **Read the message in the portal**, not on a phone, see [booking online](../apps/galaxy-access/features/booking-online.md#messages-to-the-customer).
+- **Expect strange data.** Other people use the number too, so its customer has old bookings, and a message can be from somebody else. Look for what your case made: its time, its name, its booking.
+- **One case at a time.** Two cases that wait for a code in the same minute could take the wrong one, also in two runs at once. So a case asks again when a code is refused.
+- The command that runs the case has to name it: add `--only TEST_PHONE_NUMBER` to the task in `mise.toml` with the first case that needs it.
+
 ## A case that nobody has automated yet
 
 Write it down as a placeholder in `specs/<feature>.feature`, with the tag `@todo`, below the cases that run already.
@@ -207,13 +219,14 @@ This is the recommended way to keep an idea for a test, and nobody has to: you c
 | --- | --- |
 | `<PIN: Owner>` | The PIN of any employee with this role, when the case is about what a role may do. Choose this one when you can |
 | `<PIN: Dylan>` | The PIN of this employee of our test store, when the case is about the person, such as a technician who clocks in |
-| `<REAL_TEST_PHONE_1>` to `3` | A real phone number of our own people, because staging sends real messages. Ask the owner for them, and lock them in `fnox.toml` with the first case that needs one |
+| `<TEST_PHONE_NUMBER>` | The one real phone number for [messages](#tests-that-send-messages), the secret `TEST_PHONE_NUMBER` |
 | `<OTP>` | The code in the message that the app just sent. It is new each time. The test reads it in the portal, see [booking online](../apps/galaxy-access/features/booking-online.md#messages-to-the-customer), and never on a phone |
 | `<TEST_EMAIL>` | An email address for the form. No case reads the inbox |
 | `<address of the store>`, `<SALON_PHONE>` | What the portal shows for the store |
 
 The code looks a PIN up in the portal while the test runs, so nobody writes it down, see [the PIN of an employee](../apps/galaxy-access/rules/employee-pin.md#in-a-test).
 For customers, take made-up phone numbers such as 5555555555.
+Only a case that needs a real message uses `<TEST_PHONE_NUMBER>`.
 The only card number is 4111 1111 1111 1111, the public one for tests.
 
 These files are long.

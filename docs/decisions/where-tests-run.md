@@ -18,7 +18,7 @@ So that one only needs to run the test you work on.
 
 ## A full run has parts
 
-A full run tests all cases on `main`, on web and Android.
+A full run tests all cases on `main`, on web and Android, also those that [AI does](ai-tests.md#where-they-run).
 Start one on GitHub under [Actions, Tests](https://github.com/thuyen2908/andromeda/actions/workflows/tests.yml) with **Run workflow**, or with `gh workflow run tests.yml --ref main`.
 Its [report](evidence-and-reports.md) goes online by itself.
 Runs at fixed times are not built yet.

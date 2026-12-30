@@ -141,6 +141,15 @@ test("counts the cases of each platform, and says how the job of a missing one e
   });
 });
 
+test("a case that AI did counts for its platform", () => {
+  const byAi = { status: "failed", labels: [{ name: "platform", value: "web-ai" }] };
+  const counted = countResults([job("web 1", "success"), job("web ai", "failure")], {
+    testResults: { a: onWeb("passed"), b: byAi },
+  });
+  expect(counted.web).toMatchObject({ job: "failure", passed: 1, failed: 1 });
+  expect(counted.android).toMatchObject({ passed: 0, failed: 0 });
+});
+
 test("reads what it wrote", () => {
   expect(readRun(JSON.stringify(run(60)))).toEqual(run(60));
 });

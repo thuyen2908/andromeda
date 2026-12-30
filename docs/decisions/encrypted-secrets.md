@@ -14,12 +14,15 @@ One change in git then reaches all of them.
 
 | List | Who can open the value | For |
 | --- | --- | --- |
-| `age`, used when nothing else is said | People and Devin | Everything that no test needs, such as the key that signs the commits of Devin |
-| `github` | People, Devin, Claude's cloud and GitHub Actions | What a test on GitHub needs: the addresses of the web app and the portal, the login of the merchant for the test store, and the admin login of the portal, for activation codes and the time zone of the store |
-| `agents` | People, Devin and Claude's cloud | What a test needs that never runs on GitHub: the key for the AI model |
+| `age`, used when nothing else is said | The owner and Devin | Everything that no test needs, such as the key that signs the commits of Devin |
+| `github` | Everyone who works here, Devin, Claude's cloud and GitHub Actions | What a test needs: the addresses of the web app and the portal, the login of the merchant for the test store, the admin login of the portal, for activation codes and the time zone of the store, and the [phone number for messages](../writing-tests.md#tests-that-send-messages) |
+| `agents` | The owner, Devin, Claude's cloud and GitHub Actions | What costs money: the key for the AI model. Other people use [their own](../onboarding.md#ai-tests) |
 
-A pull request can change a test, and the packages it uses, before anyone has looked at it. Then it runs on GitHub with the key of GitHub.
+A pull request can change a test, and the packages it uses, before anyone has looked at it.
+Then it runs on GitHub with the key of GitHub.
 So a command takes only its own values, with `fnox exec --only <NAME>`, and that key opens nothing that no test there needs.
+A new member gets only into the list `github`, since 2026-12-31.
+The other two are not needed for any work here.
 
 The admin login of the portal can change every store on staging, and an Android test needs it for an activation code.
 Every run also reads the [time zone of the store](../../apps/galaxy-access/overview.md#settings-of-a-store) with it, and web cases [never get it](test-data-in-the-portal.md#what-every-case-needs).

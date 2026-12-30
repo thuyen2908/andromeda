@@ -1,6 +1,6 @@
 // Draws our own part of the dashboard, above the charts of Allure. How it works: docs/decisions/evidence-and-reports.md#the-dashboard
 import { icon, makeOurs, overview, text } from "./page.ts";
-import { type History, platforms, type Run, sum } from "./runs.ts";
+import { type History, isOn, platforms, type Run, sum } from "./runs.ts";
 
 interface Feature {
   name: string;
@@ -47,9 +47,7 @@ function readHistory(line: string): Recent {
       return {
         number,
         name,
-        platform:
-          platforms.find(({ id }) => labels.some((label) => label.name === "platform" && label.value === id))
-            ?.name ?? "",
+        platform: platforms.find(({ id }) => isOn(id, labels))?.name ?? "",
         good: status === "passed",
         seconds: duration / 1000,
         message,

@@ -79,6 +79,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # Also the commit before the merge, because the plan looks for AI cases that a pull request adds or changes.
+          fetch-depth: 2
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           install_args: node
@@ -100,7 +102,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(needs.plan.outputs.web) }}
+        include: ${{ fromJSON(needs.plan.outputs.web) }}
     runs-on: ubuntu-latest
     timeout-minutes: 70
     steps:
@@ -114,9 +116,10 @@ jobs:
         run: fnox ci-redact --if-missing ignore
         env:
           FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
-      - run: mise run test:web --shard=${{ matrix.part }}/${{ strategy.job-total }} --only "$ONLY"
+      # With code, or with AI in the part "ai".
+      - run: mise run test:${{ matrix.task }} --shard=${{ matrix.shard }} --only "$ONLY"
         env:
-          ONLY: ${{ needs.plan.outputs.only }}
+          ONLY: ${{ matrix.only }}
           FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
           # Only for the report behind the login, and only a full run is in it.
           TRACES: ${{ needs.plan.outputs.full }}
@@ -124,27 +127,27 @@ jobs:
       - name: Search the report for our secrets
         id: search
         if: ${{ !cancelled() }}
-        run: fnox scan --values --include-ignored --if-missing ignore reports/web
+        run: fnox scan --values --include-ignored --if-missing ignore reports/${{ matrix.task }}
         env:
           FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
       # They hold no login, but more of staging than everyone should see.
       - name: Encrypt the traces of failed cases
-        if: ${{ !cancelled() && steps.search.outcome == 'success' && hashFiles('reports/web/traces/*.zip') != '' }}
-        run: mise run report:seal reports/web/traces
+        if: ${{ !cancelled() && steps.search.outcome == 'success' && hashFiles('reports/web*/traces/*.zip') != '' }}
+        run: mise run report:seal reports/${{ matrix.task }}/traces
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() && steps.search.outcome == 'success' }}
         with:
           name: web-${{ matrix.part }}
           path: |
-            reports/web/report/index.html
-            reports/web/files
-            reports/web/results
-            reports/web/traces.tar.age
-            !reports/web/**/*.zip
+            reports/${{ matrix.task }}/report/index.html
+            reports/${{ matrix.task }}/files
+            reports/${{ matrix.task }}/results
+            reports/${{ matrix.task }}/traces.tar.age
+            !reports/${{ matrix.task }}/**/*.zip
           retention-days: 7
       - name: Show what happened in failed cases on the page of this run
         if: ${{ failure() && steps.search.outcome == 'success' }}
-        run: node apps/galaxy-access/summary.ts web >> "$GITHUB_STEP_SUMMARY"
+        run: node apps/galaxy-access/summary.ts ${{ matrix.task }} >> "$GITHUB_STEP_SUMMARY"
         env:
           RUN: ${{ github.run_id }}
 
@@ -188,15 +191,15 @@ jobs:
           profile: pixel_6
           cores: 4
           ram-size: 4096M
-          script: mise run test:android --shard=${{ matrix.part }}/${{ strategy.job-total }} --only "$ONLY"
+          script: mise run test:${{ matrix.task }} --shard=${{ matrix.shard }} --only "$ONLY"
         env:
-          ONLY: ${{ needs.plan.outputs.only }}
+          ONLY: ${{ matrix.only }}
           FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
           POS_PROFILES: ${{ matrix.profile }}
       - name: Search the report for our secrets
         id: search
         if: ${{ !cancelled() }}
-        run: fnox scan --values --include-ignored --if-missing ignore reports/android
+        run: fnox scan --values --include-ignored --if-missing ignore reports/${{ matrix.task }}
         env:
           FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -204,13 +207,13 @@ jobs:
         with:
           name: android-${{ matrix.part }}
           path: |
-            reports/android/report/index.html
-            reports/android/files
-            reports/android/results
+            reports/${{ matrix.task }}/report/index.html
+            reports/${{ matrix.task }}/files
+            reports/${{ matrix.task }}/results
           retention-days: 7
       - name: Show what happened in failed cases on the page of this run
         if: ${{ failure() && steps.search.outcome == 'success' }}
-        run: node apps/galaxy-access/summary.ts android >> "$GITHUB_STEP_SUMMARY"
+        run: node apps/galaxy-access/summary.ts ${{ matrix.task }} >> "$GITHUB_STEP_SUMMARY"
         env:
           RUN: ${{ github.run_id }}
 
@@ -222,6 +225,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       link: ${{ steps.upload.outputs.artifact-url }}
+      ai: ${{ steps.ai.outputs.table }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -250,6 +254,9 @@ jobs:
           path: reports/galaxy-access.html
           archive: false
           retention-days: 7
+      - name: Say what the AI cases cost
+        id: ai
+        run: node apps/galaxy-access/ai-costs.ts
       - name: Show the link to the report on the page of this run
         run: |
           echo "## 🎬 [Open the report with the videos]($LINK)" >> "$GITHUB_STEP_SUMMARY"
@@ -275,12 +282,16 @@ jobs:
 
           Choose a test, then **Attachments**, then **Video**. Web: $WEB. Android: $ANDROID.
 
-          Of commit $COMMIT. GitHub keeps the report for 7 days."
+          Of commit $COMMIT. GitHub keeps the report for 7 days.
+
+          $AI"
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           NUMBER: ${{ github.event.pull_request.number }}
           COMMIT: ${{ github.event.pull_request.head.sha }}
           LINK: ${{ needs.report.outputs.link }}
+          # The models and the prices of the AI cases, or nothing.
+          AI: ${{ needs.report.outputs.ai }}
           WEB: ${{ needs.web.result }}
           ANDROID: ${{ needs.android.result }}

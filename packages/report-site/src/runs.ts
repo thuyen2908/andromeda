@@ -108,6 +108,10 @@ export interface Artifact {
   expired: boolean;
 }
 
+/** Whether a case ran there. The label is "web", or "web-ai" when AI did the steps, and both count for the web. */
+export const isOn = (platform: Platform, labels: { name: string; value?: string }[] = []): boolean =>
+  labels.some(({ name, value }) => name === "platform" && (value === platform || value === `${platform}-ai`));
+
 /** The jobs of a platform, one for each part of the run, such as "web 1" and "web 2". Before 2026-12-29 it was only "web". */
 const jobsOf = (platform: Platform, jobs: Job[]): Job[] =>
   jobs.filter(({ name }) => name === platform || name.startsWith(`${platform} `));
@@ -173,7 +177,7 @@ export function countResults(
   const count = (platform: Platform): Result => {
     const parts = jobsOf(platform, jobs);
     const statuses = Object.values(history?.testResults ?? {})
-      .filter(({ labels }) => labels?.some(({ name, value }) => name === "platform" && value === platform))
+      .filter(({ labels }) => isOn(platform, labels))
       .map(({ status }) => status);
     const passed = statuses.filter((status) => status === "passed").length;
     const failed = statuses.filter((status) => status === "failed" || status === "broken").length;
