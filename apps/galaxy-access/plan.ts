@@ -91,21 +91,21 @@ export const readCases = (): string[] =>
       .filter((tags) => !/@todo\b/.test(tags)),
   );
 
-/** Each case with what stands above the first one, because that can have a `Background`. */
+/** The text of each case, and what stands above the first one, because that can have a `Background`. */
 const casesOf = (text: string) => {
   const [top = "", ...cases] = text.split(/^(?= *@.*\n *Scenario)/m);
-  return cases.map((one) => `${top.trim()}\n${one.trim()}`);
+  return { top: top.trim(), cases: cases.map((one) => one.trim()) };
 };
 
-/**
- * The tags of the AI cases that are new or different since the branch it goes into. `before` reads a file from there.
- */
+/** The tags of the AI cases that are new or different since the branch it goes into. `before` reads a file from there. */
 export function newAiCases(files: Map<string, string>, before: (file: string) => string): string[] {
   return [...files].flatMap(([file, text]) => {
-    const old = new Set(casesOf(before(file)));
+    const old = casesOf(before(file));
+    const { top, cases } = casesOf(text);
     return (
-      casesOf(text)
-        .filter((one) => !old.has(one))
+      cases
+        // Something new above the first case counts for all of them.
+        .filter((one) => top !== old.top || !old.cases.includes(one))
         // An `Examples` table can have tags too. The number of the case stays in front.
         .map((one) => [...one.matchAll(/^ *(@.*)$/gm)].map(([, tags = ""]) => tags).join(" "))
         .filter((tags) => /@\w+-ai\b/.test(tags))

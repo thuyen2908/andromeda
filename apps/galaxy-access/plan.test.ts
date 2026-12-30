@@ -40,6 +40,8 @@ test("finds the AI cases that a pull request adds or changes", () => {
   expect(found(`${top}${old}\n${outline}`)).toEqual(["@A-4 @web-ai"]);
   expect(found(top + old.replace("do it", "do more"))).toEqual(["@A-1 @web-ai"]);
   expect(found(top.replace("one", "two") + old)).toEqual(["@A-1 @web-ai"]);
+  // A tag above the feature is of no case.
+  expect(found(`@web-ai\n${top}  @A-5 @web\n  Scenario: coded\n    When I do it\n`)).toEqual([]);
   expect(found(`${top}${old}\n  @A-3 @web\n  Scenario: coded\n    When I do it\n`)).toEqual([]);
 });
 
