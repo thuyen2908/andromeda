@@ -8,7 +8,7 @@ type: app
 These switches are in the portal under Settings, and each one counts for one store.
 The text comes from the manual of tech support, read on 2026-12-30, and we did not try most of it.
 "Blue" and "Pink" are two versions of the look of the app, and we test Pink.
-The values of a store are never written here, because they change.
+The values of a store are never written here, because they change. Its defaults are in [default-switches.json](default-switches.json).
 This page is long, so search it for a label or a name instead of reading all of it.
 "Not seen" means that our list of the portal shows no internal name for that row.
 

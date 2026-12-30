@@ -64,14 +64,21 @@ This is a second exception, and the owner agreed to it on 2026-12-31: only the s
 ## What is the default
 
 **What PINK TESTING NATIVE has.** The owner chose it on 2026-12-31, because it started as a new store.
-On 2026-12-30 it had 96 switches on and 374 off.
+The list is [default-switches.json](../../apps/galaxy-access/default-switches.json), saved on 2026-12-31: 469 switches with their label, their name inside, and whether they are on. 96 are on.
+So the default stays the same when somebody changes the store. Change the list only when the owner says that the default itself has changed.
+We compared the portal with the answer that the web app gets, and all switches agree.
+Three things in it need care:
+
+- `"opposite": true` means that the name inside says the opposite of the label. There is one, **Require Deposit To Link Appointment**, which is `isNotRequireDeposit`. Turning it on means `false` inside.
+- Three switches have two labels in the portal, such as **Show Customer** and **Show Customer On Ticket**. The list has the first one.
+- Texts and numbers are not in it, only what is on or off. Seven switches under **Advanced > Payroll Tab Settings** have no label that our program could read.
 
 The manual of tech support names the default of 18 switches, and 16 of them are the same in our store.
 Two are on there, although the manual says off: **Allow Same Tech in Appointment Group** and **Allow Create Ticket When Status Check In**.
 Either somebody changed them, or the manual is old. So give a case that depends on one of these two its tag.
 
 A person can still change a switch in the portal, and then a case fails for no clear reason.
-So AND-41 also decides whether we keep a list of all values here, and let a run say which ones have changed since.
+So with AND-41, a run compares the store with the list, and names what is different.
 
 ## When the short way does not work
 
