@@ -55,8 +55,8 @@ export class Portal {
   async free(profile: Profile): Promise<string | undefined> {
     const { deviceId } = await this.#edit(profile);
     const page = this.#page;
-    const code = page.locator('input[name="activationCode"]');
-    await expect(page.locator('input[name="computerName"]')).toHaveValue(profile.computerName);
+    const code = page.getByRole("textbox", { name: "Activation Code" });
+    await expect(page.getByRole("textbox", { name: "Computer Name" })).toHaveValue(profile.computerName);
     const before = await code.inputValue();
     // No device has used the profile yet, so its code is still good, and there is nothing to clear.
     if (!deviceId && before) return before;
@@ -107,8 +107,8 @@ export class Portal {
 
 export async function signIn(page: Page, username: string, password: string): Promise<void> {
   await page.goto("/login");
-  await page.locator('input[name="email"]').fill(username);
-  await page.locator('input[name="password"]').fill(password);
+  await page.getByRole("textbox", { name: "Username / Email Address" }).fill(username);
+  await page.getByRole("textbox", { name: "Password" }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL("**/dashboard");
 }

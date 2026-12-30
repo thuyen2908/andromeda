@@ -31,7 +31,8 @@ async function changeDay(app: Phone, side: "left" | "right"): Promise<void> {
   const date = find(screen, day(0));
   const [arrow] = screen
     .filter(({ clickable, top, bottom }) => clickable && top < date.bottom && bottom > date.top)
-    .filter(({ left, right }) => (side === "left" ? right <= date.left : left >= date.right))
+    // By their middle, because a long date such as "Wednesday Dec 30, 2026" reaches into the arrows.
+    .filter((button) => (side === "left" ? middle(button)[0] < date.left : middle(button)[0] > date.right))
     .toSorted((a, b) => (side === "left" ? b.right - a.right : a.left - b.left));
   if (!arrow) throw new Error(`There is no button on the ${side} of ${date.text}.`);
   await app.tap(...middle(arrow));

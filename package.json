@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "devDependencies": {
+    "eslint-plugin-playwright": "2.12.3",
     "knip": "6.57.0",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",

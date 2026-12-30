@@ -16,7 +16,7 @@ Versions are in `mise.toml` and the `package.json` files.
 | pnpm | Installs packages, none younger than 7 days | Strict, with good protection against bad packages | `pnpm-workspace.yaml` |
 | TypeScript | Our scripts, run directly by Node | No build step, and works on Windows | `tsconfig.base.json` |
 | Turborepo | Skips work that did not change | Keeps checks fast as packages grow | `turbo.json` |
-| oxlint with tsgolint, oxfmt | Lint, also with types, and format | Fast enough to run before every commit | `.oxlintrc.json`, `.oxfmtrc.json` |
+| oxlint with tsgolint, oxfmt | Lint, also with types and the rules for Playwright, and format | Fast enough to run before every commit | `.oxlintrc.json`, `.oxfmtrc.json` |
 | hk | Git hook: checks before a commit. The hook that runs setup is our own, see [worktrees](decisions/worktrees.md) | Same author as mise, and works on Windows | `hk.pkl` |
 | knip | Finds unused files, code and packages | Agents leave unused code behind | `mise run check` |
 | sherif | Finds messy package settings | No configuration | `mise run check` |

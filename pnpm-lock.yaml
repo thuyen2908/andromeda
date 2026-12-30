@@ -184,10 +184,15 @@ settings:
 overrides:
   playwright-bdd>chokidar: 4.0.1
 
+packageExtensionsChecksum: sha256-Tv+aDUk0Q9+Loz2+6QUROkDPUYxKPNyInEJ3io455Fo=
+
 importers:
 
   .:
     devDependencies:
+      eslint-plugin-playwright:
+        specifier: 2.12.3
+        version: 2.12.3
       knip:
         specifier: 6.57.0
         version: 6.57.0
@@ -2180,6 +2185,15 @@ packages:
     engines: {node: '>=6.0'}
     hasBin: true
 
+  eslint-plugin-playwright@2.12.3:
+    resolution: {integrity: sha512-aMDg5uFL7NMf1Ej4xVI9NdJGcS1dbOpPJ/OgkjAnuJI0IgW0hYjV7o2S/mC1Ob5hBw5Bz7qOz5FoUiz6OF//nA==}
+    engines: {node: '>=16.9.0'}
+    peerDependencies:
+      eslint: '>=8.40.0'
+    peerDependenciesMeta:
+      eslint:
+        optional: true
+
   esprima@4.0.1:
     resolution: {integrity: sha512-eGuFFw7Upda+g4p+QHvnW0RyTX/SVeJBDM/gCtMARO0cLuT2HcEKnTPvhjV6aGeqrCB/sbNop0Kszm0jsaWU4A==}
     engines: {node: '>=4'}
@@ -2367,6 +2381,10 @@ packages:
   glob@15.0.9:
     resolution: {integrity: sha512-EhPyXcDQZ2vj4bNPJp4+W69z70+i0WgA5CwgQhvGfJ7liP7r2hFHBC3n9W6eS/dxWqOgvWLHDw26W/PO7LVsAA==}
     engines: {node: 20 || >=22}
+
+  globals@17.15.1:
+    resolution: {integrity: sha512-F38EYmQkyFjZRJYF47oJBW7OrGX7bwqDeMJVty5FjcsaP7yxt32w+cx+4unNrLBwfkGTiyDu1S+cHj+/ZL+7gQ==}
+    engines: {node: '>=18'}
 
   globby@14.1.0:
     resolution: {integrity: sha512-0Ia46fDOaT7k4og1PDW4YbodWWr3scS2vAr2lTbsplOt2WkKp0vQbkI9wKis/T5LV/dqPjO3bpS/z6GTJB82LA==}
@@ -5718,6 +5736,10 @@ snapshots:
     optionalDependencies:
       source-map: 0.6.1
 
+  eslint-plugin-playwright@2.12.3:
+    dependencies:
+      globals: 17.15.1
+
   esprima@4.0.1: {}
 
   estraverse@5.3.0: {}
@@ -5982,6 +6004,8 @@ snapshots:
     dependencies:
       minimatch: 11.0.19
       path-scurry: 4.1.4
+
+  globals@17.15.1: {}
 
   globby@14.1.0:
     dependencies:
