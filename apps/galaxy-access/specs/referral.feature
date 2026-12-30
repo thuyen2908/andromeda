@@ -3,6 +3,7 @@ Feature: Referral
   @REF-1 @todo
   Scenario: Create a referred customer and check both REFERRAL tabs
     The referrer and the referred customer are linked
+    Note: Not clear in the old text. It creates no customer: the dialog is cancelled, and the pair is there already. Add the creation, or say less in the name.
 
     Before:
     - Logged in to the salon; HOME page is available

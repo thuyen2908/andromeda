@@ -84,9 +84,12 @@ test("a placeholder goes when its case is automated", () => {
 });
 
 // After the word PIN, or a placeholder for one, every number counts, except a price.
+// So a placeholder with two digits in a row stays, because it could hold the PIN.
 const hasPin = (line: string) =>
   /\b(?:PIN|password|passcode)\b\D{0,40}(?<!\$)\d{2,}/i.test(
-    line.replaceAll(/<PIN: *[a-z][^<>]*>/gi, "PIN").replaceAll(/<(?!PIN\b)[^<>]*[a-z][^<>]*>/gi, "it"),
+    line
+      .replaceAll(/<PIN: *[a-z](?:(?!\d\d)[^<>])*>/gi, "PIN")
+      .replaceAll(/<(?!PIN\b)(?:(?!\d\d)[^<>])*>/gi, "it"),
   );
 
 test.each([
@@ -96,6 +99,8 @@ test.each([
   "PIN of <technician>: 0000",
   "PIN <0000>",
   "<PIN: 0000>",
+  "<PIN: Owner 0000>",
+  "PIN: <code 0000>",
   '"<PIN: Owner>" is 0000',
   "PIN of <technician 2>: 0000",
   'the PIN "0000"',
@@ -110,7 +115,6 @@ test.each([
   'the PIN of the role "Owner"',
   "Opens 2 windows for the PIN",
   'PIN "<PIN: Owner>" and refund $10',
-  "PIN for <technician 10>",
 ])("%s counts as no PIN", (line) => {
   expect(hasPin(line)).toBe(false);
 });

@@ -603,6 +603,7 @@ Feature: Queue
   @QUEUE-15 @todo
   Scenario: Move a technician to the first position and undo it
     The position in the queue follows the adjustment
+    Note: Not clear in the old text. Steps 5 and 6 only press Delete. Find out what is in the field before, and which position to type.
 
     Before:
     - Logged in to the salon; HOME page is available
