@@ -20,7 +20,7 @@ flowchart TD
   G --> H["Ticket moves to Done"]
 ```
 
-Devin is connected, but cannot finish a ticket yet, see [setting up Devin](setup/devin.md).
+Devin and Claude can both finish a ticket, see [work in the cloud](setup/cloud.md) for what each can do.
 How to reach the board, and when a ticket is ready, is in [board](board.md).
 
 ## Labels

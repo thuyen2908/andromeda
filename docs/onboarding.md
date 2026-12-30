@@ -33,6 +33,15 @@ Say so and go on.
 | Android emulator, only for Android tests | `mise run android:open` prints "The app is open", and ends without an error. It starts an emulator of its own, and leaves one that is already open alone. Then `mise run test:android` runs a real test | Install [Android Studio](https://developer.android.com/studio), and create a phone in its Device Manager. The command finds it by itself, and the emulator has no window. The first time, it also downloads Java and Maestro. See [where tests run](decisions/where-tests-run.md). When it says `[app:download] ERROR task failed`, see [the download failed](#the-download-of-the-app-failed) |
 | App files, only for Android and Windows tests | `mise run app:list` shows files on this machine | `mise run app:download`. When it fails, see [below](#the-download-of-the-app-failed) |
 
+## The first day, in order
+
+1. **Is it a laptop of a company?** Ask there first if you may work on this repo and keep a key on it. When not, or when it is not clear, [work in the cloud](setup/cloud.md). The skill [computer-setup](../.agents/skills/computer-setup/SKILL.md) finds a way for each tool that is not allowed.
+2. **Ask the owner for access**, in a private chat, with your name on GitHub and your email. The table is in the [README](../README.md#get-access-).
+3. **Install** Git, mise and your agent, such as [Claude Code](https://code.claude.com/docs/en/setup). Then clone the repo, and run the steps above.
+4. **Make your key and your first pull request.** It has only your public key and your email for the reports, see [your key](#your-key-for-secrets).
+5. **After its merge, pull**, and run `mise run test:web --only LOG-1`. From now on, your computer can test.
+6. **Take a small ticket** from Todo. That is your second pull request, and the first one with real work.
+
 ## First installs
 
 Only Git and mise. mise installs everything else, at the right version.
@@ -110,10 +119,16 @@ The **private key** opens it, and never leaves your computer.
    mise x age -- age-keygen -pq=false -o ~/.config/fnox/age.txt
    ```
 
-   In Git Bash on Windows, the folder is `~/AppData/Local/fnox`.
-2. **New developer:** adds the public key with their name to **all three** lists in `fnox.toml`, `[providers.age.recipients]`, `[providers.github.recipients]` and `[providers.web.recipients]`, and opens a pull request.
+   In Git Bash on Windows, these two instead, because fnox looks in another folder there:
+
+   ```sh
+   mkdir -p ~/AppData/Local/fnox
+   mise x age -- age-keygen -pq=false -o ~/AppData/Local/fnox/age.txt
+   ```
+2. **New developer:** adds the public key with their name to **all three** lists in `fnox.toml`, `[providers.age.recipients]`, `[providers.github.recipients]` and `[providers.web.recipients]`, and opens a pull request. The agent does this part: a worktree, the title "secrets: let <name> open them", the label `repo:setup`, and "Risk: high, it gives access". It adds the line for [the reports](#open-the-reports) too, and asks the owner in the pull request for step 3.
 3. **Someone who already has access:** checks that the key is really theirs, and locks all secrets again on that branch, now also for the new key: `fnox reencrypt -p age`, `fnox reencrypt -p github` and `fnox reencrypt -p web`. With a key in 1Password or a keychain, their own config needs a block for each list, see [the example](#the-private-key-in-1password).
-4. **New developer:** pulls, and can open the secrets.
+4. **The owner** approves and merges it.
+5. **New developer:** pulls `main`, and can open the secrets.
 
 Nobody can do step 3 for themselves, because only someone who can open the secrets can lock them again.
 

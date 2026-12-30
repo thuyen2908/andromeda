@@ -43,6 +43,10 @@ flowchart TD
 | `fnox.toml` | Our secrets, encrypted | [Encrypted secrets](decisions/encrypted-secrets.md) |
 | `mise.toml` | Every tool with its version, and every command | `mise run` lists the commands |
 
+The main tools: mise for every tool and command, TypeScript with Node, Playwright and Maestro for the tests, Allure for the reports, fnox for the secrets, GitHub Actions to run it all, Linear for tickets, CodeRabbit and Kodus for reviews.
+Playwright cannot drive an app on a phone, so Maestro does that part.
+[Tools](tools.md) has all of them, with the reason for each.
+
 ## Who does what
 
 - **People** decide: what gets tested, what is merged, who gets access, what money is spent.
