@@ -76,15 +76,16 @@ try {
     await page.keyboard.press("Enter");
     await page.waitForTimeout(wait);
   };
-  await sh("id; am start -W -n app.xsofts.pos.staging/app.xsofts.pos.MainActivity", 30_000);
-  await shot("app-30s");
   await sh(
-    'clear; uiautomator dump /data/local/tmp/ui.xml; grep -o \'text="[^"]*"\' /data/local/tmp/ui.xml | sort -u | head -20',
-    25_000,
+    "settings put system accelerometer_rotation 0; settings put system user_rotation 1; wm size; am start -W -n app.xsofts.pos.staging/app.xsofts.pos.MainActivity",
+    15_000,
   );
-  await shot("screen-as-text");
-  await sh("clear; which sqlite3 input screencap; getprop ro.build.version.release", 5_000);
-  await shot("tools");
+  await shot("turned");
+  await sh(
+    "clear; screencap -p /sdcard/Download/screen.png; ls -la /sdcard/Download; dumpsys display | grep -o 'mCurrentOrientation=[0-9]' | head -1",
+    6_000,
+  );
+  await shot("picture-taken");
   say(
     `load ${loadavg()
       .map((x) => x.toFixed(1))
