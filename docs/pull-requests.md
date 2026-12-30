@@ -43,6 +43,7 @@ It shows the person that the work is right, without running anything. A list of 
 | The work | Evidence |
 | --- | --- |
 | A test of the app | Name the comment "Open the report with the videos". GitHub writes it, and keeps it up to date with the [newest videos](decisions/evidence-and-reports.md#see-what-a-test-does). Check that it names your last commit. And one line about how it [failed on purpose](writing-tests.md#all-tests), because a video of a passing test cannot show that |
+| A test that AI does | The same, and what each run costs, see [below](#what-an-ai-test-costs) |
 | A test that fails because of the app | The same comment, and the message of the app from `what-happened.txt` |
 | Scripts and setup | The output or the picture that shows it working, such as the page on GitHub |
 | Docs and skills | Nothing, when the change speaks for itself. The checks are on GitHub anyway |
@@ -51,6 +52,21 @@ It shows the person that the work is right, without running anything. A list of 
 - **The test runner makes the evidence.** Do not click through the app again to record it, because that costs a lot of AI usage and proves less than the test.
 - **Never commit evidence.** Link to the run that holds it.
 - **Never show a username, a password, a PIN or an activation code.** The repo is public. A trace stores what was typed, so never upload one. Only a full run may, [after cleaning it](decisions/evidence-and-reports.md#the-trace-of-a-failed-web-case).
+
+### What an AI test costs
+
+A full run on `main` pays for each AI case every time.
+So a pull request that adds or changes one says in its description which model does it, and about what one run costs.
+Nobody has to calculate: GitHub writes a table into its comment "Open the report with the videos", from its own real run.
+Copy that table under "Evidence", for example:
+
+| AI case | On | Model | One run |
+| --- | --- | --- | --- |
+| Appointments, Open the zoom control | web | openai/gpt-6-luna | about $0.004 |
+| All of them | | | about $0.004 |
+
+One run is enough, because an estimate is fine.
+When the case takes a stronger model than the normal one, say why, see [when Luna is wrong](decisions/ai-tests.md#when-luna-is-wrong).
 
 ## Draft or ready
 
