@@ -10,22 +10,8 @@ reviewCadence:
   type: manual
 runOnDraft: false
 
-# Kodus may approve a change with a low risk, like CodeRabbit. It cannot merge, and a person decides what is merged.
-# Without the paid plan it knows no risk and no guard files, so switch this off when the trial ends.
-pullRequestApprovalActive: true
-approvalPolicies:
-  - id: low-risk
-    name: No finding is open, and Kodus found no risk
-    enabled: true
-# These files guard the repo. A person has to approve a change of them. The same list is in .coderabbit.yaml.
-approvalSensitivePaths:
-  - .coderabbit.yaml
-  - .github/**
-  - .devin/**
-  - hk.pkl
-  - kodus-config.yml
-  - .kody/**
-  - AGENTS.md
+# The free plan knows no risk and no files that guard the repo, so an approval of Kodus would only mean "I found nothing".
+pullRequestApprovalActive: false
 # Only for critical findings. Kodus takes it back when their threads are closed.
 isRequestChangesActive: true
 
@@ -54,47 +40,5 @@ ignorePaths:
   # Copies of skills from other projects.
   - .agents/skills/{grill-me,grilling,humanizer}/**
 
-# High risk gets the deeper review with the stronger model. Only in the trial and in the Teams plan.
-riskAssessmentActive: true
-riskReviewRouting:
-  noRisk: balanced
-  riskFound: heavy
-riskCriteria:
-  - id: andromeda-salon
-    name: Real salons and secrets
-    enabled: true
-    instructions: >-
-      The change could reach the store of a real salon or a real customer, or run against production. Or a username,
-      password, PIN, activation code, key or address of staging could end up readable in the repo, a log, a report,
-      a screenshot or a video.
-  - id: andromeda-agents
-    name: What agents may do
-    enabled: true
-    instructions: >-
-      The change gives agents more or less freedom, for example about merging, secrets, test stores or money.
-      A clearer sentence with the same meaning is no risk.
-    includedFiles:
-      - AGENTS.md
-      - .agents/skills/**
-      - docs/workflow.md
-      - docs/pull-requests.md
-  - id: andromeda-guards
-    name: Files that guard the repo
-    enabled: true
-    instructions: The change loosens a check, a review or a permission.
-    includedFiles:
-      - .github/**
-      - .devin/**
-      - .kody/**
-      - kodus-config.yml
-      - .coderabbit.yaml
-      - hk.pkl
-  # Rules of Kodus that would call most of our normal changes risky.
-  - id: kodus-shared-contract
-    enabled: false
-  - id: kodus-broad-change
-    enabled: false
-  - id: kodus-concurrency
-    enabled: false
-  - id: kodus-ai-behavior
-    enabled: false
+# Both need the Teams plan.
+riskAssessmentActive: false

@@ -116,7 +116,7 @@ Write the decision at the end of the description, with the reason:
 - "Risk: low, only the wording of two pages."
 - "Risk: high, a shared step changed. It also gets CodeRabbit."
 
-Both tools can approve a low risk, and ask for changes.
+Both tools can ask for changes, and CodeRabbit can approve.
 That is their opinion: the merge still needs a [yes from a person](#merge).
 A person can always ask for both reviews.
 

@@ -43,17 +43,19 @@ Look then whether it still answers.
 
 It has no limit, because we pay the AI model with our own key from OpenRouter.
 Its config is `kodus-config.yml`.
-It approves when it finds no risk and none of its findings is open, and it asks for changes only when a finding is critical.
-We are on a trial of the paid plan until about 2027-01-01.
+It never approves, and it asks for changes only when a finding is critical.
 
 | Model | What it does |
 | --- | --- |
 | Kimi K3.2 Flash | Everything: the reviews, the check of our own rules, and the question how risky a change is. The owner chose it on 2026-12-28 |
 | DeepSeek V4.1 Flash 1214 | Only when Kimi fails |
 
-After the trial, the [free plan](https://docs.kodus.io/en/how_to_use/pricing.md) still reviews without a limit, with our own key and our own rules.
-It has no risk assessment, no heavy mode, and no approval that depends on the risk.
-So switch off `pullRequestApprovalActive` in `kodus-config.yml` before the trial ends, or Kodus could approve without looking at the risk.
+We use the [free plan](https://docs.kodus.io/en/how_to_use/pricing). The owner chose it on 2026-12-30, when the trial of the paid one ended.
+It reviews without a limit, with our own key and our own rules.
+The Teams plan costs $10 a month for each developer. It adds a risk assessment, a heavy mode with a deeper review, and approvals that depend on the risk.
+The free plan knows neither the risk nor the files that guard the repo, so its approval would only mean "I found nothing", and we keep it switched off.
+
+What changed with it: no tool approves by itself any more, except CodeRabbit when we ask it. So a person who says yes to a merge replaces the approval, see [merge](../pull-requests.md#merge).
 
 The [benchmark of Kodus](https://codereviewbench.com/leaderboard) uses the same tool as we do, with 250 known bugs.
 We looked on 2026-12-27:
@@ -66,11 +68,6 @@ We looked on 2026-12-27:
 
 In heavy mode, Mistral finds almost as much as Kimi K3.1 Pro for a seventh of the price.
 Kimi K3.2 Flash is newer than the benchmark, so we compared it ourselves.
-
-**When the trial ends, switch off its approvals** in `kodus-config.yml`.
-The free plan knows neither the risk nor the files that guard the repo, so it would approve everything without an open finding.
-
-Kodus judges the risk by itself, and it can differ from what the agent wrote in the pull request.
 
 ### Our own numbers
 
@@ -112,7 +109,7 @@ Any model can be wrong, so agents try a finding before they fix it.
 To compare another model later:
 
 1. Before the first review, make a branch with the same changes for each other model. Add an empty commit with `[skip ci]`, so that the tests do not run twice, and only then open a draft from it.
-2. Choose the model in the panel of Kodus, and ask for the review in the draft with `@kody review --balanced`, or `--heavy` when the original had a heavy one. The choice counts for every pull request, so open no other one until it is done.
+2. Choose the model in the panel of Kodus, and ask for the review in the draft with `@kody review`. The choice counts for every pull request, so open no other one until it is done.
 3. Set the model back.
 4. Look at the usage page of Kodus, if this model did the review and not the backup.
 5. Try every finding, add a line for each model to the table, and close the drafts.
