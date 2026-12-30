@@ -16,7 +16,8 @@ type SignIn = Exclude<BrowserContextOptions["storageState"], string | undefined>
  * such as "Default appointment list technician not found". The technicians come last.
  */
 export async function waitForHome(page: Page): Promise<void> {
-  await expect(page.getByRole("listitem").filter({ hasText: /#1(?!\d)/ })).toBeVisible();
+  // oxlint-disable-next-line playwright/no-nth-methods -- a ticket can have the number 1 too, and one of them is enough
+  await expect(page.getByRole("listitem").filter({ hasText: "#1" }).first()).toBeVisible();
 }
 
 export const test = base.extend<

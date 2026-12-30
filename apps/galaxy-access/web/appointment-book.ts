@@ -32,7 +32,7 @@ export class AppointmentBook {
     await this.#iconButton("ArrowRightIconIcon").click();
   }
 
-  /** Double-clicks a free slot, which starts a new appointment. `time` is such as "10:00 AM". */
+  /** `time` is such as "10:00 AM". */
   async book(column: string, time: string): Promise<void> {
     await expect(this.column(column)).toBeVisible();
     const head = this.#page.getByRole("cell", { name: column, exact: true });
@@ -44,8 +44,10 @@ export class AppointmentBook {
       name: new RegExp(`^\\D+\\d+, \\d+ at ${hourAndMinute}:00 ${half} `),
     });
     await expect(slots).toHaveCount(names.length);
+    const place = names.indexOf(column);
+    if (place === -1) throw new Error(`The book has no "${column}". It has: ${names.join(", ")}`);
     // oxlint-disable-next-line playwright/no-nth-methods -- a slot does not say its column, only its place in the row does
-    await slots.nth(names.indexOf(column)).dblclick();
+    await slots.nth(place).dblclick();
   }
 
   /** The button has no name for screen readers, only its icon tells what it does. */

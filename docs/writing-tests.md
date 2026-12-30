@@ -162,7 +162,8 @@ It named two reasons against it, and both were wrong.
 `mise run check` finds the common mistakes by itself, with the [rules for Playwright](https://github.com/mskelton/eslint-plugin-playwright) in our linter.
 When one has to stay, switch the rule off for that line, with the reason behind it.
 
-Before you take a CSS class, print the element. The appointment book looked as if it had no names, but each slot has one with its day and time.
+Before you take a CSS class, print the element.
+The appointment book looked as if it had no names, but each slot has one with its day and time.
 
 ### Where we do something else
 
