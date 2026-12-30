@@ -17,7 +17,7 @@ const scenarios = globSync("specs/**/*.feature", { cwd: app }).flatMap((file) =>
     .split(/^(?= *@.*\n *Scenario)/m)
     .slice(1)
     .map((text) => ({
-      hasSteps: /^ *(?:Given|When|Then) /m.test(text),
+      hasSteps: /^ *(?:Given|When|Then|And|But|\*) /m.test(text),
       name: /Scenario(?: Outline)?: *(.*)/.exec(text)?.[1] ?? "",
       // The tags of the scenario stay in front, because the tests below take the first one for its number.
       tags: [...text.matchAll(/^ *(@.*)\n *(?:Scenario|Examples)/gm)].flatMap(([, tags = ""]) =>
@@ -68,8 +68,8 @@ test("a number is used twice only for different platforms", () => {
 test("a case is either automated, or a placeholder that never runs", () => {
   const wrong = scenarios.filter(({ tags, hasSteps }) => {
     const runs = tags.some((tag) => platform.test(tag));
-    // Without steps, a case that runs would always pass.
-    return tags.includes("@todo") ? runs || hasSteps : runs && !hasSteps;
+    // Without steps, a case that runs would always pass. Without a platform, it would never run.
+    return tags.includes("@todo") ? runs || hasSteps : !runs || !hasSteps;
   });
   expect(wrong.map(({ name }) => name)).toEqual([]);
 });
@@ -81,4 +81,16 @@ test("a placeholder goes when its case is automated", () => {
   }));
   const todo = all.filter(({ isTodo }) => isTodo).map(({ number }) => number);
   expect(todo.filter((number) => all.filter((one) => one.number === number).length > 1)).toEqual([]);
+});
+
+test("no case holds a PIN, because everyone can read them", () => {
+  const readable = globSync("specs/**/*.feature", { cwd: app }).flatMap((file) =>
+    read(file)
+      .split("\n")
+      .flatMap((line, index) =>
+        /(?<!<)\b(?:PIN|password|passcode)\b[^<\w]{0,8}\d/i.test(line) ? [`${file}:${index + 1}`] : [],
+      ),
+  );
+  // Only the place, because the log of this test is public too.
+  expect(readable, "write <PIN: Owner> instead").toEqual([]);
 });
