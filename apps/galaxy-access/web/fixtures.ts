@@ -6,6 +6,7 @@ import { createBdd, test as base } from "playwright-bdd";
 import { lookUpPins, type PinOf } from "../shared/employees.ts";
 import { Notes } from "../shared/notes.ts";
 import { type Store, testStore } from "../shared/store.ts";
+import { AppointmentBook } from "./appointment-book.ts";
 import { watch } from "./watch.ts";
 
 type SignIn = Exclude<BrowserContextOptions["storageState"], string | undefined>;
@@ -15,10 +16,13 @@ type SignIn = Exclude<BrowserContextOptions["storageState"], string | undefined>
  * such as "Default appointment list technician not found". The technicians come last.
  */
 export async function waitForHome(page: Page): Promise<void> {
-  await expect(page.getByRole("listitem").filter({ hasText: "#1" }).first()).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: /#1(?!\d)/ })).toBeVisible();
 }
 
-export const test = base.extend<{ notes: Notes }, { store: Store; signIn: SignIn; pinOf: PinOf }>({
+export const test = base.extend<
+  { notes: Notes; book: AppointmentBook },
+  { store: Store; signIn: SignIn; pinOf: PinOf }
+>({
   store: [
     // oxlint-disable-next-line eslint/no-empty-pattern -- Playwright reads the names from this pattern
     async ({}, use) => {
@@ -51,6 +55,7 @@ export const test = base.extend<{ notes: Notes }, { store: Store; signIn: SignIn
         // Playwright's own screenshot would show the login, so this one covers it.
         const folder = join(workerInfo.project.outputDir, "sign-in");
         notes.save(join(folder, "what-happened.txt"), "The sign-in failed", String(error));
+        // oxlint-disable-next-line playwright/no-raw-locators -- it has to cover every field, also one that we do not know
         await page.screenshot({ path: join(folder, "covered.png"), mask: [page.locator("input")] });
         throw error;
       } finally {
@@ -65,6 +70,8 @@ export const test = base.extend<{ notes: Notes }, { store: Store; signIn: SignIn
   // oxlint-disable-next-line eslint/no-empty-pattern -- Playwright reads the names from this pattern
   pinOf: [async ({}, use) => use(await lookUpPins()), { scope: "worker", timeout: 90_000 }],
 
+  book: ({ page }, use) => use(new AppointmentBook(page)),
+
   baseURL: ({ store }, use) => use(store.address),
   timezoneId: ({ store }, use) => use(store.timeZone),
   storageState: ({ signIn }, use) => use(signIn),
@@ -74,7 +81,8 @@ export const test = base.extend<{ notes: Notes }, { store: Store; signIn: SignIn
       const notes = new Notes(store.secrets);
       await watch(page, notes);
       await use(notes);
-      await page.waitForTimeout(1500); // So that a person can read the last screen in the video.
+      // oxlint-disable-next-line playwright/no-wait-for-timeout -- the test is over, and a person wants to read the last screen in the video
+      await page.waitForTimeout(1500);
       if (testInfo.status === testInfo.expectedStatus) return;
       const file = testInfo.outputPath("what-happened.txt");
       notes.save(file, testInfo.titlePath.slice(1).join(", "), testInfo.error?.message ?? "");

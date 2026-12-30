@@ -154,11 +154,15 @@ It named two reasons against it, and both were wrong.
 | The sign-in | `web/fixtures.ts` signs in once for each worker, and every case starts with a copy. Playwright recommends this for tests that change data on the server. So no case signs in by itself. The copy stays in memory, because a file with it would be a login | [Authentication](https://playwright.dev/docs/auth) |
 | What a case needs before and after | A fixture, because it cleans up in the same place, also after a failure, and runs only for cases that use it. Not `Before` and `After` | [Fixtures](https://playwright.dev/docs/test-fixtures) |
 | What all cases need once | A setup project, such as `shared/time-zone.setup.ts` | [Global setup](https://playwright.dev/docs/test-global-setup-teardown) |
-| A screen that several steps use | A page object, not built yet: a class in `web/` with the locators and actions of that screen, which the steps get as a fixture. The checks stay in the `Then` steps. A screen that only one step uses needs none | [Page object models](https://playwright.dev/docs/pom) |
+| A screen that several steps use | A page object, such as `web/appointment-book.ts`: a class with the locators and actions of that screen, which the steps get as a fixture. The checks stay in the `Then` steps. A screen that only one step uses needs none | [Page object models](https://playwright.dev/docs/pom) |
 | Cases that do not disturb each other | Each case makes its own data, with a name that no other case has. No case needs that another one ran before | [Parallel tests](https://playwright.dev/docs/test-parallel) |
 | A server that is not ours | `page.route()` gives the answer. For our own server, see the next table | [Mock APIs](https://playwright.dev/docs/mock) |
 
 [Best practices](https://playwright.dev/docs/best-practices) is the page to start with.
+`mise run check` finds the common mistakes by itself, with the [rules for Playwright](https://github.com/mskelton/eslint-plugin-playwright) in our linter.
+When one has to stay, switch the rule off for that line, with the reason behind it.
+
+Before you take a CSS class, print the element. The appointment book looked as if it had no names, but each slot has one with its day and time.
 
 ### Where we do something else
 

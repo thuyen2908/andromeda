@@ -12,6 +12,13 @@ trustPolicy: no-downgrade
 overrides:
   playwright-bdd>chokidar: 4.0.1
 
+# Our linter is oxlint, and it can use these rules without eslint.
+packageExtensions:
+  eslint-plugin-playwright:
+    peerDependenciesMeta:
+      eslint:
+        optional: true
+
 # Comes with Midscene, and we never use it. Its script only makes the file executable.
 allowBuilds:
   "@ffmpeg-installer/darwin-arm64": false

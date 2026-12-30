@@ -17,5 +17,24 @@
     "typescript/switch-exhaustiveness-check": "error",
     "typescript/consistent-type-imports": "error",
     "eslint/eqeqeq": "error"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["apps/**/*.ts"],
+      "jsPlugins": ["eslint-plugin-playwright"],
+      "rules": {
+        "playwright/missing-playwright-await": "error",
+        "playwright/no-element-handle": "error",
+        "playwright/no-force-option": "error",
+        "playwright/no-networkidle": "error",
+        "playwright/no-nth-methods": "error",
+        "playwright/no-page-pause": "error",
+        "playwright/no-raw-locators": "error",
+        "playwright/no-wait-for-selector": "error",
+        "playwright/no-wait-for-timeout": "error",
+        "playwright/prefer-native-locators": "error",
+        "playwright/prefer-web-first-assertions": "error"
+      }
+    }
+  ]
 }
