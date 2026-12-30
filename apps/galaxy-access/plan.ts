@@ -103,10 +103,13 @@ const casesOf = (text: string) => {
 export function newAiCases(files: Map<string, string>, before: (file: string) => string): string[] {
   return [...files].flatMap(([file, text]) => {
     const old = new Set(casesOf(before(file)));
-    return casesOf(text)
-      .filter((one) => !old.has(one))
-      .map((one) => /^ *(@.*)$/m.exec(one)?.[1] ?? "")
-      .filter((tags) => /@\w+-ai\b/.test(tags));
+    return (
+      casesOf(text)
+        .filter((one) => !old.has(one))
+        // An `Examples` table can have tags too. The number of the case stays in front.
+        .map((one) => [...one.matchAll(/^ *(@.*)$/gm)].map(([, tags = ""]) => tags).join(" "))
+        .filter((tags) => /@\w+-ai\b/.test(tags))
+    );
   });
 }
 

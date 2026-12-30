@@ -180,7 +180,8 @@ The appointment book looked as if it had no names, but each slot has one with it
 ## Tests that send messages
 
 Staging sends real text messages.
-**Use only the number in `TEST_PHONE`**, in `fnox.toml`. Everyone at XSofts tests messages with it, and the owner decided on 2026-12-31 that we use no other real one.
+**Use only the number in `TEST_PHONE`**, in `fnox.toml`.
+Everyone at XSofts tests messages with it, and the owner decided on 2026-12-31 that we use no other real one.
 
 - **Never the number of a person**, also not your own, and never one that you made up when the app really sends something to it. A made-up number can belong to a stranger.
 - **Read the message in the portal**, not on a phone, see [booking online](../apps/galaxy-access/features/booking-online.md#messages-to-the-customer).

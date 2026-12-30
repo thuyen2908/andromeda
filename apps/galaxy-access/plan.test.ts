@@ -35,6 +35,9 @@ test("finds the AI cases that a pull request adds or changes", () => {
   expect(found(`${top}${old}\n  @A-2 @web @android-ai\n  Scenario: new\n    When I do it\n`)).toEqual([
     "@A-2 @web @android-ai",
   ]);
+  const outline =
+    "  @A-4\n  Scenario Outline: table\n    When I do <it>\n\n    @web-ai\n    Examples:\n      | it |\n";
+  expect(found(`${top}${old}\n${outline}`)).toEqual(["@A-4 @web-ai"]);
   expect(found(top + old.replace("do it", "do more"))).toEqual(["@A-1 @web-ai"]);
   expect(found(top.replace("one", "two") + old)).toEqual(["@A-1 @web-ai"]);
   expect(found(`${top}${old}\n  @A-3 @web\n  Scenario: coded\n    When I do it\n`)).toEqual([]);
