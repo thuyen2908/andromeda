@@ -24,7 +24,7 @@ Feature: Appointments
     Then the book shows today
 
   @APT-3 @web-ai @android-ai
-  Scenario: Open the zoom control
+  Scenario: Open the zoom control of the book
     When I open the appointment book
     Then the book has a column for "Any Technician" and an icon to zoom
     When I open the zoom control

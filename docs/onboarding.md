@@ -26,7 +26,7 @@ For a tester or developer who is new here, guided by an AI agent.
 | The repo and its tools | `mise run check` passes. On a Mac with an Intel chip, two tools must be [built first](../.agents/skills/computer-setup/SKILL.md#a-mac-with-an-intel-chip) | Follow "Start" in the [README](../README.md#start). This also installs `gh`, for the next step |
 | GitHub | `gh repo view --json viewerPermission` says `WRITE`, `MAINTAIN` or `ADMIN` | Run `gh auth login`. `gh auth status` shows which accounts are signed in. Ask which one is for this repo, and let the person run `gh auth switch`. If the permission is still missing, ask the owner of the repo for access |
 | Linear | The agent can list the tickets of the team | Ask the owner for an invitation. Then connect the agent, as described in [the board](board.md#access), and set [your own settings](setup/linear.md#your-own-settings) |
-| Your key for secrets | `fnox exec -- node --version` prints a version. `fnox provider test age` also passes without a key, so it proves nothing | See [your key](#your-key-for-secrets) |
+| Your key for secrets | `fnox exec --only STAGING_WEB_URL -- node --version` prints a version. `fnox provider test age` also passes without a key, so it proves nothing | See [your key](#your-key-for-secrets) |
 | Android emulator, only for Android tests | `mise run android:open` prints "The app is open", and ends without an error. It starts an emulator of its own, and leaves one that is already open alone. Then `mise run test:android` runs a real test | Install [Android Studio](https://developer.android.com/studio), and create a phone in its Device Manager. The command finds it by itself, and the emulator has no window. The first time, it also downloads Java and Maestro. See [where tests run](decisions/where-tests-run.md). When it says `[app:download] ERROR task failed`, see [the download failed](#the-download-of-the-app-failed) |
 | App files, only for Android and Windows tests | `mise run app:list` shows files on this machine | `mise run app:download`. When it fails, see [below](#the-download-of-the-app-failed) |
 
@@ -122,8 +122,8 @@ The **private key** opens it, and never leaves your computer.
    mkdir -p ~/AppData/Local/fnox
    mise x age -- age-keygen -pq=false -o ~/AppData/Local/fnox/age.txt
    ```
-2. **New developer:** adds the public key with their name to **all three** lists in `fnox.toml`, `[providers.age.recipients]`, `[providers.github.recipients]` and `[providers.agents.recipients]`, and opens a pull request. The agent does this part: a worktree, the title "secrets: let <name> open them", the label `repo:setup`, and "Risk: high, it gives access". It adds the line for [the reports](#open-the-reports) too, and asks the owner in the pull request for step 3.
-3. **Someone who already has access:** checks that the key is really theirs, and locks all secrets again on that branch, now also for the new key: `fnox reencrypt -p age`, `fnox reencrypt -p github` and `fnox reencrypt -p agents`. With a key in 1Password or a keychain, their own config needs a block for each list, see [the example](#the-private-key-in-1password).
+2. **New developer:** adds the public key with their name to the list `[providers.github.recipients]` in `fnox.toml`, and to no other, and opens a pull request. The agent does this part: a worktree, the title "secrets: let <name> open them", the label `repo:setup`, and "Risk: high, it gives access". It adds the line for [the reports](#open-the-reports) too, and asks the owner in the pull request for step 3.
+3. **Someone who already has access:** checks that the key is really theirs, and locks the secrets of this list again on that branch, now also for the new key: `fnox reencrypt -p github`.
    The owner's agent does this, and first reads the diff: it may only add this one person.
 4. **The owner** approves it on GitHub.
 5. **New developer:** merges it, pulls `main`, and can open the secrets. The agent may do the merge after the approval, see [merge](pull-requests.md#merge).
@@ -132,8 +132,8 @@ Why is step 3 not for the agent of the new developer? To lock a secret for one m
 Their own email is different: everyone can lock a new value.
 
 To add or change a secret, run `fnox set <NAME>` in your own terminal. It asks for the value and does not show it.
-GitHub cannot open it.
-Add `-p github` only when a test on GitHub needs it, and `-p agents` when only a test needs it that never runs there, see [who can open what](decisions/encrypted-secrets.md).
+Without anything else, only the owner and Devin can open it.
+Add `-p github` when a test needs it, and `-p agents` when it costs money, see [who can open what](decisions/encrypted-secrets.md).
 
 ### Open the reports
 
@@ -185,7 +185,7 @@ merge = true
 identity = { provider = "op", value = "op://<vault>/<item>/password" }
 ```
 
-When `fnox exec -- node --version` works that way, move `age.txt` to the trash and empty it.
+When `fnox exec --only STAGING_WEB_URL -- node --version` works that way, move `age.txt` to the trash and empty it.
 Do the same when you keep the key in the keychain or in another password manager.
 Keep the copy there, because nobody else has it.
 
@@ -209,7 +209,33 @@ What is different from a new person:
 The passwords for staging stay in `fnox.toml`, also when 1Password has a copy.
 Then a test runs the same everywhere, and a changed password is changed in one place.
 
-It works when `fnox exec -- node --version` prints a version, and `mise run test:web --only LOG-1` passes.
+It works when `fnox exec --only STAGING_WEB_URL -- node --version` prints a version, and `mise run test:web --only LOG-1` passes.
+
+## AI tests
+
+Some cases have no code yet: an AI model looks at the screen, does the steps, and says whether the result is right.
+Their tags end with `-ai`, such as `@web-ai`, and [this page](decisions/ai-tests.md) says how it works.
+
+**You need nothing for them.**
+GitHub runs the AI cases that your pull request adds or changes, and all of them in a full run on `main`.
+The only thing you cannot do without a key is to try an AI case on your own computer before you push.
+
+**With a key of your own**, you can.
+The agent guides the person through this only when they ask for it:
+
+1. **Person:** open [openrouter.ai](https://openrouter.ai) and make an account. OpenRouter sells access to the models of many companies.
+2. **Person:** under **Credits**, buy a small amount. One case costs less than a cent with our normal model, so $5 is a lot.
+3. **Person:** under **Keys**, create a key, name it `andromeda`, and give it a credit limit, such as $5. It is shown only once. Never paste it into a chat, also not to the agent.
+4. **Person:** write it into your own shell, so that every worktree has it. On a Mac, add this line to `~/.zshrc`. In Git Bash on Windows, add it to `~/.bashrc`:
+
+   ```sh
+   export OPENROUTER_API_KEY="<your key>"
+   ```
+
+5. **Person:** open a new terminal, and start the agent again from there, because it knows only what the terminal knew when it started.
+6. **Agent:** check that it is there without showing it: `node -e "console.log(Boolean(process.env.OPENROUTER_API_KEY))"` prints `true`. Then run `mise run test:web-ai --only APT-3`.
+
+When it fails with 401, the key is wrong. With 402, the credit or the limit is used up.
 
 ## After the setup
 

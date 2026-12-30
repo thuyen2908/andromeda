@@ -14,7 +14,7 @@ Before, every new case started with AI.
 - The [scenario](one-spec-for-all-platforms.md) is the same for both. So a case that AI runs can get code later, and only its tag changes.
 - With AI, Midscene looks at the screen and asks an AI model what to do. This needs a paid API key with a spending limit.
 - An AI verdict is an opinion. A person looks at the evidence before a release.
-- Coded tests run on every pull request that changes a test. AI runs only when a person starts it, because it costs money.
+- AI costs money on every run, so a pull request runs only the AI cases that it adds or changes. A full run on `main` has all of them, see [where they run](#where-they-run).
 - `Given` steps are always code, also in an AI run. They need passwords and PINs, which the AI model must never see.
 - One platform has one tag in a scenario, so a case never runs twice on the same platform.
 
@@ -41,9 +41,22 @@ Our code signs in, and then each `When` and `Then` goes to Midscene as one sente
 > The AI would read the expected result there, and the test could never fail.
 > So that text is off when AI runs.
 
-GitHub does not run these tests.
-They cost money, and the key of GitHub cannot open `OPENROUTER_API_KEY`.
-People and Devin can run them, and Claude's cloud those for the web.
+## Where they run
+
+The owner decided this on 2026-12-31.
+Before, GitHub ran no AI tests, so the report of a full run left them out.
+
+| Where | Which AI cases | Whose key |
+| --- | --- | --- |
+| A full run on `main` | All | Ours, in the list `agents` of `fnox.toml` |
+| A pull request | Only those that it adds or changes. A change above the first case of a file, such as in the `Background`, counts for all its cases | Ours |
+| A run of [only some cases](where-tests-run.md#run-only-some-cases) | Those that fit | Ours |
+| The computer of the owner, Devin and Claude's cloud | What the command says | Ours |
+| Any other computer | What the command says | [Your own](../onboarding.md#ai-tests), and nobody needs one |
+
+- They are a part of their own in the run, such as `web ai` and `android ai`, and count for that platform in the dashboard.
+- A pull request that changes the code behind them, in `apps/galaxy-access/ai`, runs none by itself. Start a run of `APT-3` on its branch.
+- Everyone who can change a test on GitHub could read our key there. The owner accepted that, because its spending limit is low and only the owner can raise it.
 
 ## Which model
 

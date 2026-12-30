@@ -38,7 +38,7 @@ The old web tests of the owner did it like this, and we have not tried it here y
 
 1. Remember the time, and ask for the code on the website.
 2. Open Run Logs in a second browser. Wait for a new row with **Run Log Type** `OTPBookingOnline` whose notes hold the phone number, for up to 60 seconds, and load the page again in between.
-3. Its status must not be "failed", so the number has to be a real one.
+3. Its status must not be "failed", so the number has to be a real one: [`TEST_PHONE`](../../../docs/writing-tests.md#tests-that-send-messages), and no other.
 4. Take the code from the message. Two cases with the same phone in the same minute must not take the same one.
 
 ## Ask a person first

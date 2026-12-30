@@ -21,7 +21,7 @@ Run one harmless call of each kind that the night needs, so that a question appe
 
 - GitHub with the account of this repo, a push to your own branch
 - the board
-- a secret: `fnox exec -- node --version`. When 1Password asks for a fingerprint, it will ask again after some minutes. Then the key has to be in a place that does not ask, or the work with secrets waits for the morning
+- a secret: `fnox exec --only STAGING_WEB_URL -- node --version`. When 1Password asks for a fingerprint, it will ask again after some minutes. Then the key has to be in a place that does not ask, or the work with secrets waits for the morning
 - a test on staging, and the Android emulator
 - adding a package, and a page on the web
 
