@@ -42,8 +42,8 @@ Our code signs in, and then each `When` and `Then` goes to Midscene as one sente
 > So that text is off when AI runs.
 
 GitHub does not run these tests.
-They cost money, and the key of GitHub cannot open `OPENROUTER_API_KEY`, and neither can the one of Claude's cloud.
-People with a key for all secrets and Devin can run them.
+They cost money, and the key of GitHub cannot open `OPENROUTER_API_KEY`.
+People, Devin and Claude's cloud can run them.
 
 ## Which model
 
