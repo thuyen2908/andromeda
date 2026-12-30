@@ -1,8 +1,9 @@
 // Gives the page of wasmdroid its files, and the phone in it a way to the internet. Only this computer can reach it.
+import { lookup } from "node:dns/promises";
 import { once } from "node:events";
 import { statSync } from "node:fs";
 import { createServer, type IncomingMessage, request, type Server, type ServerResponse } from "node:http";
-import { connect, isIP, type Socket } from "node:net";
+import { BlockList, connect, isIP, type Socket } from "node:net";
 import { extname } from "node:path";
 import { pipeline } from "node:stream/promises";
 
@@ -163,6 +164,26 @@ function relay(page: WebSocket): void {
   allowMore(0);
 }
 
+/** This computer, its networks, and everything else that is not on the internet. */
+const inside = new BlockList();
+for (const net of [
+  "0.0.0.0/8",
+  "10.0.0.0/8",
+  "100.64.0.0/10",
+  "127.0.0.0/8",
+  "169.254.0.0/16",
+  "172.16.0.0/12",
+  "192.168.0.0/16",
+  "224.0.0.0/3",
+]) {
+  const [address = "", bits] = net.split("/");
+  inside.addSubnet(address, Number(bits), "ipv4");
+}
+for (const net of ["::/127", "64:ff9b::/96", "fc00::/7", "fe80::/10", "ff00::/8"]) {
+  const [address = "", bits] = net.split("/");
+  inside.addSubnet(address, Number(bits), "ipv6");
+}
+
 async function connectTo(host: string, to: number): Promise<Socket> {
   const direct = async (address: string) => {
     const socket = connect(to, address);
@@ -171,9 +192,18 @@ async function connectTo(host: string, to: number): Promise<Socket> {
   };
   if (host === bridge.host && to === bridge.port) return direct("127.0.0.1");
   // The app only uses names. An address could be a computer in our own network, which an app must not reach from here.
-  if (isIP(host) || !host.includes(".")) throw new Error(`The phone may not reach ${host}.`);
+  if (isIP(host) || !/^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z][a-z0-9-]*$/i.test(host)) {
+    throw new Error(`The phone may not reach ${host}.`);
+  }
   const address = process.env["HTTPS_PROXY"] ?? process.env["https_proxy"];
-  if (!address) return direct(host);
+  if (!address) {
+    // A name can also lead inside. Then connects to what was checked, because a second look-up could answer something else.
+    const [found] = await lookup(host, { all: true });
+    if (!found || inside.check(found.address, found.family === 6 ? "ipv6" : "ipv4")) {
+      throw new Error(`The phone may not reach ${host}.`);
+    }
+    return direct(found.address);
+  }
   // In Claude's cloud, this is the only way out.
   const proxy = new URL(address);
   const login = decodeURIComponent(`${proxy.username}:${proxy.password}`);

@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { afterAll, beforeAll, expect, test } from "vitest";
+import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import { WebSocket } from "ws";
 
 import { pageAddress, serve } from "./server.ts";
@@ -46,14 +46,19 @@ test("no other page can use our way to the internet", async () => {
   await expect(once(socket, "open")).rejects.toThrow("socket hang up");
 });
 
-test.each(["127.0.0.1", "192.168.1.1", "localhost"])("the phone cannot reach %s", async (host) => {
-  const socket = new WebSocket(`ws://${address}/wisp/`, { origin: new URL(pageAddress).origin });
-  const messages: Buffer[] = [];
-  socket.on("message", (message: Buffer) => messages.push(message));
-  await once(socket, "open");
-  // Open connection 7, over TCP, to port 80.
-  socket.send(Buffer.concat([Buffer.from([1, 7, 0, 0, 0, 1, 80, 0]), Buffer.from(host)]));
-  // Closed, number 7, because of an error.
-  await expect.poll(() => messages.at(-1)?.toString("hex")).toBe("040700000003");
-  socket.close();
-});
+vi.mock("node:dns/promises", () => ({ lookup: () => Promise.resolve([{ address: "10.0.0.1", family: 4 }]) }));
+
+test.each(["127.0.0.1", "192.168.1.1", "localhost", "localhost.", "127.1", "leads-inside.example.com"])(
+  "the phone cannot reach %s",
+  async (host) => {
+    const socket = new WebSocket(`ws://${address}/wisp/`, { origin: new URL(pageAddress).origin });
+    const messages: Buffer[] = [];
+    socket.on("message", (message: Buffer) => messages.push(message));
+    await once(socket, "open");
+    // Open connection 7, over TCP, to port 80.
+    socket.send(Buffer.concat([Buffer.from([1, 7, 0, 0, 0, 1, 80, 0]), Buffer.from(host)]));
+    // Closed, number 7, because of an error.
+    await expect.poll(() => messages.at(-1)?.toString("hex")).toBe("040700000003");
+    socket.close();
+  },
+);
