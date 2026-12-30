@@ -6,7 +6,8 @@ type: feature
 # Check-in and the waiting list
 
 Customers who are in the salon and wait for a service.
-The text comes from the manual of tech support, read on 2026-12-30, with its pictures. We tried only what the page says we tried.
+The text comes from the manual of tech support, read on 2026-12-30, with its pictures.
+We tried only what the page says we tried.
 
 ## Two ways onto the list
 

@@ -7,7 +7,8 @@ type: feature
 
 What each employee earns.
 In the app: the menu at the top left, **Manager**, then **Payroll**.
-The text comes from the manual of tech support, read on 2026-12-30, with its pictures. We tried only what the page says we tried.
+The text comes from the manual of tech support, read on 2026-12-30, with its pictures.
+We tried only what the page says we tried.
 
 ## Three ways to be paid
 

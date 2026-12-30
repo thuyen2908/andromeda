@@ -6,7 +6,8 @@ type: feature
 # Tickets and payment
 
 A salon ticket is the bill of a customer, from the first service to the receipt.
-The text comes from the manual of tech support, read on 2026-12-30, with its pictures. We tried only what the page says we tried.
+The text comes from the manual of tech support, read on 2026-12-30, with its pictures.
+We tried only what the page says we tried.
 
 ## Ways to create one
 
@@ -69,24 +70,15 @@ When a customer pays more than the total, the window **CHANGE DUE** says how muc
 - **Loyalty:** when the customer has enough points, PAY first opens the window **REWARD**. OK goes on with points, CANCEL with the first way to pay.
 - **When a ticket is voided, or the payment is removed,** the line of the gift card or the points disappears from their history too.
 
-## Closed tickets
-
-The tab **CLOSED TICKET** lists the finished tickets of a day.
-It can be empty until you tap the round arrow under the list.
-
-- **Columns:** Ticket#, Customer, Payment Type, Payment, Card Fee, Total Sale, Sub Total, Tip, Tax, Date, Time.
-- **Total Sale** is the sub total with tip and tax. **Payment** is that with the card fee.
-- **Filters:** the day, the ticket type (All Types, Closed, Void), the technician, and a search.
-- **A voided ticket** is red and struck through, and does not count in the sums at the bottom.
-- **A tap on a ticket** shows its receipt on the left, and the window **CLOSED TICKET** offers **Reopen ticket** and printing.
-
 ## Rules
 
 | Rule | Where we know it from |
 | --- | --- |
-| Selling a gift card with a credit card adds no cash discount and no surcharge | documented: manual of tech support |
-| A refund above **Max Refund Allow** is refused: "Refunds are limited to a maximum of $200.00." | documented: manual of tech support |
-| A combined ticket can be taken apart again only while nothing is paid, with **UNCOMBINE** | documented: manual of tech support |
-| A ticket that another station has open can be locked: "Ticket Is Locked By Station #20." | documented: manual of tech support |
+| Selling a gift card with a credit card adds no cash discount and no surcharge | documented: [the manual](../overview.md#the-manual-of-tech-support) |
+| A refund above **Max Refund Allow** is refused, with that amount in the message, such as "Refunds are limited to a maximum of $200.00." | documented: [the manual](../overview.md#the-manual-of-tech-support) |
+| A combined ticket can be taken apart again only while nothing is paid, with **UNCOMBINE** | documented: [the manual](../overview.md#the-manual-of-tech-support) |
+| A ticket that another station has open can be locked: "Ticket Is Locked By Station #20." | documented: [the manual](../overview.md#the-manual-of-tech-support) |
+
+After the payment, the ticket is in the list of [closed tickets](closed-tickets.md).
 
 Many details depend on [settings](../settings.md#advanced--ticket) and [permissions](../permissions.md).

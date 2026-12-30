@@ -165,8 +165,10 @@ The prefix and the number are for the [number of a test case](../../docs/writing
 | [Appointments](features/appointments.md) | The book, what is around it, its messages, rules and probable bugs |
 | [Booking online](features/booking-online.md) | The steps of a customer, and what they see when it fails |
 | [Check-in and the waiting list](features/check-in.md) | Two ways onto the list, and the way of a customer to the payment |
-| [Tickets and payment](features/tickets.md) | Create, change and pay a ticket, and the closed ones. Also for `closed-tickets` and `card-fees` |
-| [Gift cards and points](features/gift-cards.md) | The page Balance. Also for `loyalty` |
+| [Tickets and payment](features/tickets.md) | Create, change and pay a ticket |
+| [Closed tickets](features/closed-tickets.md) | The list, its filters and sums |
+| [Gift cards](features/gift-cards.md) | Sell, find and change one |
+| [Loyalty points](features/loyalty.md) | Look at them, and pay with them |
 | [The queue and its turns](features/queue.md) | Who is next, and how a ticket becomes turns |
 | [Payroll](features/payroll.md) | How the pay is made, and what changes it |
 | [Logs](features/logs.md) | The pages under Logging, and how to open them |
@@ -177,7 +179,10 @@ The prefix and the number are for the [number of a test case](../../docs/writing
 The other features have no page yet.
 Write one with the first test of a feature.
 
-Most of it comes from the manual of tech support, which we read on 2026-12-30, with all its 561 pictures.
+### The manual of tech support
+
+Most of these pages come from it.
+We read it on 2026-12-30, with all its 561 pictures.
 It is not public, so ask the owner for it.
 It has no text yet for Functions, Back Office, Manager, Reports and Logging in the app, and for Customers, Transactions, Reports, Scheduler, Promotions, eGift Cards and Store Management in the portal.
 

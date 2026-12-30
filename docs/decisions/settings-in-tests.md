@@ -42,17 +42,20 @@ Scenario: Book on a past day when the store allows it
   When I open the appointment book
 ```
 
-- **On the web**, the step changes that one value in the answer with [`page.route()`](https://playwright.dev/docs/mock#modify-api-responses), before the page opens. The rest of the answer stays real.
+- **On the web**, the step changes that one value in the answer with [`page.route()`](https://playwright.dev/docs/mock#modify-api-responses), before the page opens. The rest of the answer stays real. A `Background` that signs in has opened the page already, so the step then has to load it again. We have not tried that yet.
 - **On Android**, it can only look whether the store has the value, and stop with a clear message when not.
 - **Each case names what it depends on**, also when the store has it already. Today APT-11 and APT-7 break when somebody moves a switch in the portal, and nobody would see why.
 
-This is no mock of our server: the data and every save stay real, see [web tests with Playwright](../writing-tests.md#web-tests-with-playwright).
+Our rule is to [never mock our own server](../writing-tests.md#web-tests-with-playwright), except for an error that staging cannot give.
+This would be a second exception, and the owner has to agree: only the switches are changed, and the data and every save stay real.
 
 ## Why not a tag
 
 A tag such as `@toggle:feature-1,feature-2` cannot say on or off well, gets long, and hides in the first line what is a condition of the case.
 A step stands in the report and in the video, and AI can read it.
-To run all cases of one switch, search for its name: `--grep` also finds a case by a tag, so a tag for one big topic, such as `@deposit`, is still fine.
+`--grep` looks only at titles and tags, and not at steps.
+To find all cases of one switch, search for its label in `specs/`.
+For one big topic, such as `@deposit`, a tag is still fine.
 
 ## When the short way does not work
 

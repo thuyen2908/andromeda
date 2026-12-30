@@ -296,8 +296,8 @@ The tech app is the app for technicians, which the manual calls Galaxy Me.
 | Show Cash Received Work Order | `miscellaneous.isShowCashReceivedWorkOrder` | Tickets in the tech app show "Cash Received". |
 | Hide Service Commission | `miscellaneous.techAppHideServiceCommission` | Payroll in the tech app hides the service commission. |
 | Hide Net Non-Cash Tip | `miscellaneous.techAppHideNetNonCashTip` | Payroll in the tech app hides the net non-cash tip. |
-| Hide Pay 1 | `miscellaneous.techAppHidePay1` | Hides "Pay 1" in payroll. The manual says Pay 1 is cash, a formula in its picture shows Pay 1 is check. |
-| Hide Pay 2 | `miscellaneous.techAppHidePay2` | Hides "Pay 2" in payroll. The manual says Pay 2 is check, a formula in its picture shows Pay 2 is cash. |
+| Hide Pay 1 | `miscellaneous.techAppHidePay1` | Hides Pay 1 in the payroll of the tech app. Whether that is cash or check is [not clear](features/payroll.md#ask-a-person-first). |
+| Hide Pay 2 | `miscellaneous.techAppHidePay2` | Hides Pay 2 in the payroll of the tech app. Whether that is cash or check is [not clear](features/payroll.md#ask-a-person-first). |
 | Hide Daily Net Comm | `miscellaneous.techAppHideDailyNetComm` | Not in the manual |
 | Hide Daily NC Tip | `miscellaneous.techAppHideDailyNcTip` | Payroll in the tech app hides the daily non-cash tip. |
 | Hide Customer Detail For Tech | `miscellaneous.hideCustomerDetailForTech` | Hides customer history, so a technician does not see the appointments of others. Hidden parts show "***". |
@@ -417,5 +417,6 @@ For Overtime Calculation, the manual explains the choices "None", "Daily" and "W
 
 ## Which of our cases need which setting
 
-- `APT-11` needs "Add / Edit Past Appts" off.
-- `APT-7` needs "Go Back to Current Date" on.
+- `APT-11` needs "Add / Edit Past Appts" off, "Hide Column Any Tech" off, and at least one day in "View Appt Prior Days".
+- `APT-7` needs "Go Back to Current Date" on, and "Hide Column Any Tech" off.
+- `APT-3` needs "Enable Zoom In / Zoom Out" on.

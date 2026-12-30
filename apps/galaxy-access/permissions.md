@@ -62,7 +62,7 @@ We tried almost none of it.
 | Payroll | Menu > **Manager** > **Payroll** | The message |
 | Refund | **FUNCTIONS** > **Refund**. PIN switch, matched by name: **Refund** | The message |
 | Reopen Ticket | Tab **CLOSED TICKET**, choose a ticket, **Reopen ticket**. PIN switch: **Reopen Ticket** | The message |
-| Request Price | Ticket view, "Request Service" (the words of the manual), window **REQUEST PRICE** | The message |
+| Request Price | Ticket view, "Request Service" (the words of the manual), window **REQUEST PRICE** | Not sure. The manual describes reopening a ticket there |
 | Retrieve Closed Ticket | Tab **CLOSED TICKET**, round arrow button at the bottom. PIN switch: **Closed Ticket** | The message |
 | Setup Customer | **FUNCTIONS** > **Customers** | The message |
 | Tickets & Payments | **FUNCTIONS** > **Ticket Payments** | The role cannot open it. The manual gives no message |

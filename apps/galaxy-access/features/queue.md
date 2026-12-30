@@ -7,7 +7,8 @@ type: feature
 
 The queue on the home page says which technician gets the next customer.
 A turn is the unit that makes it fair.
-The text comes from the manual of tech support, read on 2026-12-30, with its pictures. We tried only what the page says we tried.
+The text comes from the manual of tech support, read on 2026-12-30, with its pictures.
+We tried only what the page says we tried.
 
 ## The card of a technician
 
