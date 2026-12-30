@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { expect, test } from "vitest";
 
-import { type Choice, makePlan, newAiCases } from "./plan.ts";
+import { type Choice, makePlan, newAiCases, readCases } from "./plan.ts";
 
 const cases = ["@APT-1 @web @android", "@APT-11 @web @android", "@LOG-3 @web @smoke", "@TKT-2 @web-ai"];
 const everything: Choice = { feature: "all cases", cases: "", platform: "all" };
@@ -21,6 +21,23 @@ test("a full run has everything, but no more parts than cases", () => {
 });
 
 const aiParts = (newOnes: string[]) => plan({}, 74, newOnes).web.filter(({ part }) => part === "ai");
+
+test("a tag above an Examples table belongs to its case", () => {
+  const text = `Feature: A
+
+  @A-4
+  Scenario Outline: table
+    When I do <it>
+
+    @web-ai
+    Examples:
+      | it |
+
+  @A-5 @todo
+  Scenario: later
+`;
+  expect(readCases([text])).toEqual(["@A-4 @web-ai"]);
+});
 
 test("in a pull request, AI does only the cases that are new or changed there", () => {
   expect(aiParts([])).toEqual([]);

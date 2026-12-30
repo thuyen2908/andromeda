@@ -83,19 +83,22 @@ export function makePlan(
   return plan;
 }
 
-export const readCases = (): string[] =>
-  globSync(join(import.meta.dirname, "specs/**/*.feature")).flatMap((file) =>
-    [...readFileSync(file, "utf8").matchAll(/^\s*(@.+)$/gm)]
-      .map(([, tags = ""]) => tags)
-      // Nobody has automated these yet, so they cannot be chosen.
-      .filter((tags) => !/@todo\b/.test(tags)),
-  );
-
 /** The text of each case, and what stands above the first one, because that can have a `Background`. */
 const casesOf = (text: string) => {
   const [top = "", ...cases] = text.split(/^(?= *@.*\n *Scenario)/m);
   return { top: top.trim(), cases: cases.map((one) => one.trim()) };
 };
+
+/** An `Examples` table can have tags too. The number of the case stays in front. */
+const tagsOf = (one: string) =>
+  [...one.matchAll(/^ *(@.*)$/gm)].map(([, tags = ""]) => tags.trim()).join(" ");
+
+export const readCases = (texts: string[]): string[] =>
+  texts
+    .flatMap((text) => casesOf(text).cases)
+    .map(tagsOf)
+    // Nobody has automated these yet, so they cannot be chosen.
+    .filter((tags) => !/@todo\b/.test(tags));
 
 /** The tags of the AI cases that are new or different since the branch it goes into. `before` reads a file from there. */
 export function newAiCases(files: Map<string, string>, before: (file: string) => string): string[] {
@@ -106,8 +109,7 @@ export function newAiCases(files: Map<string, string>, before: (file: string) =>
       cases
         // Something new above the first case counts for all of them.
         .filter((one) => top !== old.top || !old.cases.includes(one))
-        // An `Examples` table can have tags too. The number of the case stays in front.
-        .map((one) => [...one.matchAll(/^ *(@.*)$/gm)].map(([, tags = ""]) => tags).join(" "))
+        .map(tagsOf)
         .filter((tags) => /@\w+-ai\b/.test(tags))
     );
   });
@@ -117,16 +119,16 @@ const git = (...args: string[]) =>
   execFileSync("git", args, { cwd: import.meta.dirname, encoding: "utf8", maxBuffer: 2 ** 26 });
 
 /** GitHub tests a pull request as it would be after the merge, so the first parent is the branch that it goes into. */
-function readNewAiCases(): string[] {
+function readNewAiCases(files: Map<string, string>): string[] {
   const old = new Set(git("ls-tree", "-r", "--name-only", "HEAD^1", "specs").split("\n"));
-  const files = globSync("specs/**/*.feature", { cwd: import.meta.dirname });
-  return newAiCases(
-    new Map(files.map((file) => [file, readFileSync(join(import.meta.dirname, file), "utf8")])),
-    (file) => (old.has(file) ? git("show", `HEAD^1:./${file}`) : ""),
-  );
+  return newAiCases(files, (file) => (old.has(file) ? git("show", `HEAD^1:./${file}`) : ""));
 }
 
 if (import.meta.main) {
+  const names = globSync("specs/**/*.feature", { cwd: import.meta.dirname });
+  const files = new Map(
+    names.map((name) => [name, readFileSync(join(import.meta.dirname, name), "utf8")] as const),
+  );
   const { FEATURE, CASES, PLATFORM, WEB_PARTS, ANDROID_PARTS, PULL_REQUEST, GITHUB_OUTPUT } = process.env;
   const parts = PULL_REQUEST
     ? { web: 1, android: 1 }
@@ -134,11 +136,11 @@ if (import.meta.main) {
   const choice = { feature: FEATURE ?? "", cases: CASES ?? "", platform: PLATFORM || "all" };
   try {
     const { only, web, android } = makePlan(
-      readCases(),
+      readCases([...files.values()]),
       choice,
       parts,
       Number(PULL_REQUEST || 0),
-      PULL_REQUEST ? readNewAiCases() : [],
+      PULL_REQUEST ? readNewAiCases(files) : [],
     );
     const isFull = !PULL_REQUEST && only === "" && choice.platform === "all";
     const lines = `full=${isFull ? "yes" : ""}\nonly=${only}\nweb=${JSON.stringify(web)}\nandroid=${JSON.stringify(android)}\n`;
