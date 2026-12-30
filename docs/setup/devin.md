@@ -20,7 +20,7 @@ One account needs only one **workspace**, also for several GitHub accounts. A se
 5. **Agent:** in **Settings, Connections, Linear**, add that skill and make it the default. Without it, Devin only writes a plan.
 6. **Agent:** in **Settings, Environment**, add this repo. Devin finds the blueprint on `main` by itself. Check that the source is **GitHub**, not **Database**, and that the build is green. After a later change of the file, choose **Sync** there.
 7. **Together:** let Devin [sign its commits](#signed-commits), because `main` accepts no others.
-8. **Person:** give Devin its own private key for the secrets, when they are set up.
+8. **Person:** give Devin its own private key for the secrets.
 9. **Together:** assign one small ticket to Devin. Check that it works on a branch, runs `mise run check`, opens a pull request whose commits are **Verified**, and does not merge.
 
 ## Settings

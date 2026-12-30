@@ -15,9 +15,6 @@ For a tester or developer who is new here, guided by an AI agent.
 4. The person creates accounts, signs in, and types passwords. Do not ask for a password or a private key, and do not open a file that holds one.
 5. When you cannot check something, ask. Do not guess that it works.
 
-Steps marked "later" cannot be done yet, because the repo does not use the tool so far.
-Say so and go on.
-
 ## Steps
 
 | Step | How to check | What to do when it is missing |

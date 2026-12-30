@@ -44,7 +44,7 @@ We did not try most of it.
 | "... has not clocked in yet. Please clock in and try again." | CHECK IN, but the technician has not clocked in, with **Allow Change Technician When Not Clock In** off. With it on, the app offers another technician |
 
 About 80 [settings](../settings.md#appointments--pos-appointment-book) change how the book looks and what it allows.
-Two of our cases depend on one, see [there](../settings.md#which-of-our-cases-need-which-setting).
+Some of our cases depend on one, see [there](../settings.md#which-of-our-cases-need-which-setting).
 
 ## Rules
 

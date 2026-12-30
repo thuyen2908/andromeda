@@ -131,7 +131,7 @@ Follow these steps again for another account.
    ```
 
 5. **Person:** add the environment variable `FNOX_AGE_KEY` with the private key `claude-cloud`. An agent never types it.
-6. **Agent in the cloud:** run `mise trust` and `mise run setup`, then `mise run check` and `mise run test:web`. All of them should pass. When setup cannot get `java`, the host `mise-java.jdx.dev` is missing.
+6. **Agent in the cloud:** run `mise trust` and `mise run setup`, then `mise run check` and `STORE_TIME_ZONE=<zone> mise run test:web`, with the [time zone](#secrets) that the person tells you. All of them should pass. When setup cannot get `java`, the host `mise-java.jdx.dev` is missing.
 7. **Agent in the cloud:** do one small ticket up to the pull request. Open `.agents/skills/tickets-claim/SKILL.md` as a file, because Claude finds our skills by name only when `mise run setup` ran before the session started. Check that its commits are **Verified**.
 8. Write down here what is different from this page.
 

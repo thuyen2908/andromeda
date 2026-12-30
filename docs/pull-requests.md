@@ -56,7 +56,7 @@ It shows the person that the work is right, without running anything. A list of 
 
 Open a **draft** as long as one of these is true:
 
-- The work is not finished, or a point under "Done when" in the ticket is open.
+- The work is not finished, or a point under "Done when" in the ticket is open. A pull request that does only [a part](board.md#checklists) names the points that it does, and only those count.
 - `mise run check` or a check on GitHub fails.
 - A question is open, and its answer could change the work. Write it under "Not sure about".
 

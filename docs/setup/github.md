@@ -35,6 +35,7 @@ All under **Settings** of the repo.
 | Actions | Workflow permissions: read only | A workflow asks for more when it needs it |
 | Actions | Approval for all external contributors | Strangers cannot use our machines without a yes. Public repos only |
 | Environments | `claude` and `thylia-bot`, both only for the branch `main`, since 2026-12-29 | They hold the keys of [thylia-bot](../thylia-bot.md#set-it-up). Without the rule for `main`, every branch could use them |
+| Environments | `reports` and `devin` | The keys for [the reports](../decisions/evidence-and-reports.md) on Cloudflare, and for archiving finished [sessions of Devin](devin.md) |
 | Advanced Security | Private vulnerability reporting, dependency graph, Dependabot alerts, malware alerts, secret scanning and push protection: on | Free for public repos |
 | Advanced Security | Dependabot security updates: off | Renovate opens these pull requests |
 

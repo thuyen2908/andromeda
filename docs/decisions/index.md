@@ -26,6 +26,6 @@ These pages say what we chose, not what is ready.
 - [The Windows tool depends on how the app is built](windows-tool.md)
 - [App files are in GitHub Releases](app-files-in-releases.md)
 - [Renovate updates our libraries once a week](library-updates.md)
-- [An AI tool reviews our code](code-review.md)
+- [AI tools review our code](code-review.md)
 - [The bot never holds a key and an AI in one job](thylia-bot.md)
 - [Tools we left out](tools-we-left-out.md)

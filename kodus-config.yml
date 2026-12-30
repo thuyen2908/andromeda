@@ -42,5 +42,5 @@ ignorePaths:
   # Copies of skills from other projects.
   - .agents/skills/{grill-me,grilling,humanizer}/**
 
-# Both need the Teams plan.
+# It needs the Teams plan.
 riskAssessmentActive: false

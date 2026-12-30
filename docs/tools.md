@@ -43,6 +43,7 @@ Versions are in `mise.toml` and the `package.json` files.
 | GitHub Actions | Runs the checks on Linux and Windows | Free for public repos. [Why not macOS](decisions/where-tests-run.md#the-checks-skip-macos) | `.github/workflows/checks.yml` |
 | Linear | Board | See [the decision](decisions/linear-board.md) | `.mcp.json`, [board](board.md) |
 | DeepWiki | Answers questions of agents about public projects on GitHub | Free, and needs no account | `.mcp.json` |
+| Renovate | Opens pull requests for library updates | Also updates mise tools and GitHub actions, see [the decision](decisions/library-updates.md) | `renovate.json` |
 | Devin | Agent in the cloud | See [the decision](decisions/devin-and-claude-code.md) and [its setup](setup/devin.md) | `.devin/` |
 | Claude Code | Local agent | See [the decision](decisions/devin-and-claude-code.md) | `AGENTS.md`, `.mcp.json` |
 | claude-code-action | Runs Claude on GitHub when someone tags `@thylia-bot` | Made by Anthropic, and uses the Claude plan of the owner. See [the decision](decisions/thylia-bot.md) | `.github/workflows/thylia-bot.yml`, [thylia-bot](thylia-bot.md) |
@@ -60,7 +61,6 @@ Versions are in `mise.toml` and the `package.json` files.
 | Playwright or Appium with WinCore | Coded Windows tests | Depends on the app, see [the decision](decisions/windows-tool.md) |
 | axe-core | Accessibility checks | Runs inside the web tests |
 | Argos | Screenshot comparison | Free plan, and a page to approve changes |
-| Renovate | Opens pull requests for library updates | Also updates mise tools and GitHub actions, see [the decision](decisions/library-updates.md) |
 | Safe Chain | Blocks malicious packages in GitHub Actions | Checks each download |
 
 Move a tool to the first table when it has one working example.
