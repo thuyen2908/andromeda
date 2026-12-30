@@ -185,7 +185,7 @@ Feature: Booking online
 
     Steps:
     1. Open the Booking Online page
-    2. Enter the Booking Online customer "AutoE2E" with the real phone "<TEST_PHONE>"
+    2. Enter the Booking Online customer "AutoE2E" with the real phone "<TEST_PHONE_NUMBER>"
     3. Choose the Booking Online option "Select Technician"
     4. Select the Booking Online technician "Jerry"
     5. Select the Booking Online service "Manicure"
@@ -239,7 +239,7 @@ Feature: Booking online
 
     Steps:
     1. Open the Booking Online page
-    2. Enter the Booking Online customer "AutoE2E" with the real phone "<TEST_PHONE>"
+    2. Enter the Booking Online customer "AutoE2E" with the real phone "<TEST_PHONE_NUMBER>"
     3. Choose the Booking Online option "Any Available"
     4. Select the Booking Online service "Pedicure"
     5. Select the first available Booking Online time slot
@@ -288,7 +288,7 @@ Feature: Booking online
 
     Steps:
     1. Open the Booking Online page
-    2. Enter the Booking Online customer "AutoE2E" with the real phone "<TEST_PHONE>"
+    2. Enter the Booking Online customer "AutoE2E" with the real phone "<TEST_PHONE_NUMBER>"
     3. Choose the Booking Online option "Select Technician"
     4. Select the Booking Online technician "Poppy"
     5. Select the Booking Online service "Cut cuticle"
@@ -418,7 +418,7 @@ Feature: Booking online
 
     Steps:
     1. Open the Booking Online page
-    2. Fill the Booking Online phone "<TEST_PHONE>"
+    2. Fill the Booking Online phone "<TEST_PHONE_NUMBER>"
     3. Click on the Booking Online History link
       Note: second browser: the OTP SMS in the portal Run Logs
     4. Open the portal Run Logs in a new browser
@@ -460,7 +460,7 @@ Feature: Booking online
 
     Steps:
     1. Open the Booking Online page
-    2. Enter the Booking Online customer "AutoCancel" with the real phone "<TEST_PHONE>"
+    2. Enter the Booking Online customer "AutoCancel" with the real phone "<TEST_PHONE_NUMBER>"
     3. Choose the Booking Online option "Select Technician"
     4. Select the Booking Online technician "Jerry"
     5. Select the Booking Online service "Manicure"
@@ -472,7 +472,7 @@ Feature: Booking online
     11. Submit the Booking Online booking "to cancel" for real
       Note: the same phone opens its real Booking History
     12. Click on the Booking Online book another appointment button
-    13. Fill the Booking Online phone "<TEST_PHONE>"
+    13. Fill the Booking Online phone "<TEST_PHONE_NUMBER>"
     14. Click on the Booking Online History link
     15. Open the portal Run Logs in a new browser
     16. Sign in to the portal with the web account
@@ -878,7 +878,7 @@ Feature: Booking online
     Steps:
     1. Open the Booking Online page
       Note: two real appointments of the phone: one stays "New", one is confirmed in the POS
-    2. Enter the Booking Online customer "AutoHistory" with the real phone "<TEST_PHONE>"
+    2. Enter the Booking Online customer "AutoHistory" with the real phone "<TEST_PHONE_NUMBER>"
     3. Choose the Booking Online option "Select Technician"
     4. Select the Booking Online technician "Jerry"
     5. Select the Booking Online service "Manicure"
@@ -889,7 +889,7 @@ Feature: Booking online
     10. Click on the Booking Online checkout button
     11. Submit the Booking Online booking "history visit" for real
     12. Click on the Booking Online book another appointment button
-    13. Enter the Booking Online customer "AutoHistory" with the real phone "<TEST_PHONE>"
+    13. Enter the Booking Online customer "AutoHistory" with the real phone "<TEST_PHONE_NUMBER>"
     14. Choose the Booking Online option "Select Technician"
     15. Select the Booking Online technician "Poppy"
     16. Select the Booking Online service "Cut cuticle"
@@ -905,7 +905,7 @@ Feature: Booking online
     26. Close the POS online appointment confirmation list
       Note: the real Booking History of the phone
     27. Open the Booking Online page
-    28. Fill the Booking Online phone "<TEST_PHONE>"
+    28. Fill the Booking Online phone "<TEST_PHONE_NUMBER>"
     29. Click on the Booking Online History link
     30. Open the portal Run Logs in a new browser
     31. Sign in to the portal with the web account
@@ -988,7 +988,7 @@ Feature: Booking online
 
     Steps:
     1. Open the Booking Online page
-    2. Enter the Booking Online customer "AutoEdit" with the real phone "<TEST_PHONE>"
+    2. Enter the Booking Online customer "AutoEdit" with the real phone "<TEST_PHONE_NUMBER>"
     3. Choose the Booking Online option "Select Technician"
     4. Select the Booking Online technician "Jerry"
     5. Select the Booking Online service "Manicure"
@@ -1002,7 +1002,7 @@ Feature: Booking online
     13. Click on the Booking Online checkout button
     14. Submit the Booking Online booking "to edit" for real
     15. Click on the Booking Online book another appointment button
-    16. Fill the Booking Online phone "<TEST_PHONE>"
+    16. Fill the Booking Online phone "<TEST_PHONE_NUMBER>"
     17. Click on the Booking Online History link
     18. Open the portal Run Logs in a new browser
     19. Sign in to the portal with the web account
@@ -1105,7 +1105,7 @@ Feature: Booking online
 
     Steps:
     1. Open the Booking Online page
-    2. Enter the Booking Online customer "AutoRebook" with the real phone "<TEST_PHONE>"
+    2. Enter the Booking Online customer "AutoRebook" with the real phone "<TEST_PHONE_NUMBER>"
     3. Choose the Booking Online option "Select Technician"
     4. Select the Booking Online technician "Jerry"
     5. Select the Booking Online service "Manicure"
@@ -1123,7 +1123,7 @@ Feature: Booking online
     17. Submit the Booking Online booking "past visit" for real
       Note: the visit is cancelled online: it becomes a past visit of the "Cancelled" tab
     18. Click on the Booking Online book another appointment button
-    19. Fill the Booking Online phone "<TEST_PHONE>"
+    19. Fill the Booking Online phone "<TEST_PHONE_NUMBER>"
     20. Click on the Booking Online History link
     21. Open the portal Run Logs in a new browser
     22. Sign in to the portal with the web account
@@ -1444,7 +1444,7 @@ Feature: Booking online
 
     Steps:
     1. Open the Booking Online page
-    2. Enter the Booking Online customer "AutoRebookAny" with the real phone "<TEST_PHONE>"
+    2. Enter the Booking Online customer "AutoRebookAny" with the real phone "<TEST_PHONE_NUMBER>"
     3. Choose the Booking Online option "Select Technician"
     4. Select the Booking Online technician "Jerry"
     5. Select the Booking Online service "Manicure"
@@ -1460,7 +1460,7 @@ Feature: Booking online
     15. Click on the Booking Online checkout button
     16. Submit the Booking Online booking "noted visit" for real
     17. Click on the Booking Online book another appointment button
-    18. Fill the Booking Online phone "<TEST_PHONE>"
+    18. Fill the Booking Online phone "<TEST_PHONE_NUMBER>"
     19. Click on the Booking Online History link
     20. Open the portal Run Logs in a new browser
     21. Sign in to the portal with the web account
@@ -1537,7 +1537,7 @@ Feature: Booking online
 
     Steps:
     1. Open the Booking Online page
-    2. Fill the Booking Online phone "<TEST_PHONE>"
+    2. Fill the Booking Online phone "<TEST_PHONE_NUMBER>"
     3. Click on the Booking Online History link
     4. Open the portal Run Logs in a new browser
     5. Sign in to the portal with the web account

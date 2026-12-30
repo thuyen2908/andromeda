@@ -55,6 +55,7 @@ Before, GitHub ran no AI tests, so the report of a full run left them out.
 | Any other computer | What the command says | [Your own](../onboarding.md#ai-tests), and nobody needs one |
 
 - They are a part of their own in the run, such as `web ai` and `android ai`, and count for that platform in the dashboard.
+- **GitHub says what they cost**: a table with the model and the price of each AI case is on the page of the run, and in the comment on the pull request. The author [copies it into the description](../pull-requests.md#what-an-ai-test-costs).
 - A pull request that changes the code behind them, in `apps/galaxy-access/ai`, runs none by itself. Start a run of `APT-3` on its branch.
 - Everyone who can change a test on GitHub could read our key there. The owner accepted that, because its spending limit is low and only the owner can raise it.
 

@@ -225,6 +225,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       link: ${{ steps.upload.outputs.artifact-url }}
+      ai: ${{ steps.ai.outputs.table }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -253,6 +254,9 @@ jobs:
           path: reports/galaxy-access.html
           archive: false
           retention-days: 7
+      - name: Say what the AI cases cost
+        id: ai
+        run: node apps/galaxy-access/ai-costs.ts
       - name: Show the link to the report on the page of this run
         run: |
           echo "## 🎬 [Open the report with the videos]($LINK)" >> "$GITHUB_STEP_SUMMARY"
@@ -278,12 +282,16 @@ jobs:
 
           Choose a test, then **Attachments**, then **Video**. Web: $WEB. Android: $ANDROID.
 
-          Of commit $COMMIT. GitHub keeps the report for 7 days."
+          Of commit $COMMIT. GitHub keeps the report for 7 days.
+
+          $AI"
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           NUMBER: ${{ github.event.pull_request.number }}
           COMMIT: ${{ github.event.pull_request.head.sha }}
           LINK: ${{ needs.report.outputs.link }}
+          # The models and the prices of the AI cases, or nothing.
+          AI: ${{ needs.report.outputs.ai }}
           WEB: ${{ needs.web.result }}
           ANDROID: ${{ needs.android.result }}
