@@ -32,7 +32,7 @@ There, the calendar with a number in the top bar opens the list of new bookings,
 
 ## Messages to the customer
 
-Staging sends real text messages, such as the code for the booking history: "Your Booking Online OTP is <OTP>. It expires in 1 minute(s)."
+Staging sends real text messages, such as the code for the booking history: `Your Booking Online OTP is <OTP>. It expires in 1 minute(s).`
 A test needs no phone in its hand, because the portal shows each message under **Scheduler > Run Logs**, and the login of the merchant can open that page.
 The old web tests of the owner did it like this, and we have not tried it here yet:
 
