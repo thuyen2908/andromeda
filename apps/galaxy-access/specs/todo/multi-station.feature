@@ -9,7 +9,7 @@ Feature: Multi station, not automated yet
     - Logged in to the salon; HOME page is available
     - Setting: Two POS stations are logged in to the same salon
     - Technician Jaml4 is clocked in
-    - Notes from the old test: The scenario's own station and "the other station" (station + 1, its own browser) work on the same store at the same time. Technicians of this feature only: Jaml4 (1149) and Leon (01).
+    - Notes from the old test: The scenario's own station and "the other station" (station + 1, its own browser) work on the same store at the same time. Technicians of this feature only: Jaml4 and Leon.
 
     Steps:
     1. Open the HOME page
@@ -90,8 +90,8 @@ Feature: Multi station, not automated yet
     Steps:
     1. Open the HOME page
     2. On the other station, I am on the HOME page
-    3. Clock in the timesheet with PIN "01"
-    4. Clock out the timesheet with PIN "01"
+    3. Clock in the timesheet with PIN "<PIN: Leon>"
+    4. Clock out the timesheet with PIN "<PIN: Leon>"
 
     Data:
     Technician: Leon
@@ -115,7 +115,7 @@ Feature: Multi station, not automated yet
     Steps:
     1. Open the HOME page
     2. On the other station, I am on the HOME page
-    3. Clock in the timesheet with PIN "01"
+    3. Clock in the timesheet with PIN "<PIN: Leon>"
     4. Select the "Jaml4" employee
     5. Remember the current ticket as "TICKET_A"
     6. Add the "Manicure" service to the cart
@@ -140,7 +140,7 @@ Feature: Multi station, not automated yet
     24. Open the ticket "TICKET_B" from the Home page
     25. Void the ticket on screen
     26. Open the HOME page
-    27. Clock out the timesheet with PIN "01"
+    27. Clock out the timesheet with PIN "<PIN: Leon>"
     28. Open the HOME page
     29. Clock out the timesheet with PIN "<PIN: Jaml4>"
 
