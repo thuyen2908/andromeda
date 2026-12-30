@@ -16,6 +16,35 @@ The cases are in [specs/appointments.feature](../specs/appointments.feature).
 - The arrows next to the date go to the day before or after.
 - The round button with a magnifying glass, at the bottom left, opens **Zoom In / Zoom Out**. It has a slider for the height of the rows, which starts at 50.
 
+## Around the book
+
+From the manual of tech support, read on 2026-12-30. We did not try most of it.
+
+| Where | What is there |
+| --- | --- |
+| Top bar | New online bookings with their number, PRINT, STATUS, CHECK IN, BLOCK, SEARCH. PRINT, STATUS and CHECK IN are off until an appointment is chosen |
+| Views | TODAY, DAY, WEEK, MONTH |
+| Panel on the side | MAIN, UN-ASSIGN (nobody has it yet), FILTER (only some technicians), CANCEL (cancelled ones, with REBOOK) |
+| Buttons for an appointment | Edit, Copy, Move, Delete, Refund. Refund works only with a deposit |
+
+- **Status:** Phone, Email and SMS confirm it. New, Check In, Completed, Cancel and No Show say how it goes. Each one has its own color.
+- **Type:** Misc, New Customer, Chosen Tech, Any Tech, Walk In, Online.
+- **Block:** a technician cannot be booked for some hours or days.
+- **Search:** at least two characters of a phone number, technician or service, on the chosen day.
+
+### Messages
+
+| Message | When |
+| --- | --- |
+| "Cannot make appointment prior to today" | A slot on a past day, with **Add / Edit Past Appts** off |
+| "The time slot you selected is not available." "Do you want to book anyway?" | The time is taken, and **Check Conflict on Move** is on. CONFIRM books it anyway |
+| "This technician is not working at the selected time" | Outside the hours of the technician, with **Allow Appt After Tech Hours** off |
+| "Cannot check in to this appointment because the appointment status is not New." | A ticket from an appointment that is checked in already |
+| "... has not clocked in yet. Please clock in and try again." | CHECK IN, but the technician is not there |
+
+About 80 [settings](../settings.md#appointments--pos-appointment-book) change how the book looks and what it allows.
+Two of our cases depend on one, see [there](../settings.md#which-of-our-cases-need-which-setting).
+
 ## Rules
 
 | Rule | Where we know it from |
@@ -26,7 +55,7 @@ The cases are in [specs/appointments.feature](../specs/appointments.feature).
 ## Good to know for a test, on the web
 
 - Click the logo at the top left of the book to go back to the home page. The logo has the test ID `LogoSVGIcon`.
-- The names, the times and the slots are three separate tables, and the one with the slots starts with two invisible rows. So counting rows finds the wrong slot. The step "I try to book" already does it right, so use it.
+- Each slot has a name with its day and time, such as "Tuesday, December 29, 2026 at 10:00:00 AM", but without its technician. The step "I try to book" finds both, so use it.
 - A slot has a small label with its time, "Slot time: 10:00 AM". It appears when the mouse is over the slot.
 
 ## Good to know for a test, on Android

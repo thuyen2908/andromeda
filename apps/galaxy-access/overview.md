@@ -126,6 +126,9 @@ We saw this while testing. It helps to write a test, but it is not a [rule](../.
 | Waiting list | Customers who walked in without an appointment |
 | Station | One device at the front desk. Several stations show the same data |
 | Close Out | The report that ends the day |
+| Pink, Blue | Two versions of the look of the app. We test Pink, and some settings work only in Blue |
+| Galaxy Me | The app for technicians and owners on their own phone |
+| Fast Sale | The button in the app. Its permission in the portal is called Quick Sale |
 
 ## Features
 
@@ -159,8 +162,58 @@ The prefix and the number are for the [number of a test case](../../docs/writing
 
 | Page | What it holds |
 | --- | --- |
-| [Appointments](features/appointments.md) | The book, its first rule, and probable bugs |
+| [Appointments](features/appointments.md) | The book, what is around it, its messages, rules and probable bugs |
+| [Booking online](features/booking-online.md) | The steps of a customer, and what they see when it fails |
+| [Check-in and the waiting list](features/check-in.md) | Two ways onto the list, and the way of a customer to the payment |
+| [Tickets and payment](features/tickets.md) | Create, change and pay a ticket, and the closed ones. Also for `closed-tickets` and `card-fees` |
+| [Gift cards and points](features/gift-cards.md) | The page Balance. Also for `loyalty` |
+| [The queue and its turns](features/queue.md) | Who is next, and how a ticket becomes turns |
+| [Payroll](features/payroll.md) | How the pay is made, and what changes it |
 | [Logs](features/logs.md) | The pages under Logging, and how to open them |
 | [The PIN of an employee](rules/employee-pin.md) | Who may do what, where it is set up, and how a test uses it |
+| [Permissions of a role](permissions.md) | Which permission guards which action |
+| [Settings of a store](settings.md) | What each switch in the portal does, and its name inside |
 
-The other features have no page yet. Write one with the first test of a feature.
+The other features have no page yet.
+Write one with the first test of a feature.
+
+Most of it comes from the manual of tech support, which we read on 2026-12-30, with all its 561 pictures.
+It is not public, so ask the owner for it.
+It has no text yet for Functions, Back Office, Manager, Reports and Logging in the app, and for Customers, Transactions, Reports, Scheduler, Promotions, eGift Cards and Store Management in the portal.
+
+## Map
+
+```mermaid
+flowchart LR
+  subgraph Portal["Portal: how the store is set up"]
+    S["Settings"]
+    P["Permissions of a role"]
+    E["Employees, services, prices"]
+  end
+  subgraph App["App: a day in the salon"]
+    B["Booking online"] --> A["Appointment book"]
+    A --> C["Check-in, waiting list"]
+    C --> T["Ticket"]
+    Q["Queue and turns"] --> T
+    T --> Y["Payment: cash, card, gift card, points"]
+    Y --> K["Closed ticket"]
+    K --> Z["Close Out"]
+    K --> R["Payroll"]
+    T --> Q
+  end
+  S --> App
+  P --> App
+  E --> App
+```
+
+### The home page of the app
+
+| Where | What is there |
+| --- | --- |
+| Menu at the top left | Back Office, Manager, Reports, Logging, Select Merchant, Synchronize, Logout |
+| FUNCTIONS | Clock In, Clock In Others, Close Out, Clock Out, Ticket Payments, Customers, Refund, Cash Drawer, Cash In/Out, Connect Printer |
+| Top bar | BALANCE, WAIT, APPT BOOK, FAST SALE |
+| Left | The queue of the technicians |
+| Tabs | SERVICE, WAITING LIST, CLOSED TICKET, TURN DETAILS |
+
+**Manager** has Payroll, Quick Payroll, Timesheet, Online Gift Card Inventory, Paid Online Gift Card, Ticket Adjustment, Register Galaxy Me, Surveys and Subscription Usages.
