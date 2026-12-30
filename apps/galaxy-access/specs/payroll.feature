@@ -1,4 +1,4 @@
-Feature: Payroll, not automated yet
+Feature: Payroll
 
   @PAYROLL-1 @todo
   Scenario: Open Single Payroll of an employee

@@ -1,4 +1,4 @@
-Feature: Card fees, not automated yet
+Feature: Card fees
 
   @FEE-1 @todo
   Scenario: No card fee on the sale of a gift card

@@ -1,4 +1,4 @@
-Feature: Referral, not automated yet
+Feature: Referral
 
   @REF-1 @todo
   Scenario: Create a referred customer and check both REFERRAL tabs

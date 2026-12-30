@@ -1,4 +1,4 @@
-Feature: Booking online, not automated yet
+Feature: Booking online
 
   @ONLINE-1 @todo
   Scenario: Home screen default display

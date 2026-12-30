@@ -1,4 +1,4 @@
-Feature: Payments, not automated yet
+Feature: Payments
 
   @PAY-1 @todo
   Scenario: Ticket Payments: Services/Products tab amounts
