@@ -63,7 +63,7 @@ Each ticket of a group has the label `tc:ai-test`, the names of its cases, and t
 
 - **Title:** the area and the result, such as "tickets: close a $0.00 ticket". It starts with a small letter, like the [title of a pull request](../../../docs/pull-requests.md#title).
 - **Why:** one or two sentences.
-- **Done when:** a short list that someone can check.
+- **Done when:** a [checklist](../../../docs/board.md#checklists), with one `- [ ]` for each result that someone can check. Also in Backlog.
 - **Open questions**, only in Backlog: what a person still has to decide.
 - **A case from our list:** search for its number in `apps/<app>/specs/todo/`, and name that file in the ticket. The text stays there, so do not copy it.
 - **Test case**, for `tc:ai-test` and `tc:coded-test`: its [number](../../../docs/writing-tests.md#the-number-of-a-case), the feature, the platforms, as many as the case makes sense on, the role of the user, the steps and the expected results.

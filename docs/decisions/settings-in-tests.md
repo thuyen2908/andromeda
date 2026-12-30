@@ -8,8 +8,8 @@ date: 2026-12-30
 
 A store has more than 500 switches in the portal, see [the settings](../../apps/galaxy-access/settings.md).
 All combinations of only 20 switches are already a million.
-So we suggest a way to choose, and a way to set them.
-**It is not built yet**, and the owner has not decided it.
+So we need a way to choose, and a way to set them.
+**It is not built yet.** A small case comes first, to try it on the web and on Android.
 
 ## How the switches work
 
@@ -33,29 +33,36 @@ Not known yet: whether the server checks some of them again when something is sa
 
 ## How a case says it
 
-A step at the start, with the label of the portal:
+The owner suggested tags on 2026-12-30, and they fit better than a step at the start:
 
 ```gherkin
-@APT-12 @web
+@APT-12 @web @toggle-on:add-edit-past-appts
 Scenario: Book on a past day when the store allows it
-  Given the setting "Add / Edit Past Appts" is on
-  When I open the appointment book
 ```
 
-- **On the web**, the step changes that one value in the answer with [`page.route()`](https://playwright.dev/docs/mock#modify-api-responses), before the page opens. The rest of the answer stays real. A `Background` that signs in has opened the page already, so the step then has to load it again. We have not tried that yet.
-- **On Android**, it can only look whether the store has the value, and stop with a clear message when not.
+- **`@toggle-on:` and `@toggle-off:`, one tag for each switch.** A list in one tag would get long, and a search would not find it.
+- **The name is the label of the portal** in small letters with `-`, such as `add-edit-past-appts`. We tried it with all 470 switches: only 2 labels are there twice, `check-perform-unassign-tech` and `show-service-price`, and the weekdays. Those get the page in front, such as `online-appointment-check-perform-unassign-tech`.
+- **A check in `mise run check`** compares each tag with [the settings](../../apps/galaxy-access/settings.md), so a misspelled one fails at once and never runs with the wrong store.
+- **The tags are known before the app opens.** A step comes too late, because the `Background` has opened the app already.
+- **On the web**, a fixture changes these values in the answer with [`page.route()`](https://playwright.dev/docs/mock#modify-api-responses). The rest of the answer stays real.
+- **On Android** we do not know yet how the app gets them. Until then, a case only checks in the portal that the store has the value, and stops with a clear message when not.
+- **`--only toggle-on:add-edit-past-appts`** runs all cases of one switch.
 - **Each case names what it depends on**, also when the store has it already. Today APT-11 and APT-7 break when somebody moves a switch in the portal, and nobody would see why.
 
 Our rule is to [never mock our own server](../writing-tests.md#web-tests-with-playwright), except for an error that staging cannot give.
 This would be a second exception, and the owner has to agree: only the switches are changed, and the data and every save stay real.
 
-## Why not a tag
+## What is the default
 
-A tag such as `@toggle:feature-1,feature-2` cannot say on or off well, gets long, and hides in the first line what is a condition of the case.
-A step stands in the report and in the video, and AI can read it.
-`--grep` looks only at titles and tags, and not at steps.
-To find all cases of one switch, search for its label in `specs/`.
-For one big topic, such as `@deposit`, a tag is still fine.
+Nobody has a list of it yet:
+
+- The manual of tech support names the default of 18 settings.
+- The page **Global Setting Profile** of the portal holds only payment keys and the address of the company.
+- PINK TESTING NATIVE had 96 switches on and 374 off on 2026-12-30, but people have changed them.
+
+The best source would be a new store that nobody changes.
+A QA creates one in the portal, and our code compares the test store with it: it reads all switches with the login of the merchant in one answer.
+Then a run can say "7 switches differ from a new store", and name them.
 
 ## When the short way does not work
 

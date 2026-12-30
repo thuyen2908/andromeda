@@ -36,9 +36,23 @@ Labels are in [workflow](workflow.md).
 A ticket is **ready** when:
 
 - a person agreed that we do it
-- it has exactly one label, and a "Done when" list that someone can check
+- it has exactly one label, and a "Done when" [checklist](#checklists)
 - it fits in one pull request
 - it has no open questions
+
+## Checklists
+
+**"Done when" is always a checklist**, in every status, with one box for each result that someone can check:
+
+```markdown
+- [x] The time zone comes from the portal ([pull request 81](https://github.com/thuyen2908/andromeda/pull/81))
+- [ ] One message names everything that is missing. Try it with two missing things.
+```
+
+- **Tick a box only when you checked it yourself**, and add the pull request behind it.
+- **A pull request that does only a part** says "Part of" and not "Closes". Then tick what is finished, and write down the next steps as open boxes, so that nobody has to ask what is left. Linear may move the ticket to In Review by itself, so move it back to Todo.
+- **When all boxes are ticked, it is Done.** When nobody can say what the next box is, it is not ready, and goes to Backlog.
+- **Nobody works on it?** Then it is not In Progress, also when only one box is left.
 
 ## Waiting for another ticket
 
@@ -60,7 +74,7 @@ There are more than 370 manual test cases, so we keep the board small:
 
 - **One test case is one ticket**, so that each has its own status. Its steps live in the repo, not only in the ticket.
   The exception is a [new platform](../.agents/skills/tickets-new/SKILL.md#support-a-new-platform): cases that exist already share one ticket per group, because only their tags change.
-- **Create tickets in small groups**, only for work of the next weeks. The other cases wait in the list of the owner, not in Backlog.
+- **Create tickets in small groups**, only for work of the next weeks. The other cases wait as [placeholders](writing-tests.md#a-case-that-nobody-has-automated-yet) in the repo, not in Backlog.
 - **At 200 tickets, stop** and ask the owner: finish or cancel some first, or pay for the Basic plan. An agent counts them before it creates more than ten.
 - **Finished tickets leave by themselves.** Linear archives a ticket that was Done, Canceled or Duplicate for a month without changes. It can still be read and restored, under the menu of the team or with `G`, then `X`.
 - **Do not put tickets into a Linear project or under a parent ticket.** They would stay until the whole project or parent is finished.
