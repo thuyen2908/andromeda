@@ -15,7 +15,7 @@ People and agents both read these pages, and agents write many of them.
 | --- | --- |
 | `guide` | `docs/` |
 | `decision` | `docs/decisions/` |
-| `app` | `apps/<app>/overview.md` |
+| `app` | `apps/<app>/overview.md`, and long lists to look things up next to it, such as `settings.md` |
 | `feature` | `apps/<app>/features/<name>.md` |
 | `rule` | `apps/<app>/rules/<name>.md` |
 
