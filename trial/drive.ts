@@ -13,7 +13,6 @@ const say = (text: string) => console.log(`${((Date.now() - t0) / 1000).toFixed(
 say(`${process.platform} ${process.arch}, ${cpus().length} processors, ${Math.round(totalmem() / 1e9)} GB`);
 const browser = await chromium.launch({
   args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
-  channel: "chromium",
 });
 const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
 page.setDefaultTimeout(60_000);
