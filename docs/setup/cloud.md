@@ -191,11 +191,29 @@ What we found on 2026-12-30, the best first:
 | Devin | An emulator that the agent sees and touches | In its plan | Works today |
 | [Remote Control](https://code.claude.com/docs/en/remote-control) of Claude Code | The session runs on a computer at home, with its emulator, and a phone or browser steers it. That computer has to stay on | In the plan of Claude | Not tried |
 | A workflow that opens a screen on GitHub and sends back its picture and its elements | The agent can look at the app before it writes a step | Free | Not built yet |
-| [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) | A real Android 15 to 17 inside a browser tab, without `/dev/kvm` and without binder. Its helper program opens a phone for an agent and offers it to `adb`, so Maestro could use it. It needs an `arm64` app, which ours has, and about 3 GB of memory | Free, MIT license | The best idea for an emulator inside the session, **not tried**. The project is from December 2026. Open: whether its graphics work in a browser without a screen, and whether it is fast enough. Its helper is a program from outside, so ask the owner before you run it |
+| [wasmdroid](#look-at-the-app-in-wasmdroid) | A real Android 17 inside a browser tab, which the agent sees and touches. Without `/dev/kvm` and without binder | Free, MIT license | Our app starts there, on a computer like the one in the cloud. Our own tests cannot run there yet |
 | A rented virtual phone that speaks MCP, such as [Mobilebox](https://mobilebox.dev/blog/cloud-android-for-ai-agents-compared) or [Phonebox](https://phonebox.dev/guides/android-mcp-server) | The agent installs our `.apk` there, sees the screen, taps and types, over a normal web connection. Good to look around and to write a step. Our own Android tests need `adb`, so they still run on GitHub. That company sees our test store, and the phone needs a POS profile | About $0.01 to $0.06 a minute | Not tried. The numbers are their own |
 | [Self-hosted environments](https://code.claude.com/docs/en/self-hosted-environments) of Claude | A cloud session on our own Linux computer with `/dev/kvm` | Only in the Team and Enterprise plans | Not possible with a personal plan |
 
 Codex in the cloud has no `/dev/kvm` either, as [this list](https://phonebox.dev/guides/android-emulator-in-cloud-sandboxes) shows.
+
+### Look at the app in wasmdroid
+
+The owner decided on 2026-12-31 that an agent in Claude's cloud uses both:
+
+1. **wasmdroid, to look.** Open the app there while you work, to see a screen, find a text, or try a step by hand.
+2. **The run on GitHub, as the proof.** Only a green Android run there makes a change ready, because wasmdroid is only some weeks old, has another Android version, and does not run our tests. Never call a change tested because it worked in wasmdroid.
+
+There is no command for it in this repo yet, see [AND-42](https://linear.app/thylia/issue/AND-42).
+Until then, only the run on GitHub counts, and nobody has to use wasmdroid.
+
+What the trial on 2026-12-31 showed, on a GitHub computer with 4 processors and 16 GB, in the browser of our web tests, without a graphics card:
+
+- Android runs after 8 seconds, and our app is installed after 45. Before the first start it downloads 1.3 GB from GitHub.
+- The phone stands upright, and our app needs a wide screen. `settings put system user_rotation 1` turns it. The picture then lies on its side.
+- Its terminal is a root shell. `uiautomator dump` lists the texts and their places, and `input` taps and types.
+- **Take the version for the own computer**, `node local/run.mjs` in [its repo](https://github.com/Aditya1404Sal/wasmdroid), and never the website. The website asks for a captcha before it gives out the phone, to keep robots from using up its traffic, and an agent must not pass one.
+- That version has no `adb`, which Maestro needs. So our tests cannot run there until its author publishes a newer one for the own computer, or somebody builds it.
 
 ## What else is different from a session on your computer
 
