@@ -51,7 +51,8 @@ It never approves, and it asks for changes only when a finding is critical.
 | DeepSeek V4.1 Flash 1214 | Only when Kimi fails |
 
 We use the [free plan](https://docs.kodus.io/en/how_to_use/pricing).
-The owner chose it on 2026-12-30, when the trial of the paid one ended.
+The owner chose it on 2026-12-30, because the trial of the paid one ends around 2027-01-01.
+Until the owner has changed the plan on the website, the trial still runs.
 It reviews without a limit, with our own key and our own rules.
 The Teams plan costs $10 a month for each developer.
 It adds a risk assessment, a heavy mode with a deeper review, and approvals that depend on the risk.
