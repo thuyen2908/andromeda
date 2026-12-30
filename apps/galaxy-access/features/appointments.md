@@ -41,7 +41,7 @@ We did not try most of it.
 | "The time slot you selected is not available." "Do you want to book anyway?" | The time is taken, and **Check Conflict on Move** is on. CONFIRM books it anyway |
 | "This technician is not working at the selected time" | Outside the hours of the technician, with **Allow Appt After Tech Hours** off |
 | "Cannot check in to this appointment because the appointment status is not New." | A ticket from an appointment that is checked in already, with **Allow Create Ticket When Status Check In** off |
-| "... has not clocked in yet. Please clock in and try again." | CHECK IN, but the technician is not there, with **Allow Change Technician When Not Clock In** off. With it on, the app offers another technician |
+| "... has not clocked in yet. Please clock in and try again." | CHECK IN, but the technician has not clocked in, with **Allow Change Technician When Not Clock In** off. With it on, the app offers another technician |
 
 About 80 [settings](../settings.md#appointments--pos-appointment-book) change how the book looks and what it allows.
 Two of our cases depend on one, see [there](../settings.md#which-of-our-cases-need-which-setting).
