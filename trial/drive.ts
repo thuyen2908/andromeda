@@ -53,29 +53,38 @@ try {
   while (!(await start.isEnabled()) && Date.now() < until) await page.waitForTimeout(1000);
   say("press Start");
   await start.click();
-  for (let i = 0; i < 6; i++) {
-    await page.waitForTimeout(10_000);
-    await shot("after-start");
-  }
-  await buttons();
-  if (apk) {
-    const input = page.locator("input[type=file]");
-    say(
-      `file fields: ${await input.count()}, take: ${await input.evaluateAll((all: any[]) => all.map((x) => x.accept).join(" ; "))}`,
-    );
-    const [i] = await input.evaluateAll((all: any[]) =>
-      all.map((x, at) => (/apk/.test(x.accept) ? at : -1)).filter((x) => x >= 0),
-    );
-    if (i !== undefined) {
-      await input.nth(i).setInputFiles(apk);
-      say("gave it the app file");
-    }
-    for (let k = 0; k < 12; k++) {
-      await page.waitForTimeout(10_000);
-      await shot("install");
-    }
-    say(`text: ${(await page.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 900)}`);
-  }
+  const install = page.getByRole("button", { name: /install apk/i });
+  await install.waitFor({ timeout: 180_000 });
+  await page.getByText(/^Running$/).waitFor({ timeout: 180_000 });
+  say("Android runs");
+  await shot("running");
+  const input = page.locator("input[type=file]");
+  const [at] = await input.evaluateAll((all: any[]) =>
+    all.map((x, i) => (/apk/.test(x.accept) ? i : -1)).filter((i) => i >= 0),
+  );
+  await input.nth(at ?? 0).setInputFiles(apk!);
+  await page
+    .getByRole("button", { name: /installing/i })
+    .first()
+    .waitFor({ timeout: 60_000 });
+  await install.waitFor({ timeout: 400_000 });
+  say("our app is installed");
+  await page.getByRole("button", { name: /terminal/i }).click();
+  await page.waitForTimeout(5000);
+  const sh = async (command: string, wait: number) => {
+    await page.keyboard.type(command, { delay: 5 });
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(wait);
+  };
+  await sh("id; am start -W -n app.xsofts.pos.staging/app.xsofts.pos.MainActivity", 30_000);
+  await shot("app-30s");
+  await sh(
+    'clear; uiautomator dump /data/local/tmp/ui.xml; grep -o \'text="[^"]*"\' /data/local/tmp/ui.xml | sort -u | head -20',
+    25_000,
+  );
+  await shot("screen-as-text");
+  await sh("clear; which sqlite3 input screencap; getprop ro.build.version.release", 5_000);
+  await shot("tools");
   say(
     `load ${loadavg()
       .map((x) => x.toFixed(1))
