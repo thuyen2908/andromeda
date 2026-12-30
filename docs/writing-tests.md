@@ -201,7 +201,19 @@ This is the recommended way to keep an idea for a test, and nobody has to: you c
 - **All of it is description**, so the test runner reads it and never runs it. No line may start with `Given`, `When`, `Then`, `And`, `But`, `*`, `#` or `@`.
 - **It counts in the dashboard**, as a case that is still missing.
 - **It has its number already**, see [the number of a case](#the-number-of-a-case).
-- **No login, PIN or real customer.** Write `<PIN: Owner>`, and take phone numbers such as 5555555555. Everyone can read this repo.
+- **No login, PIN or real customer.** Everyone can read this repo. Write what the value is, in angle brackets:
+
+| In the text | It stands for |
+| --- | --- |
+| `<PIN: Owner>` | The PIN of any employee with this role, when the case is about what a role may do. Choose this one when you can |
+| `<PIN: Dylan>` | The PIN of this employee of our test store, when the case is about the person, such as a technician who clocks in |
+| `<REAL_TEST_PHONE_1>`, `<TEST_EMAIL>` | A phone and an inbox that really get messages. We have none yet, so ask the owner before you automate such a case |
+| `<OTP>` | The code in the message that the app just sent. It is new each time |
+| `<address of the store>`, `<SALON_PHONE>` | What the portal shows for the store |
+
+The code looks a PIN up in the portal while the test runs, so nobody writes it down, see [the PIN of an employee](../apps/galaxy-access/rules/employee-pin.md#in-a-test).
+For customers, take made-up phone numbers such as 5555555555.
+The only card number is 4111 1111 1111 1111, the public one for tests.
 
 These files are long.
 Do not read a whole one: search for the number, such as `@GC-15 `, and read until the next `Scenario`.
