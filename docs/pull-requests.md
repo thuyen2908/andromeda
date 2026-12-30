@@ -243,3 +243,4 @@ Merge after a yes that names this pull request.
 
 When another pull request starts from this branch, first give that one the base `main`, or GitHub closes it.
 Then move on: the ticket goes to Done by itself, and the worktree can go.
+When the pull request says "Part of", or boxes are still open, set the ticket to Todo, or to Backlog when nobody can name [the next box](board.md#checklists).

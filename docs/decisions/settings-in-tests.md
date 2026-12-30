@@ -50,7 +50,7 @@ Scenario: Book on a past day when the store allows it
 ```
 
 - **`@toggle-on:` and `@toggle-off:`, one tag for each switch.** A list in one tag would get long, and a search would not find it.
-- **The name is the label of the portal** in small letters with `-`, such as `add-edit-past-appts`. We tried it with all 470 switches: only 2 labels are there twice, `check-perform-unassign-tech` and `show-service-price`, and the weekdays. Those get the page in front, such as `online-appointment-check-perform-unassign-tech`.
+- **The name is the label of the portal** in small letters with `-`, such as `add-edit-past-appts`. We tried it with all switches of the list. Two labels are there twice, `check-perform-unassign-tech` and `show-service-price`, and get the tab of the portal in front, such as `online-appointment-check-perform-unassign-tech`. The weekdays are there twice on one page, and get the group in front: `business-hours-monday` and `online-hours-monday`. The check in `mise run check` also refuses a tag that fits two switches.
 - **A check in `mise run check`** compares each tag with [the settings](../../apps/galaxy-access/settings.md), so a misspelled one fails at once and never runs with the wrong store.
 - **The tags are known before the app opens.** A step comes too late, because the `Background` has opened the app already.
 - **On the web**, a fixture changes these values in the answer with [`page.route()`](https://playwright.dev/docs/mock#modify-api-responses). The rest of the answer stays real.
