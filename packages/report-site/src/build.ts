@@ -16,7 +16,7 @@ import { basename, dirname, join, resolve } from "node:path";
 
 import { execa } from "execa";
 
-import { dashboardPage, readCounts, readFeatures } from "./dashboard.ts";
+import { dashboardPage, readFeatures } from "./dashboard.ts";
 import { firstPage, listPage, onlyOurs, reportPage } from "./page.ts";
 import {
   addRun,
@@ -265,25 +265,8 @@ function nameFeatures(place: string): void {
   }
 }
 
-/** How many cases each feature should have. The owner adds cases in a sheet, and one tab of it gives out only these numbers. */
-async function countsOfSheet(): Promise<Map<string, number>> {
-  const sheet = process.env["CASE_COUNTS_ADDRESS"];
-  if (!sheet) return new Map();
-  try {
-    const answer = await fetch(sheet, { signal: AbortSignal.timeout(20_000) });
-    if (!answer.ok) throw new Error(`It answered ${answer.status}.`);
-    return readCounts(await answer.text());
-  } catch (error) {
-    // Only the totals of "Progress" depend on it, so the reports go online anyway.
-    console.log(
-      `::warning::The sheet with the cases gave no counts, so the table in overview.md counts. ${String(error)}`,
-    );
-    return new Map();
-  }
-}
-
 /** Comes after all runs are added, because it shows the numbers of every run. */
-async function makeDashboard(): Promise<void> {
+function makeDashboard(): void {
   const place = join(upload, "dashboard");
   if (!existsSync(place)) return;
   const page = join(place, "index.html");
@@ -292,7 +275,8 @@ async function makeDashboard(): Promise<void> {
     /"timestamp":([\d.]+),"name":"current"|"id":"current","timestamp":([\d.]+)/
       .exec(charts)
       ?.filter(Boolean) ?? [];
-  const features = readFeatures(readFileSync(join(app, "overview.md"), "utf8"), await countsOfSheet());
+  const specs = globSync(join(app, "specs/**/*.feature")).map((file) => readFileSync(file, "utf8"));
+  const features = readFeatures(readFileSync(join(app, "overview.md"), "utf8"), specs.join("\n"));
   const data = { runs, history: newestHistory, features, repo, newestTime: Number(newestTime) };
   writeFileSync(page, dashboardPage(readFileSync(page, "utf8"), data));
 }
@@ -378,7 +362,7 @@ for (const run of runsToAdd(await finishedRuns(), runs, repo)) {
 
 mkdirSync(join(upload, "runs"), { recursive: true });
 writeFileSync(join(upload, "runs/index.html"), listPage(runs, repo, new Set(reports())));
-await makeDashboard();
+makeDashboard();
 for (const picture of ["icon.png", "xsofts.webp", "andromeda.webp"]) {
   cpSync(join(import.meta.dirname, picture), join(upload, picture));
 }

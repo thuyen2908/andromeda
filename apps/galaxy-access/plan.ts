@@ -54,7 +54,10 @@ export function makePlan(cases: string[], choice: Choice, parts: Parts, pullRequ
 
 export const readCases = (): string[] =>
   globSync(join(import.meta.dirname, "specs/**/*.feature")).flatMap((file) =>
-    [...readFileSync(file, "utf8").matchAll(/^\s*(@.+)$/gm)].map(([, tags = ""]) => tags),
+    [...readFileSync(file, "utf8").matchAll(/^\s*(@.+)$/gm)]
+      .map(([, tags = ""]) => tags)
+      // Nobody has automated these yet, so they cannot be chosen.
+      .filter((tags) => !/@todo\b/.test(tags)),
   );
 
 if (import.meta.main) {

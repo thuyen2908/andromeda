@@ -17,6 +17,7 @@ const scenarios = globSync("specs/**/*.feature", { cwd: app }).flatMap((file) =>
     .split(/^(?= *@.*\n *Scenario)/m)
     .slice(1)
     .map((text) => ({
+      hasSteps: /^ *(?:Given|When|Then) /m.test(text),
       name: /Scenario(?: Outline)?: *(.*)/.exec(text)?.[1] ?? "",
       // The tags of the scenario stay in front, because the tests below take the first one for its number.
       tags: [...text.matchAll(/^ *(@.*)\n *(?:Scenario|Examples)/gm)].flatMap(([, tags = ""]) =>
@@ -49,7 +50,7 @@ const names = Object.keys(models).map((name) => RegExp.escape(name));
 const platform = new RegExp(`^@(web|android|windows|ios)(?:-ai(?::(?:${names.join("|")}))?)?$`);
 
 test("every tag is one that we know, because a case with a wrong one would never run", () => {
-  const known = [platform, /^@no-(?:web|android|windows|ios)$/, /^@[A-Z]+-\d+$/];
+  const known = [platform, /^@no-(?:web|android|windows|ios)$/, /^@[A-Z]+-\d+$/, /^@(?:todo|skip)$/];
   const unknown = scenarios.flatMap(({ tags }) => tags.filter((tag) => !known.some((one) => one.test(tag))));
   expect(unknown).toEqual([]);
 });
@@ -62,4 +63,22 @@ test("a number is used twice only for different platforms", () => {
     }),
   );
   expect(used.filter((entry, index) => used.indexOf(entry) !== index)).toEqual([]);
+});
+
+test("a case is either automated, or a placeholder that never runs", () => {
+  const wrong = scenarios.filter(({ tags, hasSteps }) => {
+    const runs = tags.some((tag) => platform.test(tag));
+    // Without steps, a case that runs would always pass.
+    return tags.includes("@todo") ? runs || hasSteps : runs && !hasSteps;
+  });
+  expect(wrong.map(({ name }) => name)).toEqual([]);
+});
+
+test("a placeholder goes when its case is automated", () => {
+  const all = scenarios.map(({ tags: [number = "", ...others] }) => ({
+    number,
+    isTodo: others.includes("@todo"),
+  }));
+  const todo = all.filter(({ isTodo }) => isTodo).map(({ number }) => number);
+  expect(todo.filter((number) => all.filter((one) => one.number === number).length > 1)).toEqual([]);
 });

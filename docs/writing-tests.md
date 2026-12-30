@@ -53,7 +53,7 @@ The name says what the case checks, and it can get better later. The number neve
 
 The [features of the app](../apps/galaxy-access/overview.md#features) have the prefixes, and the next free number of each.
 
-- **A case from the owner's list** has its number already. Take that one.
+- **A [placeholder](#a-case-that-nobody-has-automated-yet)** has its number already. Take that one.
 - **A new case** takes the next free number of its feature, and raises it in the table, in the same pull request. When two pull requests take the same one, git reports a conflict there.
 - **A new feature** gets its own row and prefix: 2 to 8 capital letters that a person understands without the table, such as `GC` for gift cards. `AND` is taken by our tickets.
 - **Never use a number twice**, also not after its case is gone.
@@ -73,9 +73,11 @@ A test checks the numbers in `mise run check`.
 | `@web`, `@android`, `@windows`, later `@ios` | Runs there, and our code does the steps |
 | `@web-ai`, `@android-ai`, `@windows-ai`, later `@ios-ai` | Runs there, and AI does the `When` and `Then` steps |
 | `@web-ai:helium`, `@android-ai:helium` | The same, but AI uses the stronger and more expensive model on that platform, see [when Luna is wrong](decisions/ai-tests.md#when-luna-is-wrong). A comment above the tags says what Luna got wrong |
+| `@todo` | [A placeholder](#a-case-that-nobody-has-automated-yet). It has a description and no steps, and never runs |
+| `@skip` | A case that ran before and is broken now. It keeps its platform tags, and a comment above says why, since when, and which ticket repairs it. The report shows it as skipped. Never use it to get a green run |
 | `@no-web`, `@no-android`, `@no-windows`, later `@no-ios` | Cannot work there. A comment above the tags says why |
 
-A scenario runs on at least one platform, and never has two tags for the same one.
+A scenario runs on at least one platform, unless it is a `@todo`, and never has two tags for the same one.
 When it says nothing about a platform, nobody has checked it there yet. That is fine, but do not guess: use `@no-` only when you know the reason.
 Write all tags of a scenario on one line, directly above it, and none above `Feature`. Then a search finds what is [missing for a platform](../.agents/skills/tickets-new/SKILL.md#support-a-new-platform).
 To turn an AI test into a coded one, write the code for its phrases and change the tag. Do not change the text.
@@ -175,15 +177,40 @@ The appointment book looked as if it had no names, but each slot has one with it
 | Tests in TypeScript files | Gherkin and steps | [One text for all platforms](decisions/one-spec-for-all-platforms.md) |
 | Its [test agents](https://playwright.dev/docs/test-agents) plan, write and repair tests | We do not use them | They write TypeScript files without our Gherkin. The one that repairs changes a failed test until it passes, or skips it, and here an agent must never weaken a test |
 
-## Moving a case from the owner's list
+## A case that nobody has automated yet
 
-The owner's list came from an older repo, whose cases are all in it since 2026-12-28.
-It is a Google Sheet, and [what a ticket says](../.agents/skills/tickets-new/SKILL.md#what-a-ticket-says) tells how to open it.
-A script in the sheet looks at `main` every hour, and finds the scenarios by [the number of the case](#the-number-of-a-case).
-It makes the row of each finished case green and strikes it through, so nobody does that by hand.
-The script is under Extensions > Apps Script.
+Write it down as a placeholder in `specs/todo/<feature>.feature`.
+This is the recommended way to keep an idea for a test, and nobody has to: you can also write the finished case at once.
 
-- **Use it to find out** the steps and the expected results.
-- **Do not copy its phrases.** Many name buttons and waiting. Write the case new, with the rules on this page.
-- **Check each expected result** against the app or a business rule. An old test can be wrong, or skipped for a reason.
-- **Look at its note.** Some cases come from an older version of the app, so first see if the feature still exists.
+```gherkin
+  @GC-15 @todo
+  Scenario: Refund a ticket that was paid with a gift card
+    The money goes back to the card, and not to cash
+
+    Before:
+    - A closed ticket of $40, paid with a gift card
+
+    Steps:
+    1. Open FUNCTIONS, then Refund
+    2. Choose the ticket and type $10
+
+    Expected, with the number of the step:
+    [2] The balance of the card is $10 higher
+```
+
+- **All of it is description**, so the test runner reads it and never runs it. No line may start with `Given`, `When`, `Then`, `And`, `But`, `*`, `#` or `@`.
+- **It counts in the dashboard**, as a case that is still missing.
+- **It has its number already**, see [the number of a case](#the-number-of-a-case).
+- **No login, PIN or real customer.** Write `<PIN: Owner>`, and take phone numbers such as 5555555555. Everyone can read this repo.
+
+These files are long.
+Do not read a whole one: search for the number, such as `@GC-15 `, and read until the next `Scenario`.
+
+### Automate one
+
+1. Read its text. An old test can be wrong or out of date, so check each expected result against the app or a business rule. Its note says when it was switched off before, and why.
+2. Write the case new in `specs/<feature>.feature`, with the same number and the rules on this page. Do not copy the old phrases, because many name buttons and waiting.
+3. Delete the placeholder in the same pull request. `mise run check` fails when both are there.
+
+The first 382 placeholders came on 2026-12-30 from a Google Sheet of the owner.
+The sheet is only an archive now, and nobody updates it.

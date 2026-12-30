@@ -23,24 +23,15 @@ interface Recent {
   cases: Map<string, Case>;
 }
 
-/** The features and their totals, from the table in overview.md. `counts` is the newer number from the sheet of the owner. */
-export function readFeatures(overviewPage: string, counts = new Map<string, number>()): Feature[] {
-  const rows = [...overviewPage.matchAll(/^\| `([\w-]+)` \| `([A-Z]+)` \| (\d+)/gm)];
-  return rows.map(([, name = "", prefix = "", next]) => ({
+/** The features of the table in overview.md. The total counts the numbers in the specs, also of cases that nobody has automated yet. */
+export function readFeatures(overviewPage: string, specs: string): Feature[] {
+  const numbers = new Set(specs.match(/@[A-Z]+-\d+/g));
+  const rows = [...overviewPage.matchAll(/^\| `([\w-]+)` \| `([A-Z]+)` \|/gm)];
+  return rows.map(([, name = "", prefix = ""]) => ({
     name: name.charAt(0).toUpperCase() + name.slice(1).replaceAll("-", " "),
     prefix,
-    total: counts.get(prefix) ?? Number(next) - 1,
+    total: [...numbers].filter((number) => number.startsWith(`@${prefix}-`)).length,
   }));
-}
-
-/** Reads lines such as "APT,77". Anything else means that this is not our table, for example a page that asks for a login. */
-export function readCounts(csv: string): Map<string, number> {
-  const lines = csv
-    .trim()
-    .split(/\r?\n/)
-    .map((line) => /^([A-Z]+),(\d+)(?:,.*)?$/.exec(line));
-  if (lines.some((line) => !line)) throw new Error("The answer is no list of counts.");
-  return new Map(lines.map((line) => [line?.[1] ?? "", Number(line?.[2])]));
 }
 
 const keyOf = ({ number, name, platform }: Case) => `${number || name} ${platform}`;

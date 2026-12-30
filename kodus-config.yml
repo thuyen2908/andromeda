@@ -37,6 +37,8 @@ ignorePaths:
   - pnpm-lock.yaml
   - mise.lock
   - "**/*.{webp,png,jpg,gif,svg,ico}"
+  # Placeholders of cases, long texts without code.
+  - apps/*/specs/todo/**
   # Copies of skills from other projects.
   - .agents/skills/{grill-me,grilling,humanizer}/**
 

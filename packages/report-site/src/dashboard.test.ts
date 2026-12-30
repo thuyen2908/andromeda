@@ -2,7 +2,7 @@ import { runInNewContext } from "node:vm";
 
 import { expect, test } from "vitest";
 
-import { dashboardPage, readCounts, readFeatures } from "./dashboard.ts";
+import { dashboardPage, readFeatures } from "./dashboard.ts";
 import type { Run } from "./runs.ts";
 
 /** The parts of a page of Allure 3.34 that we change. */
@@ -20,6 +20,9 @@ const allure = `<head>
 <script>ours()</script>
 </body>`;
 const table = "| `gift-cards` | `GC` | 15 | Sell one |\n| `logs` | `LOG` | 8 | The pages |";
+const numbersOf = (prefix: string, count: number) =>
+  Array.from({ length: count }, (_, index) => `@${prefix}-${index + 1} @todo`).join("\n");
+const specs = `${numbersOf("GC", 14)}\n${numbersOf("LOG", 7)}`;
 const newestTime = Date.parse("2027-01-04T09:40:00Z");
 
 const result = (passed: number, failed: number) => ({
@@ -68,7 +71,7 @@ const line = (number: number, cases: Case[]) =>
     ),
   });
 const draw = (history: string[], runs = history.map((_, index) => run(61 + index))) =>
-  dashboardPage(allure, { runs, history, features: readFeatures(table), repo: "o/r", newestTime });
+  dashboardPage(allure, { runs, history, features: readFeatures(table, specs), repo: "o/r", newestTime });
 
 test("counts what is automated, also a case that the list does not have yet", () => {
   const html = draw([
@@ -160,14 +163,10 @@ test("tells nobody else that somebody opened it", () => {
   expect(html).toContain("ours()");
 });
 
-test("takes the totals from the sheet, and from our table when the sheet does not have a feature", () => {
-  const features = readFeatures(table, readCounts("APT,80\nGC,20,\n"));
+test("counts each number in the specs once, also of cases that nobody has automated yet", () => {
+  const features = readFeatures(table, "@GC-1 @web\n@GC-1 @android\n@GC-20 @todo\n@GCX-3 @todo");
   expect(features.map(({ name, total }) => [name, total])).toEqual([
-    ["Gift cards", 20],
-    ["Logs", 7],
+    ["Gift cards", 2],
+    ["Logs", 0],
   ]);
-});
-
-test.each(["<!DOCTYPE html><title>Sign in</title>", "", "#ERROR!,"])("refuses %j as counts", (answer) => {
-  expect(() => readCounts(answer)).toThrow("no list of counts");
 });

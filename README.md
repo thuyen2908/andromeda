@@ -39,7 +39,6 @@ Use a private chat for that, because everything here is public.
 | [Linear](docs/board.md) | Find, claim and write tickets | Invites you to the team Andromeda | Accept it, and [connect your agent](docs/board.md#access) |
 | [fnox](docs/onboarding.md#your-key-for-secrets) | Sign in to the test store on staging | Lets your key open our secrets | Create your key, and open a pull request with the public part |
 | [The reports](docs/decisions/evidence-and-reports.md#the-page-with-the-reports) | See the full runs with their videos | Merges the pull request with your email | [Add your email](docs/onboarding.md#open-the-reports), encrypted. Then sign in with a code by email |
-| The list of test cases | Pick the next case to automate | Shares the Google Sheet with you | Open it once with your Google account |
 
 These work without an account of your own:
 
