@@ -39,7 +39,7 @@ export async function startBrowserPhone(): Promise<{ device: string; stop: () =>
     await page.goto(pageAddress);
     await page.getByRole("button", { name: "Start", exact: true }).click();
     await letAdbIn(page);
-    await lines.called;
+    await lines.called();
     await adb("connect", device);
     await adb("-s", device, "wait-for-device");
     // Our app needs a wide screen. The page still draws the phone upright, but pictures through `adb` are right.
@@ -77,6 +77,9 @@ async function letAdbIn(page: Page): Promise<void> {
   await adb("start-server");
   const [kind] = readFileSync(join(homedir(), ".android", "adbkey.pub"), "utf8").split(" ");
   const commands = [
+    // Android asks Google whether it is online, and lets no program out before the answer. Claude's cloud blocks Google.
+    "settings put global captive_portal_mode 0; ip link set eth0 down; sleep 1; ip link set eth0 up",
+    "until ip rule | grep -q '0x0/0xffff .*lookup eth0'; do sleep 1; done",
     `mkdir -p /data/misc/adb; echo '${kind} andromeda' > /data/misc/adb/adb_keys`,
     "chown system:shell /data/misc/adb/adb_keys; chmod 640 /data/misc/adb/adb_keys",
     "settings put global adb_enabled 1; setprop service.adb.tcp.port 5555; stop adbd; start adbd",
@@ -93,7 +96,7 @@ async function letAdbIn(page: Page): Promise<void> {
 }
 
 /** Joins the phone, which calls `bridge`, and `adb`, which calls `adbPort`. */
-async function openBridge(): Promise<{ called: Promise<unknown>; close: () => void }> {
+async function openBridge(): Promise<{ called: () => Promise<void>; close: () => void }> {
   const waiting: Socket[] = [];
   const forPhone = createServer((phone) => {
     phone.on("error", () => phone.destroy());
@@ -115,7 +118,12 @@ async function openBridge(): Promise<{ called: Promise<unknown>; close: () => vo
   forAdb.listen(adbPort, "127.0.0.1");
   await Promise.all([once(forPhone, "listening"), once(forAdb, "listening")]);
   return {
-    called: once(forPhone, "connection", { signal: AbortSignal.timeout(60_000) }),
+    called: async () => {
+      if (waiting.length > 0) return;
+      await once(forPhone, "connection", { signal: AbortSignal.timeout(60_000) }).catch(() => {
+        throw new Error("The phone in the browser tab started, but did not call `adb` within a minute.");
+      });
+    },
     close: () => {
       forPhone.close();
       forAdb.close();
