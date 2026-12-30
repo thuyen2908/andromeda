@@ -195,7 +195,10 @@ async function connectTo(host: string, to: number): Promise<Socket> {
   if (isIP(host) || !/^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z][a-z0-9-]*$/i.test(host)) {
     throw new Error(`The phone may not reach ${host}.`);
   }
-  const address = process.env["HTTPS_PROXY"] ?? process.env["https_proxy"];
+  // Only the proxy of Claude's cloud, because it lets through nothing but the hosts on the list of the environment.
+  // Any other one could lead into the network of a company, and we could not check the address.
+  const isCloud = process.env["CLAUDE_CODE_REMOTE"] === "true";
+  const address = isCloud ? (process.env["HTTPS_PROXY"] ?? process.env["https_proxy"]) : undefined;
   if (!address) {
     // A name can also lead inside. Then connects to what was checked, because a second look-up could answer something else.
     const [found] = await lookup(host, { all: true });
