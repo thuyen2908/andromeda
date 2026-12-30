@@ -21,11 +21,11 @@ Tried on 2026-12-30 with PINK TESTING NATIVE, without the code of the app:
 
 So a web test can have its own settings, without touching the store, and at the same time as other tests.
 
-On Android, tried on 2026-12-31 with APT-7 and version 0.1.6 of the app:
+On Android, tried on 2026-12-31 with APT-7, APT-11 and version 0.1.6 of the app:
 
 - The app asks the same address, and its code has the same names. It keeps the answer in a database on the phone, in the table `company_profiles`, and reads the switches from there.
 - Changing the value in that table is not enough, because the app gets the answer again when it starts, and writes over it. The case then ran as if nothing had changed.
-- With a trigger in that database, which puts our value back after each write, it stayed. We switched **Go Back to Current Date** off, and the book kept tomorrow when we opened it again.
+- With a trigger in that database, which puts our value back after each write, it stayed. We switched **Go Back to Current Date** off, and the book kept tomorrow when we opened it again. We switched **Add / Edit Past Appts** on, and a slot on a past day opened **Create Appointment**.
 - This needs an emulator that gives us admin rights with `adb root`. The one on GitHub does, with the image `google_apis`. A phone with the Play Store does not, and Android Studio suggests one of those first.
 - Only about half of the switches stand in the code of the Android app by name. So look there first when a switch seems to do nothing on Android.
 
