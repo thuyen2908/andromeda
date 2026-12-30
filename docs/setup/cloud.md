@@ -182,3 +182,31 @@ Its kernel starts with that part switched off, and only Anthropic can change thi
 Android in a container does not work either, because the kernel has no binder.
 A session found this on 2026-12-27.
 To look again later, `ls -l /dev/kvm` is enough.
+
+What we found on 2026-12-30, the best first:
+
+| Way | What it gives | Price | State |
+| --- | --- | --- | --- |
+| Start the run "Tests" on the own branch, with only the changed case and the platform android | A real emulator on GitHub, with video. About 5 to 10 minutes for each try | Free, because the repo is public | Works today, see [run only some cases](../decisions/where-tests-run.md#run-only-some-cases) |
+| Devin | An emulator that the agent sees and touches | In its plan | Works today |
+| [Remote Control](https://code.claude.com/docs/en/remote-control) of Claude Code | The session runs on a computer at home, with its emulator, and a phone or browser steers it. That computer has to stay on | In the plan of Claude | Not tried |
+| A workflow that opens a screen on GitHub and sends back its picture and its elements | The agent can look at the app before it writes a step | Free | Not built yet |
+| A rented virtual phone, such as [Genymotion](https://www.genymotion.com/pricing/) | An emulator of another company over the internet, no real phone. `adb` does not speak the only kind of traffic that Claude's cloud lets out, so it needs a bridge | About $0.06 a minute | Not tried |
+| [Self-hosted environments](https://code.claude.com/docs/en/self-hosted-environments) of Claude | A cloud session on our own Linux computer with `/dev/kvm` | Only in the Team and Enterprise plans | Not possible with a personal plan |
+
+Codex in the cloud has no `/dev/kvm` either, as [this list](https://phonebox.dev/guides/android-emulator-in-cloud-sandboxes) shows.
+
+## What else is different from a session on your computer
+
+The emulator is the biggest difference, but not the only one:
+
+| | On your computer | In Claude's cloud |
+| --- | --- | --- |
+| Own settings, skills and memory | There | Only what is in this repo |
+| Secrets | Everything that your key opens | Only the list `web`. So no AI tests, and no look-up in the portal that needs the admin login, such as the [time zone](#secrets) |
+| Browser with your sign-ins | There | No |
+| Internet | Open | Only the hosts of the environment |
+| GitHub | `gh` | [Without GraphQL](#github-in-claudes-cloud), and no pushes of tags |
+| Windows and iOS | On such a computer | Never, it is Linux |
+| Commands | As long as they need | 10 minutes, longer ones in the background |
+| When the laptop sleeps | It stops | It goes on. This is why we use it |

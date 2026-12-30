@@ -22,9 +22,9 @@ Every product gets its own folder, see [how to add one](docs/decisions/one-produ
 
 ## What works today 🚧
 
-The repo is new, and its first test runs on the web and on Android: Galaxy Access refuses an appointment on a past date.
-It is written once, in plain English, and runs on both for every pull request that changes a test.
-Another one has no code for its steps: AI reads them and does them on the screen, for less than a cent with [our model](docs/decisions/ai-tests.md#which-model).
+The repo is new, and the first cases for the appointment book and the logs run on the web and on Android.
+Each one is written once, in plain English, and runs on both for every pull request that changes the code of the tests.
+A case can also run without code for its steps, but not on GitHub: AI reads them and does them on the screen, for less than a cent with [our model](docs/decisions/ai-tests.md#which-model).
 [docs/tools.md](docs/tools.md) shows which tools are set up and which come next.
 
 ## Get access 🔑
@@ -109,6 +109,7 @@ You need no setup for this, only a browser and access to the repo.
 
 Open the repo in Claude Code and ask.
 It reads [AGENTS.md](AGENTS.md) by itself from version 2.1.277, and can explain the project, the workflow and the tools.
+Try "explain this repo to me". [How it works](docs/how-it-works.md) has the same on one page.
 
 To work through a ticket, see [docs/workflow.md](docs/workflow.md).
 

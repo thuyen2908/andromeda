@@ -6,12 +6,13 @@ This is the home of the end-to-end tests for all products of XSofts, written by 
 The first product is Galaxy Access, a salon app on web, Android and Windows. iOS and iPadOS come later.
 The goal is that writing such a test is quick and easy, so prefer what saves the next person time and setup.
 The code of the apps is not here. We get an address, an `.apk` and an `.exe`.
-The first web test runs on staging with `mise run test:web`. What works so far is in [tools](docs/tools.md).
+The tests run on staging, with `mise run test:web` and `mise run test:android`. What works so far is in [tools](docs/tools.md).
 
 ## Where things are
 
 | Question | Read |
 | --- | --- |
+| "Explain this repo", or how do the parts work together? | [docs/how-it-works.md](docs/how-it-works.md) |
 | I am new, "onboard me" | [docs/onboarding.md](docs/onboarding.md) |
 | "Help me set up this laptop", or a tool cannot be installed here | The skill [computer-setup](.agents/skills/computer-setup/SKILL.md) |
 | How do I work without an own computer, in Devin or in Claude's cloud? | [docs/setup/cloud.md](docs/setup/cloud.md) |
@@ -56,6 +57,7 @@ Never edit `.claude/skills`, because `mise run setup` overwrites it.
 - Talk to the person in their language, but write everything in the repo, on GitHub and on the board in English: code, comments, pages, pull requests and tickets. Text of the app stays as the app shows it, such as a Vietnamese button in a test step.
 - Put temporary files, also scripts that you need once, into [`.scratch/`](docs/workflow.md#temporary-files) in the top folder of your worktree. Never next to the code, into `/tmp` or another folder. When that folder has a handoff note, read it first.
 - When you learn something about an app or this repo that a page does not say, write it on [the page where it belongs](docs/writing-pages.md#what-you-learn-while-working), in the same pull request. Your own memory stays on this computer, and the next agent starts without it.
+- When you start a subagent or another session, choose its model and thinking effort for the task, and name both. Never just pass on your own, and never take the newest one by habit. [Which level fits](docs/workflow.md#helpers-and-parallel-sessions) counts for every tool and every maker of models.
 - Before you open a pull request, read [pull requests](docs/pull-requests.md) for its title and description.
 - You run the workflow: branches, pull requests, tickets, reviews and test runs need no permission. [What an agent may do](docs/workflow.md#what-an-agent-may-do) lists the few things that need a yes, such as merging.
 - Read [writing code](docs/writing-code.md) before you change code. Keep it simple, and check library docs instead of your memory.

@@ -20,7 +20,7 @@ flowchart TD
   G --> H["Ticket moves to Done"]
 ```
 
-Devin is connected, but cannot finish a ticket yet, see [setting up Devin](setup/devin.md).
+Devin and Claude can both finish a ticket, see [work in the cloud](setup/cloud.md) for what each can do.
 How to reach the board, and when a ticket is ready, is in [board](board.md).
 
 ## Labels
@@ -82,6 +82,40 @@ When that session runs on Lite and a finding is about code, switch it to Normal 
 
 Do not use Ultra, because it uses up the quota fastest.
 Whoever suggests a ticket for Devin also names the agent.
+
+## Helpers and parallel sessions
+
+An agent can give a part of its work to a subagent, or start another session in a worktree of its own.
+**Choose the model and the thinking effort for each one, and name both when you start it.**
+Without that, most tools give the helper the same model and effort as the main agent, so a search through files costs as much as a hard decision.
+This counts for every tool, such as Claude Code, Codex, Orca or Paseo, and for models of every maker.
+
+Take the smallest one that is good enough, not the newest one:
+
+| The work | Level | Effort | On 2026-12-30, for example |
+| --- | --- | --- | --- |
+| Search, count, sort, read logs, change the same thing in many files | Small | Low to medium. A small model often needs high | Claude Haiku, GPT Luna |
+| A clear task with a check that shows a mistake: a test like an existing one, a page from given sources, reading many pictures | Middle | Medium to high | Claude Sonnet, GPT Sol |
+| Open choices, a new design, secrets, what agents may do, the last check before a merge | Strong | Medium to high | Claude Opus, GPT Astra |
+
+- **Names get old.** When you do not know which models your tool has, look at its list. The level counts, not the name.
+- **Raise one thing at a time.** When a helper fails, first make the task clearer, then raise the effort, then the model. The highest effort is only for a problem that did not work twice.
+- **Think of the whole price.** A helper starts without knowing anything, so a small question is cheaper when you answer it yourself. Several at once use up the same limit faster.
+- **Give it the content, not a hint:** the task, the files, what done looks like, and what it may not touch. Two that write never get the same files.
+- **Its answer is a claim.** Check the important parts yourself before you use them, and before you tell the person.
+- **Your tool cannot choose?** Say so, and do the work yourself or ask the person to pick the model.
+- **Say what you chose** in the name of the helper, such as "[sonnet] Write the settings page". Then the person sees where the money goes.
+
+| Tool | Where to choose |
+| --- | --- |
+| Claude Code | `model` and `effort` when it starts a subagent or a session, or in the file of the subagent |
+| Codex | In the request, or `[agents]` in `config.toml`, or `model` and `model_reasoning_effort` in the file of the agent |
+| Paseo | `--model` and `--thinking` of `paseo run` |
+| Others | The choice of the model when the session starts |
+
+A person decides whether a new session starts at all, unless they asked for one.
+For Devin, see [above](#which-agent-in-devin).
+For a ticket, the line "Preferred model to implement" says the level.
 
 ## Worktrees
 
