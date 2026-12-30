@@ -6,6 +6,7 @@ import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { chromium, expect, type Page } from "@playwright/test";
+import { execa } from "execa";
 
 import { adb } from "../emulator.ts";
 import { phoneFiles } from "./files.ts";
@@ -15,6 +16,7 @@ const adbPort = 15_555;
 
 export async function startBrowserPhone(): Promise<{ device: string; stop: () => Promise<void> }> {
   const device = `127.0.0.1:${adbPort}`;
+  await installAdb();
   const pages = await serve(await phoneFiles());
   const lines = await openBridge();
   // On disk, because a private window gives the phone too little space, and its own disk then turns read-only.
@@ -52,6 +54,19 @@ export async function startBrowserPhone(): Promise<{ device: string; stop: () =>
     await stop();
     throw error;
   }
+}
+
+/** The computer of Claude's cloud is new for each session, and has no Android tools. There we are root, and may install. */
+async function installAdb(): Promise<void> {
+  const isThere = await adb("version").then(
+    () => true,
+    () => false,
+  );
+  if (isThere || process.env["CLAUDE_CODE_REMOTE"] !== "true") return;
+  console.log("Installing adb.");
+  await execa("apt-get", ["install", "-y", "adb"]).catch(() =>
+    execa("sh", ["-c", "apt-get update && apt-get install -y adb"]),
+  );
 }
 
 /** Its terminal is a root shell. It starts Android's own part of `adb`, and connects that to our bridge. */
