@@ -1,4 +1,4 @@
-Feature: Tickets, not automated yet
+Feature: Tickets
 
   @TKT-1 @todo
   Scenario: Create a blank ticket from the waiting list

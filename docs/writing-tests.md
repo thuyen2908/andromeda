@@ -179,7 +179,7 @@ The appointment book looked as if it had no names, but each slot has one with it
 
 ## A case that nobody has automated yet
 
-Write it down as a placeholder in `specs/todo/<feature>.feature`.
+Write it down as a placeholder in `specs/<feature>.feature`, with the tag `@todo`, below the cases that run already.
 This is the recommended way to keep an idea for a test, and nobody has to: you can also write the finished case at once.
 
 ```gherkin
@@ -207,8 +207,9 @@ This is the recommended way to keep an idea for a test, and nobody has to: you c
 | --- | --- |
 | `<PIN: Owner>` | The PIN of any employee with this role, when the case is about what a role may do. Choose this one when you can |
 | `<PIN: Dylan>` | The PIN of this employee of our test store, when the case is about the person, such as a technician who clocks in |
-| `<REAL_TEST_PHONE_1>`, `<TEST_EMAIL>` | A phone and an inbox that really get messages. We have none yet, so ask the owner before you automate such a case |
-| `<OTP>` | The code in the message that the app just sent. It is new each time |
+| `<REAL_TEST_PHONE_1>` to `3` | A real phone number of our own people, because staging sends real messages. Ask the owner for them, and lock them in `fnox.toml` with the first case that needs one |
+| `<OTP>` | The code in the message that the app just sent. It is new each time. The test reads it in the portal, see [booking online](../apps/galaxy-access/features/booking-online.md#messages-to-the-customer), and never on a phone |
+| `<TEST_EMAIL>` | An email address for the form. No case reads the inbox |
 | `<address of the store>`, `<SALON_PHONE>` | What the portal shows for the store |
 
 The code looks a PIN up in the portal while the test runs, so nobody writes it down, see [the PIN of an employee](../apps/galaxy-access/rules/employee-pin.md#in-a-test).
@@ -221,8 +222,8 @@ Do not read a whole one: search for the number, such as `@GC-15 `, and read unti
 ### Automate one
 
 1. Read its text. An old test can be wrong or out of date, so check each expected result against the app or a business rule. Its note says when it was switched off before, and why.
-2. Write the case new in `specs/<feature>.feature`, with the same number and the rules on this page. Do not copy the old phrases, because many name buttons and waiting.
-3. Delete the placeholder in the same pull request. `mise run check` fails when both are there.
+2. Replace its text with real steps, following the rules on this page, and move it up to the cases that run. The number stays. Do not copy the old phrases, because many name buttons and waiting.
+3. Take away `@todo`, and add the tags of the platforms. `mise run check` fails when a case has both, or when a placeholder and a case that runs share a number.
 
 The first 382 placeholders came on 2026-12-30 from a Google Sheet of the owner.
 The sheet is only an archive now, and nobody updates it.

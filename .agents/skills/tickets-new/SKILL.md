@@ -65,7 +65,7 @@ Each ticket of a group has the label `tc:ai-test`, the names of its cases, and t
 - **Why:** one or two sentences.
 - **Done when:** a short list that someone can check.
 - **Open questions**, only in Backlog: what a person still has to decide.
-- **A case from our list:** search for its number in `apps/<app>/specs/todo/`, and name that file in the ticket. The text stays there, so do not copy it.
+- **A case from our list:** search for its number in `apps/<app>/specs/`, and name that file in the ticket. The text stays there, so do not copy it.
 - **Test case**, for `tc:ai-test` and `tc:coded-test`: its [number](../../../docs/writing-tests.md#the-number-of-a-case), the feature, the platforms, as many as the case makes sense on, the role of the user, the steps and the expected results.
 - **Preferred model to implement**, **Written by** and **Updated by**, the last lines: see [the last lines](#the-last-lines).
 

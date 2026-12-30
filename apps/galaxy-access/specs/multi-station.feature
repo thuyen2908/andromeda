@@ -1,4 +1,4 @@
-Feature: Multi station, not automated yet
+Feature: Multi station
 
   @SYNC-1 @todo
   Scenario: Ticket opened on one station shows on the other

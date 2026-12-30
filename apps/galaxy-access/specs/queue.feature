@@ -1,4 +1,4 @@
-Feature: Queue, not automated yet
+Feature: Queue
 
   @QUEUE-1 @todo
   Scenario: Queue shows total, last service and clock-in time

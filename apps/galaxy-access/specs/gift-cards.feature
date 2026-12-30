@@ -1,4 +1,4 @@
-Feature: Gift cards, not automated yet
+Feature: Gift cards
 
   @GC-1 @todo
   Scenario: Customer ticket is not duplicated in Loyalty history after a gift card payment

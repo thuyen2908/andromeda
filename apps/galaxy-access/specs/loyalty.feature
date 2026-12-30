@@ -1,4 +1,4 @@
-Feature: Loyalty, not automated yet
+Feature: Loyalty
 
   @LOY-1 @todo
   Scenario: New customer form shows the default loyalty program and the program list

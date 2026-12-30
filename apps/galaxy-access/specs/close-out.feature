@@ -1,4 +1,4 @@
-Feature: Close out, not automated yet
+Feature: Close out
 
   @CLOSEOUT-1 @todo
   Scenario: Close Out

@@ -1,4 +1,4 @@
-Feature: Timesheet, not automated yet
+Feature: Timesheet
 
   @TIME-1 @todo
   Scenario: Delete a timesheet and add a new one

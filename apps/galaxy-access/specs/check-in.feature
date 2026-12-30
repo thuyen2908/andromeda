@@ -1,4 +1,4 @@
-Feature: Check in, not automated yet
+Feature: Check in
 
   @CHECKIN-1 @todo
   Scenario: Create Waiting shows the right categories and services

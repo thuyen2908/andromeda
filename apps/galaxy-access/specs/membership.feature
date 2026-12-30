@@ -1,4 +1,4 @@
-Feature: Membership, not automated yet
+Feature: Membership
 
   @MEM-1 @todo
   Scenario: Sell and renew membership cards with every sale guard, then void the sale
