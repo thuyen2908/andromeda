@@ -133,7 +133,7 @@ Their own email is different: everyone can lock a new value.
 
 To add or change a secret, run `fnox set <NAME>` in your own terminal. It asks for the value and does not show it.
 GitHub cannot open it.
-Add `-p github` only when a test on GitHub needs it, and `-p web` only for the login of the web app, see [who can open what](decisions/encrypted-secrets.md).
+Add `-p github` only when a test on GitHub needs it, and `-p github` only for the login of the web app, see [who can open what](decisions/encrypted-secrets.md).
 
 ### Open the reports
 

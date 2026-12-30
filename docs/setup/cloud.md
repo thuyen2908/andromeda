@@ -199,7 +199,8 @@ Codex in the cloud has no `/dev/kvm` either, as [this list](https://phonebox.dev
 
 ### wasmdroid, an Android in a browser tab
 
-Only for Claude's cloud. GitHub, Devin and own computers have a real emulator, so they never use it.
+Only for Claude's cloud.
+GitHub, Devin and own computers have a real emulator, so they never use it.
 
 The owner decided on 2026-12-31 that an agent there uses both:
 

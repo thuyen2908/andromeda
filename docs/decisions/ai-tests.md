@@ -43,7 +43,7 @@ Our code signs in, and then each `When` and `Then` goes to Midscene as one sente
 
 GitHub does not run these tests.
 They cost money, and the key of GitHub cannot open `OPENROUTER_API_KEY`.
-People, Devin and Claude's cloud can run them.
+People and Devin can run them, and Claude's cloud those for the web.
 
 ## Which model
 
