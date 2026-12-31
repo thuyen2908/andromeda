@@ -1,7 +1,12 @@
 Feature: Back office
 
+  # Merged from:
+  # - ADMIN-1: Open the Customers page
+  # - ADMIN-22: Create, edit and delete a customer
   @ADMIN-1 @todo
-  Scenario: Open the Customers page
+  Scenario: Customers
+
+    Part ADMIN-1: Open the Customers page
     Customers opens from the menu
 
     Before:
@@ -16,8 +21,51 @@ Feature: Back office
     [3] The CUSTOMERS page opens
     [3] See the "Customers" screen
 
+    Part ADMIN-22: Create, edit and delete a customer
+    A customer is saved, found, changed and removed again
+    Note: From an older version of the app (old repo salon-auto). Check first if the feature still exists
+
+    Before:
+    - Logged in to the salon; HOME page is available
+
+    Steps:
+    1. Open the HOME page (wait until the page is loaded)
+    2. Click on the header menu
+    3. Select the "Customers" label in the menu list
+    4. Click on the "Add New Customer" button
+    5. Fill the name "Cuong Jayden" and a new phone number
+    6. Click on the "Save" button
+    7. Search for "Cuong Jay"
+    8. Click on the edit button of the customer
+    9. Open "Tickets", then "Information"
+    10. Click on the "Edit" button, add a note and click on "Save"
+    11. Search for "Cuong Jay"
+    12. Click on the delete button of the customer, then on "Delete"
+    13. Search for "Cuong Jay"
+
+    Expected, with the number of the step:
+    [3] The CUSTOMERS page opens
+    [4] See a popup dialog with title "Create New Customer"
+    [4] See the default loyalty program "2 Points = $1"
+    [6] The CUSTOMERS page opens
+    [7] See 1 result
+    [8] See the name "Cuong Jayden"
+    [11] See 1 result
+    [12] See a popup dialog with title "Delete Confirmation"
+    [13] See no result
+
+  # Merged from:
+  # - ADMIN-2: Open the Departments page
+  # - ADMIN-3: Create a department
+  # - ADMIN-4: Copy a department
+  # - ADMIN-6: Open the Menu Categories page
+  # - ADMIN-7: Add and delete a menu category
+  # - ADMIN-8: Open the Menu Items page
+  # - ADMIN-9: Add and delete a menu item
   @ADMIN-2 @todo
-  Scenario: Open the Departments page
+  Scenario: Departments, categories and items
+
+    Part ADMIN-2: Open the Departments page
     Back Office > Departments opens
 
     Before:
@@ -33,8 +81,7 @@ Feature: Back office
     [4] The DEPARTMENT page opens
     [4] See the "Departments" screen
 
-  @ADMIN-3 @todo
-  Scenario: Create a department
+    Part ADMIN-3: Create a department
     A new department is saved, found and cleaned up
     Note: It was switched off in the old web tests.
 
@@ -69,8 +116,7 @@ Feature: Back office
     [11] See a popup dialog with title "Delete Confirmation"
     [12] See the toast message "The data item has been permanently deleted successfully" visible
 
-  @ADMIN-4 @todo
-  Scenario: Copy a department
+    Part ADMIN-4: Copy a department
     A new department is created from a copy and cleaned up
     Note: It was switched off in the old web tests.
 
@@ -114,43 +160,7 @@ Feature: Back office
     [15] See a popup dialog with title "Delete Confirmation"
     [16] See the toast message "The data item has been permanently deleted successfully" visible
 
-  @ADMIN-5 @todo
-  Scenario: Create a discount
-    A new discount is saved, found and cleaned up
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page
-    2. Click on the header menu
-    3. Select the "Back Office" label in the menu list
-    4. Select the "Discounts" label in the expanded list
-    5. Click on the "Refresh" button
-    6. Delete the Discount "Auto Discount" if it already exists
-    7. Click on the "Add New" button
-    8. Select the Discount method "Percent"
-    9. Fill the Discount name with a unique name starting with "Auto Discount"
-    10. Fill the "DisplayDC" field with value "Auto Discount Display"
-    11. Fill the "Amount Discount" field with value "50"
-    12. Click on the "Save" button
-    13. Click on the "Refresh" button
-    14. Click on the action "Delete" button for item "current discount"
-    15. Click on the "Delete" button in the popup dialog
-
-    Expected, with the number of the step:
-    [4] The DISCOUNT page opens
-    [4] See the "Discounts" screen
-    [7] The DISCOUNT_CREATE page opens
-    [7] See the "Create Discount" screen
-    [12] See the toast message "The data item has been saved successfully!" visible
-    [12] See the "Discounts" screen
-    [13] See the new Discount "current discount", Amount "50.00%", in the Discounts list
-    [14] See a popup dialog with title "Delete Confirmation"
-    [15] See the toast message "The discount has been deleted successfully!" visible
-
-  @ADMIN-6 @todo
-  Scenario: Open the Menu Categories page
+    Part ADMIN-6: Open the Menu Categories page
     Back Office > Menu Categories opens
 
     Before:
@@ -166,8 +176,7 @@ Feature: Back office
     [4] The CATEGORIES page opens
     [4] See the "Menu Categories" screen
 
-  @ADMIN-7 @todo
-  Scenario: Add and delete a menu category
+    Part ADMIN-7: Add and delete a menu category
     The category is saved, found and deleted
     Note: It was switched off in the old web tests.
 
@@ -205,8 +214,7 @@ Feature: Back office
     [14] See a popup dialog with title "Delete Confirmation"
     [15] See the toast message "The data has been deleted permanently successfully" visible
 
-  @ADMIN-8 @todo
-  Scenario: Open the Menu Items page
+    Part ADMIN-8: Open the Menu Items page
     Back Office > Menu Items opens
 
     Before:
@@ -222,8 +230,7 @@ Feature: Back office
     [4] The PRODUCTS page opens
     [4] See the "Menu Items" screen
 
-  @ADMIN-9 @todo
-  Scenario: Add and delete a menu item
+    Part ADMIN-9: Add and delete a menu item
     The item is saved, found and deleted
     Note: It was switched off in the old web tests.
 
@@ -265,8 +272,52 @@ Feature: Back office
     [18] See a popup dialog with title "Delete Confirmation"
     [19] See the toast message "The data has been deleted permanently successfully" visible
 
-  @ADMIN-10 @todo
-  Scenario: Open the Positions page
+  # Merged from:
+  # - ADMIN-5: Create a discount
+  # - ADMIN-10: Open the Positions page
+  # - ADMIN-11: Add and delete a position
+  # - ADMIN-12: Open the Tax page
+  # - ADMIN-13: Add and delete a tax
+  # - ADMIN-14: Open the Void Reasons page
+  # - ADMIN-15: Add and delete a void reason
+  @ADMIN-5 @todo
+  Scenario: Discounts, positions, taxes and reasons
+
+    Part ADMIN-5: Create a discount
+    A new discount is saved, found and cleaned up
+
+    Before:
+    - Logged in to the salon; HOME page is available
+
+    Steps:
+    1. Open the HOME page
+    2. Click on the header menu
+    3. Select the "Back Office" label in the menu list
+    4. Select the "Discounts" label in the expanded list
+    5. Click on the "Refresh" button
+    6. Delete the Discount "Auto Discount" if it already exists
+    7. Click on the "Add New" button
+    8. Select the Discount method "Percent"
+    9. Fill the Discount name with a unique name starting with "Auto Discount"
+    10. Fill the "DisplayDC" field with value "Auto Discount Display"
+    11. Fill the "Amount Discount" field with value "50"
+    12. Click on the "Save" button
+    13. Click on the "Refresh" button
+    14. Click on the action "Delete" button for item "current discount"
+    15. Click on the "Delete" button in the popup dialog
+
+    Expected, with the number of the step:
+    [4] The DISCOUNT page opens
+    [4] See the "Discounts" screen
+    [7] The DISCOUNT_CREATE page opens
+    [7] See the "Create Discount" screen
+    [12] See the toast message "The data item has been saved successfully!" visible
+    [12] See the "Discounts" screen
+    [13] See the new Discount "current discount", Amount "50.00%", in the Discounts list
+    [14] See a popup dialog with title "Delete Confirmation"
+    [15] See the toast message "The discount has been deleted successfully!" visible
+
+    Part ADMIN-10: Open the Positions page
     Back Office > Positions opens
 
     Before:
@@ -282,8 +333,7 @@ Feature: Back office
     [4] The POSITIONS page opens
     [4] See the "Positions" screen
 
-  @ADMIN-11 @todo
-  Scenario: Add and delete a position
+    Part ADMIN-11: Add and delete a position
     The position is saved, found and deleted
     Note: It was switched off in the old web tests.
 
@@ -318,8 +368,7 @@ Feature: Back office
     [12] See a popup dialog with title "Delete Confirmation"
     [13] See the toast message "The data has been deleted permanently successfully" visible
 
-  @ADMIN-12 @todo
-  Scenario: Open the Tax page
+    Part ADMIN-12: Open the Tax page
     The list of taxes is displayed
 
     Before:
@@ -335,8 +384,7 @@ Feature: Back office
     [4] The TAX page opens
     [4] See the "Tax" screen
 
-  @ADMIN-13 @todo
-  Scenario: Add and delete a tax
+    Part ADMIN-13: Add and delete a tax
     The tax is saved, found and deleted
     Note: It was switched off in the old web tests.
 
@@ -367,8 +415,7 @@ Feature: Back office
     [8] See a popup dialog with title "Delete Confirmation"
     [9] See the toast message "Tax deleted successfully" visible
 
-  @ADMIN-14 @todo
-  Scenario: Open the Void Reasons page
+    Part ADMIN-14: Open the Void Reasons page
     The list of void reasons is displayed
 
     Before:
@@ -384,8 +431,7 @@ Feature: Back office
     [4] The VOID_REASONS page opens
     [4] See the "Void Reasons" screen
 
-  @ADMIN-15 @todo
-  Scenario: Add and delete a void reason
+    Part ADMIN-15: Add and delete a void reason
     The reason is saved, found and deleted
     Note: It was switched off in the old web tests, because it had to be fixed.
 
@@ -413,8 +459,21 @@ Feature: Back office
     [6] See a popup dialog with title "Delete Confirmation"
     [7] See the toast message "The data has been deleted permanently successfully" visible
 
+  # Merged from:
+  # - ADMIN-16: Open the Appointment Colors page
+  # - ADMIN-17: Open the Appointment Types page
+  # - ADMIN-18: Open the Cash In / Cash Out page
+  # - ADMIN-19: Open the Online Gift Card Inventory page
+  # - ADMIN-20: Open the Paid Online Gift Card page
+  # - ADMIN-21: Open the Synchronize popup
+  # - ADMIN-23: Change the theme of the app
+  # - LOG-4: Open the Appointment Log page
+  # - LOG-5: Open the Run Log
+  # - LOG-7: Open the Connection Log page
   @ADMIN-16 @todo
-  Scenario: Open the Appointment Colors page
+  Scenario: Open the other pages
+
+    Part ADMIN-16: Open the Appointment Colors page
     Back Office > Appointment > Appointment Colors opens
 
     Before:
@@ -431,8 +490,7 @@ Feature: Back office
     [5] The APPOINTMENT_COLOR page opens
     [5] See the "Appointment Color" screen
 
-  @ADMIN-17 @todo
-  Scenario: Open the Appointment Types page
+    Part ADMIN-17: Open the Appointment Types page
     Back Office > Appointment > Appointment Types opens
 
     Before:
@@ -449,8 +507,7 @@ Feature: Back office
     [5] The APPOINTMENT_TYPES page opens
     [5] See the "Appointment Types" screen
 
-  @ADMIN-18 @todo
-  Scenario: Open the Cash In / Cash Out page
+    Part ADMIN-18: Open the Cash In / Cash Out page
     The page opens from the function menu
 
     Before:
@@ -465,8 +522,7 @@ Feature: Back office
     [3] The CASH_IN_OUT page opens
     [3] See the "Cash In/Out" screen
 
-  @ADMIN-19 @todo
-  Scenario: Open the Online Gift Card Inventory page
+    Part ADMIN-19: Open the Online Gift Card Inventory page
     The page opens from the menu
 
     Before:
@@ -482,8 +538,7 @@ Feature: Back office
     [4] The ONLINE_GIFT_CARD_INVENTORY page opens
     [4] See the "Online Gift Card Inventory" screen
 
-  @ADMIN-20 @todo
-  Scenario: Open the Paid Online Gift Card page
+    Part ADMIN-20: Open the Paid Online Gift Card page
     The page opens from the menu
 
     Before:
@@ -499,8 +554,7 @@ Feature: Back office
     [4] The PAID_ONLINE_GIFT_CARD page opens
     [4] See the "Paid Online Gift Card" screen
 
-  @ADMIN-21 @todo
-  Scenario: Open the Synchronize popup
+    Part ADMIN-21: Open the Synchronize popup
     The popup is displayed from the menu
 
     Before:
@@ -514,42 +568,7 @@ Feature: Back office
     Expected, with the number of the step:
     [3] See a popup dialog with title "Synchronize"
 
-  @ADMIN-22 @todo
-  Scenario: Create, edit and delete a customer
-    A customer is saved, found, changed and removed again
-    Note: From an older version of the app (old repo salon-auto). Check first if the feature still exists
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page (wait until the page is loaded)
-    2. Click on the header menu
-    3. Select the "Customers" label in the menu list
-    4. Click on the "Add New Customer" button
-    5. Fill the name "Cuong Jayden" and a new phone number
-    6. Click on the "Save" button
-    7. Search for "Cuong Jay"
-    8. Click on the edit button of the customer
-    9. Open "Tickets", then "Information"
-    10. Click on the "Edit" button, add a note and click on "Save"
-    11. Search for "Cuong Jay"
-    12. Click on the delete button of the customer, then on "Delete"
-    13. Search for "Cuong Jay"
-
-    Expected, with the number of the step:
-    [3] The CUSTOMERS page opens
-    [4] See a popup dialog with title "Create New Customer"
-    [4] See the default loyalty program "2 Points = $1"
-    [6] The CUSTOMERS page opens
-    [7] See 1 result
-    [8] See the name "Cuong Jayden"
-    [11] See 1 result
-    [12] See a popup dialog with title "Delete Confirmation"
-    [13] See no result
-
-  @ADMIN-23 @todo
-  Scenario: Change the theme of the app
+    Part ADMIN-23: Change the theme of the app
     A chosen theme is applied at once and saved
     Note: From an older version of the app (old repo salon-auto). Check first if the feature still exists
 
@@ -570,3 +589,52 @@ Feature: Back office
     [4] See the theme "Blush" applied to the app
     [5] See the theme "Fresh" applied to the app
     [7] See the theme "Default" applied to the app
+
+    Part LOG-4: Open the Appointment Log page
+    The page opens from the Logging menu
+
+    Before:
+    - Logged in to the salon; HOME page is available
+
+    Steps:
+    1. Open the HOME page
+    2. Click on the header menu
+    3. Select the "Logging" label in the menu list
+    4. Select the "Appointment Log" label in the expanded list
+
+    Expected, with the number of the step:
+    [4] The APPOINTMENT_LOG page opens
+    [4] See the "Appointment Log" screen
+
+    Part LOG-5: Open the Run Log
+    The page opens from the Logging menu
+
+    Before:
+    - Logged in to the salon; HOME page is available
+
+    Steps:
+    1. Open the HOME page
+    2. Click on the header menu
+    3. Select the "Logging" label in the menu list
+    4. Select the "Run Log" label in the expanded list
+
+    Expected, with the number of the step:
+    [4] The RUN_LOG page opens
+    [4] See the "Run Logs" screen
+
+    Part LOG-7: Open the Connection Log page
+    The page opens from the Logging menu
+    Note: From an older version of the app (old repo salon-auto). Check first if the feature still exists
+
+    Before:
+    - Logged in to the salon; HOME page is available
+
+    Steps:
+    1. Open the HOME page
+    2. Click on the header menu
+    3. Select the "Logging" label in the menu list
+    4. Select the "Connection Log" label in the expanded list
+
+    Expected, with the number of the step:
+    [4] The CONNECTION_LOG page opens
+    [4] See the "Connection Logs" screen
