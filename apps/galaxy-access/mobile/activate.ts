@@ -7,7 +7,7 @@ import type { Browser } from "@playwright/test";
 import { type Portal, type Profile, withPortal } from "../shared/portal.ts";
 import { inOrder, leftBehind } from "../shared/profiles.ts";
 import { adb, reports } from "./emulator.ts";
-import type { Phone } from "./phone.ts";
+import type { Element, Phone } from "./phone.ts";
 
 /** Says which device has to give its profile back. Not in the folder of one run, so the next run still finds it. */
 export const deviceFile = join(reports, "../pos-device.txt");
@@ -21,12 +21,15 @@ export async function activate(phone: Phone, browser: Browser): Promise<void> {
     // After a failed test, Playwright starts again in a new process, and this device still has a profile.
     if (existsSync(deviceFile)) await portal.giveBack(readFileSync(deviceFile, "utf8"));
 
-    for (let tries = 0; tries < 3; tries += 1) {
+    const end = Date.now() + longestWait;
+    while (Date.now() < end) {
       // oxlint-disable no-await-in-loop -- each try needs the result of the one before
-      const profile = await choose(portal);
+      // The app first, because another phone can take the profile between our choice and the activation. So that has to be short.
+      const field = await openApp(phone);
+      const profile = await choose(portal, end);
       const code = await portal.free(profile);
       if (!code) continue; // Another run was faster.
-      const refusal = await enter(phone, code);
+      const refusal = await enter(phone, field, code);
       if (!refusal) {
         await remember(portal, profile);
         return;
@@ -37,15 +40,14 @@ export async function activate(phone: Phone, browser: Browser): Promise<void> {
       if (device) await portal.giveBack(device);
       // oxlint-enable no-await-in-loop
     }
-    throw new Error("The app was not activated after three tries. The lines above say why.");
+    throw new Error("The app was not activated within 15 minutes. The lines above say why.");
   });
 }
 
 /** Takes a free profile. When there is none, it waits until another run gives one back. */
-async function choose(portal: Portal): Promise<Profile> {
+async function choose(portal: Portal, end: number): Promise<Profile> {
   const first = process.env["FIRST_PROFILE"];
   const names = inOrder(first ? Number(first) : undefined);
-  const end = Date.now() + longestWait;
   while (Date.now() < end) {
     // oxlint-disable no-await-in-loop -- looks again and again, and the portal shows one profile at a time
     const all = await portal.profiles();
@@ -60,7 +62,8 @@ async function choose(portal: Portal): Promise<Profile> {
     const old = leftBehind(taken);
     if (old) return old;
     console.log(`Other runs use all ${profiles.length} POS profiles. Waiting for a free one.`);
-    await wait(30_000);
+    // Not all at the same time, or everyone who waits wants the same profile.
+    await wait(15_000 + Math.random() * 30_000);
     // oxlint-enable no-await-in-loop
   }
   throw new Error("No POS profile was free for 15 minutes. Start this run again later.");
@@ -75,15 +78,20 @@ async function remember(portal: Portal, { id, computerName }: Profile): Promise<
   console.log(`This run uses the POS profile ${computerName}.`);
 }
 
+/** Opens the app on its activation screen, and returns the field for the code. */
+async function openApp(phone: Phone): Promise<Element> {
+  await phone.runFile("open-app.yaml", 240_000); // It tries twice, for 90 seconds each.
+  const field = (await phone.screen()).find(({ kind }) => kind.endsWith("EditText"));
+  if (!field) throw new Error("The activation screen has no field for the code.");
+  return field;
+}
+
 /**
  * Types the code into the app. Returns what the app says when it refuses the code.
  * No picture and no message of Maestro may leave this function, because the code is readable on the screen.
  */
-async function enter(phone: Phone, code: string): Promise<string | undefined> {
+async function enter(phone: Phone, field: Element, code: string): Promise<string | undefined> {
   if (process.env["GITHUB_ACTIONS"]) console.log(`::add-mask::${code}`);
-  await phone.runFile("open-app.yaml", 240_000); // It tries twice, for 90 seconds each.
-  const field = (await phone.screen()).find(({ kind }) => kind.endsWith("EditText"));
-  if (!field) throw new Error("The activation screen has no field for the code.");
   await phone.tap((field.left + field.right) / 2, (field.top + field.bottom) / 2);
   await adb("-s", phone.device, "shell", "input", "text", code).catch(() => {
     throw new Error("Could not type the activation code."); // The error of adb would show the code.
