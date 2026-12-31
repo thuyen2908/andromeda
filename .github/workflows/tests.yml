@@ -63,7 +63,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # A full run is split into parts, which run at the same time. A pull request has one part, so that it needs only one POS profile.
+  # A full run is split into parts, which run at the same time. A pull request has one part, so that it needs only one phone.
   # When to raise these numbers: docs/decisions/where-tests-run.md#a-full-run-has-parts
   plan:
     # GitHub gives no secrets to a pull request from a copy of this repo, so the tests could not sign in there.
@@ -153,13 +153,7 @@ jobs:
         include: ${{ fromJSON(needs.plan.outputs.android) }}
     runs-on: ubuntu-latest
     # A little longer than `globalTimeout` in playwright.config.ts, so that a run can still give its profile back.
-    timeout-minutes: 70
-    # Taking a profile signs out the run before, so runs with the same one wait for each other.
-    # Without `queue: max`, only one can wait, and the next one cancels it.
-    concurrency:
-      group: android-${{ matrix.profile }}
-      queue: max
-      cancel-in-progress: false
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -187,7 +181,13 @@ jobs:
         env:
           ONLY: ${{ matrix.only }}
           FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
-          POS_PROFILES: ${{ matrix.profile }}
+          FIRST_PROFILE: ${{ matrix.first }}
+      # The tests do it themselves at the end, but not when somebody stops them.
+      - name: Give the POS profile back
+        if: ${{ cancelled() }}
+        run: mise run android:give-back
+        env:
+          FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
       - name: Search the report for our secrets
         id: search
         if: ${{ !cancelled() }}

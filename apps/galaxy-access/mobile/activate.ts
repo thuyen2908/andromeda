@@ -1,23 +1,19 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { setTimeout as wait } from "node:timers/promises";
 
 import type { Browser } from "@playwright/test";
 
 import { type Portal, type Profile, withPortal } from "../shared/portal.ts";
-import { leftBehind } from "../shared/profiles.ts";
+import { inOrder, leftBehind } from "../shared/profiles.ts";
 import { adb, reports } from "./emulator.ts";
 import type { Phone } from "./phone.ts";
 
 /** Says which device has to give its profile back. Not in the folder of one run, so the next run still finds it. */
 export const deviceFile = join(reports, "../pos-device.txt");
 
-/**
- * The profiles that this computer may use, see "Galaxy Portal" in overview.md.
- * With only one name, nobody else uses it at the same time, so the run takes it from whoever had it before.
- */
-const names = (
-  process.env["POS_PROFILES"] ?? "POS-11,POS-12,POS-13,POS-14,POS-15,POS-16,POS-17,POS-18,POS-19"
-).split(",");
+/** The time of the run counts too, see `globalTimeout` in playwright.config.ts. */
+const longestWait = 15 * 60_000;
 
 /** Activates the app with a profile that nobody else uses. After that, the app needs no sign-in. */
 export async function activate(phone: Phone, browser: Browser): Promise<void> {
@@ -45,19 +41,29 @@ export async function activate(phone: Phone, browser: Browser): Promise<void> {
   });
 }
 
+/** Takes a free profile. When there is none, it waits until another run gives one back. */
 async function choose(portal: Portal): Promise<Profile> {
-  const profiles = (await portal.profiles()).filter(({ computerName }) => names.includes(computerName));
-  const free = names.length === 1 ? profiles : profiles.filter(({ deviceId }) => !deviceId);
-  // Not the first one, because runs that start in the same moment would then all want the same one.
-  const any = free[Math.floor(Math.random() * free.length)];
-  if (any) return any;
+  const first = process.env["FIRST_PROFILE"];
+  const names = inOrder(first ? Number(first) : undefined);
+  const end = Date.now() + longestWait;
+  while (Date.now() < end) {
+    // oxlint-disable no-await-in-loop -- looks again and again, and the portal shows one profile at a time
+    const all = await portal.profiles();
+    const profiles = names.flatMap((name) => all.find(({ computerName }) => computerName === name) ?? []);
+    if (profiles.length === 0)
+      throw new Error("The test store has none of the POS profiles POS-1 to POS-19.");
+    const free = profiles.find(({ deviceId }) => !deviceId);
+    if (free) return free;
 
-  const taken = [];
-  for (const profile of profiles) {
-    // oxlint-disable-next-line no-await-in-loop -- the portal shows one profile at a time
-    taken.push({ profile, takenAt: await portal.activatedAt(profile) });
+    const taken = [];
+    for (const profile of profiles) taken.push({ profile, takenAt: await portal.activatedAt(profile) });
+    const old = leftBehind(taken);
+    if (old) return old;
+    console.log(`Other runs use all ${profiles.length} POS profiles. Waiting for a free one.`);
+    await wait(30_000);
+    // oxlint-enable no-await-in-loop
   }
-  return leftBehind(taken);
+  throw new Error("No POS profile was free for 15 minutes. Start this run again later.");
 }
 
 /** The app has accepted us and refuses every other device, so the device in the portal is ours. */
