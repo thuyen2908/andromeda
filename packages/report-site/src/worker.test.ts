@@ -41,7 +41,6 @@ const visit = (path: string, options: RequestInit = {}, password: string | undef
   });
 const signIn = (typed: string, username = "andromeda", path = "/") =>
   visit(path, { method: "POST", body: new URLSearchParams({ username, password: typed }) });
-/** What a browser sends back after the login. */
 const cookieOf = (answer: Response) => answer.headers.get("Set-Cookie")?.split(";")[0] ?? "";
 const Cookie = cookieOf(await signIn(right));
 const open = (path: string, options: RequestInit = {}) => {
