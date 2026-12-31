@@ -27,7 +27,7 @@ For a tester or developer who is new here, guided by an AI agent.
 | GitHub | `gh repo view --json viewerPermission` says `WRITE`, `MAINTAIN` or `ADMIN` | Run `gh auth login`. `gh auth status` shows which accounts are signed in. Ask which one is for this repo, and let the person run `gh auth switch`. If the permission is still missing, ask the owner of the repo for access |
 | Linear | The agent can list the tickets of the team | Ask the owner for an invitation. Then connect the agent, as described in [the board](board.md#access), and set [your own settings](setup/linear.md#your-own-settings) |
 | Your key for secrets | `fnox exec --only STAGING_WEB_URL -- node --version` prints a version. `fnox provider test age` also passes without a key, so it proves nothing | See [your key](#your-key-for-secrets) |
-| Android emulator, only for Android tests | `mise run android:open` prints "The app is open", and ends without an error. It starts an emulator of its own, and leaves one that is already open alone. Then `mise run test:android` runs a real test | Install [Android Studio](https://developer.android.com/studio), and create a phone in its Device Manager. The command finds it by itself, and the emulator has no window. The first time, it also downloads Java and Maestro. See [where tests run](decisions/where-tests-run.md). When it says `[app:download] ERROR task failed`, see [the download failed](#the-download-of-the-app-failed) |
+| Android emulator, only for Android tests | `mise run android:open` prints "The app is open", and ends without an error. It starts an emulator of its own, and leaves one that is already open alone. Then `mise run test:android` runs a real test | Install [Android Studio](https://developer.android.com/studio), and create a phone in its Device Manager. It also works [without Android Studio](#the-emulator-without-android-studio). The command finds the phone by itself, and the emulator has no window. The first time, it also downloads Java and Maestro. See [where tests run](decisions/where-tests-run.md). When it says `[app:download] ERROR task failed`, see [the download failed](#the-download-of-the-app-failed) |
 | App files, only for Android and Windows tests | `mise run app:list` shows files on this machine | `mise run app:download`. When it fails, see [below](#the-download-of-the-app-failed) |
 
 ## The first day, in order
@@ -83,6 +83,32 @@ Run `mise run app:download --app galaxy-access` alone, and look at its message:
 | `answered 500`, 502 or 503 | GitHub has a problem. Try again later |
 | `is not the file in builds.json` | The file on GitHub is not the one that we test, or two worktrees on a Mac downloaded it at the same time. Try once more. When it says so again, do not test it, and tell the owner |
 
+## The emulator without Android Studio
+
+The command line tools of the Android SDK are enough, and much smaller.
+The first Windows laptop was set up like this, in PowerShell and in the folder of the repo.
+The two tools need Java, and `mise x` brings it:
+
+1. Download the [command line tools](https://developer.android.com/studio#command-line-tools-only), and unpack them so that `<sdk>/cmdline-tools/latest/bin` holds `sdkmanager.bat`. Then set `ANDROID_HOME` for good, with your own folder. After it, open every terminal again and restart your agent, because they know only the old value:
+
+   ```powershell
+   [Environment]::SetEnvironmentVariable("ANDROID_HOME", "D:\Android\Sdk", "User")
+   ```
+
+2. **Person:** install the emulator, `adb` and the image of the phone. It asks you to accept the licenses of Google:
+
+   ```powershell
+   mise x java@temurin-21.0.13+9.0.LTS -- "$env:ANDROID_HOME\cmdline-tools\latest\bin\sdkmanager.bat" "platform-tools" "emulator" "system-images;android-34;google_apis;x86_64"
+   ```
+
+3. Create the phone, and answer `no` when it asks for a custom hardware profile:
+
+   ```powershell
+   mise x java@temurin-21.0.13+9.0.LTS -- "$env:ANDROID_HOME\cmdline-tools\latest\bin\avdmanager.bat" create avd -n pixel_6_api_34 -k "system-images;android-34;google_apis;x86_64" -d pixel_6
+   ```
+
+4. Give it the memory and the graphics card from [the emulator on Windows](decisions/where-tests-run.md#the-emulator-on-windows), in `~/.android/avd/pixel_6_api_34.avd/config.ini`.
+
 ## Signed commits
 
 When you already sign commits, only check that the newest one has the mark **Verified** on GitHub.
@@ -137,6 +163,10 @@ Add `-p github` when a test needs it, and `-p agents` when it costs money, see [
 ### The private key in 1Password
 
 Then no file on the computer holds it, but 1Password can ask for your fingerprint when a command needs a secret, also before a commit.
+On Windows, it asks again for **every** test run and every commit, because 1Password there [allows one process and not the terminal](https://developer.1password.com/docs/cli/app-integration-security/).
+When you miss one of its windows, a web test can say that a secret is missing.
+So on Windows, better [keep the key in the Credential Manager](#the-private-key-on-windows).
+
 Put this into `~/.config/fnox/config.toml`, or `~/AppData/Local/fnox/config.toml` on Windows, with the item that holds your key:
 
 ```toml
@@ -163,6 +193,51 @@ When `fnox exec --only STAGING_WEB_URL -- node --version` works that way, move `
 Do the same when you keep the key in the keychain or in another password manager.
 Keep the copy there, because nobody else has it.
 
+### The private key on Windows
+
+The Credential Manager is a part of Windows, and nothing asks you when a command needs a secret.
+The price: every program that runs under your account can read the key without asking.
+
+1. Run `mkdir -p .scratch/tmp` in the repo, and put this into `.scratch/tmp/fnox.toml` there. Git ignores that folder:
+
+   ```toml
+   [providers.keychain]
+   type = "keychain"
+   service = "fnox"
+   ```
+
+2. **Person:** store the key. This one takes it from 1Password and does not show it. Without `op read ... |`, it asks for the key and hides what you paste:
+
+   ```sh
+   op read "op://<vault>/<item>/password" | fnox -c .scratch/tmp/fnox.toml set AGE_IDENTITY --provider keychain --key-name age-key
+   ```
+
+3. Make the folder `~/AppData/Local/fnox` in your own terminal. When an agent in the Claude desktop app makes it, only that app may see it.
+   Then put this into `config.toml` there. When the file already has these parts, such as for 1Password, replace them, because a part may be there only once:
+
+   ```toml
+   [providers.keychain]
+   type = "keychain"
+   service = "fnox"
+
+   [providers.age]
+   type = "age"
+   merge = true
+   identity = { provider = "keychain", value = "age-key" }
+
+   [providers.github]
+   type = "age"
+   merge = true
+   identity = { provider = "keychain", value = "age-key" }
+
+   [providers.agents]
+   type = "age"
+   merge = true
+   identity = { provider = "keychain", value = "age-key" }
+   ```
+
+4. Check that `fnox exec --only STAGING_WEB_URL -- node --version` prints a version and nothing asks. Then delete `.scratch/tmp/fnox.toml`.
+
 ## Your own second computer
 
 For someone who works here already, and gets another Mac or a Windows laptop.
@@ -176,7 +251,7 @@ What is different from a new person:
 | --- | --- |
 | Git, name and email | Only check them |
 | Signed commits | With the SSH agent of 1Password, take the same key again: nothing to add on GitHub. Otherwise a new key for this computer |
-| Secrets | With the private key in 1Password, no new key and no pull request. Install 1Password and its command line tool, `brew install 1password-cli` or `winget install AgileBits.1Password.CLI`. In the app, switch on **Settings, Developer, Integrate with 1Password CLI**. Then write the [config](#the-private-key-in-1password) with your vault and item |
+| Secrets | With the private key in 1Password, no new key and no pull request. Install 1Password and its command line tool, `brew install 1password-cli` or `winget install AgileBits.1Password.CLI`. In the app, switch on **Settings, Developer, Integrate with 1Password CLI**. Then write the [config](#the-private-key-in-1password) with your vault and item, or on Windows [move the key](#the-private-key-on-windows) |
 | Without the key in 1Password | Make a new key on this computer, and let it in from the other one, see [your key](#your-key-for-secrets). Give it a name of its own, such as `<name>-laptop`, and keep the line of the other computer |
 | GitHub and Linear | Sign in again with `gh auth login`, and connect Linear in the agent |
 
