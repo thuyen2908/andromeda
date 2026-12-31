@@ -109,7 +109,7 @@ run = "node packages/report-site/src/bucket.ts upload"
 description = "Set up Cloudflare for the reports. The owner runs it and types the key"
 interactive = true
 tools = { "npm:wrangler" = "4.176.0" }
-run = "node packages/report-site/src/setup.ts"
+run = "fnox exec --only REPORTS_PASSWORD -- node packages/report-site/src/setup.ts"
 
 [tasks."evidence:download"]
 description = "Get what failed tests left on GitHub. For this branch, or with the number of a pull request or run"

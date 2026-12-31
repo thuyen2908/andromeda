@@ -32,8 +32,13 @@ const REPORTS: Bucket = {
     return { ...about, range: { offset, length: end - offset }, body };
   },
 };
-const open = (path: string, options: RequestInit = {}) =>
-  worker.fetch(new Request(`https://reports.example${path}`, options), { REPORTS });
+const right = "right";
+const login = (text: string) => `Basic ${btoa(text)}`;
+const open = (path: string, options: RequestInit = {}, Authorization = login(`andromeda:${right}`)) => {
+  const request = new Request(`https://reports.example${path}`, options);
+  if (Authorization) request.headers.set("Authorization", Authorization);
+  return worker.fetch(request, { REPORTS, REPORTS_PASSWORD: right });
+};
 const openPart = (Range: string, path = video, method = "GET", headers: Record<string, string> = {}) =>
   open(path, { method, headers: { Range, ...headers } });
 
@@ -51,9 +56,28 @@ test("says that a report is gone, and links to the list", async () => {
   expect(await answer.text()).toContain('href="/runs/"');
 });
 
-test.each(["/", video])("keeps %s out of search engines", async (path) => {
-  expect((await open(path)).headers.get("X-Robots-Tag")).toBe("noindex");
+test.each([
+  ["no login", "/", ""],
+  ["no login, for a video", video, ""],
+  ["a wrong password", "/", login("andromeda:wrong")],
+  ["a wrong username", "/", login("somebody:right")],
+  ["a part of the password", "/", login("andromeda:righ")],
+])("shows nothing and asks for the login with %s", async (_name, path, Authorization) => {
+  const answer = await open(path, {}, Authorization);
+  expect(answer.status).toBe(401);
+  expect(answer.headers.get("WWW-Authenticate")).toContain("Basic");
+  expect(await answer.text()).toContain("needs the username");
 });
+
+test.each(["", "undefined"])(
+  "lets nobody in when the program has no password, also not with '%s'",
+  async (typed) => {
+    const headers = { Authorization: login(`andromeda:${typed}`) };
+    expect(
+      (await worker.fetch(new Request("https://reports.example/", { headers }), { REPORTS })).status,
+    ).toBe(401);
+  },
+);
 
 test("sends nothing again that the browser has already", async () => {
   expect((await open("/", { headers: { "If-None-Match": '"1"' } })).status).toBe(304);

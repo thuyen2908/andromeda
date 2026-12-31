@@ -22,7 +22,7 @@ The person signs up, pays and enters passwords. You explain each click.
 | Kodus | More reviews, without a limit | It answers `@kody review` on a pull request | Install the GitHub app for this repo only, then follow [Kodus](#kodus) |
 | Claude on GitHub | Answers and small fixes by [thylia-bot](../thylia-bot.md) | A comment with `@thylia-bot` on a pull request gets 👀 and then an answer | Follow [its setup](../thylia-bot.md#set-it-up). Needs a Claude plan |
 | Renovate | Library updates | A pull request or issue from Renovate exists | Install the GitHub app for this repo only. Our config is in `renovate.json`, see [the decision](../decisions/library-updates.md) |
-| Cloudflare | The [page with the reports](../decisions/evidence-and-reports.md#the-page-with-the-reports) of full runs | In a private window, the page shows the newest full run | Follow [Cloudflare](#cloudflare) |
+| Cloudflare | The [page with the reports](../decisions/evidence-and-reports.md#the-page-with-the-reports) of full runs | In a private window, the page asks for the login, and then shows the newest full run | Follow [Cloudflare](#cloudflare) |
 | Devin | Doing tickets in the cloud | Devin can be picked as assignee in Linear | Follow [setting up Devin](devin.md). Needs a paid plan |
 
 Come back later for Argos.
@@ -30,7 +30,7 @@ The repo cannot use it yet, see [tools](../tools.md).
 
 ## Cloudflare
 
-It stores the reports of full runs, and shows them to [everyone](../decisions/evidence-and-reports.md#everyone-can-open-it).
+It stores the reports of full runs, and shows them with [one login for everyone](../decisions/evidence-and-reports.md#one-login-for-everyone).
 Do this with a yes of the owner, and before `publish-reports.yml` is in `main`.
 
 **Person, first**, about 15 minutes:
@@ -61,7 +61,7 @@ Then there are two keys. The person makes and types them, and no agent ever sees
    mise run report:setup
    ```
 
-   It makes the bucket when it is missing, and puts the program online that shows the files. It can run again.
+   It makes the bucket when it is missing, and puts the program online that shows the files, with the password from `fnox.toml`. It can run again.
    At the end it prints the address and the account ID.
 3. **Agent:** make the environment on GitHub, and allow only `main` there. Without that rule, every branch could use the key. Save the address and the account ID, which are no secrets:
 
@@ -81,7 +81,7 @@ Then there are two keys. The person makes and types them, and no agent ever sees
    ```
 
 5. **Agent:** after the merge, start "Publish reports" once by hand with `gh workflow run publish-reports.yml`.
-6. **Agent:** open the address, a report and a video.
+6. **Person:** open the address in a private window, sign in, and open a report and a video.
 
 - **To change the program** in `packages/report-site/src/worker.ts`, do steps 1 and 2 again. GitHub cannot do it, because its key opens only the bucket.
 - **To take the page down**, delete the Worker `andromeda-reports` under **Workers & Pages**. The bucket stays.

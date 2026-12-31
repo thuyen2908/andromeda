@@ -22,6 +22,7 @@
       "packages/report-site": {
         "entry": [
           "src/build.ts",
+          "src/setup.ts",
           "src/worker.ts"
         ],
         "ignoreBinaries": [
