@@ -35,7 +35,8 @@ The cause is a name in the text of a test.
 
 1. **A scenario asks for a kind of person, not for a name:** "technician "A"", or "an hourly technician". The code puts the real name in.
 2. **Each running test has a set:** some technicians, a gift card and customers. No other running test has the same ones.
-3. **A set belongs to a [POS profile](../../apps/galaxy-access/overview.md#activation-codes-and-pos-profiles).** The run that has POS-7 also has set 7. An Android run takes a free profile already and gives it back at the end, so the sets need no second way to do that.
+3. **A set belongs to one [POS profile](../../apps/galaxy-access/overview.md#activation-codes-and-pos-profiles).** The run that has POS-7 also has set 7. An Android run takes a free profile already and gives it back at the end, so the sets need no second way to do that.
+4. **A run that changes data takes only a profile that has a set.** With 5 sets, it chooses from POS-1 to POS-5 and waits when all are taken. The other runs may use every profile, but look at those without a set first. So two runs never share a set, and there can be fewer sets than profiles.
 
 Not chosen:
 
@@ -82,5 +83,6 @@ So add a few at a time, and look at the errors.
 
 1. **The people.** Begin with 5 sets, so 20 employees with the role Employee. Everyone in a set has the same settings as in the other sets. Each new one is also a column in the appointment book, so do not make many in advance.
 2. **A way to make them by code**, so that a set can be repaired and a second store can get the same. Today a QA does it in the portal, which can also import a list. That list holds PINs, so it never goes into this repo.
-3. **The step** that turns "technician "A"" into a name, and looks up the PIN of this person.
-4. **A lock for the web.** A web run takes no POS profile today, so two web runs do not know of each other. Until that is solved, web runs that change data must not run at the same time.
+3. **The step** that turns "technician "A"" into a name, and looks up the PIN of this person. It has to know the profile. Only `activate()` in `mobile/activate.ts` knows that today, and prints it.
+4. **The choice** of a profile with a set, in `inOrder()` in `shared/profiles.ts`.
+5. **A lock for the web.** A web run takes no POS profile today, so two web runs do not know of each other. Until that is solved, web runs that change data must not run at the same time.
