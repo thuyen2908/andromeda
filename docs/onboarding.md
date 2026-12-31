@@ -86,19 +86,25 @@ Run `mise run app:download --app galaxy-access` alone, and look at its message:
 ## The emulator without Android Studio
 
 The command line tools of the Android SDK are enough, and much smaller.
-On Windows, the first Windows laptop was set up like this:
+The first Windows laptop was set up like this, in PowerShell and in the folder of the repo.
+The two tools need Java, and `mise x` brings it:
 
-1. Download the [command line tools](https://developer.android.com/studio#command-line-tools-only), and unpack them so that `<sdk>/cmdline-tools/latest/bin` holds `sdkmanager.bat`. Set the variable `ANDROID_HOME` to the folder `<sdk>`, and open a new PowerShell.
+1. Download the [command line tools](https://developer.android.com/studio#command-line-tools-only), and unpack them so that `<sdk>/cmdline-tools/latest/bin` holds `sdkmanager.bat`. Then set `ANDROID_HOME` for good, with your own folder, and open a new PowerShell:
+
+   ```powershell
+   [Environment]::SetEnvironmentVariable("ANDROID_HOME", "D:\Android\Sdk", "User")
+   ```
+
 2. **Person:** install the emulator, `adb` and the image of the phone. It asks you to accept the licenses of Google:
 
    ```powershell
-   & "$env:ANDROID_HOME\cmdline-tools\latest\bin\sdkmanager.bat" "platform-tools" "emulator" "system-images;android-34;google_apis;x86_64"
+   mise x java@temurin-21.0.13+9.0.LTS -- "$env:ANDROID_HOME\cmdline-tools\latest\bin\sdkmanager.bat" "platform-tools" "emulator" "system-images;android-34;google_apis;x86_64"
    ```
 
 3. Create the phone, and answer `no` when it asks for a custom hardware profile:
 
    ```powershell
-   & "$env:ANDROID_HOME\cmdline-tools\latest\bin\avdmanager.bat" create avd -n pixel_6_api_34 -k "system-images;android-34;google_apis;x86_64" -d pixel_6
+   mise x java@temurin-21.0.13+9.0.LTS -- "$env:ANDROID_HOME\cmdline-tools\latest\bin\avdmanager.bat" create avd -n pixel_6_api_34 -k "system-images;android-34;google_apis;x86_64" -d pixel_6
    ```
 
 4. Give it the memory and the graphics card from [the emulator on Windows](decisions/where-tests-run.md#the-emulator-on-windows), in `~/.android/avd/pixel_6_api_34.avd/config.ini`.
