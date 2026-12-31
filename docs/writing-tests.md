@@ -257,7 +257,7 @@ This is the recommended way to keep an idea for a test, and nobody has to: you c
 | In the text | It stands for |
 | --- | --- |
 | `<PIN: Owner>` | The PIN of any employee with this role, when the case is about what a role may do. Choose this one when you can, but not for somebody who [clocks in](#tests-at-the-same-time) |
-| `<PIN: Dylan>` | The PIN of this employee of our test store, when the case is about the person, such as a technician who clocks in |
+| `<PIN: Dylan>` | The PIN of this person of our test store. Only old cases that nobody has automated yet still name somebody. When you automate one, borrow "Employee 1" and use the PIN of that person |
 | `<TEST_PHONE_NUMBER>` | The one real phone number for [messages](#tests-that-send-messages), the secret `TEST_PHONE_NUMBER` |
 | `<OTP>` | The code in the message that the app just sent. It is new each time. The test reads it in the portal, see [booking online](../apps/galaxy-access/features/booking-online.md#messages-to-the-customer), and never on a phone |
 | `<TEST_EMAIL>` | An email address for the form. No case reads the inbox |
