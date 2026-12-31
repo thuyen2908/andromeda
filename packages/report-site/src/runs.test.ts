@@ -161,6 +161,7 @@ test("refuses a record that somebody broke", () => {
 test.each([
   ["an address without its https", "https://staging.example.com/", "could not reach staging.example.com"],
   ["an address in capital letters", "https://staging.example.com/", "HTTPS://STAGING.example.com"],
+  ["another server of the same owner", "https://staging.example.com/", "asked https://api.example.com/1"],
   ["a name", "salon:owner", "typed salon:owner"],
   ["a name in JSON", 'a"b@c', JSON.stringify({ typed: 'a"b@c' })],
   ["a name with an accent", "Hồng Đào", "typed Hồng Đào"],

@@ -51,7 +51,7 @@ It shows the person that the work is right, without running anything. A list of 
 - **Do not repeat what GitHub shows**, such as "`mise run check` passes".
 - **The test runner makes the evidence.** Do not click through the app again to record it, because that costs a lot of AI usage and proves less than the test.
 - **Never commit evidence.** Link to the run that holds it.
-- **Never show a username, a password, a PIN or an activation code.** The repo is public. A trace stores what was typed, so never upload one. Only a full run may, [after cleaning it](decisions/evidence-and-reports.md#the-trace-of-a-failed-web-case).
+- **Never show a username, a password, a PIN or an activation code.** The repo is public. A trace stores what was typed, so [never upload one](decisions/evidence-and-reports.md#traces-stay-on-your-own-computer).
 
 ### What an AI test costs
 

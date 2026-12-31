@@ -32,16 +32,10 @@ const REPORTS: Bucket = {
     return { ...about, range: { offset, length: end - offset }, body };
   },
 };
-const open = (path: string, options: RequestInit = {}, login: { access?: object } = { access: {} }) =>
-  worker.fetch(new Request(`https://reports.example${path}`, options), { REPORTS }, login);
+const open = (path: string, options: RequestInit = {}) =>
+  worker.fetch(new Request(`https://reports.example${path}`, options), { REPORTS });
 const openPart = (Range: string, path = video, method = "GET", headers: Record<string, string> = {}) =>
   open(path, { method, headers: { Range, ...headers } });
-
-test.each(["/", "/runs/61/", video])("shows nothing of %s without a login", async (path) => {
-  const answer = await open(path, { headers: { Range: "bytes=0-1" } }, {});
-  expect(answer.status).toBe(403);
-  expect(await answer.text()).toBe("Only for people who signed in.");
-});
 
 test.each([
   ["/", "start"],
@@ -55,6 +49,10 @@ test("says that a report is gone, and links to the list", async () => {
   const answer = await open("/runs/1/");
   expect(answer.status).toBe(404);
   expect(await answer.text()).toContain('href="/runs/"');
+});
+
+test.each(["/", video])("keeps %s out of search engines", async (path) => {
+  expect((await open(path)).headers.get("X-Robots-Tag")).toBe("noindex");
 });
 
 test("sends nothing again that the browser has already", async () => {

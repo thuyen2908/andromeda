@@ -6,7 +6,6 @@ import { join, resolve } from "node:path";
 import { execa } from "execa";
 
 import { patternOf, wordsOf } from "./shared/cases.ts";
-import { handOverTraces } from "./traces.ts";
 
 const app = import.meta.dirname;
 const [platform, ...rest] = process.argv.slice(2);
@@ -68,15 +67,6 @@ for (const step of steps) {
 
 // It says so when it fails. That is no reason to fail a good test, because the profile is free again after 30 minutes.
 if (platform.startsWith("android")) await run("node", "mobile/give-back.ts");
-
-// Before the report, because that takes everything that it finds.
-if (process.env["TRACES"]) {
-  const secrets = Object.entries(process.env).filter(([name, value]) => name.startsWith("STAGING_") && value);
-  handOverTraces(
-    reports,
-    secrets.map(([, value = ""]) => value),
-  );
-}
 
 const results = join(reports, "results");
 // The look-up before the cases is no case, so the report must not count it. When it failed, the report has to say why nothing ran.

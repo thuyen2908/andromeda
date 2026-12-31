@@ -47,7 +47,7 @@ When nothing is changed, it is a full run.
 On your own computer it is `mise run test:web --only APT,LOG-3`, and with GitHub's command `gh workflow run tests.yml -f cases=APT -f platform=web`.
 
 - **No case needs a new tag for this**, because its number starts with the prefix of its feature, see the [features](../../apps/galaxy-access/overview.md#features).
-- **A small run is not on the report page.** There, it would look as if all the other cases were gone. Its page on GitHub has the report with the videos for 7 days, but no traces.
+- **A small run is not on the report page.** There, it would look as if all the other cases were gone. Its page on GitHub has the report with the videos for 7 days.
 - **A small run waits for no other run**, only for a phone when it needs the same POS profile.
 - **When nothing fits, the run stops at once** and names the features that have cases.
 - **A new feature** comes into the list of `tests.yml` and into the table of the features. A test finds it when one is missing.

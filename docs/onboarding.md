@@ -33,10 +33,10 @@ For a tester or developer who is new here, guided by an AI agent.
 ## The first day, in order
 
 1. **Is it a laptop of a company?** Ask there first if you may work on this repo and keep a key on it. When not, or when it is not clear, [work in the cloud](setup/cloud.md). The skill [computer-setup](../.agents/skills/computer-setup/SKILL.md) finds a way for each tool that is not allowed.
-2. **Write to the owner**, [thuyen2908](https://github.com/thuyen2908), in a private chat. Only the owner can add you to GitHub and Linear, so your agent cannot do this for you. Send your name on GitHub, and the exact email address with which you want to open the reports. The owner says when you are in. The table is in the [README](../README.md#get-access-).
+2. **Write to the owner**, [thuyen2908](https://github.com/thuyen2908), in a private chat. Only the owner can add you to GitHub and Linear, so your agent cannot do this for you. Send your name on GitHub, and your email address for Linear. The owner says when you are in. The table is in the [README](../README.md#get-access-).
 3. **Install** Git, mise and your agent, such as [Claude Code](https://code.claude.com/docs/en/setup). Then clone the repo, and run the steps above.
-4. **Make your key and your first pull request.** It has only your public key and your email for the reports, see [your key](#your-key-for-secrets). Your agent opens it, the owner approves it, and you merge it. This is the goal of your setup.
-5. **Pull `main`**, sign in to [the reports](#open-the-reports), and run `mise run test:web --only LOG-1`. From now on, your computer can test.
+4. **Make your key and your first pull request.** It has only your public key, see [your key](#your-key-for-secrets). Your agent opens it, the owner approves it, and you merge it. This is the goal of your setup.
+5. **Pull `main`**, and run `mise run test:web --only LOG-1`. From now on, your computer can test. The [reports](https://andromeda-reports.thylia.workers.dev) show how all the other cases do.
 6. **Take a small ticket** from Todo. That is your second pull request, and the first one with real work.
 
 ## First installs
@@ -122,43 +122,17 @@ The **private key** opens it, and never leaves your computer.
    mkdir -p ~/AppData/Local/fnox
    mise x age -- age-keygen -pq=false -o ~/AppData/Local/fnox/age.txt
    ```
-2. **New developer:** adds the public key with their name to the list `[providers.github.recipients]` in `fnox.toml`, and to no other, and opens a pull request. The agent does this part: a worktree, the title "secrets: let <name> open them", the label `repo:setup`, and "Risk: high, it gives access". It adds the line for [the reports](#open-the-reports) too, and asks the owner in the pull request for step 3.
+2. **New developer:** adds the public key with their name to the list `[providers.github.recipients]` in `fnox.toml`, and to no other, and opens a pull request. The agent does this part: a worktree, the title "secrets: let <name> open them", the label `repo:setup`, and "Risk: high, it gives access". It asks the owner in the pull request for step 3.
 3. **Someone who already has access:** checks that the key is really theirs, and locks the secrets of this list again on that branch, now also for the new key: `fnox reencrypt -p github`.
    The owner's agent does this, and first reads the diff: it may only add this one person.
 4. **The owner** approves it on GitHub.
 5. **New developer:** merges it, pulls `main`, and can open the secrets. The agent may do the merge after the approval, see [merge](pull-requests.md#merge).
 
 Why is step 3 not for the agent of the new developer? To lock a secret for one more key, somebody has to open it first, and the new key cannot open anything yet.
-Their own email is different: everyone can lock a new value.
 
 To add or change a secret, run `fnox set <NAME>` in your own terminal. It asks for the value and does not show it.
 Without anything else, only the owner and Devin can open it.
 Add `-p github` when a test needs it, and `-p agents` when it costs money, see [who can open what](decisions/encrypted-secrets.md).
-
-### Open the reports
-
-[The reports](decisions/evidence-and-reports.md#the-page-with-the-reports) of all full runs are behind a login.
-To get in, put your email address into `fnox.toml`, encrypted.
-**First tell the owner this exact address in a private chat.**
-In the pull request it is encrypted, so the owner compares it with what you wrote, and approves only when both are the same.
-This needs no private key, so a new developer does it in the same pull request as the public key.
-
-1. Run this in your own terminal, with your name on GitHub in capital letters, and `_` for `-`. It asks for the address and does not show it:
-
-   ```sh
-   fnox set REPORT_<YOUR NAME> -p github -d "May open the reports"
-   ```
-
-2. After the merge, wait a minute and open [the reports](https://andromeda-reports.thylia.workers.dev). You see a page with the title XSofts:
-
-   1. Type the same email address, and choose to get a code.
-   2. Look into that mailbox. Cloudflare sends an email with a code of six digits, and it works for 10 minutes. Look in the spam folder too.
-   3. Type the code. You stay signed in for a month.
-
-   When no email comes, the address is not on the list. The page does not say so, so compare it with the one that you typed in step 1.
-
-To let in somebody else, run the same command with their name.
-An agent may do it only when the person typed the address, because nobody pastes one into a chat.
 
 ### The private key in 1Password
 
@@ -247,5 +221,5 @@ If a step was wrong or missing, fix this page in the first pull request.
 
 ## For the owner
 
-- **Someone joins:** go through the table under [get access](../README.md#get-access-) in the README, from the top. For the reports, one merged pull request is enough, see [open the reports](#open-the-reports).
-- **Someone leaves:** remove them from every tool in that table, remove their public key from every list in `fnox.toml`, and lock all secrets again. Delete their line `REPORT_<NAME>` there too: after the merge, a workflow signs them out of the reports within minutes. Then change the passwords and keys themselves, because the old versions in git still open with the old key.
+- **Someone joins:** go through the table under [get access](../README.md#get-access-) in the README, from the top.
+- **Someone leaves:** remove them from every tool in that table, remove their public key from every list in `fnox.toml`, and lock all secrets again. Then change the passwords and keys themselves, because the old versions in git still open with the old key.
