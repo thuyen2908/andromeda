@@ -10,14 +10,13 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { createRequire } from "node:module";
 import { availableParallelism } from "node:os";
-import { basename, dirname, join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 
 import { execa } from "execa";
 
 import { dashboardPage, readFeatures } from "./dashboard.ts";
-import { firstPage, listPage, onlyOurs, reportPage } from "./page.ts";
+import { firstPage, listPage, reportPage } from "./page.ts";
 import {
   addRun,
   type Artifact,
@@ -55,6 +54,7 @@ const secretNames = [
   "STAGING_PORTAL_URL",
   "STAGING_PORTAL_USERNAME",
   "STAGING_PORTAL_PASSWORD",
+  "OPENROUTER_API_KEY",
 ];
 const secrets = Object.fromEntries(
   secretNames.map((name) => {
@@ -140,42 +140,6 @@ async function makeVideosSmaller(place: string): Promise<void> {
   }
 }
 
-/** The viewer of Playwright, in a folder of its version, because a browser keeps its files for a year. */
-const viewer = findViewer();
-
-function findViewer(): { folder: string; version: string } {
-  // Playwright's parts bring each other, so each one knows where the next one is.
-  const packages = ["@playwright/test", "playwright", "playwright-core"];
-  const file = packages.reduce(
-    (from, name) => createRequire(from).resolve(`${name}/package.json`),
-    join(app, "package.json"),
-  );
-  const { version }: { version: string } = JSON.parse(readFileSync(file, "utf8"));
-  return { folder: join(dirname(file), "lib/vite/traceViewer"), version };
-}
-
-/** Puts a link to its trace on every failed case. It opens on our own site, so the trace goes to nobody else. */
-async function linkTraces(from: string, parts: string[], number: number): Promise<void> {
-  for (const part of parts) {
-    const traces = join(from, part, "traces");
-    if (!existsSync(`${traces}.tar.age`)) continue;
-    // oxlint-disable-next-line no-await-in-loop -- there are only a few parts
-    await execa("node", [join(import.meta.dirname, "seal.ts"), "open", traces]);
-    rmSync(`${traces}.tar.age`);
-    for (const file of globSync("*.zip", { cwd: traces })) {
-      const place = join(from, part, "results", `${basename(file, ".zip")}-result.json`);
-      if (!existsSync(place)) continue;
-      const result: { links?: object[] } = JSON.parse(readFileSync(place, "utf8"));
-      const url = new URL(`trace/${viewer.version}/index.html`, address);
-      url.searchParams.set("trace", new URL(`runs/${number}/traces/${file}`, address).href);
-      result.links = [...(result.links ?? []), { name: "Open the trace", type: "link", url: url.href }];
-      writeFileSync(place, JSON.stringify(result));
-      mkdirSync(join(from, "traces"), { recursive: true });
-      cpSync(join(traces, file), join(from, "traces", file));
-    }
-  }
-}
-
 /** Joins the results of all parts, with the history of the runs before. Returns the line of this run in that history. */
 async function makeReport(run: WorkflowRun, parts: string[]): Promise<History> {
   const number = run.run_number;
@@ -239,8 +203,6 @@ async function makeReport(run: WorkflowRun, parts: string[]): Promise<History> {
   const lines = readFileSync(history, "utf8").trim().split("\n");
   const line = lines.at(-1) ?? "";
   writeFileSync(join(report, "history.json"), line);
-  if (existsSync(join(from, "traces")))
-    cpSync(join(from, "traces"), join(report, "traces"), { recursive: true });
   mkdirSync(join(upload, "runs"), { recursive: true });
   renameSync(report, join(upload, `runs/${number}`));
 
@@ -325,7 +287,6 @@ async function describeRun(run: WorkflowRun): Promise<Run | undefined> {
     await makeVideosSmaller(from);
     // A part without a case leaves no results.
     const parts = files.map(({ name }) => name).filter((name) => existsSync(join(from, name, "results")));
-    await linkTraces(from, parts, number);
     history = await makeReport(run, parts);
   }
   return {
@@ -366,9 +327,6 @@ makeDashboard();
 for (const picture of ["icon.png", "xsofts.webp", "andromeda.webp"]) {
   cpSync(join(import.meta.dirname, picture), join(upload, picture));
 }
-const place = join(upload, "trace", viewer.version);
-cpSync(viewer.folder, place, { recursive: true });
-writeFileSync(join(place, "index.html"), onlyOurs(readFileSync(join(place, "index.html"), "utf8")));
 // Not for the bucket. It tells `bucket.ts` which reports to leave there.
 writeFileSync(join(upload, "keep.json"), JSON.stringify(reports()));
 writeFileSync(join(upload, "index.html"), firstPage(runs.at(-1)?.number, reports()));

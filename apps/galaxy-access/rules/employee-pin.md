@@ -47,5 +47,5 @@ The [log pages](../features/logs.md) ask too, although that list has no switch f
 - **A video must not show which keys are pressed**, because everyone can see our reports, and no search finds a PIN in a picture.
   - **Web:** type it with the keyboard. The app shows only stars, and the video marks no key.
   - **Android:** the number pad takes only taps, and a key stays grey after one. Use `enterPin()` in `mobile/pin.ts`. It covers the pad with a black box in the video.
-- **A trace holds PINs**, so it never leaves the computer as it is. It has the one that the test typed, and the web app itself receives employees with their PINs, in the answer of `/api/employee/fetch-sync`. Seen on 2026-12-29.
+- **A trace holds PINs**, so it never leaves the computer. It has the one that the test typed, and the web app itself receives employees with their PINs, in the answer of `/api/employee/fetch-sync`. Seen on 2026-12-29.
 - AI cannot do such a step, because the model would have to know the PIN. So a case with a PIN gets code.

@@ -201,12 +201,16 @@ export const sum = ({ platforms: { web, android } }: Run, what: "passed" | "fail
 /** One letter for each byte. A run has over 1 GB of videos, and as normal text the search takes minutes. */
 const searchable = (content: Buffer) => content.toString("latin1").toLowerCase();
 
-/** The names of the secrets that a file holds, also an address without its https, or a value as JSON or a link writes it. */
+/**
+ * The names of the secrets that a file holds. It also finds another server under the same domain, because the app asks several,
+ * and a value as JSON or a link writes it.
+ */
 export function secretsIn(content: Buffer, secrets: Record<string, string>): string[] {
   const searched = searchable(content);
   return Object.entries(secrets)
     .filter(([, value]) => {
-      const plain = URL.canParse(value) ? new URL(value).host || value : value;
+      const domain = URL.canParse(value) && new URL(value).hostname.split(".").slice(-2).join(".");
+      const plain = domain || value;
       const forms = new Set([plain, JSON.stringify(plain).slice(1, -1), encodeURIComponent(plain)]);
       return [...forms].some((form) => searched.includes(searchable(Buffer.from(form))));
     })

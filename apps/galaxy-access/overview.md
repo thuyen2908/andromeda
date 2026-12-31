@@ -76,20 +76,14 @@ To get one, open the profile in the portal and look at **Device ID**:
 - **It is empty:** copy the activation code, and do not save. **Clear** is switched off then.
 - **It has a value:** choose **Clear**, copy the new code, and choose **Save**. The device that used the profile before is then signed out.
 
-Our Android tests do this by themselves. They share these profiles, so many runs can test at the same time:
+Our Android tests do this by themselves.
+GitHub, Devin and our own computers share one pool, POS-1 to POS-19, and a run takes any free one:
 
-| Profiles | Used by | Which one a run takes |
-| --- | --- | --- |
-| POS-1 to POS-5 | GitHub | The number of the pull request chooses one. Runs with the same one wait for each other |
-| POS-6 to POS-10 | Devin | Any free one |
-| POS-11 to POS-19 | Everyone's own computer | Any free one |
-
-- **Free** means that the Device ID is empty. A run gives its profile back at the end, also when a test failed.
-- **When a run was stopped**, its profile stays taken. The next run on the same computer finds it and gives it back. Other computers may take it 30 minutes after its activation.
-- **A run may take 25 minutes**, then it stops by itself, so nobody takes the profile of a run that is still working. Split a longer one with `--grep`. On GitHub it may take 60 minutes, because nobody else can take its profile there, and a full run has [parts](../../docs/decisions/where-tests-run.md#a-full-run-has-parts).
-- **When none is free**, the run stops and says how long to wait.
+- **Free** means that the Device ID is empty. A run gives its profile back at the end, also when a test failed or when somebody stops it on GitHub.
+- **When none is free**, the run waits up to 15 minutes, and says so in its log.
+- **When a run was stopped on a computer**, its profile stays taken. The next run on the same computer finds it and gives it back. Others may take it 45 minutes after its activation.
+- **An Android run may take 40 minutes**, then it stops by itself, so nobody takes the profile of a run that is still working. Split a longer one with `--grep`. A full run on GitHub has [parts](../../docs/decisions/where-tests-run.md#a-full-run-has-parts).
 - **When two runs want the same one**, the app accepts only the first, and the other run takes another one.
-- `POS_PROFILES=POS-11,POS-12 mise run test:android` uses others. With only one name, the run takes it even when somebody uses it.
 
 The portal makes the name of a profile from its station number, and a store has only the numbers 1 to 20.
 Number 20 is the default profile, which we do not use.

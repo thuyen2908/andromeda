@@ -1,10 +1,11 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 
 import worker, { type Bucket } from "./worker.ts";
 
 const video = "/runs/61/data/attachments/1.mp4";
 const files: Record<string, string> = {
   "index.html": "start",
+  "icon.png": "icon",
   "runs/61/index.html": "report",
   [video.slice(1)]: "0123456789",
 };
@@ -32,16 +33,23 @@ const REPORTS: Bucket = {
     return { ...about, range: { offset, length: end - offset }, body };
   },
 };
-const open = (path: string, options: RequestInit = {}, login: { access?: object } = { access: {} }) =>
-  worker.fetch(new Request(`https://reports.example${path}`, options), { REPORTS }, login);
+const right = "right";
+const visit = (path: string, options: RequestInit = {}, password: string | undefined = right) =>
+  worker.fetch(new Request(`https://reports.example${path}`, options), {
+    REPORTS,
+    REPORTS_PASSWORD: password,
+  });
+const signIn = (typed: string, username = "andromeda", path = "/") =>
+  visit(path, { method: "POST", body: new URLSearchParams({ username, password: typed }) });
+const cookieOf = (answer: Response) => answer.headers.get("Set-Cookie")?.split(";")[0] ?? "";
+const Cookie = cookieOf(await signIn(right));
+const open = (path: string, options: RequestInit = {}) => {
+  const headers = new Headers(options.headers);
+  headers.set("Cookie", Cookie);
+  return visit(path, { ...options, headers });
+};
 const openPart = (Range: string, path = video, method = "GET", headers: Record<string, string> = {}) =>
   open(path, { method, headers: { Range, ...headers } });
-
-test.each(["/", "/runs/61/", video])("shows nothing of %s without a login", async (path) => {
-  const answer = await open(path, { headers: { Range: "bytes=0-1" } }, {});
-  expect(answer.status).toBe(403);
-  expect(await answer.text()).toBe("Only for people who signed in.");
-});
 
 test.each([
   ["/", "start"],
@@ -55,6 +63,68 @@ test("says that a report is gone, and links to the list", async () => {
   const answer = await open("/runs/1/");
   expect(answer.status).toBe(404);
   expect(await answer.text()).toContain('href="/runs/"');
+});
+
+test.each(["/", video, "/records/1.json"])(
+  "shows only the login page at %s without a login",
+  async (path) => {
+    const answer = await visit(path);
+    expect(answer.status).toBe(401);
+    expect(answer.headers.get("Cache-Control")).toBe("no-store");
+    expect(await answer.text()).toContain("Sign in");
+  },
+);
+
+test("a login leads to the page that was asked for, and lasts a week", async () => {
+  const answer = await signIn(right, "andromeda", "/runs/61/?v=1");
+  expect(answer.status).toBe(303);
+  expect(answer.headers.get("Location")).toBe("https://reports.example/runs/61/?v=1");
+  expect(answer.headers.get("Set-Cookie")).toMatch(/Max-Age=604800; Secure; HttpOnly; SameSite=Lax$/);
+});
+
+test.each([
+  ["a wrong password", "wrong", "andromeda"],
+  ["a part of the password", "righ", "andromeda"],
+  ["no password", "", "andromeda"],
+  ["another username", right, "somebody"],
+])("refuses %s, and says so", async (_name, typed, username) => {
+  const answer = await signIn(typed, username);
+  expect(answer.status).toBe(401);
+  expect(answer.headers.get("Set-Cookie")).toBeNull();
+  expect(await answer.text()).toContain("is wrong");
+});
+
+test("shows a wrong username as text", async () => {
+  expect(await (await signIn("wrong", `"><script>`)).text()).not.toContain("<script>");
+});
+
+test("refuses something else than the form", async () => {
+  expect((await visit("/", { method: "POST", body: "{}" })).status).toBe(401);
+});
+
+test("the login ends after a week, also when the browser keeps the cookie", async () => {
+  vi.useFakeTimers({ now: Date.now() + 6.9 * 24 * 60 * 60 * 1000 });
+  expect((await open("/")).status).toBe(200);
+  vi.setSystemTime(Date.now() + 0.2 * 24 * 60 * 60 * 1000);
+  expect((await open("/")).status).toBe(401);
+  vi.useRealTimers();
+});
+
+test("refuses a cookie with a later end, and one of an older password", async () => {
+  const later = Cookie.replace(/=\d/, "=9");
+  expect((await visit("/", { headers: { Cookie: later } })).status).toBe(401);
+  expect((await visit("/", { headers: { Cookie } }, "new")).status).toBe(401);
+});
+
+test("lets nobody in when the program has no password", async () => {
+  const form = { method: "POST", body: new URLSearchParams({ username: "andromeda", password: "" }) };
+  const request = new Request("https://reports.example/", form);
+  expect((await worker.fetch(request, { REPORTS })).status).toBe(401);
+});
+
+test("the pictures of the login page need no login, and nobody can change them", async () => {
+  expect((await visit("/icon.png")).status).toBe(200);
+  expect((await visit("/icon.png", { method: "POST" })).status).toBe(405);
 });
 
 test("sends nothing again that the browser has already", async () => {
