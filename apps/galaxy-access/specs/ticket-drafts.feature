@@ -292,13 +292,8 @@ Feature: Ticket drafts
     [17] See a popup dialog with title "Confirm Delete"
     [18] Do NOT see the customer "Blank Ticket" booked
 
-  # Merged from:
-  # - DRAFT-3: Ticket Draft ON: draft from the Check-In popup
-  # - DRAFT-4: Ticket Draft ON: draft from a Wait number
   @DRAFT-3 @todo
-  Scenario: A draft from the popup and a wait number
-
-    Part DRAFT-3: Ticket Draft ON: draft from the Check-In popup
+  Scenario: Ticket Draft ON: draft from the Check-In popup
     A waiting chosen in the popup creates a draft
 
     Before:
@@ -346,7 +341,8 @@ Feature: Ticket drafts
     [12] See the "Start Ticket" button on the ticket
     [13] Do NOT see a ticket of "Dylan" on the Home page
 
-    Part DRAFT-4: Ticket Draft ON: draft from a Wait number
+  @DRAFT-4 @todo
+  Scenario: Ticket Draft ON: draft from a Wait number
     Entering the wait number creates a draft
 
     Before:

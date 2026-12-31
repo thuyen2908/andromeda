@@ -2546,6 +2546,55 @@ Feature: Tickets
     [12] See a popup dialog with title "Confirm Void"
     [13] See the selected "SERVICE" tab on the Home page
 
+  @TKT-57 @todo
+  Scenario: Auto Prompt Wait List Number ON
+    The waiting customers dialog opens with the wait number numpad
+
+    Before:
+    - Logged in to the salon; HOME page is available
+    - Technician Dylan is clocked in
+    - Setting: Queue Option = Just Create Ticket
+    - Setting: Show Check In Popup = ON
+    - Setting: Auto Prompt Wait List Number = ON
+
+    Steps:
+    1. Open the HOME page
+    2. Select the "WAITING LIST" tab
+    3. Remove every waiting of the customer "Blank Ticket"
+    4. Navigate to "WAIT" on the navigation bar
+    5. Add the "0000009876" customer
+    6. Add the "Manicure" service to the cart
+    7. Click on the "Dylan" text inside the content section of the opening dialog
+    8. Click on the "SAVE" button
+    9. Select the "SERVICE" tab
+    10. Tap the technician "Dylan" once in the queue
+    11. Click on the "CANCEL" button in the popup dialog
+    12. Click on the "SKIP" button
+    13. Click on the "Void Ticket" button
+    14. Select the reason "Mistake"
+    15. Click on the "confirm" button in the popup dialog
+    16. Select the "WAITING LIST" tab
+    17. Remove every waiting of the customer "Blank Ticket"
+    18. Clock out the timesheet with PIN "<PIN: Dylan>"
+
+    Data:
+    Technician: Dylan
+    Customer: Blank Ticket, 0000009876
+    Service / product: Manicure
+    Reason: Mistake
+
+    Expected, with the number of the step:
+    [1] See the employee "Dylan" in the employee list
+    [4] See the text "Create Waiting" visible
+    [5] See a new customer "Blank Ticket" on ticket
+    [6] See a popup dialog with title "Pick Technician"
+    [8] See the selected "WAITING LIST" tab on the Home page
+    [10] See a popup dialog with title "ENTER WAIT #"
+    [11] See the waiting customers dialog
+    [12] See the "Ticket View" screen
+    [14] See a popup dialog with title "Confirm Void"
+    [15] See the selected "SERVICE" tab on the Home page
+
   @TKT-58 @todo
   Scenario: Auto Prompt Wait List Number OFF
     The waiting customers dialog opens without the numpad
