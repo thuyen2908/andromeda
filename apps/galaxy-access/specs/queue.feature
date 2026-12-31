@@ -1,7 +1,13 @@
 Feature: Queue
 
+  # Merged from:
+  # - QUEUE-1: Queue shows total, last service and clock-in time
+  # - QUEUE-2: In Service shows service count, done time and price
+  # - QUEUE-9: Turn is removed when the ticket is voided
   @QUEUE-1 @todo
-  Scenario: Queue shows total, last service and clock-in time
+  Scenario: The queue after a payment and a void
+
+    Part QUEUE-1: Queue shows total, last service and clock-in time
     T and L of the technician are updated after a payment
 
     Before:
@@ -38,8 +44,7 @@ Feature: Queue
     [9] See the current ticket in closed tickets
     [10] See the selected "SERVICE" tab on the Home page
 
-  @QUEUE-2 @todo
-  Scenario: In Service shows service count, done time and price
+    Part QUEUE-2: In Service shows service count, done time and price
     A ticket on hold shows its details in the ticket list and is then paid
 
     Before:
@@ -82,6 +87,63 @@ Feature: Queue
     [14] See a popup dialog with title "Change Due"
     [15] See the selected "SERVICE" tab on the Home page
 
+    Part QUEUE-9: Turn is removed when the ticket is voided
+    The turn is counted after payment and returns to 0 after the void
+
+    Before:
+    - Logged in to the salon; HOME page is available
+    - Technician Jessica is clocked in
+
+    Steps:
+    1. Open the HOME page
+    2. Clock in the timesheet with PIN "<PIN: Jessica>" by UI
+    3. Click on the queue "HAIR" button
+    4. Ensure employee "Jessica" in the "HAIR" queue has zero turn
+    5. Select the "Jessica" employee
+    6. Add the "Gel X" service to the cart
+    7. Select the service "Gel X" in the cart
+    8. Change price amount "27.11"
+    9. Pay the exact amount by "Cash"
+    10. Click on the queue "Hair" button
+    11. Select the "TURN DETAILS" tab (wait until the page is loaded)
+    12. Click on the "Hair" button
+    13. Select the "CLOSED TICKET" tab (wait until the page is loaded)
+    14. Search for "27.11" (wait until the page is loaded)
+    15. Reopen to void ticket with payment amount "$27.11"
+    16. Click on the queue "HAIR" button
+    17. Select the "TURN DETAILS" tab
+    18. Click on the "Hair" button
+
+    Data:
+    Technician: Jessica
+    Service / product: Gel X
+    Price: 27.11
+    Payment type: Cash
+    Search value: 27.11
+
+    Expected, with the number of the step:
+    [4] See the employee "Jessica" in the employee list
+    [4] See Employee "Jessica" with "C = 0.0" in the employee list
+    [5] See the "Ticket View" screen
+    [5] See the "Gel X" service
+    [6] See the cart showing 1 item added
+    [9] See the selected "SERVICE" tab on the Home page
+    [10] See the employee "Jessica" in the employee list
+    [10] See Employee "Jessica" with "C = 1.0" in the employee list
+    [11] See the text "Technicians" visible
+    [11] See the text "Hair" visible
+    [12] See "Round 1" for "Jessica"
+    [12] See "Turn 1.00" for "Jessica"
+    [14] See the first ticket of payment "27.11"
+    [15] See the selected "SERVICE" tab on the Home page
+    [15] Do NOT see the employee "Jessica" in the ticket list
+    [16] See the employee "Jessica" in the employee list
+    [16] See Employee "Jessica" with "C = 0.0" in the employee list
+    [17] See the text "Technicians" visible
+    [17] See the text "Hair" visible
+    [18] See "Round 0" for "Jessica"
+    [18] See "Turn 0.00" for "Jessica"
+
   @QUEUE-3 @todo
   Scenario: Queue Option: Monitor In Service With Receptionist
     Tapping a technician creates the ticket and stays on HOME
@@ -111,8 +173,15 @@ Feature: Queue
     [5] See a popup dialog with title "Confirm Void"
     [6] See the selected "SERVICE" tab on the Home page
 
+  # Merged from:
+  # - QUEUE-4: Queue Option: Just Create Ticket
+  # - QUEUE-5: Show Check In Popup ON
+  # - TKT-56: Override Default Technician ON
+  # - TKT-57: Auto Prompt Wait List Number ON
   @QUEUE-4 @todo
-  Scenario: Queue Option: Just Create Ticket
+  Scenario: Tap a technician while customers wait
+
+    Part QUEUE-4: Queue Option: Just Create Ticket
     Tapping a technician opens the new ticket
 
     Before:
@@ -138,8 +207,7 @@ Feature: Queue
     [4] See a popup dialog with title "Confirm Void"
     [5] See the selected "SERVICE" tab on the Home page
 
-  @QUEUE-5 @todo
-  Scenario: Show Check In Popup ON
+    Part QUEUE-5: Show Check In Popup ON
     Tapping a technician first offers the waiting customers
 
     Before:
@@ -187,6 +255,101 @@ Feature: Queue
     [12] See a new customer "Blank Ticket" on ticket
     [12] See the service "Manicure" in the cart
     [12] See the "Dylan" employee in the cart
+    [14] See a popup dialog with title "Confirm Void"
+    [15] See the selected "SERVICE" tab on the Home page
+
+    Part TKT-56: Override Default Technician ON
+    A waiting for Any Technician asks for the technician when the ticket is created
+
+    Before:
+    - Logged in to the salon; HOME page is available
+    - Technician Laura is clocked in
+    - Setting: Override Default Technician = ON
+
+    Steps:
+    1. Open the HOME page
+    2. Select the "WAITING LIST" tab
+    3. Remove every waiting of the customer "Blank Ticket"
+    4. Navigate to "WAIT" on the navigation bar
+    5. Add the "0000009876" customer
+    6. Add the "Manicure" service to the cart
+    7. Click on the "Any Technician" text inside the content section of the opening dialog
+    8. Click on the "SAVE" button
+    9. Click on the first row for customer "Blank Ticket" to expand details
+    10. Select the "Create Ticket" on the Daily Task
+    11. Click on the "Laura" text inside the content section of the opening dialog
+    12. Click on the "Void Ticket" button
+    13. Select the reason "Mistake"
+    14. Click on the "confirm" button in the popup dialog
+    15. Select the "WAITING LIST" tab
+    16. Remove every waiting of the customer "Blank Ticket"
+    17. Clock out the timesheet with PIN "<PIN: Laura>"
+    18. Clock out the timesheet with PIN "<PIN: Dylan>"
+
+    Data:
+    Technician: Laura
+    Customer: Blank Ticket, 0000009876
+    Service / product: Manicure
+    Reason: Mistake
+
+    Expected, with the number of the step:
+    [1] See the employee "Laura" in the employee list
+    [4] See the text "Create Waiting" visible
+    [5] See a new customer "Blank Ticket" on ticket
+    [6] See a popup dialog with title "Pick Technician"
+    [8] See the selected "WAITING LIST" tab on the Home page
+    [11] See the "Ticket View" screen
+    [11] See a new customer "Blank Ticket" on ticket
+    [11] See the service "Manicure" in the cart
+    [11] See the "Laura" employee in the cart
+    [13] See a popup dialog with title "Confirm Void"
+    [14] See the selected "SERVICE" tab on the Home page
+
+    Part TKT-57: Auto Prompt Wait List Number ON
+    The waiting customers dialog opens with the wait number numpad
+
+    Before:
+    - Logged in to the salon; HOME page is available
+    - Technician Dylan is clocked in
+    - Setting: Queue Option = Just Create Ticket
+    - Setting: Show Check In Popup = ON
+    - Setting: Auto Prompt Wait List Number = ON
+
+    Steps:
+    1. Open the HOME page
+    2. Select the "WAITING LIST" tab
+    3. Remove every waiting of the customer "Blank Ticket"
+    4. Navigate to "WAIT" on the navigation bar
+    5. Add the "0000009876" customer
+    6. Add the "Manicure" service to the cart
+    7. Click on the "Dylan" text inside the content section of the opening dialog
+    8. Click on the "SAVE" button
+    9. Select the "SERVICE" tab
+    10. Tap the technician "Dylan" once in the queue
+    11. Click on the "CANCEL" button in the popup dialog
+    12. Click on the "SKIP" button
+    13. Click on the "Void Ticket" button
+    14. Select the reason "Mistake"
+    15. Click on the "confirm" button in the popup dialog
+    16. Select the "WAITING LIST" tab
+    17. Remove every waiting of the customer "Blank Ticket"
+    18. Clock out the timesheet with PIN "<PIN: Dylan>"
+
+    Data:
+    Technician: Dylan
+    Customer: Blank Ticket, 0000009876
+    Service / product: Manicure
+    Reason: Mistake
+
+    Expected, with the number of the step:
+    [1] See the employee "Dylan" in the employee list
+    [4] See the text "Create Waiting" visible
+    [5] See a new customer "Blank Ticket" on ticket
+    [6] See a popup dialog with title "Pick Technician"
+    [8] See the selected "WAITING LIST" tab on the Home page
+    [10] See a popup dialog with title "ENTER WAIT #"
+    [11] See the waiting customers dialog
+    [12] See the "Ticket View" screen
     [14] See a popup dialog with title "Confirm Void"
     [15] See the selected "SERVICE" tab on the Home page
 
@@ -267,66 +430,14 @@ Feature: Queue
     [7] See the selected "SERVICE" tab on the Home page
     [7] See the employee "Dylan" in the employee list
 
-  @QUEUE-9 @todo
-  Scenario: Turn is removed when the ticket is voided
-    The turn is counted after payment and returns to 0 after the void
-
-    Before:
-    - Logged in to the salon; HOME page is available
-    - Technician Jessica is clocked in
-
-    Steps:
-    1. Open the HOME page
-    2. Clock in the timesheet with PIN "<PIN: Jessica>" by UI
-    3. Click on the queue "HAIR" button
-    4. Ensure employee "Jessica" in the "HAIR" queue has zero turn
-    5. Select the "Jessica" employee
-    6. Add the "Gel X" service to the cart
-    7. Select the service "Gel X" in the cart
-    8. Change price amount "27.11"
-    9. Pay the exact amount by "Cash"
-    10. Click on the queue "Hair" button
-    11. Select the "TURN DETAILS" tab (wait until the page is loaded)
-    12. Click on the "Hair" button
-    13. Select the "CLOSED TICKET" tab (wait until the page is loaded)
-    14. Search for "27.11" (wait until the page is loaded)
-    15. Reopen to void ticket with payment amount "$27.11"
-    16. Click on the queue "HAIR" button
-    17. Select the "TURN DETAILS" tab
-    18. Click on the "Hair" button
-
-    Data:
-    Technician: Jessica
-    Service / product: Gel X
-    Price: 27.11
-    Payment type: Cash
-    Search value: 27.11
-
-    Expected, with the number of the step:
-    [4] See the employee "Jessica" in the employee list
-    [4] See Employee "Jessica" with "C = 0.0" in the employee list
-    [5] See the "Ticket View" screen
-    [5] See the "Gel X" service
-    [6] See the cart showing 1 item added
-    [9] See the selected "SERVICE" tab on the Home page
-    [10] See the employee "Jessica" in the employee list
-    [10] See Employee "Jessica" with "C = 1.0" in the employee list
-    [11] See the text "Technicians" visible
-    [11] See the text "Hair" visible
-    [12] See "Round 1" for "Jessica"
-    [12] See "Turn 1.00" for "Jessica"
-    [14] See the first ticket of payment "27.11"
-    [15] See the selected "SERVICE" tab on the Home page
-    [15] Do NOT see the employee "Jessica" in the ticket list
-    [16] See the employee "Jessica" in the employee list
-    [16] See Employee "Jessica" with "C = 0.0" in the employee list
-    [17] See the text "Technicians" visible
-    [17] See the text "Hair" visible
-    [18] See "Round 0" for "Jessica"
-    [18] See "Turn 0.00" for "Jessica"
-
+  # Merged from:
+  # - QUEUE-10: Turn moves to the new technician
+  # - QUEUE-11: Decrease a turn moves the technician to the top of the queue
+  # - QUEUE-12: Increase a turn moves the technician to the bottom of the queue
   @QUEUE-10 @todo
-  Scenario: Turn moves to the new technician
+  Scenario: Move turns between technicians
+
+    Part QUEUE-10: Turn moves to the new technician
     Reopening the ticket and changing the technician moves the turn
 
     Before:
@@ -387,8 +498,7 @@ Feature: Queue
     [19] See the current ticket in closed tickets
     [20] See the selected "SERVICE" tab on the Home page
 
-  @QUEUE-11 @todo
-  Scenario: Decrease a turn moves the technician to the top of the queue
+    Part QUEUE-11: Decrease a turn moves the technician to the top of the queue
     Deleting the manual turn restores 0
 
     Before:
@@ -433,8 +543,7 @@ Feature: Queue
     [14] See "Round 0" for "Leah"
     [14] See "Turn 0.00" for "Leah"
 
-  @QUEUE-12 @todo
-  Scenario: Increase a turn moves the technician to the bottom of the queue
+    Part QUEUE-12: Increase a turn moves the technician to the bottom of the queue
     Deleting the manual turn restores 0
 
     Before:
@@ -481,8 +590,14 @@ Feature: Queue
     [16] See "Turn 0.00" for "Ariana"
     [16] See "Round 0" for "Ariana"
 
+  # Merged from:
+  # - QUEUE-13: Add and remove a Late Turn
+  # - QUEUE-14: Add and remove Go Again
+  # - QUEUE-15: Move a technician to the first position and undo it
   @QUEUE-13 @todo
-  Scenario: Add and remove a Late Turn
+  Scenario: Late Turn, Go Again and Move
+
+    Part QUEUE-13: Add and remove a Late Turn
     The turn count follows the adjustment
 
     Before:
@@ -512,8 +627,7 @@ Feature: Queue
     [7] See the "TURN" Adjustment
     [8] See Employee "Late Turn" with "C = 0.0" in the employee list
 
-  @QUEUE-14 @todo
-  Scenario: Add and remove Go Again
+    Part QUEUE-14: Add and remove Go Again
     The next ticket counts no turn until Go Again is removed
 
     Before:
@@ -569,8 +683,7 @@ Feature: Queue
     [18] See the current ticket in closed tickets
     [20] See a popup dialog with title 'Confirm Delete'
 
-  @QUEUE-15 @todo
-  Scenario: Move a technician to the first position and undo it
+    Part QUEUE-15: Move a technician to the first position and undo it
     The position in the queue follows the adjustment
     Note: Not clear in the old text. Steps 5 and 6 only press Delete. Find out what is in the field before, and which position to type.
 
@@ -601,8 +714,13 @@ Feature: Queue
     [8] See the "TURN" Adjustment
     [9] See the employee "Move" is not at position 1
 
+  # Merged from:
+  # - QUEUE-16: Turn Details show the amounts of the ticket
+  # - QUEUE-17: Turn Details show only the technicians of the chosen queue
   @QUEUE-16 @todo
-  Scenario: Turn Details show the amounts of the ticket
+  Scenario: Turn details
+
+    Part QUEUE-16: Turn Details show the amounts of the ticket
     Turn, regular, total and left are right for a ticket with product, gift card and tip
 
     Before:
@@ -655,8 +773,7 @@ Feature: Queue
     [20] See the first ticket of payment "$255.70"
     [21] See the selected "SERVICE" tab on the Home page
 
-  @QUEUE-17 @todo
-  Scenario: Turn Details show only the technicians of the chosen queue
+    Part QUEUE-17: Turn Details show only the technicians of the chosen queue
     Each queue lists its own technicians
     Note: From an older version of the app (old repo salon-auto). Check first if the feature still exists
 
