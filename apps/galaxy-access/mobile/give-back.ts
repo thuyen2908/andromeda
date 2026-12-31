@@ -16,7 +16,7 @@ if (existsSync(deviceFile)) {
     // Only the first line, because the others can show what was typed into the sign-in.
     const [reason] = String(error).split("\n");
     console.error(
-      `Could not give back the POS profile. The next runs can take it after 30 minutes. ${reason}`,
+      `Could not give back the POS profile. The next runs can take it after 45 minutes. ${reason}`,
     );
   } finally {
     await browser.close();

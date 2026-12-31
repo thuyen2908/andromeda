@@ -15,7 +15,7 @@ One change in git then reaches all of them.
 | List | Who can open the value | For |
 | --- | --- | --- |
 | `age`, used when nothing else is said | The owner and Devin | Everything that no test needs, such as the key that signs the commits of Devin |
-| `github` | Everyone who works here, Devin, Claude's cloud and GitHub Actions | What a test needs: the addresses of the web app and the portal, the login of the merchant for the test store, the admin login of the portal, for activation codes and the time zone of the store, and the [phone number for messages](../writing-tests.md#tests-that-send-messages) |
+| `github` | Everyone who works here, Devin, Claude's cloud and GitHub Actions | What a test needs: the addresses of the web app and the portal, the login of the merchant for the test store, the admin login of the portal, for activation codes and the time zone of the store, and the [phone number for messages](../writing-tests.md#tests-that-send-messages). Also the password of [the reports](evidence-and-reports.md#one-login-for-everyone) |
 | `agents` | The owner, Devin, Claude's cloud and GitHub Actions | What costs money: the key for the AI model. Other people use [their own](../onboarding.md#ai-tests) |
 
 A pull request can change a test, and the packages it uses, before anyone has looked at it.
@@ -39,17 +39,13 @@ Test usernames, the PINs of technicians, and every address of staging count as s
 With a public address, a stranger could flood staging with requests.
 Store names, business rules and business words do not.
 
-**`REPORT_<NAME ON GITHUB>` holds the email address of a person who may open [the reports](evidence-and-reports.md#who-may-open-it).**
-The reviewer of a pull request sees who is added, and strangers do not see the address.
-It is in the list `github`, because a workflow has to read it. So everyone with a key can read it too.
-
 Two places still show some of them, and the owner accepted that on 2026-12-26: the history of this repo has the address of the portal, and anyone can look inside an `.apk` in our releases.
 
 A run can show one too, and everybody can see the runs of a public repo. So the jobs in `tests.yml` do three things:
 
 - `fnox ci-redact` hides our values in the log. It skips those that GitHub cannot open, and no test there has them.
 - `fnox scan --values` searches the report and the evidence before the upload.
-- The tests leave no trace as it is there, only [a cleaned and encrypted one](evidence-and-reports.md#the-trace-of-a-failed-web-case), and make no video or uncovered picture of the sign-in, see [what a failed test leaves](evidence-and-reports.md#what-a-failed-web-test-leaves).
+- The tests [make no trace](evidence-and-reports.md#traces-stay-on-your-own-computer) there, and no video or uncovered picture of the sign-in, see [what a failed test leaves](evidence-and-reports.md#what-a-failed-web-test-leaves).
 
 An activation code changes with every run, so no search can know it.
 The code that activates the app hides it in the log, and nothing takes a picture before the activation is done.

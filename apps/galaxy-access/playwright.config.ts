@@ -38,8 +38,7 @@ const web: PlaywrightTestConfig["use"] = {
         }),
   },
   // It holds a login and the address of staging, so it never leaves your own computer.
-  // A full run on GitHub makes one too, and `traces.ts` takes the secrets out.
-  trace: process.env["CI"] && !process.env["TRACES"] ? "off" : "retain-on-failure",
+  trace: process.env["CI"] ? "off" : "retain-on-failure",
 };
 // For the portal, which shows codes, logins and names of people. So nothing may film, photograph or record it.
 const portal: PlaywrightTestConfig["use"] = { screenshot: "off", video: "off", trace: "off" };
@@ -62,9 +61,8 @@ export default defineConfig({
   fullyParallel: true,
   // The recorder of Android stops after 3 minutes.
   timeout: ai ? 170_000 : 90_000,
-  // On your own computer, other runs may take its POS profile 30 minutes after the activation, see shared/profiles.ts.
-  // On GitHub nobody can, because runs with the same profile wait for each other. The limit only stops a run that hangs.
-  globalTimeout: folder === "mobile" ? (process.env["GITHUB_ACTIONS"] ? 60 : 25) * 60_000 : 0,
+  // Other runs may take the POS profile of an Android run 45 minutes after the activation, see shared/profiles.ts.
+  globalTimeout: folder === "mobile" ? 40 * 60_000 : 0,
   expect: { timeout: 30_000 },
   reporter: [
     ["list", { printSteps: true }],

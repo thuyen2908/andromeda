@@ -1,4 +1,5 @@
 // The program at Cloudflare that shows the files of the bucket. `mise run report:setup` puts it online.
+import { isSignedIn, loginPage, signIn } from "./login.ts";
 
 /** The part of Cloudflare's bucket that we use, see https://developers.cloudflare.com/r2/api/workers/workers-api-reference/ */
 export interface Bucket {
@@ -28,17 +29,23 @@ function startOfPart(range: string | null): number | undefined {
 const afterTheEnd = (size: number) =>
   new Response(null, { status: 416, headers: { "Content-Range": `bytes */${size}` } });
 
+interface Settings {
+  REPORTS: Bucket;
+  /** `mise run report:setup` takes it from fnox.toml. */
+  REPORTS_PASSWORD?: string;
+}
+
 export default {
-  /** `access` is there only when Cloudflare Access has checked who is asking. */
-  async fetch(
-    request: Request,
-    { REPORTS }: { REPORTS: Bucket },
-    { access }: { access?: object },
-  ): Promise<Response> {
-    // The login page comes before this program. When somebody switches it off, nobody gets in, and not everybody.
-    if (!access) return new Response("Only for people who signed in.", { status: 403 });
-    if (!["GET", "HEAD"].includes(request.method)) return new Response("Only for reading.", { status: 405 });
+  async fetch(request: Request, { REPORTS, REPORTS_PASSWORD }: Settings): Promise<Response> {
     const { pathname } = new URL(request.url);
+    // The login page shows these two, so they need no login.
+    if (!["/icon.png", "/andromeda.webp"].includes(pathname)) {
+      // Without a password in the settings, nobody gets in.
+      if (!REPORTS_PASSWORD) return loginPage();
+      if (request.method === "POST") return signIn(request, REPORTS_PASSWORD);
+      if (!(await isSignedIn(request, REPORTS_PASSWORD))) return loginPage();
+    }
+    if (!["GET", "HEAD"].includes(request.method)) return new Response("Only for reading.", { status: 405 });
     const key = pathname.endsWith("/") ? `${pathname.slice(1)}index.html` : pathname.slice(1);
     const isAttachment = pathname.includes("/data/attachments/");
     // A player jumps in a video by asking for a part. Only attachments, because the name of one never gets another content.

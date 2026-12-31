@@ -73,6 +73,10 @@ depends = ["app:download --app galaxy-access"]
 tools = { java = "temurin-21.0.13+9.0.LTS", maestro = "cli-2.14.0", "conda:ffmpeg" = "9.0.2" }
 run = "fnox exec --only STAGING_PORTAL_URL --only STAGING_PORTAL_USERNAME --only STAGING_PORTAL_PASSWORD --only STAGING_WEB_USERNAME --only STAGING_WEB_PASSWORD -- node apps/galaxy-access/run-tests.ts android"
 
+[tasks."android:give-back"]
+description = "Give the POS profile of an Android run back that was stopped. GitHub does it, and on your computer the next run"
+run = "fnox exec --only STAGING_PORTAL_URL --only STAGING_PORTAL_USERNAME --only STAGING_PORTAL_PASSWORD -- node apps/galaxy-access/mobile/give-back.ts"
+
 [tasks."test:web-ai"]
 description = "Run the web tests that AI does. Costs a few cents. Needs your key for the secrets, and one of OpenRouter"
 # "ignore", because most people have their own key of OpenRouter in the variable, and cannot open ours.
@@ -96,34 +100,20 @@ run = "node packages/report-site/src/bucket.ts download"
 
 [tasks."report:build"]
 description = "Make the reports of the newest full runs, and the list of all runs"
-tools = { "conda:ffmpeg" = "9.0.2", age = "1.4.0" }
+tools = { "conda:ffmpeg" = "9.0.2" }
 # It searches the reports for these values. Everybody can open the reports, so nothing goes online without that search.
-run = "fnox exec --only STAGING_WEB_URL --only STAGING_WEB_USERNAME --only STAGING_WEB_PASSWORD --only STAGING_PORTAL_URL --only STAGING_PORTAL_USERNAME --only STAGING_PORTAL_PASSWORD -- node packages/report-site/src/build.ts"
+run = "fnox exec --only STAGING_WEB_URL --only STAGING_WEB_USERNAME --only STAGING_WEB_PASSWORD --only STAGING_PORTAL_URL --only STAGING_PORTAL_USERNAME --only STAGING_PORTAL_PASSWORD --only OPENROUTER_API_KEY -- node packages/report-site/src/build.ts"
 
 [tasks."report:upload"]
 description = "Put the new reports on Cloudflare, and delete the old ones. Only GitHub has the key"
 tools = { rclone = "1.76.1" }
 run = "node packages/report-site/src/bucket.ts upload"
 
-[tasks."report:seal"]
-description = "Pack a folder of the reports into one encrypted file, for the next job on GitHub"
-tools = { age = "1.4.0" }
-run = "node packages/report-site/src/seal.ts seal"
-
-[tasks."report:open"]
-description = "Open the encrypted file of the job before. Only GitHub has the key"
-tools = { age = "1.4.0" }
-run = "node packages/report-site/src/seal.ts open"
-
-[tasks."report:people"]
-description = "Let exactly the people in fnox.toml open the reports. Only GitHub has the key"
-run = "node packages/report-site/src/people.ts"
-
 [tasks."report:setup"]
-description = "Set up Cloudflare for the reports, with the login. The owner runs it and types the key"
+description = "Set up Cloudflare for the reports. The owner runs it and types the key"
 interactive = true
 tools = { "npm:wrangler" = "4.176.0" }
-run = "node packages/report-site/src/setup.ts"
+run = "fnox exec --only REPORTS_PASSWORD -- node packages/report-site/src/setup.ts"
 
 [tasks."evidence:download"]
 description = "Get what failed tests left on GitHub. For this branch, or with the number of a pull request or run"

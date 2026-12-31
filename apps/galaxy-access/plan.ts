@@ -27,7 +27,8 @@ interface Part {
 interface Plan {
   only: string;
   web: Part[];
-  android: (Part & { profile: string })[];
+  /** `first` is where the phone begins to look for a free POS profile. */
+  android: (Part & { first: number })[];
 }
 
 const has = (tags: string, pattern: string) => new RegExp(pattern, "i").test(tags);
@@ -68,11 +69,8 @@ export function makePlan(
   const plan = {
     only,
     web: partsOf("web"),
-    // A POS profile works for one phone at a time, and GitHub has POS-1 to POS-5.
-    // Parts and pull requests with the same one wait for each other.
-    android: partsOf("android").map((part, index) =>
-      Object.assign(part, { profile: `POS-${((pullRequest + index) % 5) + 1}` }),
-    ),
+    // Another place for each phone, so that those that start together do not all want the same profile.
+    android: partsOf("android").map((part, index) => Object.assign(part, { first: pullRequest + index })),
   };
   if (plan.web.length + plan.android.length === 0) {
     const prefixes = [...new Set(cases.flatMap((tags) => /@([A-Z]+)-\d+/.exec(tags)?.[1] ?? []))];
@@ -148,8 +146,7 @@ if (import.meta.main) {
       Number(PULL_REQUEST || 0),
       PULL_REQUEST ? readNewAiCases(files) : [],
     );
-    const isFull = !PULL_REQUEST && only === "" && choice.platform === "all";
-    const lines = `full=${isFull ? "yes" : ""}\nonly=${only}\nweb=${JSON.stringify(web)}\nandroid=${JSON.stringify(android)}\n`;
+    const lines = `only=${only}\nweb=${JSON.stringify(web)}\nandroid=${JSON.stringify(android)}\n`;
     console.log(lines);
     if (GITHUB_OUTPUT) appendFileSync(GITHUB_OUTPUT, lines);
   } catch (error) {

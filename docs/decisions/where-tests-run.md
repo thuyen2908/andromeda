@@ -28,9 +28,9 @@ So Playwright splits the cases, and GitHub runs the parts at the same time.
 `WEB_PARTS` and `ANDROID_PARTS` in `.github/workflows/tests.yml` say how many there are.
 
 - **Raise a number when one of its parts takes more than 15 minutes.** The page of the run shows the time of each part, such as `android 2`.
-- **Each Android part takes one of the POS profiles of GitHub**, POS-1 to POS-5. With more than five parts, the others wait. Pull requests use the same profiles, so with five parts their Android tests wait too, until the part with their profile is done.
-- **A pull request has one part**, so that it takes only one profile. When its Android tests take too long, it needs parts too, or only the cases that it changes.
-- **A part that hangs is stopped.** The Android tests stop after 60 minutes and then give their profile back, and GitHub ends every part after 70 minutes. Nobody can take the profile before that: runs with the same one wait for each other. So the limit of [25 minutes](../../apps/galaxy-access/overview.md#galaxy-portal) counts only on other computers.
+- **Each Android part takes one of the 19 POS profiles**, which all runs [share](../../apps/galaxy-access/overview.md#activation-codes-and-pos-profiles). When none is free, it waits.
+- **A pull request has one part**, so that it takes only one phone. When its Android tests take too long, it needs parts too, or only the cases that it changes.
+- **A part that hangs is stopped.** The Android tests stop after 40 minutes and then give their profile back, and GitHub ends an Android part after 55 minutes.
 - **Repeat only the parts that failed** with **Re-run failed jobs**. The report then has the new results of these, and the old ones of the others.
 
 ## Run only some cases
@@ -47,8 +47,8 @@ When nothing is changed, it is a full run.
 On your own computer it is `mise run test:web --only APT,LOG-3`, and with GitHub's command `gh workflow run tests.yml -f cases=APT -f platform=web`.
 
 - **No case needs a new tag for this**, because its number starts with the prefix of its feature, see the [features](../../apps/galaxy-access/overview.md#features).
-- **A small run is not on the report page.** There, it would look as if all the other cases were gone. Its page on GitHub has the report with the videos for 7 days, but no traces.
-- **A small run waits for no other run**, only for a phone when it needs the same POS profile.
+- **A small run is not on the report page.** There, it would look as if all the other cases were gone. Its page on GitHub has the report with the videos for 7 days.
+- **A small run waits for no other run**, only for a POS profile when all of them are in use.
 - **When nothing fits, the run stops at once** and names the features that have cases.
 - **A new feature** comes into the list of `tests.yml` and into the table of the features. A test finds it when one is missing.
 

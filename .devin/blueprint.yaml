@@ -22,8 +22,6 @@ initialize:
       sudo apt-get install -y openjdk-17-jre-headless unzip
       export ANDROID_HOME="$HOME/Android/Sdk"
       echo "export ANDROID_HOME=$ANDROID_HOME" >> "$ENVRC"
-      # Devin's own profiles in the test store, see apps/galaxy-access/overview.md. Each session takes a free one.
-      echo "export POS_PROFILES=POS-6,POS-7,POS-8,POS-9,POS-10" >> "$ENVRC"
       curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/tools.zip
       echo "2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258  /tmp/tools.zip" | sha256sum --check
       mkdir -p "$ANDROID_HOME/cmdline-tools"
