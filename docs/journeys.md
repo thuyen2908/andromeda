@@ -125,7 +125,8 @@ The old text says what to check, and not how to do it.
 | --- | --- | --- |
 | Remove a [repeated](#repeated-checks) step or check | Yes | |
 | Change the order, or clean up only once | Yes | |
-| Replace a name such as "Dylan" with "Employee 1", or a total of the store with the amount on the own ticket | Yes | |
+| Replace a name such as "Dylan" with "Employee 1" | Yes | |
+| Replace a total of the store with the amount on the own ticket | | Yes, because that is another check. A case about the total itself, such as a Close Out, stays a placeholder until it can [run alone](writing-tests.md#tests-at-the-same-time) |
 | Remove a check that nothing else makes | | Yes |
 | Move a part to another journey, or split this one | | Yes, because another ticket can be working on it |
 | Change an expected result, because the app shows something else | | Yes, because it can be a bug |
