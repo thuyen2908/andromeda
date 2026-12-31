@@ -13,6 +13,8 @@ When a case fails, start with `what-happened.txt` in `reports/<platform>/files`.
 Tests on Windows cannot run yet, see [tools](tools.md).
 The reasons are in [one Gherkin spec for all platforms](decisions/one-spec-for-all-platforms.md).
 
+**Bringing a new test case, also a manual one?** Start with [test journeys](journeys.md#a-new-test-case-join-or-start). It says whether the case joins one that we have.
+
 ## Where files go
 
 All in `apps/galaxy-access`:
@@ -56,7 +58,7 @@ The [features of the app](../apps/galaxy-access/overview.md#features) have the p
 - **A [placeholder](#a-case-that-nobody-has-automated-yet)** has its number already. Take that one.
 - **A new case** takes the next free number of its feature, and raises it in the table, in the same pull request. When two pull requests take the same one, git reports a conflict there.
 - **A new feature** gets its own row and prefix: 2 to 8 capital letters that a person understands without the table, such as `GC` for gift cards. `AND` is taken by our tickets.
-- **Never use a number twice**, also not after its case is gone.
+- **Never use a number twice**, also not after its case is gone, or [joined another one](journeys.md#which-cases-are-in-a-journey).
 - **Two scenarios for one case**, because [platforms differ](#when-platforms-differ), share its number.
 
 The cases that [AI runs](decisions/ai-tests.md#how-it-works) have commands of their own, `mise run test:web-ai` and `mise run test:android-ai`.
@@ -235,6 +237,7 @@ Do not read a whole one: search for the number, such as `@GC-15 `, and read unti
 ### Automate one
 
 1. Read its text. An old test can be wrong or out of date, so check each expected result against the app or a business rule. Its note says when it was switched off before, and why.
+   Make one good flow out of it, see [automate a journey](journeys.md#automate-a-journey). That also says what you decide alone, and what you ask first.
 2. Replace its text with real steps, following the rules on this page, and move it up to the cases that run. The number stays. Do not copy the old phrases, because many name buttons and waiting.
 3. Take away `@todo`, and add the tags of the platforms. `mise run check` fails when a case has both, or when a placeholder and a case that runs share a number.
 

@@ -36,6 +36,7 @@ Not known yet: whether the server checks some of them again when something is sa
 
 - **The normal store first.** Most cases run with the settings that most salons have. [Martin Fowler](https://martinfowler.com/articles/feature-toggles.html) says the same about feature toggles: test what is live, and not every combination, because most toggles do not touch each other.
 - **Then one switch at a time**, on and off, with everything else normal. [NIST](https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=913242) looked at real bugs in many kinds of software, and about 70% or more came from one value alone or from two together.
+- **A journey changes one switch too**, and a second one only when it [needs the first](../journeys.md#switches).
 - **Pairs only inside one calculation:** turns, tips, discounts and payroll. There the switches do touch each other, so a table of `Examples` has the pairs that matter.
 - **Order by harm:** money first, then what stops a salon from working, then what customers see. How the book looks comes last, and a switch that only hides an icon may never need a test.
 - **One case for each page of the portal** that changes a real switch and sees it in the app. It proves that the way from the portal to the app works, so the others may take the short way.

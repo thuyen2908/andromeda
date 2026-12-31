@@ -26,6 +26,7 @@ The tests run on staging, with `mise run test:web` and `mise run test:android`. 
 | What does `thylia-bot` do when I tag it, and how does an agent comment with it? | [docs/thylia-bot.md](docs/thylia-bot.md) |
 | How do I write code? | [docs/writing-code.md](docs/writing-code.md) |
 | How do I write a test? | [docs/writing-tests.md](docs/writing-tests.md) |
+| Where does a new test case go, also a manual one? Which one is missing? | [docs/journeys.md](docs/journeys.md) |
 | Why did a test fail, or can you confirm this bug? | The skill [tests-investigate](.agents/skills/tests-investigate/SKILL.md) |
 | How do I get, add or choose an `.apk` or `.exe`? | [docs/app-files.md](docs/app-files.md) |
 | How do I write a page? | [docs/writing-pages.md](docs/writing-pages.md) |

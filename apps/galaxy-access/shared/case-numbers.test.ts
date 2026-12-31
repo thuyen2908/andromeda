@@ -17,7 +17,7 @@ const scenarios = globSync("specs/**/*.feature", { cwd: app }).flatMap((file) =>
     .split(/^(?= *@.*\n *Scenario)/m)
     .slice(1)
     .map((text) => ({
-      hasSteps: /^ *(?:Given|When|Then|And|But|\*) /m.test(text),
+      steps: [...text.matchAll(/^ *(?:Given|When|Then|And|But|\*) /gm)].length,
       name: /Scenario(?: Outline)?: *(.*)/.exec(text)?.[1] ?? "",
       // The tags of the scenario stay in front, because the tests below take the first one for its number.
       tags: [...text.matchAll(/^ *(@.*)\n *(?:Scenario|Examples)/gm)].flatMap(([, tags = ""]) =>
@@ -66,8 +66,9 @@ test("a number is used twice only for different platforms", () => {
 });
 
 test("a case is either automated, or a placeholder that never runs", () => {
-  const wrong = scenarios.filter(({ tags, hasSteps }) => {
+  const wrong = scenarios.filter(({ tags, steps }) => {
     const runs = tags.some((tag) => platform.test(tag));
+    const hasSteps = steps > 0;
     // Without steps, a case that runs would always pass. Without a platform, it would never run.
     return tags.includes("@todo") ? runs || hasSteps : !runs || !hasSteps;
   });
@@ -81,6 +82,75 @@ test("a placeholder goes when its case is automated", () => {
   }));
   const todo = all.filter(({ isTodo }) => isTodo).map(({ number }) => number);
   expect(todo.filter((number) => all.filter((one) => one.number === number).length > 1)).toEqual([]);
+});
+
+test("a case is short enough, because a failure hides everything after it", () => {
+  const long = scenarios.filter(({ tags, steps }) => !tags.includes("@todo") && steps > 40);
+  expect(
+    long.map(({ name, steps }) => `${name}: ${steps} steps`),
+    "split it into two jobs, see docs/journeys.md",
+  ).toEqual([]);
+});
+
+/** The numbers in each comment "Merged from", and the number of the journey below it. */
+const mergedIn = (text: string) =>
+  [...text.matchAll(/^ *# Merged from:.*\n((?: *#.*\n)*) *(?:@(\S+))?/gm)].map(([, lines = "", journey]) => ({
+    journey,
+    numbers: [...lines.matchAll(/^ *# - (.*)/gm)].map(
+      ([, line = ""]) => /^[A-Z]+-\d+(?=: \S)/.exec(line)?.[0],
+    ),
+  }));
+
+/** What is wrong with these comments, when `own` are the numbers of all scenarios. */
+const wrongMerges = (merged: ReturnType<typeof mergedIn>, own: string[]) => {
+  const joined = merged.flatMap(({ numbers }) => numbers.slice(1));
+  return [
+    ...merged
+      .filter(({ numbers }) => numbers.includes(undefined))
+      .map(({ journey }) => `${journey}: write each line like "# - TKT-39: void a ticket"`),
+    ...merged
+      .filter(({ journey, numbers }) => numbers.length < 2 || numbers[0] !== journey)
+      .map(({ journey }) => `${journey}: its own number comes first in the comment, then the others`),
+    ...joined
+      .filter(
+        (number, index) => number !== undefined && (own.includes(number) || joined.indexOf(number) !== index),
+      )
+      .map((number) => `${number} is used twice`),
+  ];
+};
+
+test.each([
+  ["fine", "# Merged from:\n# - TKT-1: a\n# - TKT-2: b\n@TKT-1 @web\n", ["TKT-1"], 0],
+  [
+    "fine with a reason below",
+    "# Merged from:\n# - TKT-1: a\n# - TKT-2: b\n# no-web: c\n@TKT-1 @android\n",
+    ["TKT-1"],
+    0,
+  ],
+  ["another number first", "# Merged from:\n# - TKT-2: b\n# - TKT-1: a\n@TKT-1 @web\n", ["TKT-3"], 1],
+  ["a line without a colon", "# Merged from:\n# - TKT-1: a\n# - TKT-2 b\n@TKT-1 @web\n", ["TKT-1"], 1],
+  ["nothing merged", "# Merged from:\n# - TKT-1: a\n@TKT-1 @web\n", ["TKT-1"], 1],
+  [
+    "a case that is still there",
+    "# Merged from:\n# - TKT-1: a\n# - TKT-2: b\n@TKT-1 @web\n",
+    ["TKT-1", "TKT-2"],
+    1,
+  ],
+])("a comment about merged cases, %s", (_, text, own, problems) => {
+  expect(wrongMerges(mergedIn(text), own)).toHaveLength(problems);
+});
+
+test("a number that joined a journey is not used again", () => {
+  const merged = globSync("specs/**/*.feature", { cwd: app }).flatMap((file) => mergedIn(read(file)));
+  const own = scenarios.map(({ tags: [number = ""] }) => number.slice(1));
+  expect(wrongMerges(merged, own)).toEqual([]);
+  const tooHigh = merged
+    .flatMap(({ numbers }) => numbers)
+    .filter((number = "") => {
+      const [prefix = "", count] = number.split("-");
+      return !(Number(count) < (nextFree.get(prefix) ?? 0));
+    });
+  expect(tooHigh, "raise the next free number in overview.md").toEqual([]);
 });
 
 // After the word PIN, or a placeholder for one, every number counts, except a price.

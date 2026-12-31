@@ -53,6 +53,8 @@ From ten on, offer to suggest which ones should get code, by following "Suggest 
 ### tc:coded-test
 
 Write the test as code, following [docs/writing-tests.md](../../../docs/writing-tests.md).
+A placeholder says what to check, not how, so make one good flow out of it, following [automate a journey](../../../docs/journeys.md#automate-a-journey).
+When you see that an important case is missing, [suggest it](../../../docs/journeys.md#suggest-a-missing-case).
 If AI runs the case already, keep every step and expected result, write the code for its phrases, and change the tag in the same pull request.
 Run the new test three times to be sure that it is stable, and [make it fail once on purpose](../../../docs/writing-tests.md#all-tests).
 

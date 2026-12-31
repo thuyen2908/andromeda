@@ -9,7 +9,7 @@ A ticket here is work on our board. The app also has tickets, which are the bill
 
 1. Read [docs/board.md](../../../docs/board.md) for how to reach the board, and [docs/workflow.md](../../../docs/workflow.md) for the labels.
 2. Search the board for a ticket that already covers the request. If there is one, say so and offer to update it.
-3. Split the request into tickets that each fit in one pull request, and that each deliver something a person can see or check. One test case with its page is such a ticket, and never several cases in one ticket, except for a [new platform](#support-a-new-platform). "All the pages first" and "part 1 of 3" are not. The first ticket for something new runs from start to end with one real case, and we keep it and build on it.
+3. Split the request into tickets that each fit in one pull request, and that each deliver something a person can see or check. A few [journeys](../../../docs/journeys.md) of one feature that share their steps are such a ticket, with the page of the feature. For a new test case, first find out whether it [joins a journey](../../../docs/journeys.md#a-new-test-case-join-or-start) that we have. "All the pages first" and "part 1 of 3" are not. The first ticket for something new runs from start to end with one real case, and we keep it and build on it.
 4. If one short question would make a ticket ready, ask it. Ask only what changes the ticket.
 5. For more than one ticket, first show the list: title, status, what it delivers, and which ticket it has to wait for. Create them after a yes. For more than ten, first count the tickets on the board and follow its [limits](../../../docs/board.md#limits).
 6. Create the tickets with exactly one label each. When one has to wait for another, create the other one first, and set "blocked by" on the board. A new test gets `tc:coded-test`. Only when the person asks for AI, it gets `tc:ai-test`, so never suggest AI as the normal way. Use Todo when the ticket is ready, as described in [the board](../../../docs/board.md#statuses). Otherwise use Backlog: it is only an idea, still unclear, or too big to split without decisions. When still in doubt, use Backlog.
@@ -65,7 +65,7 @@ Each ticket of a group has the label `tc:ai-test`, the names of its cases, and t
 - **Why:** one or two sentences.
 - **Done when:** a [checklist](../../../docs/board.md#checklists), with one `- [ ]` for each result that someone can check. Also in Backlog.
 - **Open questions**, only in Backlog: what a person still has to decide.
-- **A case from our list:** search for its number in `apps/<app>/specs/`, and name that file in the ticket. The text stays there, so do not copy it.
+- **A case from our list:** search for its number in `apps/<app>/specs/`, and name that file in the ticket. The text stays there, so do not copy it. Several cases get one box each under "Done when".
 - **Test case**, for `tc:ai-test` and `tc:coded-test`: its [number](../../../docs/writing-tests.md#the-number-of-a-case), the feature, the platforms, as many as the case makes sense on, the role of the user, the steps and the expected results.
 - **Preferred model to implement**, **Written by** and **Updated by**, the last lines: see [the last lines](#the-last-lines).
 
