@@ -150,17 +150,19 @@ Many tests share one store, so write each one as if ten others were running.
 | --- | --- | --- |
 | Name everybody in one step at the start: `Given I work with "Employee 1" and "Employee 2"`. Then use these names in the other steps | "Dylan", because the old text says so | Only one test at a time can use a name. This step is not built yet, so a case that needs it waits for [AND-45](https://linear.app/thylia/issue/AND-45) |
 | "with the PIN of the role "Owner"" | A name, when the case is only about what somebody may do | Everyone can share a PIN |
-| "The total is $20.11 higher than before" | "The total is $20.11" | Another ticket of today changes the total |
+| The amount on the own ticket, or in the payroll of "Employee 1" | "The total of today is $20.11", or "$20.11 higher than before" | Another test can pay between the two looks |
 | Find the ticket by its number, and the customer by a name that only this case has | The first row, or the newest one | It can belong to another test |
 | Make a gift card or a customer that the case changes | The gift card 2222 for everyone | The balance changes in the middle |
 | Clean up only what the case made | Void all open tickets, or empty the waiting list | That breaks the other tests |
 
 **A few cases need the whole store**, such as the order of all closed tickets.
 First try to check only the own rows: "my newer ticket stands above my older one".
-When that does not work, say so in the pull request, because such a case has to run alone.
+When that does not work, do not automate it yet, and tell the person who gave you the ticket.
+Such a case has to run alone, and we have [no way](decisions/tests-at-the-same-time.md#what-this-does-not-solve) for that yet.
 
 A case that needs a special person, such as one with a day off, says that in words: "an employee who is off today".
-When you need a person or a setting that the store does not have, stop and ask. Do not change an employee that other tests use.
+When you need a person or a setting that the store does not have, stop and ask.
+Do not change an employee that other tests use.
 
 ## Web tests with Playwright
 

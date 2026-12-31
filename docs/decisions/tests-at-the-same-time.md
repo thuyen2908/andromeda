@@ -112,7 +112,7 @@ The app has three roles by default: Employee, Manager and Owner.
 | Somebody who works: clocks in, gets tickets and turns | "Employee 1" | Yes. In our 162 planned [journeys](../journeys.md), about 120 need one, 21 need two and one needs three |
 | Hourly pay | "Hourly employee 1" | Yes. It is no role, but the payroll is another one |
 | Something rare, such as a day off or another queue | In words: "an employee who is off today" | Yes. There is only one, so the few journeys wait for each other |
-| The default technician for Quick Sale | "the default technician" | No. A store has only one, so find the ticket by its own number |
+| The default technician for Quick Sale | "Default technician 1" | Yes. A store has only one, so these few journeys wait for each other. One of them checks that this person has no ticket |
 | A new role or a new employee | The case makes it with a name of its own, and deletes it | No |
 | Somebody whose own data the case changes, such as the commission | The case makes this employee too | No. Otherwise the next case gets a person with another commission |
 
@@ -121,6 +121,15 @@ No case may need what another case left behind with the same person.
 
 **Owner and Manager:** the store has two Owners and one Manager with a PIN (2027-01-01).
 That is enough, because all tests can use the same PIN.
+
+**For AI steps**, the code puts the real name into the sentence, because "Employee 1" stands nowhere in the app.
+
+## What this does not solve
+
+Some cases look at the whole store, such as the total of a Close Out or the order of all closed tickets.
+Every other test that pays changes that, whoever its employee is.
+Such a case has to run alone, and nothing does that yet.
+A store for each running test would, see [AND-16](https://linear.app/thylia/issue/AND-16).
 
 ## How much it brings
 
