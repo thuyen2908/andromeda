@@ -141,6 +141,42 @@ A value that differs, with everything else shared:
 - A check of our own setup is not a test case, such as "the app opens". It is a step that real cases start with, so it gets no file in `specs/`.
 - Before a test relies on a business rule, check [where the rule comes from](writing-pages.md#business-rules).
 
+## Tests at the same time
+
+Many tests share one store, so write each one as if ten others were running.
+A test that blocks others makes every run on GitHub longer, for everyone.
+That is how [the old tests](decisions/tests-at-the-same-time.md) ended: in groups that wait for each other.
+
+**Ask for each step: what if another test does the same right now?**
+When the answer is "one of them fails", change the step:
+
+1. **Can the case have its own?** Then make it, such as a customer or a gift card.
+2. **Can the store lend it?** Employees and POS profiles come from the shared list. Borrow them, and never write a name or build a second way to share.
+3. **Can the check look only at what the case changed?** Then compare with before, on a number that nobody else changes.
+
+| Do | Not | Why |
+| --- | --- | --- |
+| Name everybody in one step at the start: `Given I work with "Employee 1" and "Employee 2"`. Then use these names in the other steps | "Dylan", because the old text says so | Only one test at a time can use a name. This step is not built yet, so a case that needs it waits for [AND-45](https://linear.app/thylia/issue/AND-45) |
+| "with the PIN of the role "Owner"" | A name, when the case is only about what somebody may do | Everyone can share a PIN. Nobody is borrowed for it, so nobody waits, also after a crash |
+| "I clock in as "Employee 1"", for everyone who clocks in or gets a ticket | "Owner" or "Jamie", because the old text clocks them in | There they are names of people, and not roles. With two tests at once, one clocks out the technician of the other |
+| "The sales of "Employee 1" are $20.11 higher than before" | "The sales of "Employee 1" are $20.11" | An earlier test may have sold something with the same person today |
+| A number that only this case changes: its own ticket, or somebody it has borrowed | The total of the store, also not "$20.11 higher than before" | Another test can pay between the two looks |
+| Find the ticket by its number, and the customer by a name that only this case has | The first row, or the newest one | It can belong to another test |
+| Make a gift card or a customer that the case changes | The gift card 2222 for everyone | The balance changes in the middle |
+| Clean up only what the case made | Void all open tickets, or empty the waiting list | That breaks the other tests |
+
+**To compare with before, the case needs code**: a step at the start keeps the number, and the last one compares.
+An AI step sees only one picture, so it cannot know what the number was.
+
+**A few cases need the whole store**, such as the order of all closed tickets.
+First try to check only the own rows: "my newer ticket stands above my older one".
+When that does not work, do not automate it yet, and tell the person who gave you the ticket.
+Such a case has to run alone, and we have [no way](decisions/tests-at-the-same-time.md#what-this-does-not-solve) for that yet.
+
+A case that needs a special person, such as one with a day off, says that in words: "an employee who is off today".
+When you need a person or a setting that the store does not have, stop and ask.
+Do not change an employee that other tests use.
+
 ## Web tests with Playwright
 
 **Look at the documentation of Playwright before you build something around it**, such as a set-up, a sign-in, a wait or data that cases share.
@@ -220,8 +256,8 @@ This is the recommended way to keep an idea for a test, and nobody has to: you c
 
 | In the text | It stands for |
 | --- | --- |
-| `<PIN: Owner>` | The PIN of any employee with this role, when the case is about what a role may do. Choose this one when you can |
-| `<PIN: Dylan>` | The PIN of this employee of our test store, when the case is about the person, such as a technician who clocks in |
+| `<PIN: Owner>` | The PIN of any employee with this role, when the case is about what a role may do. Choose this one when you can, but not for somebody who [clocks in](#tests-at-the-same-time) |
+| `<PIN: Dylan>` | The PIN of this person of our test store. Only old cases that nobody has automated yet still name somebody. When you automate one, borrow "Employee 1" and use the PIN of that person |
 | `<TEST_PHONE_NUMBER>` | The one real phone number for [messages](#tests-that-send-messages), the secret `TEST_PHONE_NUMBER` |
 | `<OTP>` | The code in the message that the app just sent. It is new each time. The test reads it in the portal, see [booking online](../apps/galaxy-access/features/booking-online.md#messages-to-the-customer), and never on a phone |
 | `<TEST_EMAIL>` | An email address for the form. No case reads the inbox |

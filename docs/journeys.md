@@ -132,11 +132,14 @@ The old text says what to check, and not how to do it.
 1. Read all its parts, and do the job once in the real app.
 2. Look at the journeys next to it, and at the steps that exist already.
 3. Write one flow that a person in the salon would really do, not the parts one after another.
+4. Take the names of technicians, customers and gift cards out, so that it can run [at the same time](writing-tests.md#tests-at-the-same-time) as others.
 
 | You want to | Do it | Ask first |
 | --- | --- | --- |
 | Remove a [repeated](#repeated-checks) step or check | Yes | |
 | Change the order, or clean up only once | Yes | |
+| Replace a name such as "Dylan" with "Employee 1". When the case needs something special about this person, such as a day off, [say that instead](writing-tests.md#tests-at-the-same-time) | Yes | |
+| Replace a total of the store with the amount on the own ticket | | Yes, because that is another check. A case about the total itself, such as a Close Out, stays a placeholder until it can [run alone](writing-tests.md#tests-at-the-same-time) |
 | Remove a check that nothing else makes | | Yes |
 | Move a part to another journey, or split this one | | Yes, because another ticket can be working on it |
 | Change an expected result, because the app shows something else | | Yes, because it can be a bug |
