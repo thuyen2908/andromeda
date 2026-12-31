@@ -121,6 +121,7 @@ No case may need what another case left behind with the same person.
 
 **Owner and Manager:** the store has two Owners and one Manager with a PIN (2027-01-01).
 That is enough, because all tests can use the same PIN.
+Nobody borrows them for that, so a run that crashes leaves nothing behind, and no other run waits.
 
 **For AI steps**, the code puts the real name into the sentence, because "Employee 1" stands nowhere in the app.
 
