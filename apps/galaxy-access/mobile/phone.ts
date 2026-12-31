@@ -1,7 +1,10 @@
 import { join } from "node:path";
 import { createInterface } from "node:readline";
+import { setTimeout as wait } from "node:timers/promises";
 
 import { execa } from "execa";
+
+import { adb } from "./emulator.ts";
 
 const app = "app.xsofts.pos.staging";
 
@@ -110,7 +113,7 @@ export class Phone {
 
   async tap(x: number, y: number): Promise<void> {
     await this.onTap(x, y);
-    await this.run({ tapOn: { point: `${Math.round(x)},${Math.round(y)}` } });
+    await tapAt(this.device, x, y);
   }
 
   /**
@@ -125,8 +128,27 @@ export class Phone {
     };
   }
 
-  /** Everything on the screen now, for what has no text of its own and is found by its place. */
+  /**
+   * Everything on the screen, for what has no text of its own and is found by its place.
+   * Waits until nothing moves, because a tap on something that still moves can miss it.
+   */
   async screen(): Promise<Element[]> {
+    const places = (elements: Element[]) =>
+      elements.map(({ left, top, right, bottom }) => `${left} ${top} ${right} ${bottom}`).join();
+    let elements = await this.#look();
+    // Some things never stop, such as a wheel that turns, so this ends after about 3 seconds.
+    for (let looks = 0; looks < 20; looks++) {
+      const before = places(elements);
+      // oxlint-disable no-await-in-loop -- looks again until it stands still
+      await wait(100);
+      elements = await this.#look();
+      // oxlint-enable no-await-in-loop
+      if (places(elements) === before) break;
+    }
+    return elements;
+  }
+
+  async #look(): Promise<Element[]> {
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the format of the pinned Maestro version
     const { elements } = JSON.parse(
       await this.#tool("inspect_screen", {}, "a look at the screen", spare),
@@ -178,6 +200,15 @@ export class Phone {
   #send(message: object): void {
     this.#maestro.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", ...message })}\n`);
   }
+}
+
+/**
+ * With `adb`, because a tap of Maestro waits for all animations to end, up to 5 seconds before and 5 after it.
+ * When the app starts slowly, Android leaves the animation of its start screen running until the app closes.
+ * Then every tap took 10 seconds. See https://github.com/mobile-dev-inc/Maestro/pull/3667
+ */
+export async function tapAt(device: string, x: number, y: number): Promise<void> {
+  await adb("-s", device, "shell", "input", "tap", `${Math.round(x)}`, `${Math.round(y)}`);
 }
 
 export function find(screen: Element[], text: string): Element {
