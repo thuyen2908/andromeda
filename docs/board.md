@@ -73,6 +73,7 @@ Archived tickets do not count.
 There are more than 370 manual test cases, so we keep the board small:
 
 - **One ticket holds a few [journeys](journeys.md)** of one feature that share their steps, and as many as one person can review in one pull request. Each has its own box under "Done when". Their steps live in the repo, not only in the ticket.
+  The exception is a [new platform](../.agents/skills/tickets-new/SKILL.md#support-a-new-platform): cases that run already share one ticket per group, because only their tags change.
 - **Create tickets in small groups**, only for work of the next weeks. The other cases wait as [placeholders](writing-tests.md#a-case-that-nobody-has-automated-yet) in the repo, not in Backlog.
 - **At 200 tickets, stop** and ask the owner: finish or cancel some first, or pay for the Basic plan. An agent counts them before it creates more than ten.
 - **Finished tickets leave by themselves.** Linear archives a ticket that was Done, Canceled or Duplicate for a month without changes. It can still be read and restored, under the menu of the team or with `G`, then `X`.

@@ -50,24 +50,26 @@ Look at the features next to it too: a gift card is also in `tickets`, `loyalty`
 | Where | Fine | Only when it is still one job | Split it |
 | --- | --- | --- | --- |
 | A manual case, in clicks | Up to 45 | 46 to 60 | More than 60 |
-| A case that runs, in lines with a step | Up to 30 | 31 to 40 | More than 40, and `mise run check` refuses it |
+| A case that runs, in lines with a step, also those of `Background` | Up to 30 | 31 to 40 | More than 40, and `mise run check` refuses it |
 | Its time | Up to 1 minute on the web, 2 on Android | | |
 
 No study gives a right number, so these are our first ones.
 Correct them after the first five journeys, with their real times.
 
 - **Text of merged placeholders does not count**, because nobody has trimmed it yet.
-- **Today a case ends after 90 seconds**, see `timeout` in `playwright.config.ts`. Raise it with the first journey that needs more. The video of Android ends after 3 minutes.
+- **The time counts more than the clicks.** On Android, a tap with its wait takes about 1 second, and the start of the app about 10. That is an estimate from LOG-1, so 45 clicks can take 60 to 90 seconds there.
+- **Today a case with code ends after 90 seconds**, and one that AI does after 170, see `timeout` in `playwright.config.ts`. Raise it with the first journey that needs more, to 170 seconds at most, because the video of Android ends after 3 minutes.
 - **Never take out a check to stay under the limit.** Split the journey.
 
 ## Switches
 
 A journey changes one switch of the store.
 It changes a second one only when that does nothing without the first, such as "Max Rewards Per Ticket", which needs the referral program.
+Pairs inside [one calculation](decisions/settings-in-tests.md#which-ones-to-test), such as tips and discounts, are the exception.
 With two switches that have nothing to do with each other, a failure does not say which one it was.
 
 What the store has already is no change.
-The case still [names it](decisions/settings-in-tests.md#how-a-case-says-it).
+The case still names it, with a [tag for the switch](decisions/settings-in-tests.md#how-a-case-says-it). These tags are not built yet.
 
 ## Which cases are in a journey
 
@@ -85,6 +87,7 @@ A comment above its tags lists every case that it holds, with what that case che
 - **A case that joins later** gets a line here too, with its own number.
 - **A number in this comment is taken.** `mise run check` refuses it anywhere else.
 - **A case that nobody merged** needs no comment.
+- **Two scenarios for one journey**, because [platforms differ](writing-tests.md#when-platforms-differ)? Only the first one has the comment.
 - **For the old text**, search the history of git for the number: `git log -S "@TKT-39 " -- "*.feature"`.
 
 ### Merge placeholders

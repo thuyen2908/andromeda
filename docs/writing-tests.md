@@ -13,7 +13,8 @@ When a case fails, start with `what-happened.txt` in `reports/<platform>/files`.
 Tests on Windows cannot run yet, see [tools](tools.md).
 The reasons are in [one Gherkin spec for all platforms](decisions/one-spec-for-all-platforms.md).
 
-**Bringing a new test case, also a manual one?** Start with [test journeys](journeys.md#a-new-test-case-join-or-start). It says whether the case joins one that we have.
+**Bringing a new test case, also a manual one?** Start with [test journeys](journeys.md#a-new-test-case-join-or-start).
+It says whether the case joins one that we have.
 
 ## Where files go
 

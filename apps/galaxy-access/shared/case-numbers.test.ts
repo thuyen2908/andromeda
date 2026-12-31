@@ -12,19 +12,21 @@ const read = (file: string) => readFileSync(join(app, file), "utf8");
 const table = [...read("overview.md").matchAll(/^\| `[a-z-]+` \| `([A-Z]+)` \| (\d+) \|/gm)];
 const nextFree = new Map(table.map(([, prefix = "", next]) => [prefix, Number(next)]));
 
-const scenarios = globSync("specs/**/*.feature", { cwd: app }).flatMap((file) =>
-  read(file)
-    .split(/^(?= *@.*\n *Scenario)/m)
-    .slice(1)
-    .map((text) => ({
-      steps: [...text.matchAll(/^ *(?:Given|When|Then|And|But|\*) /gm)].length,
-      name: /Scenario(?: Outline)?: *(.*)/.exec(text)?.[1] ?? "",
-      // The tags of the scenario stay in front, because the tests below take the first one for its number.
-      tags: [...text.matchAll(/^ *(@.*)\n *(?:Scenario|Examples)/gm)].flatMap(([, tags = ""]) =>
-        tags.trim().split(/ +/),
-      ),
-    })),
-);
+const stepsIn = (text: string) => [...text.matchAll(/^ *(?:Given|When|Then|And|But|\*) /gm)].length;
+
+const scenarios = globSync("specs/**/*.feature", { cwd: app }).flatMap((file) => {
+  const [top = "", ...parts] = read(file).split(/^(?= *@.*\n *Scenario)/m);
+  return parts.map((text) => ({
+    steps: stepsIn(text),
+    // A `Background` stands above the first scenario, and runs before each one.
+    background: stepsIn(top),
+    name: /Scenario(?: Outline)?: *(.*)/.exec(text)?.[1] ?? "",
+    // The tags of the scenario stay in front, because the tests below take the first one for its number.
+    tags: [...text.matchAll(/^ *(@.*)\n *(?:Scenario|Examples)/gm)].flatMap(([, tags = ""]) =>
+      tags.trim().split(/ +/),
+    ),
+  }));
+});
 
 test("the table of features gives each prefix once", () => {
   expect(table.length).toBeGreaterThan(0);
@@ -85,23 +87,24 @@ test("a placeholder goes when its case is automated", () => {
 });
 
 test("a case is short enough, because a failure hides everything after it", () => {
-  const long = scenarios.filter(({ tags, steps }) => !tags.includes("@todo") && steps > 40);
+  const long = scenarios.filter(
+    ({ tags, steps, background }) => !tags.includes("@todo") && background + steps > 40,
+  );
   expect(
-    long.map(({ name, steps }) => `${name}: ${steps} steps`),
+    long.map(({ name, steps, background }) => `${name}: ${background + steps} steps`),
     "split it into two jobs, see docs/journeys.md",
   ).toEqual([]);
 });
 
-/** The numbers in each comment "Merged from", and the number of the journey below it. */
 const mergedIn = (text: string) =>
   [...text.matchAll(/^ *# Merged from:.*\n((?: *#.*\n)*) *(?:@(\S+))?/gm)].map(([, lines = "", journey]) => ({
     journey,
-    numbers: [...lines.matchAll(/^ *# - (.*)/gm)].map(
-      ([, line = ""]) => /^[A-Z]+-\d+(?=: \S)/.exec(line)?.[0],
+    // Every line that looks like an entry, also a misspelled one. Otherwise its number would be lost.
+    numbers: [...lines.matchAll(/^ *(#(?:\W*[A-Z]+-\d| - ).*)/gm)].map(
+      ([, line = ""]) => /^# - ([A-Z]+-\d+): \S/.exec(line)?.[1],
     ),
   }));
 
-/** What is wrong with these comments, when `own` are the numbers of all scenarios. */
 const wrongMerges = (merged: ReturnType<typeof mergedIn>, own: string[]) => {
   const joined = merged.flatMap(({ numbers }) => numbers.slice(1));
   return [
@@ -129,6 +132,18 @@ test.each([
   ],
   ["another number first", "# Merged from:\n# - TKT-2: b\n# - TKT-1: a\n@TKT-1 @web\n", ["TKT-3"], 1],
   ["a line without a colon", "# Merged from:\n# - TKT-1: a\n# - TKT-2 b\n@TKT-1 @web\n", ["TKT-1"], 1],
+  [
+    "a line with a star",
+    "# Merged from:\n# - TKT-1: a\n# - TKT-2: b\n# * TKT-3: c\n@TKT-1 @web\n",
+    ["TKT-1"],
+    1,
+  ],
+  [
+    "a line without a space",
+    "# Merged from:\n# - TKT-1: a\n# - TKT-2: b\n#- TKT-3: c\n@TKT-1 @web\n",
+    ["TKT-1"],
+    1,
+  ],
   ["nothing merged", "# Merged from:\n# - TKT-1: a\n@TKT-1 @web\n", ["TKT-1"], 1],
   [
     "a case that is still there",
@@ -142,7 +157,7 @@ test.each([
 
 test("a number that joined a journey is not used again", () => {
   const merged = globSync("specs/**/*.feature", { cwd: app }).flatMap((file) => mergedIn(read(file)));
-  const own = scenarios.map(({ tags: [number = ""] }) => number.slice(1));
+  const own = scenarios.flatMap(({ tags }) => tags.map((tag) => tag.slice(1)));
   expect(wrongMerges(merged, own)).toEqual([]);
   const tooHigh = merged
     .flatMap(({ numbers }) => numbers)
