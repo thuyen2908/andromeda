@@ -29,7 +29,7 @@ const run = (program: string, ...args: string[]) =>
       PLATFORM: platform,
       MIDSCENE_RUN_DIR: join(reports, "midscene"),
       _TESTING: "1",
-      // Only the tests, and `node` that gives a POS profile back, may get the admin login of the portal.
+      // Only the tests, and `node` that gives a POS profile back, may get the portal login, which can switch to every store.
       ...(args[0] === "test" || program === "node"
         ? {}
         : { STAGING_PORTAL_USERNAME: undefined, STAGING_PORTAL_PASSWORD: undefined }),

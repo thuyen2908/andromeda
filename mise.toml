@@ -63,7 +63,7 @@ run = ["pnpm exec oxlint --fix", "pnpm exec oxfmt"]
 
 [tasks."test:web"]
 description = "Run the web tests on staging. Needs your key for the secrets"
-# Only the values that this command needs. The admin login of the portal is only for time-zone.setup.ts, which removes it before the first case.
+# Only the values that this command needs. The portal login is only for time-zone.setup.ts, which removes it before the first case.
 # "ignore", because Claude's cloud cannot open that login.
 run = "fnox exec --if-missing ignore --only STAGING_WEB_URL --only STAGING_WEB_USERNAME --only STAGING_WEB_PASSWORD --only STAGING_PORTAL_URL --only STAGING_PORTAL_USERNAME --only STAGING_PORTAL_PASSWORD -- node apps/galaxy-access/run-tests.ts web"
 

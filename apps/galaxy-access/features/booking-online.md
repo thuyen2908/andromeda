@@ -9,6 +9,20 @@ Customers book on the website of the salon, without the app.
 The text comes from the manual of tech support, read on 2026-12-30, with its pictures.
 We tried only what the page says we tried.
 
+## Two versions
+
+| Version | Where | Do we test it? |
+| --- | --- | --- |
+| 1 | On production. For our store on staging: `STAGING_BOOKING_URL` in `fnox.toml`, then `/` and the short name of the store | Yes |
+| 2 | Not released yet. It has its own tab in the portal, **Online Appointment V2** | No, the owner decided that on 2027-01-01. It waits until it is released |
+
+The short name is **Vanity Url** in the portal, under **Settings > Appointments > Online Appointment**.
+So a test can look it up there, and another store needs no new address.
+
+The first screen of version 2 asks for the phone and the name, and offers **Select Technician** and **Any Available**.
+Version 1 begins with the service.
+The open cases ONLINE-1 to ONLINE-31 describe version 2, and ONLINE-32 to ONLINE-36 version 1.
+
 ## The steps
 
 This is the usual order.
@@ -16,12 +30,23 @@ This is the usual order.
 
 1. **Service:** service, technician and notes. **Add Service** adds one more, and the checkbox **Group Appointment** is for several people. A store can hide both, see the [settings](../settings.md#appointments--online-appointment).
 2. **Time:** a day, then a slot under Morning, Afternoon or Evening.
-3. **Information:** phone, first name and email are required.
+3. **Information:** phone and first name are required, and the switch **I'm not a robot** is above **Submit**.
 4. "Booking Successful!", with a link to book another one.
 
 The booking appears in the appointment book of the salon.
 With **Hide Unconfirmed Online Appointments** on, it appears only after somebody confirms it.
 There, the calendar with a number in the top bar opens the list of new bookings, with **Approve All**, **Reject All**, and the same for each row.
+
+We went through the first three steps on staging on 2027-01-01, and sent nothing.
+The manual says that the email is required too, but the page marks only the phone and the first name.
+
+### The captcha
+
+The last step loads reCAPTCHA of Google, version 3.
+It gives each visitor a score, and a program can get a low one.
+We do not know yet whether a test gets through.
+Do not replace it with a fake one, because it protects the website and the developers decide about it.
+Ask them for a way for our test store, before a case sends a booking.
 
 ## What the customer sees when it fails
 

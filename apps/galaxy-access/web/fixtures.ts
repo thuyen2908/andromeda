@@ -28,9 +28,7 @@ export const test = base.extend<
     // oxlint-disable-next-line eslint/no-empty-pattern -- Playwright reads the names from this pattern
     async ({}, use) => {
       if (process.env["STAGING_PORTAL_PASSWORD"])
-        throw new Error(
-          "Web cases must not have the admin login of the portal. See shared/time-zone.setup.ts.",
-        );
+        throw new Error("Web cases must not have the login of the portal. See shared/time-zone.setup.ts.");
       await use(testStore());
     },
     { scope: "worker" },

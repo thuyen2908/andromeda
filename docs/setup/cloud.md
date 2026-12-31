@@ -74,7 +74,7 @@ Claude's cloud has "network secrets", which the session never sees.
 They fit an API key, but not `fnox`, and not a login that is typed into a page.
 An environment variable works for `fnox`, but every command of the session can read it.
 So never put another key there than the one named `claude-cloud`.
-It opens everything that a test needs, also the admin login of the portal, which can change every store on staging, and the key for the AI model, which has a spending limit.
+It opens everything that a test needs, also the login of the portal, which can switch to every store on staging, and the key for the AI model, which has a spending limit.
 The owner accepted that on 2026-12-31, so that a session there can do the same as Devin or an own computer.
 It does not open the key that signs Devin's commits.
 Keep the environment personal, because everyone who can use it can read the key.
