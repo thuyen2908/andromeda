@@ -7,6 +7,7 @@ Feature: Booking online
   # - ONLINE-4: First name is required
   # - ONLINE-5: Phone input keeps only valid digits
   # - ONLINE-6: 9-digit phone number cannot start a booking
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
   @ONLINE-1 @todo
   Scenario: Booking online: the form
 
@@ -120,6 +121,7 @@ Feature: Booking online
     [4] See the Booking Online History link "disabled"
     [4] Should stay on the Booking Online home screen
 
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
   @ONLINE-7 @todo
   Scenario: Customer below the no-show threshold can book
     The number of no-shows under the limit does not block the booking options
@@ -147,6 +149,7 @@ Feature: Booking online
     [3] Do NOT see the Booking Online notice
     [3] See the Booking Online screen "<screen>"
 
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
   @ONLINE-8 @todo
   Scenario: Customer at the no-show threshold is blocked
     The number of no-shows at the limit blocks the booking option
@@ -179,6 +182,7 @@ Feature: Booking online
   # Merged from:
   # - ONLINE-9: Book with a technician, receive the SMS, approve in the POS
   # - ONLINE-10: Book with Any Technician, confirm from the SMS link
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
   @ONLINE-9 @todo
   Scenario: Booking online: approve in the app, confirm by SMS
 
@@ -287,6 +291,7 @@ Feature: Booking online
   # Merged from:
   # - ONLINE-11: Book two services with one technician, cancel from the SMS link
   # - ONLINE-14: Close the cancel dialog, then cancel an appointment without deposit
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
   @ONLINE-11 @todo
   Scenario: Booking online: cancel by SMS and in the history
 
@@ -416,6 +421,7 @@ Feature: Booking online
     [23] See the Booking Online history appointment "to cancel"
     [24] Do NOT see the Booking Online appointment cancelled by the customer in the POS
 
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
   @ONLINE-12 @todo
   Scenario: Book with a deposit, check in, pay cash, void and delete
     End to end: the deposit is taken by card online and used on the POS ticket
@@ -488,6 +494,7 @@ Feature: Booking online
   # Merged from:
   # - ONLINE-13: Open Booking History with the real OTP
   # - ONLINE-30: OTP form: 6 digits, wrong code, resend
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
   @ONLINE-13 @todo
   Scenario: Booking online: code by SMS
 
@@ -572,6 +579,7 @@ Feature: Booking online
     [12] See the "OTPBookingOnline" SMS of the phone in the portal Run Logs with the message "Your Booking Online OTP is <OTP>. It expires in 1 minute(s)."
     [15] See the Booking Online booking history with the title "Booking History"
 
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
   @ONLINE-15 @todo
   Scenario: Any Available slot follows the salon threshold and locks the date
     The slot offered respects the threshold and the booking date becomes read-only
@@ -628,6 +636,7 @@ Feature: Booking online
     [16] See the Booking Online appointment in the POS appointment book
     [17] Do NOT see the Booking Online appointment in the POS appointment book
 
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
   @ONLINE-16 @todo
   Scenario: "Call to Book" slot shows the salon hotline
     The slot shows the phone number to call and is not kept as the selected time
@@ -671,6 +680,7 @@ Feature: Booking online
   # - ONLINE-17: Remove services from the summary down to none
   # - ONLINE-19: Date lock, summary and a second service with another technician
   # - ONLINE-20: Change the booking date from the summary
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
   @ONLINE-17 @todo
   Scenario: Booking online: services and dates
 
@@ -845,6 +855,7 @@ Feature: Booking online
     [22] See the Booking Online modal "SELECT SLOT TIME"
     [22] See the Booking Online booking date locked in the modal
 
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
   @ONLINE-18 @todo
   Scenario: Slot taken by another customer just before submit
     An error is shown and another time can be picked
@@ -896,6 +907,7 @@ Feature: Booking online
     [16] See the Booking Online appointment in the POS appointment book
     [17] Do NOT see the Booking Online appointment in the POS appointment book
 
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
   @ONLINE-21 @todo
   Scenario: Appointment with a deposit cannot be cancelled online
     Online cancellation is not offered when a deposit was paid
@@ -925,6 +937,7 @@ Feature: Booking online
     [5] See the Booking Online history appointment "with deposit"
     [5] No Booking Online cancel request should be sent
 
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
   @ONLINE-22 @todo
   Scenario: Booking History tabs, actions, search and sort
     The history of the customer is filtered, searched and sorted correctly
@@ -1037,6 +1050,7 @@ Feature: Booking online
     [43] Every appointment in the Booking Online history list should only offer "Rebook"
     [44] Every appointment in the Booking Online history list should only offer "Rebook"
 
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
   @ONLINE-23 @todo
   Scenario: Edit an appointment online and check it in the POS
     Date change, added service and removed service are saved and visible in the POS
@@ -1153,6 +1167,7 @@ Feature: Booking online
     [44] Do NOT see the Booking Online appointment service "Pedicure" in the POS
     [45] Do NOT see the Booking Online appointment in the POS appointment book
 
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
   @ONLINE-24 @todo
   Scenario: Rebook a cancelled visit with a new policy signature
     A cancelled visit is booked again after the policy is signed again
@@ -1268,6 +1283,7 @@ Feature: Booking online
   # Merged from:
   # - ONLINE-25: Group Appointment flag
   # - ONLINE-26: Book for another person with a note, change technician and slot in the review
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
   @ONLINE-25 @todo
   Scenario: Booking online: for a group and for another person
 
@@ -1374,13 +1390,9 @@ Feature: Booking online
     [23] See the Booking Online appointment service "Pedicure" in the POS
     [24] Do NOT see the Booking Online appointment in the POS appointment book
 
-  # Merged from:
-  # - ONLINE-27: Change Any Technician to a technician who is busy
-  # - ONLINE-33: Existing customer books a combo for two technicians
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
   @ONLINE-27 @todo
-  Scenario: Booking online: combo and busy technician
-
-    Part ONLINE-27: Change Any Technician to a technician who is busy
+  Scenario: Change Any Technician to a technician who is busy
     The technician is busy at the slot and becomes free after a time change
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
 
@@ -1443,36 +1455,7 @@ Feature: Booking online
     [30] See the Booking Online appointment in the POS appointment book
     [30] See the Booking Online appointment service "Manicure" in the POS
 
-    Part ONLINE-33: Existing customer books a combo for two technicians
-    A known phone number is recognized, and each service of the combo gets a technician
-
-    Before:
-    - Online booking of the test store is open
-    - A customer with a known phone number exists
-
-    Steps:
-    1. Open the Booking Online page
-    2. Click to select a service
-    3. Select "MANI & PEDI", then "Combo 1"
-    4. Select "Any Technician" for the first service
-    5. Select "Any Technician" for the last service
-    6. Add the note "Lorem Ipsum"
-    7. Select the next date
-    8. Click on the "Next Step" button
-    9. Select a time slot
-    10. Click on the "Continue" button
-    11. Fill the phone number of the existing customer
-    12. Click on the "Submit" button
-      Note: the test store has a Google Captcha here
-
-    Expected, with the number of the step:
-    [3] See the selected services "Manicure - 20 mins" and "Pedicure - 25 mins"
-    [5] See "Any Technician" for both services
-    [10] See the text "How do we say hello?"
-    [11] See the name of the existing customer
-    [12] See the text "Your appointment has been sent to the "
-    [12] See the next day, the chosen time, "Manicure", "Pedicure" and "Any Technician" twice
-
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
   @ONLINE-28 @todo
   Scenario: Refuse the policy, then add a service and sign again
     Checkout stays closed without the policy; adding a service asks for a new signature
@@ -1532,6 +1515,7 @@ Feature: Booking online
     [25] The Booking Online signature should be uploaded 2 times
     [25] See the Booking Online checkout screen with 2 services
 
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
   @ONLINE-29 @todo
   Scenario: Card details, then Rebook with Any Available keeping the note
     The history card shows its details and rebooking keeps the note
@@ -1627,6 +1611,7 @@ Feature: Booking online
     [38] See the Booking Online appointment service "Pedicure" in the POS
     [39] Do NOT see the Booking Online appointment in the POS appointment book
 
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
   @ONLINE-31 @todo
   Scenario: Network drops while the deposit is submitted
     An error is shown and the form keeps its data
@@ -1697,6 +1682,37 @@ Feature: Booking online
     [10] See the text "How do we say hello?"
     [12] See the text "Your appointment has been sent to the "
     [12] See the next day, the chosen time, "Manicure" and "Any Technician"
+
+  @ONLINE-33 @todo
+  Scenario: Existing customer books a combo for two technicians
+    A known phone number is recognized, and each service of the combo gets a technician
+
+    Before:
+    - Online booking of the test store is open
+    - A customer with a known phone number exists
+
+    Steps:
+    1. Open the Booking Online page
+    2. Click to select a service
+    3. Select "MANI & PEDI", then "Combo 1"
+    4. Select "Any Technician" for the first service
+    5. Select "Any Technician" for the last service
+    6. Add the note "Lorem Ipsum"
+    7. Select the next date
+    8. Click on the "Next Step" button
+    9. Select a time slot
+    10. Click on the "Continue" button
+    11. Fill the phone number of the existing customer
+    12. Click on the "Submit" button
+      Note: the test store has a Google Captcha here
+
+    Expected, with the number of the step:
+    [3] See the selected services "Manicure - 20 mins" and "Pedicure - 25 mins"
+    [5] See "Any Technician" for both services
+    [10] See the text "How do we say hello?"
+    [11] See the name of the existing customer
+    [12] See the text "Your appointment has been sent to the "
+    [12] See the next day, the chosen time, "Manicure", "Pedicure" and "Any Technician" twice
 
   # Merged from:
   # - ONLINE-34: Ticket shows the amount due after a deposit that is not the default
