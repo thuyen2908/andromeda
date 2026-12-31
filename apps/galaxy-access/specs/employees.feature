@@ -51,8 +51,13 @@ Feature: Employees
     [31] See a popup dialog with title "Delete Confirmation"
     [32] Do NOT see the Employee "current employee" in the Employees list
 
+  # Merged from:
+  # - EMP-2: Edit an employee, clock in from Clock In: the employee is still in the queue
+  # - EMP-3: Edit an employee, clock in from Clock In Others: the employee is still in the queue
   @EMP-2 @todo
-  Scenario: Edit an employee, clock in from Clock In: the employee is still in the queue
+  Scenario: Edit an employee, still in the queue
+
+    Part EMP-2: Edit an employee, clock in from Clock In: the employee is still in the queue
     An employee whose information was changed (commission) is listed in the queue after clocking in again from the Clock In function
 
     Before:
@@ -82,8 +87,7 @@ Feature: Employees
     [10] Toast message "The data item has been saved successfully!" is shown, then disappears
     [12] See the employee "GaGa" in the employee list
 
-  @EMP-3 @todo
-  Scenario: Edit an employee, clock in from Clock In Others: the employee is still in the queue
+    Part EMP-3: Edit an employee, clock in from Clock In Others: the employee is still in the queue
     An employee whose information was changed (commission) is listed in the queue after clocking in again from the Clock In Others function
 
     Before:
