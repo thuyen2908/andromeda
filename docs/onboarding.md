@@ -10,10 +10,11 @@ For a tester or developer who is new here, guided by an AI agent.
 ## How the agent guides
 
 1. Run every check in the table that you can run, before you ask anything.
-2. Show a short list: ready, missing, and not needed yet.
+2. Show a short list: ready, missing, and not needed yet. Suggest the full setup, and show how the light one [compares](../.agents/skills/computer-setup/SKILL.md#3-full-is-the-default).
 3. Fix the missing ones one at a time, in the order of the table. Say why each is needed, and check it again before the next one.
 4. The person creates accounts, signs in, and types passwords. Do not ask for a password or a private key, and do not open a file that holds one.
 5. When you cannot check something, ask. Do not guess that it works.
+6. The setup is done when coded and AI tests [pass on this computer](../.agents/skills/computer-setup/SKILL.md#6-prove-it), not when everything is installed.
 
 ## Steps
 
@@ -27,7 +28,7 @@ For a tester or developer who is new here, guided by an AI agent.
 | GitHub | `gh repo view --json viewerPermission` says `WRITE`, `MAINTAIN` or `ADMIN` | Run `gh auth login`. `gh auth status` shows which accounts are signed in. Ask which one is for this repo, and let the person run `gh auth switch`. If the permission is still missing, ask the owner of the repo for access |
 | Linear | The agent can list the tickets of the team | Ask the owner for an invitation. Then connect the agent, as described in [the board](board.md#access), and set [your own settings](setup/linear.md#your-own-settings) |
 | Your key for secrets | `fnox exec --only STAGING_WEB_URL -- node --version` prints a version. `fnox provider test age` also passes without a key, so it proves nothing | See [your key](#your-key-for-secrets) |
-| Android emulator, only for Android tests | `mise run android:open` prints "The app is open", and ends without an error. It starts an emulator of its own, and leaves one that is already open alone. Then `mise run test:android` runs a real test | Install [Android Studio](https://developer.android.com/studio), and create a phone in its Device Manager. It also works [without Android Studio](#the-emulator-without-android-studio). The command finds the phone by itself, and the emulator has no window. The first time, it also downloads Java and Maestro. See [where tests run](decisions/where-tests-run.md). When it says `[app:download] ERROR task failed`, see [the download failed](#the-download-of-the-app-failed) |
+| Android emulator, not for the light setup | `mise run android:open` prints "The app is open", and ends without an error. It starts an emulator of its own, and leaves one that is already open alone. Then `mise run test:android` runs a real test | Install [Android Studio](https://developer.android.com/studio), and create a phone in its Device Manager. It also works [without Android Studio](#the-emulator-without-android-studio). The command finds the phone by itself, and the emulator has no window. The first time, it also downloads Java and Maestro. See [where tests run](decisions/where-tests-run.md). When it says `[app:download] ERROR task failed`, see [the download failed](#the-download-of-the-app-failed) |
 | App files, only for Android and Windows tests | `mise run app:list` shows files on this machine | `mise run app:download`. When it fails, see [below](#the-download-of-the-app-failed) |
 
 ## The first day, in order
@@ -35,8 +36,8 @@ For a tester or developer who is new here, guided by an AI agent.
 1. **Is it a laptop of a company?** Ask there first if you may work on this repo and keep a key on it. When not, or when it is not clear, [work in the cloud](setup/cloud.md). The skill [computer-setup](../.agents/skills/computer-setup/SKILL.md) finds a way for each tool that is not allowed.
 2. **Write to the owner**, [thuyen2908](https://github.com/thuyen2908), in a private chat. Only the owner can add you to GitHub and Linear, so your agent cannot do this for you. Send your name on GitHub, and your email address for Linear. The owner says when you are in. The table is in the [README](../README.md#get-access-).
 3. **Install** Git, mise and your agent, such as [Claude Code](https://code.claude.com/docs/en/setup). Then clone the repo, and run the steps above.
-4. **Make your key and your first pull request.** It has only your public key, see [your key](#your-key-for-secrets). Your agent opens it, the owner approves it, and you merge it. This is the goal of your setup.
-5. **Pull `main`**, and run `mise run test:web --only LOG-1`. From now on, your computer can test. The [reports](https://andromeda-reports.thylia.workers.dev) show how all the other cases do, with the [login for everyone](decisions/evidence-and-reports.md#one-login-for-everyone).
+4. **Make your key and your first pull request.** It has only your public key, see [your key](#your-key-for-secrets). Your agent opens it, the owner approves it, and you merge it. Without it, no test can sign in.
+5. **Pull `main`**, and let your agent run [the tests that prove it](../.agents/skills/computer-setup/SKILL.md#6-prove-it). From now on, your computer can test. The [reports](https://andromeda-reports.thylia.workers.dev) show how all the other cases do, with the [login for everyone](decisions/evidence-and-reports.md#one-login-for-everyone).
 6. **Take a small ticket** from Todo. That is your second pull request, and the first one with real work.
 
 ## First installs
@@ -254,19 +255,19 @@ What is different from a new person:
 The passwords for staging stay in `fnox.toml`, also when 1Password has a copy.
 Then a test runs the same everywhere, and a changed password is changed in one place.
 
-It works when `fnox exec --only STAGING_WEB_URL -- node --version` prints a version, and `mise run test:web --only LOG-1` passes.
+It works when `fnox exec --only STAGING_WEB_URL -- node --version` prints a version, and [these tests](../.agents/skills/computer-setup/SKILL.md#6-prove-it) pass.
 
 ## AI tests
 
 Some cases have no code yet: an AI model looks at the screen, does the steps, and says whether the result is right.
 Their tags end with `-ai`, such as `@web-ai`, and [this page](decisions/ai-tests.md) says how it works.
 
-**You need nothing for them.**
+**You can work here without a key for them.**
 GitHub runs the AI cases that your pull request adds or changes, and all of them in a full run on `main`.
 The only thing you cannot do without a key is to try an AI case on your own computer before you push.
 
 **With a key of your own**, you can.
-The agent guides the person through this only when they ask for it:
+During a setup, the agent offers it once. It guides the person through this only after a yes:
 
 1. **Person:** open [openrouter.ai](https://openrouter.ai) and make an account. OpenRouter sells access to the models of many companies.
 2. **Person:** under **Credits**, buy a small amount. One case costs less than a cent with our normal model, so $5 is a lot.
