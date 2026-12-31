@@ -142,8 +142,9 @@ export async function withPeople(
     return;
   }
   const list = sharedList();
-  // Longer than the case, for the start of the app and for giving them back.
-  const minutes = Math.ceil(testInfo.timeout / 60_000) + 5;
+  // The longest that a case can need: Playwright gives it `timeout`, and the same time once more for cleaning up.
+  // Never shorter, or somebody else gets a person who is still at work. After a crash, others wait for this long.
+  const minutes = Math.ceil((testInfo.timeout * 2) / 60_000) + 1;
   const { holder, loans } = await list.borrow(wanted.map(kindOf), { minutes, longestWait: 10 });
   const names = new Map(wanted.map((name, place) => [name, loans[place]?.name ?? ""]));
   for (const [name, person] of names) console.log(`"${name}" is ${person}.`);
