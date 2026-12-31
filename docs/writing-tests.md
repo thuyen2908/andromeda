@@ -164,6 +164,9 @@ When the answer is "one of them fails", change the step:
 | Make a gift card or a customer that the case changes | The gift card 2222 for everyone | The balance changes in the middle |
 | Clean up only what the case made | Void all open tickets, or empty the waiting list | That breaks the other tests |
 
+**To compare with before, the case needs code**: a step at the start keeps the number, and the last one compares.
+An AI step sees only one picture, so it cannot know what the number was.
+
 **A few cases need the whole store**, such as the order of all closed tickets.
 First try to check only the own rows: "my newer ticket stands above my older one".
 When that does not work, do not automate it yet, and tell the person who gave you the ticket.
