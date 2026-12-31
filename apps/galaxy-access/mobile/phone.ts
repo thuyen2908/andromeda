@@ -42,6 +42,15 @@ export interface Cover {
   to?: number;
 }
 
+/** More than any command needs, apart from the time that it says itself. Maestro would wait 2 minutes, longer than a case may take. */
+const spare = 30_000;
+
+/** How long Maestro may take for these commands, in milliseconds. */
+export function limitOf(commands: object): number {
+  const own = JSON.stringify(commands).matchAll(/"timeout":(\d+)/g);
+  return [...own].reduce((sum, [, time]) => sum + Number(time), spare);
+}
+
 /**
  * Our hands on the phone. One Maestro keeps running for all steps, because starting it takes seconds each time.
  * `maestro mcp` is made for AI agents, so only this file knows how to talk to it.
@@ -54,6 +63,7 @@ export class Phone {
   readonly #maestro;
   readonly #waiting = new Map<number, (answer: Answer) => void>();
   #lastId = 0;
+  #weStoppedIt = false;
 
   constructor(device: string) {
     this.device = device;
@@ -74,18 +84,22 @@ export class Phone {
 
   async connect(): Promise<void> {
     const client = { name: "andromeda", version: "1" };
-    await this.#ask("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: client });
+    const params = { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: client };
+    await this.#ask("initialize", params, "the start", spare);
     this.#send({ method: "notifications/initialized" });
   }
 
   /** Runs commands of Maestro, such as `{ tapOn: "OK" }`. See https://docs.maestro.dev/reference/commands-available */
   async run(...commands: object[]): Promise<void> {
     // JSON is also YAML, so nothing has to be escaped.
-    await this.#tool("run", { yaml: `appId: ${app}\n---\n${JSON.stringify(commands)}` });
+    const yaml = `appId: ${app}\n---\n${JSON.stringify(commands)}`;
+    // Only the kinds of the commands, because the place of a tap can give a PIN away.
+    const kinds = commands.flatMap((command) => Object.keys(command)).join(", ");
+    await this.#tool("run", { yaml }, kinds, limitOf(commands));
   }
 
-  async runFile(name: string): Promise<void> {
-    await this.#tool("run", { files: [join(import.meta.dirname, name)] });
+  async runFile(name: string, limit: number): Promise<void> {
+    await this.#tool("run", { files: [join(import.meta.dirname, name)] }, name, limit);
   }
 
   /** Waits for the text, and taps in its middle. */
@@ -114,35 +128,49 @@ export class Phone {
   /** Everything on the screen now, for what has no text of its own and is found by its place. */
   async screen(): Promise<Element[]> {
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the format of the pinned Maestro version
-    const { elements } = JSON.parse(await this.#tool("inspect_screen", {})) as { elements: Node[] };
+    const { elements } = JSON.parse(
+      await this.#tool("inspect_screen", {}, "a look at the screen", spare),
+    ) as { elements: Node[] };
     return elements.flatMap(flatten);
   }
 
   async stop(): Promise<void> {
+    this.#weStoppedIt = true;
     this.#maestro.kill();
     await this.#maestro;
   }
 
-  async #tool(name: string, options: object): Promise<string> {
-    const { error, result } = await this.#ask("tools/call", {
-      name,
-      arguments: { device_id: this.device, ...options },
-    });
+  async #tool(name: string, options: object, what: string, limit: number): Promise<string> {
+    const params = { name, arguments: { device_id: this.device, ...options } };
+    const { error, result } = await this.#ask("tools/call", params, what, limit);
     const texts = result?.content?.map(({ text }) => text ?? "") ?? [];
     if (error ?? result?.isError) throw new Error(error?.message ?? texts.join("\n"));
     return texts.at(-1) ?? "";
   }
 
-  async #ask(method: string, params: object): Promise<Answer> {
+  /** `what` is for the message when no answer comes. Everyone can read it. */
+  async #ask(method: string, params: object, what: string, limit: number): Promise<Answer> {
     const id = ++this.#lastId;
-    const answer = new Promise<Answer>((resolve) => this.#waiting.set(id, resolve));
+    let timer: NodeJS.Timeout | undefined;
+    const answer = new Promise<Answer>((resolve, reject) => {
+      this.#waiting.set(id, resolve);
+      timer = setTimeout(
+        () => reject(new Error(`Maestro gave no answer to "${what}" within ${limit / 1000} seconds.`)),
+        limit,
+      );
+    });
     this.#send({ id, method, params });
     const stopped = this.#maestro.then(() => {
-      throw new Error("Maestro has stopped. Try `maestro mcp` in a terminal to see why.");
+      throw new Error(
+        this.#weStoppedIt
+          ? `We stopped Maestro before it answered to "${what}".`
+          : "Maestro has stopped. Try `maestro mcp` in a terminal to see why.",
+      );
     });
     try {
       return await Promise.race([answer, stopped]);
     } finally {
+      clearTimeout(timer);
       this.#waiting.delete(id);
     }
   }

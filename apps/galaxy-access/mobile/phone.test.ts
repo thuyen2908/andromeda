@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { flatten } from "./phone.ts";
+import { flatten, limitOf } from "./phone.ts";
 
 test("lists everything on the screen with its text and place", () => {
   const arrow = { b: "[230,27][290,87]", cls: "android.view.View", clickable: true };
@@ -15,4 +15,10 @@ test("keeps the place of what is partly outside the screen", () => {
   const [element] = flatten({ b: "[-10,20][100,200]" });
 
   expect(element).toMatchObject({ left: -10, top: 20, right: 100, bottom: 200 });
+});
+
+test("gives Maestro the time that the commands say, and some more", () => {
+  const wait = { extendedWaitUntil: { visible: "User", timeout: 30_000 } };
+  expect(limitOf([wait, { tapOn: "OK" }, wait])).toBe(90_000);
+  expect(limitOf([{ tapOn: "OK" }])).toBe(30_000);
 });

@@ -23,7 +23,7 @@ export const test = base.extend<{ app: Phone; film: Film; notes: Notes }, { phon
         try {
           await phone.connect();
           await activate(phone, browser);
-          await waitForHome(phone);
+          await waitForHome(phone, 90_000);
           await use(phone);
         } finally {
           await phone.stop();
@@ -64,13 +64,15 @@ export const test = base.extend<{ app: Phone; film: Film; notes: Notes }, { phon
     async ({ phone }, use, testInfo) => {
       const notes = new Notes([]); // Nothing here has seen a login, because the app is activated before.
       await use(notes);
+      // Before the picture, because that needs an answer of Maestro, and it may have stopped answering.
+      if (testInfo.status !== testInfo.expectedStatus) {
+        const file = testInfo.outputPath("what-happened.txt");
+        notes.save(file, testInfo.titlePath.slice(1).join(", "), testInfo.error?.message ?? "");
+        await testInfo.attach("What happened", { path: file });
+      }
       const picture = testInfo.outputPath("test-finished.png");
       await savePicture(phone, picture);
       await testInfo.attach("The screen at the end", { path: picture });
-      if (testInfo.status === testInfo.expectedStatus) return;
-      const file = testInfo.outputPath("what-happened.txt");
-      notes.save(file, testInfo.titlePath.slice(1).join(", "), testInfo.error?.message ?? "");
-      await testInfo.attach("What happened", { path: file });
     },
     { auto: true },
   ],
@@ -81,9 +83,9 @@ createBdd(test).BeforeStep(({ film, notes, $step }) => {
   notes.add("step", $step.title);
 });
 
-/** Like on the web, the technicians come last. */
-export async function waitForHome(phone: Phone): Promise<void> {
-  await phone.run({ extendedWaitUntil: { visible: "#1 .*", timeout: 90_000 } });
+/** Like on the web, the technicians come last. The time is shorter than a case may take, so that the error says what is missing. */
+export async function waitForHome(phone: Phone, timeout = 45_000): Promise<void> {
+  await phone.run({ extendedWaitUntil: { visible: "#1 .*", timeout } });
 }
 
 async function savePicture(phone: Phone, file: string): Promise<void> {
