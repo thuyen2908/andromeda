@@ -40,8 +40,13 @@ export async function giveBackProfile(portal: Portal): Promise<void> {
   const { holder, device }: Mine = JSON.parse(readFileSync(file, "utf8"));
   // The portal first, because the next run looks there as soon as the list says that the profile is free.
   if (device) await portal.giveBack(device);
-  await sharedList().giveBack(holder, true);
-  rmSync(file);
+  await returnLoan(holder, true);
+}
+
+/** Forgets it here too, so that nobody gives it back a second time as clean. */
+async function returnLoan(holder: string, clean: boolean): Promise<void> {
+  await sharedList().giveBack(holder, clean);
+  rmSync(file, { force: true });
 }
 
 /** Activates the app with a profile that nobody else uses. After that, the app needs no sign-in. */
@@ -72,13 +77,13 @@ export async function activate(phone: Phone, browser: Browser): Promise<void> {
       if (!profile) throw new Error(`The portal does not show ${loans[0]?.name} any more.`);
       if (profile.deviceId && minutesSince(await portal.activatedAt(profile)) < longestRun) {
         console.log(`Somebody uses ${profile.computerName} without the shared list. Taking another one.`);
-        await list.giveBack(holder, false); // Not clean, so the list lends it last.
+        await returnLoan(holder, false); // Not clean, so the list lends it last.
         await wait(15_000);
         continue;
       }
       const code = await portal.free(profile);
       if (!code) {
-        await list.giveBack(holder, false); // The same, but only a moment ago.
+        await returnLoan(holder, false); // The same, but only a moment ago.
         continue;
       }
       const refusal = await enter(phone, await openApp(phone), code);
@@ -97,7 +102,7 @@ export async function activate(phone: Phone, browser: Browser): Promise<void> {
       // A device can have only one profile, and it still has the one of a run that was stopped.
       const device = /This device (\S+) has already been registered/.exec(refusal)?.[1];
       if (device) await portal.giveBack(device);
-      await list.giveBack(holder, true);
+      await returnLoan(holder, true);
       // oxlint-enable no-await-in-loop
     }
     throw new Error("The app was not activated within 15 minutes. The lines above say why.");

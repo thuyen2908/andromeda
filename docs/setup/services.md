@@ -101,7 +101,7 @@ Do that while no test runs, because a run that has started keeps the old key.
 
 **In a new account**, there is nothing to copy, because the first run fills the new list:
 
-1. Wait until no test runs, and until `mise run pool:show` says that nobody was left behind.
+1. Wait until no test runs, and until `mise run pool:show` has no time under `lentUntil`. Who has `true` under `leftBehind` can still be clocked in, so clock them out in the app. The new list does not know them.
 2. Do the steps above.
 3. When the new address is on `main`, delete the Worker `andromeda-pool` in the old account, after a yes of the owner. Otherwise an old checkout still borrows there, and two runs get the same person.
 
