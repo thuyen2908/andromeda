@@ -9,6 +9,7 @@ import type { Question } from "./worker.ts";
 const address = process.env["POOL_URL"] ?? "https://andromeda-pool.thylia.workers.dev";
 
 interface Answer {
+  changes?: string[];
   loans?: Loan[] | null;
   things?: { kind: string; name: string; lentUntil: string | null; leftBehind: boolean }[];
   error?: string;
@@ -26,9 +27,10 @@ export class PoolClient {
     this.#url = `${address}/${encodeURIComponent(environment)}/${encodeURIComponent(store)}`;
   }
 
-  /** Says who and what exists. Loans of other runs stay. */
+  /** Compares the list with who and what really exists, and corrects only what differs. Loans of other runs stay. */
   async refresh(pool: Record<string, string[]>): Promise<void> {
-    await this.#ask({ do: "refresh", pool });
+    const { changes = [] } = await this.#ask({ do: "refresh", pool });
+    for (const change of changes) console.log(`The shared list was corrected. ${change}.`);
   }
 
   /** Borrows all of these kinds at once, and waits until enough are free. */

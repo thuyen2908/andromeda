@@ -52,8 +52,9 @@ With two steps, one case can hold Dylan and another one Kim, and both wait for a
 ## The portal stays the source of truth
 
 The list never decides who exists, so the two cannot drift apart.
-Before its first case, each run reads the portal and writes the pool new.
-Only who is taken stays as it was, because other runs are working with these people.
+Before its first case, each run compares the list with the portal.
+When they are the same, the list stays as it is. When they differ, the run corrects it and writes into its log what was wrong.
+Who is taken stays as it was, because other runs are working with these people.
 
 - **We take only as many as we need**, not all 139 employees of the store.
 - **The role alone is not enough.** The 139 have 8 different commission set-ups, so a payroll case would pass with one and fail with another. The run also compares pay, queue and hours, and 42 people have all of them the same (2027-01-01).
@@ -91,7 +92,7 @@ Three things make the move small:
 
 - The tests know only three requests: refresh, borrow and give back. Supabase would answer the same three.
 - The rules are plain SQL. In Postgres, `for update skip locked` takes the place of "one request after the other".
-- There is nothing to copy, because every run writes the pool new. Switch while no test runs.
+- There is nothing to copy, because the first run fills an empty list from the portal. Switch while no test runs.
 
 ## What else we thought about
 
@@ -114,7 +115,7 @@ The app has three roles by default: Employee, Manager and Owner.
 | Somebody who works: clocks in, gets tickets and turns | "Employee 1" | Yes. In our 162 planned [journeys](../journeys.md), about 120 need one, 21 need two and one needs three |
 | Hourly pay | "Hourly employee 1" | Yes. It is no role, but the payroll is another one |
 | Something rare, such as a day off or another queue | In words: "an employee who is off today" | Yes. There is only one, so the few journeys wait for each other |
-| The default technician for Quick Sale | "Default technician 1" | Yes. A store has only one, so these few journeys wait for each other. One of them checks that this person has no ticket |
+| The default technician. The app gives this person every ticket of the button FAST SALE, without asking who does the work | "Default technician 1" | Yes. A store has only one, so these few journeys wait for each other. One of them checks that this person has no ticket |
 | A new role or a new employee | The case makes it with a name of its own, and deletes it | No |
 | Somebody whose own data the case changes, such as the commission | The case makes this employee too | No. Otherwise the next case gets a person with another commission |
 
@@ -122,7 +123,8 @@ One person stays with a journey from its start to its end, and nobody else gets 
 No case may need what another case left behind with the same person.
 
 **Owner and Manager:** the store has two Owners and one Manager with a PIN (2027-01-01).
-That is enough, because all tests can use the same PIN.
+That is enough, because typing a PIN takes nobody away: seven phones typed the same one within 30 seconds on 2026-12-31, and it worked.
+A few old cases clock in the people named "Owner" and "Jamie". They only need a technician, so they become "Employee 1".
 
 **For AI steps**, the code puts the real name into the sentence, because "Employee 1" stands nowhere in the app.
 

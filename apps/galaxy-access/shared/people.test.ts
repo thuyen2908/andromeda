@@ -13,7 +13,7 @@ const person = (kind: string, name: string, changes: object = {}): Employee =>
     settings: { ...kinds[kind]?.settings, ...changes },
   }) as Employee;
 const store = (changes: object = {}): Employee[] => [
-  ...Array.from({ length: 12 }, (_, index) => person("Employee", `E${index + 10}`)),
+  ...Array.from({ length: 20 }, (_, index) => person("Employee", `E${index + 10}`)),
   person("Employee", "Extra", changes),
   person("Hourly employee", "H1"),
   person("Hourly employee", "H2"),
@@ -22,7 +22,7 @@ const store = (changes: object = {}): Employee[] => [
 
 test("takes as many as we need, and not everybody who fits", () => {
   const pool = choosePeople(store());
-  expect(pool["Employee"]).toHaveLength(12);
+  expect(pool["Employee"]).toHaveLength(20);
   expect(pool["Hourly employee"]).toEqual(["H1", "H2"]);
 });
 
@@ -33,7 +33,7 @@ test("does not take somebody whose settings were changed, and takes another one"
 
 test("says who was changed when too few are left", () => {
   const all = store({ cashPct: 40 }).slice(1);
-  expect(() => choosePeople(all)).toThrow(/only 11 people for "Employee".*Extra: cashPct is 40 and not 50/);
+  expect(() => choosePeople(all)).toThrow(/only 19 people for "Employee".*Extra: cashPct is 40 and not 50/);
 });
 
 test("finds everybody in the step, and the last word is free", () => {

@@ -29,8 +29,9 @@ export class PoolObject {
     // No `await` from here on, so nothing else can come in between.
     switch (question.do) {
       case "refresh":
-        for (const [kind, names] of Object.entries(question.pool)) this.#pool.refresh(kind, names);
-        return Response.json({});
+        return Response.json({
+          changes: Object.entries(question.pool).flatMap(([kind, names]) => this.#pool.refresh(kind, names)),
+        });
       case "borrow": {
         for (const kind of new Set(question.kinds)) {
           const wanted = question.kinds.filter((other) => other === kind).length;

@@ -38,10 +38,27 @@ export class Pool {
     );
   }
 
-  /** Writes the pool of one kind new. Loans stay, because other runs are working with these things. */
-  refresh(kind: string, names: string[]): void {
-    this.#sql.exec("delete from things where kind = ?", kind);
-    for (const name of names) this.#sql.exec("insert or ignore into things values (?, ?)", kind, name);
+  /**
+   * Changes the pool of one kind only when it differs from `names`, and says how.
+   * Loans stay, because other runs are working with these things.
+   */
+  refresh(kind: string, names: string[]): string[] {
+    const before = this.#names(kind);
+    const added = names.filter((name) => !before.includes(name));
+    const gone = before.filter((name) => !names.includes(name));
+    for (const name of gone) this.#sql.exec("delete from things where kind = ? and name = ?", kind, name);
+    for (const name of added) this.#sql.exec("insert into things values (?, ?)", kind, name);
+    return [
+      ...gone.map((name) => `${kind}: ${name} does not fit any more`),
+      ...added.map((name) => `${kind}: ${name} is new`),
+    ];
+  }
+
+  #names(kind: string): string[] {
+    return this.#sql
+      .exec("select kind, name from things where kind = ?", kind)
+      .toArray()
+      .map((line) => read(line).name);
   }
 
   /** Lends everything of a wish or nothing. A half loan could make two cases wait for each other forever. */
@@ -93,7 +110,7 @@ export class Pool {
 
   /** How many there are of a kind, lent or not. */
   size(kind: string): number {
-    return this.#sql.exec("select name from things where kind = ?", kind).toArray().length;
+    return this.#names(kind).length;
   }
 
   /** Everything in the pool, and until when it is lent. */

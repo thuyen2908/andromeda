@@ -67,6 +67,15 @@ test("lends a person of a failed case last", () => {
   expect(borrow("c", 1, now + 1)).toEqual([failed]);
 });
 
+test("changes nothing when the list is right, and says what was wrong when it is not", () => {
+  expect(pool.refresh("Employee", ["Chloe", "Brian", "Avery"])).toEqual([]);
+  expect(pool.refresh("Employee", ["Avery", "Brian", "Dora"])).toEqual([
+    "Employee: Chloe does not fit any more",
+    "Employee: Dora is new",
+  ]);
+  expect(pool.size("Employee")).toBe(3);
+});
+
 test("a new pool keeps the loans, and forgets who is gone", () => {
   const [lent] = borrow("a") ?? [];
   pool.refresh("Employee", ["Avery", "Brian", "Chloe"]);

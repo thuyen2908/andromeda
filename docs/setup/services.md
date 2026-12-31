@@ -97,7 +97,7 @@ A second program, `andromeda-pool`, says [who and what is lent](../decisions/tes
 3. **Agent:** when the address that it prints is a new one, write it into `packages/pool/src/client.ts` and into the list of [hosts in Claude's cloud](cloud.md). Then `mise run pool:show` prints a table.
 
 It can run again, after a change of the program or of `POOL_KEY` in `fnox.toml`.
-**In a new account**, there is nothing to copy: do these steps while no test runs, because every run writes the list new.
+**In a new account**, there is nothing to copy: do these steps while no test runs, because the first run fills the new list.
 
 ### Change or remove
 

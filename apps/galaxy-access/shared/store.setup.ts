@@ -31,7 +31,7 @@ To go on without the look-up, set the variable STORE_TIME_ZONE, such as to Ameri
   }
 });
 
-// The portal decides who exists, and the shared list only who is taken. So each run writes the list new.
+// The portal decides who exists, and the shared list only who is taken. When they differ, the list is corrected.
 test("Compare the people in the shared list with the portal", async () => {
   await sharedList().refresh(choosePeople(await lookUpEmployees()));
 });

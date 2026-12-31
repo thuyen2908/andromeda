@@ -23,10 +23,11 @@ const everyone: Partial<Settings> = {
 /**
  * Who a case can borrow. Two people of one kind must be the same for a case, or it passes with one and fails with the other.
  * So everything counts that changes a ticket, a turn or a payroll. `count` is how many we take of all who fit.
+ * Most cases need one, so 20 are enough for about 15 cases at the same time. Raise it when cases wait for each other.
  */
 export const kinds: Record<string, { count: number; settings: Partial<Settings> }> = {
   Employee: {
-    count: 12,
+    count: 20,
     settings: {
       ...everyone,
       payrollType: "Commission",
