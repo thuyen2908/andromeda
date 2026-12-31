@@ -8,7 +8,7 @@ date: 2026-12-31
 
 Two tests can run at the same time when they do not touch the same employee, customer or gift card.
 So a scenario names a role, and each running test borrows somebody with this role whom nobody else uses.
-**This is not built yet**, see [what is missing](#what-is-missing).
+**This is not built yet**, [AND-45](https://linear.app/thylia/issue/AND-45) does it.
 The rules for [writing such a test](../writing-tests.md#tests-at-the-same-time) count already.
 
 ## Why the old tests wait for each other
@@ -33,23 +33,65 @@ The cause is a name in the text of a test.
 
 ## What we do instead
 
-The owner suggested the first two on 2027-01-01.
+The owner decided this on 2027-01-01.
 
-1. **A scenario names the role:** "Employee 1", or "with the PIN of the role "Owner"". The number only tells two people in the same scenario apart.
-2. **Before a case starts, it borrows a free person** for each of them, and gives them back at the end, also when it failed. When nobody is free, it waits.
-3. **All runs look at the same list:** GitHub, Devin and our own computers, on the web and on Android. It says who is taken, and since when.
+1. **A scenario says who it needs, in one step at its start.** The last word only tells two people apart, so "Employee A" is fine too:
 
-A POS profile works like this already, and the portal is its list: the field **Device ID** says who has it, and the server refuses a second device.
-An employee has no such field, so we need a list of our own.
-The smallest one is a file for each taken person in a bucket at Cloudflare, where our reports are.
-When two runs [want the same file at the same moment](https://developers.cloudflare.com/r2/reference/consistency), only one of them gets it.
+   ```gherkin
+   Given I work with "Employee 1" and "Employee 2"
+   ```
 
-- **It holds no PIN**, only who is taken. The PIN still comes from the portal.
-- **It gets a bucket and a key of its own**, because the key of the reports can delete them.
-- **A run that was stopped** gives nobody back. So after some time, another run may take the person, as with a POS profile.
-- **A case borrows all its people at once**, or none. Otherwise two cases can wait for each other forever.
+2. **The case then borrows free people**, all at once or none, and keeps them until its end. When nobody is free, it waits.
+3. **All runs use the same list:** GitHub, Devin and our own computers, on the web and on Android. It says who is taken, and until when.
+4. **POS profiles are in the same list.** A run keeps one until its end, because activating the app is slow.
 
-Not chosen:
+One step for everybody matters.
+With two steps, one case can hold Dylan and another one Kim, and both wait for a second person forever.
+
+## The portal stays the source of truth
+
+The list never decides who exists, so the two cannot drift apart.
+Before its first case, each run reads the portal and writes the pool new.
+Only who is taken stays as it was, because other runs are working with these people.
+
+- **We take only as many as we need**, not all 139 employees of the store.
+- **The role alone is not enough.** The 139 have 8 different commission set-ups, so a payroll case would pass with one and fail with another. The run also compares pay, queue and hours, and 42 people have all of them the same (2027-01-01).
+- **When too few fit**, the run stops before the first case and says so. Then somebody has changed the store.
+- **For a POS profile, the field Device ID has the last word.** The server refuses a second device, also when a person activated a phone by hand.
+
+## When something goes wrong
+
+| What happens | What the list does |
+| --- | --- |
+| A run crashes | Every loan has an end: some minutes for an employee, 45 for a POS profile |
+| A slow run gives somebody back too late | Nothing. Only who holds a person can give them back |
+| The answer gets lost | The same case asks again, and gets the same people |
+| A case failed, or its time was over | The person may still be clocked in. So the list lends others first |
+| Nobody is free for a long time | The case stops and says who it waited for. This time does not count as time of the case |
+| The list cannot be reached | The run stops and says so. There is no second way, because two ways would lend the same person twice |
+
+## Why a Durable Object at Cloudflare
+
+A Durable Object is a small program with a database of its own, and it does one request after the other.
+So two runs can never get the same person.
+It is on the [free plan](https://developers.cloudflare.com/durable-objects/platform/pricing/), with 100,000 requests a day.
+
+| Idea | Both or none? | Why not |
+| --- | --- | --- |
+| Files in a bucket (R2) | No, only [one file at a time](https://developers.cloudflare.com/r2/reference/consistency/) | Half of a loan would have to be undone |
+| Cloudflare KV | No | A change can take [60 seconds](https://developers.cloudflare.com/kv/concepts/how-kv-works/) to arrive |
+| Cloudflare D1 | Yes, but awkward | An update that finds nobody is no error there, so we would have to check and undo it |
+| Supabase | Yes | The free plan [pauses](https://supabase.com/docs/guides/platform/free-project-pausing) after a quiet week, such as over Tết. Without that it costs $25 a month. It is also one more account |
+
+**Moving to Supabase later** is a good idea when we want to keep data for long and ask many questions about it.
+Its database is a normal Postgres that every tool can open, while ours only shows in the dashboard of Cloudflare.
+Three things make the move small:
+
+- The tests know only three requests: refresh, borrow and give back. Supabase would answer the same three.
+- The rules are plain SQL. In Postgres, `for update skip locked` takes the place of "one request after the other".
+- There is nothing to copy, because every run writes the pool new. Switch while no test runs.
+
+## What else we thought about
 
 | Idea | Why not |
 | --- | --- |
@@ -67,7 +109,7 @@ The app has three roles by default: Employee, Manager and Owner.
 | What a case needs | How the scenario says it | Borrowed? |
 | --- | --- | --- |
 | A PIN that may do something, such as a void | "with the PIN of the role "Owner"", or "Manager" | No. Typing a PIN changes nothing, so all tests can use the same person |
-| Somebody who works: clocks in, gets tickets, turns and appointments | "Employee 1" | Yes. In our 160 planned [journeys](../journeys.md), 120 need one, 21 need two and one needs three |
+| Somebody who works: clocks in, gets tickets and turns | "Employee 1" | Yes. In our 162 planned [journeys](../journeys.md), about 120 need one, 21 need two and one needs three |
 | Hourly pay | "Hourly employee 1" | Yes. It is no role, but the payroll is another one |
 | Something rare, such as a day off or another queue | In words: "an employee who is off today" | Yes. There is only one, so the few journeys wait for each other |
 | The default technician for Quick Sale | "the default technician" | No. A store has only one, so find the ticket by its own number |
@@ -77,12 +119,12 @@ The app has three roles by default: Employee, Manager and Owner.
 One person stays with a journey from its start to its end, and nobody else gets them in between.
 No case may need what another case left behind with the same person.
 
-Everyone in the pool of "Employee" needs the same commission, hours and services.
-Otherwise a case passes with one of them and fails with another.
+**Owner and Manager:** the store has two Owners and one Manager with a PIN (2027-01-01).
+That is enough, because all tests can use the same PIN.
 
 ## How much it brings
 
-Calculated, not measured, for all 160 journeys on the web, with 1 second for a click and 12 for each start:
+Calculated, not measured, for 160 journeys on the web, with 1 second for a click and 12 for each start:
 
 | Tests at the same time | With the old names | With borrowed people |
 | --- | --- | --- |
@@ -95,12 +137,4 @@ Names are not the only limit.
 In the old tests, staging answered with errors for some seconds when too much ran at once.
 Ten phones at once worked on 2026-12-31, with cases that change no data.
 So add a few at a time, and look at the errors.
-
-## What is missing
-
-1. **The people.** Begin with 10 employees who are all the same and 2 with hourly pay. That is enough for about 5 cases at once. Each one is also a column in the appointment book, so make more only when cases wait for long.
-2. **A way to make them by code**, so that one can be repaired and a second store can get the same. Today a QA does it in the portal, which can also import a list. That list holds PINs, so it never goes into this repo.
-3. **The list of who is taken**, with its key for GitHub, Devin and our own computers.
-4. **The step** that turns "Employee 1" into a name, and looks up the PIN of this person.
-
-Until then, cases that change data must not run at the same time.
+Until the list is there, cases that change data must not run at the same time.

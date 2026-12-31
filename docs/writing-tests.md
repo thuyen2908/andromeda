@@ -148,7 +148,7 @@ Many tests share one store, so write each one as if ten others were running.
 
 | Do | Not | Why |
 | --- | --- | --- |
-| The role: "Employee 1 is clocked in", and "Employee 2" for a second person | "Dylan", because the old text says so | Only one test at a time can use a name. This step is not built yet, so a case that needs it waits for its ticket |
+| Name everybody in one step at the start: `Given I work with "Employee 1" and "Employee 2"`. Then use these names in the other steps | "Dylan", because the old text says so | Only one test at a time can use a name. This step is not built yet, so a case that needs it waits for [AND-45](https://linear.app/thylia/issue/AND-45) |
 | "with the PIN of the role "Owner"" | A name, when the case is only about what somebody may do | Everyone can share a PIN |
 | "The total is $20.11 higher than before" | "The total is $20.11" | Another ticket of today changes the total |
 | Find the ticket by its number, and the customer by a name that only this case has | The first row, or the newest one | It can belong to another test |
