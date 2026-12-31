@@ -1,7 +1,13 @@
 Feature: Multi station
 
+  # Merged from:
+  # - SYNC-1: Ticket opened on one station shows on the other
+  # - SYNC-2: Ticket open on one station is locked on the other
+  # - SYNC-3: Clock in and out updates the queue of the other station
   @SYNC-1 @todo
-  Scenario: Ticket opened on one station shows on the other
+  Scenario: Two stations: ticket and queue
+
+    Part SYNC-1: Ticket opened on one station shows on the other
     It leaves the other station once paid
     Note: It needs two stations at the same time.
 
@@ -37,8 +43,7 @@ Feature: Multi station
     [8] See the selected "SERVICE" tab on the Home page
     [8] On the other station, I should not see the ticket "SHARED" on the Home page
 
-  @SYNC-2 @todo
-  Scenario: Ticket open on one station is locked on the other
+    Part SYNC-2: Ticket open on one station is locked on the other
     It can be opened once the first station leaves it
     Note: It needs two stations at the same time.
 
@@ -78,8 +83,7 @@ Feature: Multi station
     [9] On the other station, I should still be on the HOME page
     [11] On the other station, I should not see the "UNLOCK TICKET" button on the header
 
-  @SYNC-3 @todo
-  Scenario: Clock in and out updates the queue of the other station
+    Part SYNC-3: Clock in and out updates the queue of the other station
     Both queues show the same technicians
     Note: It needs two stations at the same time.
 
@@ -198,8 +202,15 @@ Feature: Multi station
     [7] See the selected "SERVICE" tab on the Home page
     [7] On the other station, I should not see the ticket "DRAFT" on the Home page
 
+  # Merged from:
+  # - SYNC-6: Appointment: service removed on one station
+  # - SYNC-7: Appointment: service changed on one station
+  # - SYNC-8: Appointment: service added on one station
+  # - SYNC-9: Appointment: technician changed on one station
   @SYNC-6 @todo
-  Scenario: Appointment: service removed on one station
+  Scenario: Two stations: services of an appointment
+
+    Part SYNC-6: Appointment: service removed on one station
     It is removed on the other one
     Note: It needs two stations at the same time.
 
@@ -253,8 +264,7 @@ Feature: Multi station
     [17] Do NOT see the customer "Edit Service" booked
     [17] On the other station, I should not see the booked of "Edit Service"
 
-  @SYNC-7 @todo
-  Scenario: Appointment: service changed on one station
+    Part SYNC-7: Appointment: service changed on one station
     It is changed on the other one
     Note: It needs two stations at the same time.
 
@@ -307,8 +317,7 @@ Feature: Multi station
     [16] See a popup dialog with title "Confirm Delete"
     [17] Do NOT see the customer "Edit Service" booked
 
-  @SYNC-8 @todo
-  Scenario: Appointment: service added on one station
+    Part SYNC-8: Appointment: service added on one station
     It is added on the other one
     Note: It needs two stations at the same time.
 
@@ -359,8 +368,7 @@ Feature: Multi station
     [15] See a popup dialog with title "Confirm Delete"
     [16] Do NOT see the customer "Edit Service" booked
 
-  @SYNC-9 @todo
-  Scenario: Appointment: technician changed on one station
+    Part SYNC-9: Appointment: technician changed on one station
     It is changed on the other one
     Note: It needs two stations at the same time.
 
@@ -413,8 +421,14 @@ Feature: Multi station
     [18] See a popup dialog with title "Confirm Delete"
     [19] Do NOT see the customer "Edit Service" booked
 
+  # Merged from:
+  # - SYNC-10: Appointment: moved while the book is filtered to one technician
+  # - SYNC-11: Appointment: moved to another technician on the full book
+  # - SYNC-12: Appointment: deleted on one station
   @SYNC-10 @todo
-  Scenario: Appointment: moved while the book is filtered to one technician
+  Scenario: Two stations: move and delete an appointment
+
+    Part SYNC-10: Appointment: moved while the book is filtered to one technician
     It is moved on the other station
     Note: It needs two stations at the same time.
 
@@ -465,8 +479,7 @@ Feature: Multi station
     [16] See a popup dialog with title "Confirm Delete"
     [17] Do NOT see the customer "Edit Service" booked
 
-  @SYNC-11 @todo
-  Scenario: Appointment: moved to another technician on the full book
+    Part SYNC-11: Appointment: moved to another technician on the full book
     It is moved on the other station
     Note: It needs two stations at the same time.
 
@@ -516,8 +529,7 @@ Feature: Multi station
     [15] See a popup dialog with title "Confirm Delete"
     [16] Do NOT see the customer "Edit Service" booked
 
-  @SYNC-12 @todo
-  Scenario: Appointment: deleted on one station
+    Part SYNC-12: Appointment: deleted on one station
     It is gone from the other one
     Note: It needs two stations at the same time.
 

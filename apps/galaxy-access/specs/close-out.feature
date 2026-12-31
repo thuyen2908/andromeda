@@ -1,47 +1,12 @@
 Feature: Close out
 
-  @CLOSEOUT-1 @todo
-  Scenario: Close Out
-
-    Before:
-    - Logged in to the salon; HOME page is available
-    - Technician Charlene is clocked in
-
-    Steps:
-    1. Open the HOME page
-    2. Clock in the timesheet with PIN "<PIN: Charlene>" by UI (wait until the page is loaded)
-    3. Click on the functions
-    4. Select the "Close Out" on the Daily Task (wait until the loading spinner disappears)
-    5. Search for "Charlene" and select the result
-    6. Click on the action "Clock Out" button for item "Charlene"
-    7. Go back to the HOME page
-    8. Click on the header menu
-    9. Select the "Manager" label in the menu list
-    10. Select the "Timesheet" label in the expanded list (wait until the loading spinner disappears)
-    11. Search for "Charlene"
-    12. Select the employee "Charlene"
-    13. Go back to the HOME page
-
-    Data:
-    Technician: Charlene
-    Search value: Charlene
-
-    Expected, with the number of the step:
-    [2] See the employee "Charlene" in the employee list
-    [4] The CLOSE_OUT page opens
-    [4] See the "Close Out" screen
-    [4] See the data row first visible in the page
-    [5] See "Charlene" as the first row in the search result
-    [6] See the action "Clock Back In" button for item "Charlene"
-    [6] See the clock out time for "Charlene" displayed in the timesheet grid
-    [10] The MANAGER_TIMESHEET page opens
-    [10] See the "Timesheet" screen
-    [10] See the data row first visible in the page
-    [12] See the clock out time for "Charlene" matches the Close Out record
-    [13] Do NOT see the employee "Charlene" in the employee list
-
+  # Merged from:
+  # - CLOSEOUT-2: Close Out: Technician Report of one technician
+  # - CLOSEOUT-3: Close Out: Technician Report Summary
   @CLOSEOUT-2 @todo
-  Scenario: Close Out: Technician Report of one technician
+  Scenario: One paid ticket in Close Out
+
+    Part CLOSEOUT-2: Close Out: Technician Report of one technician
     Item sales, tip, commission and cash owed are right for a ticket with service, product and gift card
     Note: It was switched off in the old web tests.
 
@@ -120,8 +85,7 @@ Feature: Close out
     [25] See the current ticket in closed tickets
     [26] See the selected "SERVICE" tab on the Home page
 
-  @CLOSEOUT-3 @todo
-  Scenario: Close Out: Technician Report Summary
+    Part CLOSEOUT-3: Close Out: Technician Report Summary
     Deductions, tip and amount of the technician are right in the summary
     Note: It was switched off in the old web tests.
 

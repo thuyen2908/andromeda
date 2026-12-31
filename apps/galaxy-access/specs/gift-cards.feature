@@ -1,7 +1,12 @@
 Feature: Gift cards
 
+  # Merged from:
+  # - GC-1: Customer ticket is not duplicated in Loyalty history after a gift card payment
+  # - GC-9: Gift card gets its money back when its payment is voided
   @GC-1 @todo
-  Scenario: Customer ticket is not duplicated in Loyalty history after a gift card payment
+  Scenario: Money back on the card
+
+    Part GC-1: Customer ticket is not duplicated in Loyalty history after a gift card payment
     The ticket paid by gift card appears once when the customer is searched
 
     Before:
@@ -67,8 +72,80 @@ Feature: Gift cards
     [25] See the current ticket in closed tickets
     [26] See the selected "SERVICE" tab on the Home page
 
+    Part GC-9: Gift card gets its money back when its payment is voided
+    The gift card payment is replaced by cash and the card history is checked
+
+    Before:
+    - Logged in to the salon; HOME page is available
+    - Technician Willow is clocked in
+
+    Steps:
+    1. Open the HOME page (wait until the page is loaded)
+    2. Clock in the timesheet with PIN "<PIN: Willow>"
+    3. Select the "Willow" employee
+    4. Add the "Manicure" service to the cart
+    5. Click on the total price of "Manicure"
+    6. Change price amount "17.5"
+    7. Click on the "Pay" button
+    8. Select the "Gift" payment type
+    9. Fill the last 4 digits of card number "1003"
+    10. Click on search
+    11. Click on the "OK" button
+    12. Click on the "Close Ticket" button
+    13. Select the "CLOSED TICKET" tab
+    14. Search for the current ticket id
+    15. Reopen the current ticket
+    16. Click on the "Pay" button
+    17. Select the payment history "Gift (1003)$17.50 "
+    18. Click on the "VOID" button
+    19. Click on the "Remove" button
+    20. Click on the "Cancel" button
+    21. Click on the total price of "Manicure"
+    22. Change price amount "17.51"
+    23. Click on the "Pay" button
+    24. Select the "Cash" payment type
+    25. Click on the "Close Ticket" button in the popup dialog
+    26. Open the GIFT_CARD_BALANCE page
+    27. Search gift card "1003"
+    28. Go back to the HOME page
+    29. Clock out the timesheet with PIN "<PIN: Willow>"
+
+    Data:
+    Technician: Willow
+    Service / product: Manicure
+    Price: 17.5, 17.51
+    Payment type: Gift, Cash
+    Card last 4 digits: 1003
+    Gift card: 1003
+
+    Expected, with the number of the step:
+    [2] See the employee "Willow" in the employee list
+    [3] See the "Ticket View" screen
+    [3] See the "Manicure" service
+    [4] See the cart showing 1 item added
+    [11] See processing payment
+    [11] See the payment Gift history "Gift (1003) $17.50" visible
+    [12] See the selected "SERVICE" tab on the Home page
+    [14] See the current ticket in closed tickets
+    [15] See the "Ticket View" screen
+    [15] See the user info "Willow" in the ticket
+    [16] See the payment history "Gift (1003)$17.50 " visible
+    [18] See a popup dialog with title "Gift  - $17.50"
+    [24] See a popup dialog with title "Change Due"
+    [25] See the selected "SERVICE" tab on the Home page
+    [27] See the first type "ActivateNew" in the gift card detail list
+    [27] See the first amount "$100.00" in the gift card detail list
+
+  # Merged from:
+  # - GC-2: Pay by gift card and check the Redeem history
+  # - GC-3: Sell a gift card with ADD ON
+  # - GC-4: Sell a gift card with REWRITE
+  # - GC-10: Search a gift card balance
+  # - GC-11: Adjust a gift card balance
   @GC-2 @todo
-  Scenario: Pay by gift card and check the Redeem history
+  Scenario: Life of a gift card
+
+    Part GC-2: Pay by gift card and check the Redeem history
     The amount paid is taken from the balance of the card
 
     Before:
@@ -111,8 +188,7 @@ Feature: Gift cards
     [13] See the first type "Redeem" in the gift card detail list
     [13] See the first amount "($6.00)" in the gift card detail list
 
-  @GC-3 @todo
-  Scenario: Sell a gift card with ADD ON
+    Part GC-3: Sell a gift card with ADD ON
     The amount is added to the card and the history shows ActivateAddOn
 
     Before:
@@ -158,8 +234,7 @@ Feature: Gift cards
     [13] See the first type "ActivateAddOn" in the gift card detail list
     [13] See the first amount "$100.00" in the gift card detail list
 
-  @GC-4 @todo
-  Scenario: Sell a gift card with REWRITE
+    Part GC-4: Sell a gift card with REWRITE
     The amount replaces the balance and the history shows Overwrite
 
     Before:
@@ -206,8 +281,65 @@ Feature: Gift cards
     [12] See the first date is today in the gift card detail list
     [12] See the first type "Overwrite" in the gift card detail list
 
+    Part GC-10: Search a gift card balance
+    The balance screen shows the dates, amounts and balance of a card
+
+    Before:
+    - Logged in to the salon; HOME page is available
+
+    Steps:
+    1. Open the HOME page
+    2. Navigate to "Balance" on the navigation bar
+    3. Search gift card "1234" (wait until loading finishes)
+    4. Click on the reset key
+    5. Enter the amount "4321"
+    6. Click on the "SEARCH" button (wait until loading finishes)
+
+    Data:
+    Gift card: 1234
+    Amount entered: 4321
+
+    Expected, with the number of the step:
+    [2] See the "Gift Card / Loyalty Balance" screen
+    [3] See the text "ACTIVATED DATE" visible
+    [3] See the text "ORIGINAL VALUE" visible
+    [3] See the text "LAST REDEEMED DATE" visible
+    [3] See the text "LAST REDEEMED AMT" visible
+    [3] See the text "BALANCE" visible
+    [6] See the text "ACTIVATED DATE" visible
+
+    Part GC-11: Adjust a gift card balance
+    The manual adjustment is recorded in the card history
+
+    Before:
+    - Logged in to the salon; HOME page is available
+
+    Steps:
+    1. Open the HOME page
+    2. Navigate to "Balance" on the navigation bar
+    3. Enter the amount "1234"
+    4. Click on the "SEARCH" button (wait until the page is loaded)
+    5. Click on the queue "+$/PTS" button
+    6. Enter the amount "50" on the second numpad
+    7. Click on the "OK" button in the popup dialog
+    8. Click on the "OK" button in the popup dialog (wait until the page is loaded)
+
+    Data:
+    Amount entered: 1234, 50
+
+    Expected, with the number of the step:
+    [2] See the "Gift Card / Loyalty Balance" screen
+    [5] See a popup dialog with title "Enter Amount"
+    [7] See a second popup dialog with title "Enter Reason"
+    [8] See the first type "PosManualAdjust" in the gift card detail list
+
+  # Merged from:
+  # - GC-5: Payment cannot exceed the gift card balance
+  # - GC-6: Pay with two gift cards and check both histories
   @GC-5 @todo
-  Scenario: Payment cannot exceed the gift card balance
+  Scenario: Not enough money on the card, and two cards
+
+    Part GC-5: Payment cannot exceed the gift card balance
     The card pays its balance, a second use is refused and the rest is paid by cash
 
     Before:
@@ -277,8 +409,7 @@ Feature: Gift cards
     [28] See the current ticket in closed tickets
     [29] See the selected "SERVICE" tab on the Home page
 
-  @GC-6 @todo
-  Scenario: Pay with two gift cards and check both histories
+    Part GC-6: Pay with two gift cards and check both histories
     Each card shows the amount it paid
     Note: Not clear in the old text. The second card is "01578" in step 14 and "8" in step 20. Find out which card the old test meant.
 
@@ -349,8 +480,14 @@ Feature: Gift cards
     [26] See the current ticket in closed tickets
     [28] See a popup dialog with title 'Confirm Delete'
 
+  # Merged from:
+  # - GC-7: Void a ticket that sold a gift card with ADD ON
+  # - GC-8: New gift card no longer exists after its item is voided
+  # - GC-13: Gift card does not exist after its sale was voided
   @GC-7 @todo
-  Scenario: Void a ticket that sold a gift card with ADD ON
+  Scenario: Void the sale of a gift card
+
+    Part GC-7: Void a ticket that sold a gift card with ADD ON
     The add-on is recorded, then the ticket is voided
 
     Before:
@@ -399,8 +536,7 @@ Feature: Gift cards
     [17] See the current ticket in closed tickets
     [18] See the selected "SERVICE" tab on the Home page
 
-  @GC-8 @todo
-  Scenario: New gift card no longer exists after its item is voided
+    Part GC-8: New gift card no longer exists after its item is voided
     The card sold on the ticket must be activated again when searched
 
     Before:
@@ -466,127 +602,39 @@ Feature: Gift cards
     [25] See a popup dialog containing the title "ACTIVATE GIFT CARD"
     [25] See a popup dialog with content "Do you want to activate gift card #4912"
 
-  @GC-9 @todo
-  Scenario: Gift card gets its money back when its payment is voided
-    The gift card payment is replaced by cash and the card history is checked
-
-    Before:
-    - Logged in to the salon; HOME page is available
-    - Technician Willow is clocked in
-
-    Steps:
-    1. Open the HOME page (wait until the page is loaded)
-    2. Clock in the timesheet with PIN "<PIN: Willow>"
-    3. Select the "Willow" employee
-    4. Add the "Manicure" service to the cart
-    5. Click on the total price of "Manicure"
-    6. Change price amount "17.5"
-    7. Click on the "Pay" button
-    8. Select the "Gift" payment type
-    9. Fill the last 4 digits of card number "1003"
-    10. Click on search
-    11. Click on the "OK" button
-    12. Click on the "Close Ticket" button
-    13. Select the "CLOSED TICKET" tab
-    14. Search for the current ticket id
-    15. Reopen the current ticket
-    16. Click on the "Pay" button
-    17. Select the payment history "Gift (1003)$17.50 "
-    18. Click on the "VOID" button
-    19. Click on the "Remove" button
-    20. Click on the "Cancel" button
-    21. Click on the total price of "Manicure"
-    22. Change price amount "17.51"
-    23. Click on the "Pay" button
-    24. Select the "Cash" payment type
-    25. Click on the "Close Ticket" button in the popup dialog
-    26. Open the GIFT_CARD_BALANCE page
-    27. Search gift card "1003"
-    28. Go back to the HOME page
-    29. Clock out the timesheet with PIN "<PIN: Willow>"
-
-    Data:
-    Technician: Willow
-    Service / product: Manicure
-    Price: 17.5, 17.51
-    Payment type: Gift, Cash
-    Card last 4 digits: 1003
-    Gift card: 1003
-
-    Expected, with the number of the step:
-    [2] See the employee "Willow" in the employee list
-    [3] See the "Ticket View" screen
-    [3] See the "Manicure" service
-    [4] See the cart showing 1 item added
-    [11] See processing payment
-    [11] See the payment Gift history "Gift (1003) $17.50" visible
-    [12] See the selected "SERVICE" tab on the Home page
-    [14] See the current ticket in closed tickets
-    [15] See the "Ticket View" screen
-    [15] See the user info "Willow" in the ticket
-    [16] See the payment history "Gift (1003)$17.50 " visible
-    [18] See a popup dialog with title "Gift  - $17.50"
-    [24] See a popup dialog with title "Change Due"
-    [25] See the selected "SERVICE" tab on the Home page
-    [27] See the first type "ActivateNew" in the gift card detail list
-    [27] See the first amount "$100.00" in the gift card detail list
-
-  @GC-10 @todo
-  Scenario: Search a gift card balance
-    The balance screen shows the dates, amounts and balance of a card
+    Part GC-13: Gift card does not exist after its sale was voided
+    A gift card sold on a voided ticket cannot be found
+    Note: From an older version of the app (old repo salon-auto). Check first if the feature still exists
 
     Before:
     - Logged in to the salon; HOME page is available
 
     Steps:
     1. Open the HOME page
-    2. Navigate to "Balance" on the navigation bar
-    3. Search gift card "1234" (wait until loading finishes)
-    4. Click on the reset key
-    5. Enter the amount "4321"
-    6. Click on the "SEARCH" button (wait until loading finishes)
-
-    Data:
-    Gift card: 1234
-    Amount entered: 4321
-
-    Expected, with the number of the step:
-    [2] See the "Gift Card / Loyalty Balance" screen
-    [3] See the text "ACTIVATED DATE" visible
-    [3] See the text "ORIGINAL VALUE" visible
-    [3] See the text "LAST REDEEMED DATE" visible
-    [3] See the text "LAST REDEEMED AMT" visible
-    [3] See the text "BALANCE" visible
-    [6] See the text "ACTIVATED DATE" visible
-
-  @GC-11 @todo
-  Scenario: Adjust a gift card balance
-    The manual adjustment is recorded in the card history
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page
-    2. Navigate to "Balance" on the navigation bar
-    3. Enter the amount "1234"
-    4. Click on the "SEARCH" button (wait until the page is loaded)
-    5. Click on the queue "+$/PTS" button
-    6. Enter the amount "50" on the second numpad
-    7. Click on the "OK" button in the popup dialog
-    8. Click on the "OK" button in the popup dialog (wait until the page is loaded)
-
-    Data:
-    Amount entered: 1234, 50
+    2. Clock in the timesheet with PIN "<PIN: Leon>"
+    3. Select the "Leon" employee
+    4. Select the "GIFT CARD" category
+    5. Add the "Gift Card $199.50" service to the cart
+    6. Enter a new gift card number and click on "OK"
+    7. Click on the "PAY" button and confirm the payment
+    8. Reopen the ticket in CLOSED TICKET to void it
+    9. Clock out the timesheet with PIN "<PIN: Leon>"
+    10. Search for the number on the gift card balance page
 
     Expected, with the number of the step:
-    [2] See the "Gift Card / Loyalty Balance" screen
-    [5] See a popup dialog with title "Enter Amount"
-    [7] See a second popup dialog with title "Enter Reason"
-    [8] See the first type "PosManualAdjust" in the gift card detail list
+    [5] See a popup dialog with title "Activate Gift Card $199.50"
+    [6] See the gift card with its number in the cart
+    [7] See a popup dialog with title "Close Ticket" and content "CHANGE$0.00OK"
+    [8] The HOME page opens
+    [10] See the message "Can't find gift card."
 
+  # Merged from:
+  # - GC-12: Gift card balance after reopening a ticket to adjust the tip
+  # - GC-14: Gift card balance after a higher tip in Adjust Tip
   @GC-12 @todo
-  Scenario: Gift card balance after reopening a ticket to adjust the tip
+  Scenario: Higher tip on a gift card
+
+    Part GC-12: Gift card balance after reopening a ticket to adjust the tip
     The balance follows the new tip
     Note: From an older version of the app (old repo salon-auto). Check first if the feature still exists
 
@@ -615,35 +663,7 @@ Feature: Gift cards
     [10] The HOME page opens
     [11] See a "Redeem" of today with the amount "($22.00)" first in the list
 
-  @GC-13 @todo
-  Scenario: Gift card does not exist after its sale was voided
-    A gift card sold on a voided ticket cannot be found
-    Note: From an older version of the app (old repo salon-auto). Check first if the feature still exists
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page
-    2. Clock in the timesheet with PIN "<PIN: Leon>"
-    3. Select the "Leon" employee
-    4. Select the "GIFT CARD" category
-    5. Add the "Gift Card $199.50" service to the cart
-    6. Enter a new gift card number and click on "OK"
-    7. Click on the "PAY" button and confirm the payment
-    8. Reopen the ticket in CLOSED TICKET to void it
-    9. Clock out the timesheet with PIN "<PIN: Leon>"
-    10. Search for the number on the gift card balance page
-
-    Expected, with the number of the step:
-    [5] See a popup dialog with title "Activate Gift Card $199.50"
-    [6] See the gift card with its number in the cart
-    [7] See a popup dialog with title "Close Ticket" and content "CHANGE$0.00OK"
-    [8] The HOME page opens
-    [10] See the message "Can't find gift card."
-
-  @GC-14 @todo
-  Scenario: Gift card balance after a higher tip in Adjust Tip
+    Part GC-14: Gift card balance after a higher tip in Adjust Tip
     The higher tip is taken from the gift card
     Note: From an older version of the app (old repo salon-auto). Check first if the feature still exists
 
