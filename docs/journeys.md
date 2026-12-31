@@ -89,7 +89,7 @@ A comment above its tags lists every case that it holds, with what that case che
 - **A number in this comment is taken.** `mise run check` refuses it anywhere else.
 - **A case that nobody merged** needs no comment.
 - **Two scenarios for one journey**, because [platforms differ](writing-tests.md#when-platforms-differ)? Only the first one has the comment.
-- **For the old text**, search the history of git for the number: `git log -S "@TKT-39" -- "*.feature"`.
+- **For the old text**, search the history of git for the number: `git log -S "TKT-39" -- "*.feature"`.
 
 ### Merge placeholders
 
