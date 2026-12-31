@@ -45,8 +45,14 @@ Feature: Card fees
     [13] See the payment history "VISA (1234)$106.18" visible
     [14] See the selected "SERVICE" tab on the Home page
 
+  # Merged from:
+  # - FEE-2: Cash Discount: part cash, then card
+  # - FEE-3: Cash Discount: part card, then cash
+  # - FEE-4: Cash Discount: no fee on the tip
   @FEE-2 @todo
-  Scenario: Cash Discount: part cash, then card
+  Scenario: Cash Discount: part cash, part card, and a tip
+
+    Part FEE-2: Cash Discount: part cash, then card
     The card pays the fee on the rest only
 
     Before:
@@ -90,8 +96,7 @@ Feature: Card fees
     [14] See the current ticket in closed tickets
     [15] See the selected "SERVICE" tab on the Home page
 
-  @FEE-3 @todo
-  Scenario: Cash Discount: part card, then cash
+    Part FEE-3: Cash Discount: part card, then cash
     The rest paid by cash has no fee
 
     Before:
@@ -138,8 +143,7 @@ Feature: Card fees
     [15] See the current ticket in closed tickets
     [16] See the selected "SERVICE" tab on the Home page
 
-  @FEE-4 @todo
-  Scenario: Cash Discount: no fee on the tip
+    Part FEE-4: Cash Discount: no fee on the tip
     The tip of a card payment does not increase the fee
 
     Before:
@@ -182,115 +186,6 @@ Feature: Card fees
     [11] See the selected "SERVICE" tab on the Home page
     [13] See the current ticket in closed tickets
     [14] See the selected "SERVICE" tab on the Home page
-
-  @FEE-5 @todo
-  Scenario: Cash Discount: removing a cash payment restores the fee
-    The fee is again taken on the whole amount
-
-    Before:
-    - Logged in to the salon; HOME page is available
-    - Setting: Card fee program = Cash Discount
-    - Technician Dylan is clocked in
-
-    Steps:
-    1. Open the HOME page
-    2. Select the "Dylan" employee
-    3. Add the "Manicure" service to the cart
-    4. Select the service "Manicure" in the cart
-    5. Change price amount "20"
-    6. Click on the "Pay" button
-    7. Enter the amount "10"
-    8. Select the "Cash" payment type
-    9. Select the payment history "Cash $10.00"
-    10. Click on the "Remove" button in the popup dialog
-      Note: the whole $20.00 is due again: CD 3% of $20.00
-    11. Select the "Credit" payment type
-    12. Fill the last 4 digits of card number "1234"
-    13. Select the "VISA" on the menu
-    14. Click on the "Close Ticket" button
-    15. Select the "CLOSED TICKET" tab
-    16. Search for the current ticket id
-    17. Reopen to void the current ticket
-    18. Clock out the timesheet with PIN "<PIN: Dylan>"
-
-    Data:
-    Technician: Dylan
-    Service / product: Manicure
-    Price: 20
-    Payment type: Cash, Credit
-    Card last 4 digits: 1234
-    Amount entered: 10
-
-    Expected, with the number of the step:
-    [1] See the employee "Dylan" in the employee list
-    [2] See the "Ticket View" screen
-    [8] See the payment history "Cash $10.00" visible
-    [8] See the card price amount "$0.30/$10.30" visible
-    [9] See a popup dialog with title "Cash  - $10.00"
-    [10] See the card price amount "$0.60/$20.60" visible
-    [10] See the cash price amount "$20.00" visible
-    [13] See the payment history "VISA (1234)$20.60" visible
-    [14] See the selected "SERVICE" tab on the Home page
-    [16] See the current ticket in closed tickets
-    [17] See the selected "SERVICE" tab on the Home page
-
-  @FEE-6 @todo
-  Scenario: Cash Discount: card payment replaced by cash
-    Voiding the card payment and paying cash drops the fee
-
-    Before:
-    - Logged in to the salon; HOME page is available
-    - Setting: Card fee program = Cash Discount
-    - Technician Dylan is clocked in
-
-    Steps:
-    1. Open the HOME page
-    2. Select the "Dylan" employee
-    3. Add the "Manicure" service to the cart
-    4. Select the service "Manicure" in the cart
-    5. Change price amount "20"
-    6. Click on the "Pay" button
-    7. Select the "Credit" payment type
-    8. Fill the last 4 digits of card number "1234"
-    9. Select the "VISA" on the menu
-    10. Select the payment history "VISA (1234)$20.60"
-    11. Click on the action button "Adjust Tip" of the opening dialog
-      Note: the button text is "VOID" in the DOM (TicketFunsAdjust.jsx)
-    12. Click on the "VOID" button
-    13. Click on the "Remove" button in the popup dialog
-      Note: nothing paid any more: back to the cash price, no fee for cash
-    14. Enter the amount "20"
-    15. Select the "Cash" payment type
-    16. Click on the "Close Ticket" button in the popup dialog
-    17. Select the "CLOSED TICKET" tab
-    18. Search for the current ticket id
-    19. Reopen to void the current ticket
-    20. Clock out the timesheet with PIN "<PIN: Dylan>"
-
-    Data:
-    Technician: Dylan
-    Service / product: Manicure
-    Price: 20
-    Payment type: Credit, Cash
-    Card last 4 digits: 1234
-    Amount entered: 20
-
-    Expected, with the number of the step:
-    [1] See the employee "Dylan" in the employee list
-    [2] See the "Ticket View" screen
-    [6] See the card price amount "$0.60/$20.60" visible
-    [6] See the cash price amount "$20.00" visible
-    [9] See the payment history "VISA (1234)$20.60" visible
-    [10] See a popup dialog with title "CONFIRM ADJUST TIP "
-    [12] See a popup dialog with title "VISA - $20.60"
-    [12] See a popup dialog with content "Are you sure you want to remove this payment ?"
-    [13] See the card price amount "$0.60/$20.60" visible
-    [13] See the cash price amount "$20.00" visible
-    [15] See a popup dialog with title "Change Due"
-    [15] See a popup dialog with content "CHANGE$0.00"
-    [16] See the selected "SERVICE" tab on the Home page
-    [18] See the current ticket in closed tickets
-    [19] See the selected "SERVICE" tab on the Home page
 
   @FEE-7 @todo
   Scenario: Cash Discount: fixed $1.00 fee
@@ -419,8 +314,14 @@ Feature: Card fees
     [11] See a popup dialog with title "Confirm Void"
     [12] See the selected "SERVICE" tab on the Home page
 
+  # Merged from:
+  # - FEE-10: Surcharge: fee and cash price on the payment screen
+  # - FEE-11: Surcharge: pay a service and a product by Credit with a tip
+  # - FEE-12: Surcharge: pay a service, a product and a gift card with a tip
   @FEE-10 @todo
-  Scenario: Surcharge: fee and cash price on the payment screen
+  Scenario: Surcharge: pay
+
+    Part FEE-10: Surcharge: fee and cash price on the payment screen
     A $6.00 ticket shows the surcharge and the cash price
 
     Before:
@@ -453,8 +354,7 @@ Feature: Card fees
     [8] See a popup dialog with title "Confirm Void"
     [9] See the selected "SERVICE" tab on the Home page
 
-  @FEE-11 @todo
-  Scenario: Surcharge: pay a service and a product by Credit with a tip
+    Part FEE-11: Surcharge: pay a service and a product by Credit with a tip
     The surcharge is included in the card payment
 
     Before:
@@ -500,8 +400,7 @@ Feature: Card fees
     [14] See the current ticket in closed tickets
     [15] See the selected "SERVICE" tab on the Home page
 
-  @FEE-12 @todo
-  Scenario: Surcharge: pay a service, a product and a gift card with a tip
+    Part FEE-12: Surcharge: pay a service, a product and a gift card with a tip
     The amount charged to the card is right when a gift card is sold
 
     Before:
@@ -554,8 +453,13 @@ Feature: Card fees
     [18] See the current ticket in closed tickets
     [19] See the selected "SERVICE" tab on the Home page
 
+  # Merged from:
+  # - FEE-13: Surcharge: reopen the ticket to adjust the tip
+  # - FEE-14: Surcharge: check the ticket in Ticket Payments and on the receipt
   @FEE-13 @todo
-  Scenario: Surcharge: reopen the ticket to adjust the tip
+  Scenario: Surcharge: adjust and check the reports
+
+    Part FEE-13: Surcharge: reopen the ticket to adjust the tip
     The tip added after closing does not change the amount already charged
 
     Before:
@@ -611,8 +515,7 @@ Feature: Card fees
     [19] See the payment history "VISA (1234)$11.67 + $10.00" visible
     [20] See the selected "SERVICE" tab on the Home page
 
-  @FEE-14 @todo
-  Scenario: Surcharge: check the ticket in Ticket Payments and on the receipt
+    Part FEE-14: Surcharge: check the ticket in Ticket Payments and on the receipt
     Total sale, payment, surcharge, tip and tax are right in the report, Closed Ticket and receipt
 
     Before:
@@ -687,8 +590,14 @@ Feature: Card fees
     [25] See the SURCHARGE "3.28" on the receipt
     [26] See the selected "SERVICE" tab on the Home page
 
+  # Merged from:
+  # - FEE-15: Cash Discount: a cash payment pays the cash price
+  # - FEE-5: Cash Discount: removing a cash payment restores the fee
+  # - FEE-6: Cash Discount: card payment replaced by cash
   @FEE-15 @todo
-  Scenario: Cash Discount: a cash payment pays the cash price
+  Scenario: Cash Discount: change the payment
+
+    Part FEE-15: Cash Discount: a cash payment pays the cash price
     The payment screen shows the card and the cash price, and cash is charged without the fee
 
     Before:
@@ -717,3 +626,110 @@ Feature: Card fees
     [9] See the selected "SERVICE" tab on the HOME page
     [11] See the current ticket in closed tickets
     [12] See the selected "SERVICE" tab on the HOME page
+
+    Part FEE-5: Cash Discount: removing a cash payment restores the fee
+    The fee is again taken on the whole amount
+
+    Before:
+    - Logged in to the salon; HOME page is available
+    - Setting: Card fee program = Cash Discount
+    - Technician Dylan is clocked in
+
+    Steps:
+    1. Open the HOME page
+    2. Select the "Dylan" employee
+    3. Add the "Manicure" service to the cart
+    4. Select the service "Manicure" in the cart
+    5. Change price amount "20"
+    6. Click on the "Pay" button
+    7. Enter the amount "10"
+    8. Select the "Cash" payment type
+    9. Select the payment history "Cash $10.00"
+    10. Click on the "Remove" button in the popup dialog
+      Note: the whole $20.00 is due again: CD 3% of $20.00
+    11. Select the "Credit" payment type
+    12. Fill the last 4 digits of card number "1234"
+    13. Select the "VISA" on the menu
+    14. Click on the "Close Ticket" button
+    15. Select the "CLOSED TICKET" tab
+    16. Search for the current ticket id
+    17. Reopen to void the current ticket
+    18. Clock out the timesheet with PIN "<PIN: Dylan>"
+
+    Data:
+    Technician: Dylan
+    Service / product: Manicure
+    Price: 20
+    Payment type: Cash, Credit
+    Card last 4 digits: 1234
+    Amount entered: 10
+
+    Expected, with the number of the step:
+    [1] See the employee "Dylan" in the employee list
+    [2] See the "Ticket View" screen
+    [8] See the payment history "Cash $10.00" visible
+    [8] See the card price amount "$0.30/$10.30" visible
+    [9] See a popup dialog with title "Cash  - $10.00"
+    [10] See the card price amount "$0.60/$20.60" visible
+    [10] See the cash price amount "$20.00" visible
+    [13] See the payment history "VISA (1234)$20.60" visible
+    [14] See the selected "SERVICE" tab on the Home page
+    [16] See the current ticket in closed tickets
+    [17] See the selected "SERVICE" tab on the Home page
+
+    Part FEE-6: Cash Discount: card payment replaced by cash
+    Voiding the card payment and paying cash drops the fee
+
+    Before:
+    - Logged in to the salon; HOME page is available
+    - Setting: Card fee program = Cash Discount
+    - Technician Dylan is clocked in
+
+    Steps:
+    1. Open the HOME page
+    2. Select the "Dylan" employee
+    3. Add the "Manicure" service to the cart
+    4. Select the service "Manicure" in the cart
+    5. Change price amount "20"
+    6. Click on the "Pay" button
+    7. Select the "Credit" payment type
+    8. Fill the last 4 digits of card number "1234"
+    9. Select the "VISA" on the menu
+    10. Select the payment history "VISA (1234)$20.60"
+    11. Click on the action button "Adjust Tip" of the opening dialog
+      Note: the button text is "VOID" in the DOM (TicketFunsAdjust.jsx)
+    12. Click on the "VOID" button
+    13. Click on the "Remove" button in the popup dialog
+      Note: nothing paid any more: back to the cash price, no fee for cash
+    14. Enter the amount "20"
+    15. Select the "Cash" payment type
+    16. Click on the "Close Ticket" button in the popup dialog
+    17. Select the "CLOSED TICKET" tab
+    18. Search for the current ticket id
+    19. Reopen to void the current ticket
+    20. Clock out the timesheet with PIN "<PIN: Dylan>"
+
+    Data:
+    Technician: Dylan
+    Service / product: Manicure
+    Price: 20
+    Payment type: Credit, Cash
+    Card last 4 digits: 1234
+    Amount entered: 20
+
+    Expected, with the number of the step:
+    [1] See the employee "Dylan" in the employee list
+    [2] See the "Ticket View" screen
+    [6] See the card price amount "$0.60/$20.60" visible
+    [6] See the cash price amount "$20.00" visible
+    [9] See the payment history "VISA (1234)$20.60" visible
+    [10] See a popup dialog with title "CONFIRM ADJUST TIP "
+    [12] See a popup dialog with title "VISA - $20.60"
+    [12] See a popup dialog with content "Are you sure you want to remove this payment ?"
+    [13] See the card price amount "$0.60/$20.60" visible
+    [13] See the cash price amount "$20.00" visible
+    [15] See a popup dialog with title "Change Due"
+    [15] See a popup dialog with content "CHANGE$0.00"
+    [16] See the selected "SERVICE" tab on the Home page
+    [18] See the current ticket in closed tickets
+    [19] See the selected "SERVICE" tab on the Home page
