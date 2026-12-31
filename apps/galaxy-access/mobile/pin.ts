@@ -17,7 +17,9 @@ export async function enterPin(app: Phone, pin: string): Promise<void> {
       throw new Error("Could not tap the PIN on the number pad.");
     });
     const stars = `\\*{${index + 1}}`;
-    await app.run({ extendedWaitUntil: { visible: stars, timeout: 5000 } }).catch(() => {
+    await app.run({ extendedWaitUntil: { visible: stars, timeout: 5000 } }).catch((error: unknown) => {
+      // Something else than a missing star, such as no answer. This command holds no secret, so its error may be shown.
+      if (!String(error).includes("Assertion is false")) throw error;
       throw new Error(`After ${index + 1} of ${pin.length} taps, the app does not show ${index + 1} digits.`);
     });
     // oxlint-enable no-await-in-loop

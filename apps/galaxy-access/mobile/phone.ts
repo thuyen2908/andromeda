@@ -136,8 +136,9 @@ export class Phone {
     const places = (elements: Element[]) =>
       elements.map(({ left, top, right, bottom }) => `${left} ${top} ${right} ${bottom}`).join();
     let elements = await this.#look();
-    // Some things never stop, such as a wheel that turns, so this ends after about 3 seconds.
-    for (let looks = 0; looks < 20; looks++) {
+    // Some things never stop, such as a wheel that turns.
+    const end = Date.now() + 3000;
+    while (Date.now() < end) {
       const before = places(elements);
       // oxlint-disable no-await-in-loop -- looks again until it stands still
       await wait(100);
@@ -177,7 +178,12 @@ export class Phone {
     const answer = new Promise<Answer>((resolve, reject) => {
       this.#waiting.set(id, resolve);
       timer = setTimeout(
-        () => reject(new Error(`Maestro gave no answer to "${what}" within ${limit / 1000} seconds.`)),
+        () =>
+          reject(
+            new Error(
+              `Maestro gave no answer to "${what}" within ${limit / 1000} seconds. Look at the video to see if the app was fine, then run the case again.`,
+            ),
+          ),
         limit,
       );
     });

@@ -63,11 +63,13 @@ Pin the version of Maestro, and keep the code that talks to it in one file.
 
 ## Taps go through adb
 
-Maestro finds things on the screen and waits for them. The tap itself is `adb shell input tap`.
+Maestro finds things on the screen and waits for them.
+The tap itself is `adb shell input tap`.
 
 A tap of Maestro waits until the animations of all windows are over, up to 5 seconds before it and 5 after it.
 Sometimes the animation of Android's status bar never ends after the app was started.
-Then each tap takes 10 seconds, and a case with a PIN runs into its limit of 90 seconds. It looked as if Maestro hung.
+Then each tap takes 10 seconds, and a case with a PIN runs into its limit of 90 seconds.
+It looked as if Maestro hung.
 
 Measured on GitHub on 2026-12-31, on the phones there with Android 14:
 
@@ -83,7 +85,7 @@ Measured on GitHub on 2026-12-31, on the phones there with Android 14:
 - `screen()` in `mobile/phone.ts` looks again until nothing moves, before we take a place from it.
 - The PIN goes in one digit at a time, and the next one waits for the star of the one before. Four taps at once lost a digit in 3 of 9 tries.
 
-Android says which animation it waited for: `adb logcat -d | grep "waiting for animations"`.
+Android says which animation it waited for: look for "waiting for animations" in what `adb logcat -d` prints.
 
 ## What it costs
 
