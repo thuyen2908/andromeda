@@ -21,8 +21,8 @@ What this page says about its limits and prices comes from [its documentation](h
 | Our instructions and skills | Tried | The repo is cloned, so they are there |
 | `mise run setup` and `mise run check` | Tried | Tried. Setup takes about 10 seconds, and the check about 6. A setup script should end within 5 minutes, or it runs again for every session |
 | Web tests | Tried | Tried. Both tests passed in under a minute |
-| AI tests of the web | Not tried | Allowed since 2026-12-31, not tried |
-| Android tests | Tried, with `POS-1` | **Does not work**, see [below](#no-android-in-claudes-cloud). Give Android tickets to Devin, or do them on your own computer |
+| AI tests of the web | Not tried | Tried. The only one passed in 40 seconds |
+| Android tests | Tried, with `POS-1` | Tried, without an emulator: [Android in a browser tab](#wasmdroid-an-android-in-a-browser-tab). The proof is still the run on GitHub |
 | Signed commits | Tried, see [Devin](devin.md#signed-commits) | Tried. They are Verified without any setup |
 | Open a pull request | Tried | Tried, but not with `gh pr`, see [below](#github-in-claudes-cloud) |
 | Ask for a review, read and close findings, with our `review:` commands | Tried | Tried. Closing takes [one more step](#github-in-claudes-cloud) |
@@ -191,7 +191,7 @@ What we found on 2026-12-30, the best first:
 | Devin | An emulator that the agent sees and touches | In its plan | Works today |
 | [Remote Control](https://code.claude.com/docs/en/remote-control) of Claude Code | The session runs on a computer at home, with its emulator, and a phone or browser steers it. That computer has to stay on | In the plan of Claude | Not tried |
 | A workflow that opens a screen on GitHub and sends back its picture and its elements | The agent can look at the app before it writes a step | Free | Not built yet |
-| [wasmdroid](#wasmdroid-an-android-in-a-browser-tab) | A real Android 17 inside a browser tab, without `/dev/kvm` and without binder. Our own tests run in it | Free, MIT license | APT-7 passed there on 2026-12-31, on a Mac. Not built into our commands yet |
+| [wasmdroid](#wasmdroid-an-android-in-a-browser-tab) | A real Android 17 inside a browser tab, without `/dev/kvm` and without binder. Our own tests run in it | Free, MIT license | **Works.** Every Android command there starts it by itself |
 | A rented virtual phone that speaks MCP, such as [Mobilebox](https://mobilebox.dev/blog/cloud-android-for-ai-agents-compared) or [Phonebox](https://phonebox.dev/guides/android-mcp-server) | The agent installs our `.apk` there, sees the screen, taps and types, over a normal web connection. Good to look around and to write a step. Our own Android tests need `adb`, so they still run on GitHub. That company sees our test store, and the phone needs a POS profile | About $0.01 to $0.06 a minute | Not tried. The numbers are their own |
 | [Self-hosted environments](https://code.claude.com/docs/en/self-hosted-environments) of Claude | A cloud session on our own Linux computer with `/dev/kvm` | Only in the Team and Enterprise plans | Not possible with a personal plan |
 
@@ -205,21 +205,33 @@ GitHub, Devin and own computers have a real emulator, so they never use it.
 The owner decided on 2026-12-31 that an agent there uses both:
 
 1. **wasmdroid, while you work.** Look at the app, and run the case that you change, before you push.
-2. **The run on GitHub, as the proof.** Only a green Android run there makes a change ready, because wasmdroid is only some weeks old and has another Android version.
+2. **The run on GitHub, as the proof.** Only a green Android run there makes a change ready, because wasmdroid is only some weeks old and has another Android version than the emulator there.
 
-There is no command for it in this repo yet, see [AND-42](https://linear.app/thylia/issue/AND-42).
-Until then, use only the run on GitHub.
+The commands are the same as everywhere: `mise run test:android --only APT-7` for a case, and `mise run android:open` to look at the app.
+In Claude's cloud, they start this phone by themselves.
+The code is in `apps/galaxy-access/mobile/browser-phone`.
+To try it on another computer, set `ANDROID_PHONE=browser`.
 
-What the trials on 2026-12-31 showed:
+| Tried in Claude's cloud on 2026-12-31 | Time |
+| --- | --- |
+| Download, 1.3 GB, once in each new session | 32 seconds |
+| The phone is ready | 21 seconds |
+| Our app is installed and open | 74 seconds more |
+| APT-7, with the look-up of the time zone and the activation | 5 minutes, and it passed |
 
-- **It fits the computer there.** On a GitHub computer with 4 processors and 16 GB, in the browser of our web tests, without a graphics card and without `/dev/kvm`, Android runs after 8 seconds, and our app is installed after 45. Before the first start it downloads 1.3 GB from GitHub.
-- **Our tests run.** On a Mac, Maestro opened the app, and APT-7 passed with our own steps, also the activation. The case took a bit more than a minute.
-- **`adb` needs a bridge.** Nothing can call into the phone, so the phone calls out: `nc` in its root terminal connects its `adbd` with a small program on the computer. One fixed address in the relay of wasmdroid leads there. The code is on the branch `and-42-wasmdroid-trial`, in `trial/adb.ts`.
-- **Give the browser a profile on disk.** In a private window the phone has too little space, and its disk turns read-only while Maestro installs its helpers.
-- **Turn the phone**, because our app needs a wide screen: `settings put system user_rotation 1`. The browser still draws the phone upright, so the app lies on its side there. Pictures through `adb` are right.
-- **Take the version for the own computer**, `node local/run.mjs` in [its repo](https://github.com/Aditya1404Sal/wasmdroid), and never the website. The website asks for a captcha before it gives out the phone, and an agent must not pass one.
+So it takes about as long as a run on GitHub, but the agent sees the screen, and it does not have to push first.
+A command there may take 10 minutes, so run more than one or two cases in the background.
 
-Nobody has tried it in Claude's cloud itself yet.
+How it works, and what to know when it fails:
+
+- **`adb` needs a bridge.** Nothing can call into the phone, so the phone calls out: `nc` in its root terminal connects its `adbd` with a small server on the computer.
+- **Android waits for Google.** It asks Google whether it is online, and lets no program out before the answer. The proxy of Claude's cloud blocks Google, so we switch this question off in the phone.
+- **The phone reaches only the hosts on the list of the environment**, through the same proxy. When the app says that it is offline, a host is probably missing.
+- **It cannot reach our own network.** The server refuses addresses that are not on the internet.
+- **The browser has a profile on disk.** In a private window the phone has too little space, and its disk turns read-only.
+- **We turn the phone**, because our app needs a wide screen. The browser still draws it upright, so the app lies on its side there. Pictures through `adb` are right.
+- **Never use the website of wasmdroid.** It asks for a captcha before it gives out the phone, and an agent must not pass one. We take its release for the own computer, with fixed checksums.
+- **`adb` comes from Ubuntu.** The command installs it when it is missing.
 
 ## What else is different from a session on your computer
 

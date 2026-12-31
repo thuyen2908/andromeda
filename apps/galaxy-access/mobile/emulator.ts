@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
@@ -15,7 +15,9 @@ const sdk =
 
 export const reports = resolve(import.meta.dirname, "../../../reports/android");
 
-export const adbProgram = join(sdk, "platform-tools", "adb");
+const adbOfSdk = join(sdk, "platform-tools", process.platform === "win32" ? "adb.exe" : "adb");
+/** A computer without Android Studio, such as the one of Claude's cloud, can have it from its own packages. */
+export const adbProgram = existsSync(adbOfSdk) ? adbOfSdk : "adb";
 
 export async function adb(...args: string[]): Promise<string> {
   // An emulator that hangs must not keep us waiting forever. Installing the app can take a minute on a busy computer.
@@ -55,6 +57,12 @@ async function askId(device: string): Promise<string> {
 
 /** Starts the first emulator of this computer, without a window. Never uses one that is already running. */
 export async function useEmulator(): Promise<{ device: string; stop: () => Promise<void> }> {
+  // Claude's cloud cannot run an emulator. `ANDROID_PHONE=browser` is for trying the same on another computer.
+  if (process.env["CLAUDE_CODE_REMOTE"] === "true" || process.env["ANDROID_PHONE"] === "browser") {
+    console.log("Starting Android in a browser tab, because this computer cannot run an emulator.");
+    const { startBrowserPhone } = await import("./browser-phone/phone.ts");
+    return startBrowserPhone();
+  }
   const [running] = emulators(await adb("devices").catch(explainMissingSdk));
   // There, the workflow has started one for this run, and nobody else uses that computer.
   if (running && process.env["GITHUB_ACTIONS"]) {
