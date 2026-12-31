@@ -203,9 +203,8 @@ export class Phone {
 }
 
 /**
- * With `adb`, because a tap of Maestro waits for all animations to end, up to 5 seconds before and 5 after it.
- * When the app starts slowly, Android leaves the animation of its start screen running until the app closes.
- * Then every tap took 10 seconds. See https://github.com/mobile-dev-inc/Maestro/pull/3667
+ * With `adb`, because a tap of Maestro waits for the animations of all windows, up to 5 seconds before and 5 after it.
+ * Sometimes the one of Android's status bar never ends. Then each tap took 10 seconds, see docs/decisions/one-spec-for-all-platforms.md
  */
 export async function tapAt(device: string, x: number, y: number): Promise<void> {
   await adb("-s", device, "shell", "input", "tap", `${Math.round(x)}`, `${Math.round(y)}`);
