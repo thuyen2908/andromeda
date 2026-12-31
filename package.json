@@ -43,6 +43,7 @@
           "ai/mobile.ts"
         ],
         "ignoreBinaries": [
+          "apt-get",
           "ffmpeg"
         ]
       }
