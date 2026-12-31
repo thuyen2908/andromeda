@@ -27,7 +27,7 @@ For a tester or developer who is new here, guided by an AI agent.
 | GitHub | `gh repo view --json viewerPermission` says `WRITE`, `MAINTAIN` or `ADMIN` | Run `gh auth login`. `gh auth status` shows which accounts are signed in. Ask which one is for this repo, and let the person run `gh auth switch`. If the permission is still missing, ask the owner of the repo for access |
 | Linear | The agent can list the tickets of the team | Ask the owner for an invitation. Then connect the agent, as described in [the board](board.md#access), and set [your own settings](setup/linear.md#your-own-settings) |
 | Your key for secrets | `fnox exec --only STAGING_WEB_URL -- node --version` prints a version. `fnox provider test age` also passes without a key, so it proves nothing | See [your key](#your-key-for-secrets) |
-| Android emulator, only for Android tests | `mise run android:open` prints "The app is open", and ends without an error. It starts an emulator of its own, and leaves one that is already open alone. Then `mise run test:android` runs a real test | Install [Android Studio](https://developer.android.com/studio), and create a phone in its Device Manager. The [command line tools](https://developer.android.com/studio#command-line-tools-only) and `ANDROID_HOME` are enough too. The command finds the phone by itself, and the emulator has no window. The first time, it also downloads Java and Maestro. See [where tests run](decisions/where-tests-run.md). When it says `[app:download] ERROR task failed`, see [the download failed](#the-download-of-the-app-failed) |
+| Android emulator, only for Android tests | `mise run android:open` prints "The app is open", and ends without an error. It starts an emulator of its own, and leaves one that is already open alone. Then `mise run test:android` runs a real test | Install [Android Studio](https://developer.android.com/studio), and create a phone in its Device Manager. It also works [without Android Studio](#the-emulator-without-android-studio). The command finds the phone by itself, and the emulator has no window. The first time, it also downloads Java and Maestro. See [where tests run](decisions/where-tests-run.md). When it says `[app:download] ERROR task failed`, see [the download failed](#the-download-of-the-app-failed) |
 | App files, only for Android and Windows tests | `mise run app:list` shows files on this machine | `mise run app:download`. When it fails, see [below](#the-download-of-the-app-failed) |
 
 ## The first day, in order
@@ -82,6 +82,26 @@ Run `mise run app:download --app galaxy-access` alone, and look at its message:
 | `answered 404` | The release is not on GitHub, or the remote `origin` is another repo. Compare `git remote -v` and the release in `builds.json` with the [releases](https://github.com/thuyen2908/andromeda/releases) |
 | `answered 500`, 502 or 503 | GitHub has a problem. Try again later |
 | `is not the file in builds.json` | The file on GitHub is not the one that we test, or two worktrees on a Mac downloaded it at the same time. Try once more. When it says so again, do not test it, and tell the owner |
+
+## The emulator without Android Studio
+
+The command line tools of the Android SDK are enough, and much smaller.
+On Windows, the first Windows laptop was set up like this:
+
+1. Download the [command line tools](https://developer.android.com/studio#command-line-tools-only), and unpack them so that `<sdk>/cmdline-tools/latest/bin` holds `sdkmanager.bat`. Set the variable `ANDROID_HOME` to the folder `<sdk>`, and open a new PowerShell.
+2. **Person:** install the emulator, `adb` and the image of the phone. It asks you to accept the licenses of Google:
+
+   ```powershell
+   & "$env:ANDROID_HOME\cmdline-tools\latest\bin\sdkmanager.bat" "platform-tools" "emulator" "system-images;android-34;google_apis;x86_64"
+   ```
+
+3. Create the phone, and answer `no` when it asks for a custom hardware profile:
+
+   ```powershell
+   & "$env:ANDROID_HOME\cmdline-tools\latest\bin\avdmanager.bat" create avd -n pixel_6_api_34 -k "system-images;android-34;google_apis;x86_64" -d pixel_6
+   ```
+
+4. Give it the memory and the graphics card from [the emulator on Windows](decisions/where-tests-run.md#the-emulator-on-windows), in `~/.android/avd/pixel_6_api_34.avd/config.ini`.
 
 ## Signed commits
 
@@ -172,7 +192,7 @@ Keep the copy there, because nobody else has it.
 The Credential Manager is a part of Windows, and nothing asks you when a command needs a secret.
 The price: every program that runs under your account can read the key without asking.
 
-1. Put this into `.scratch/tmp/fnox.toml` in the repo, which git ignores:
+1. Run `mkdir -p .scratch/tmp` in the repo, and put this into `.scratch/tmp/fnox.toml` there. Git ignores that folder:
 
    ```toml
    [providers.keychain]
@@ -186,9 +206,26 @@ The price: every program that runs under your account can read the key without a
    op read "op://<vault>/<item>/password" | fnox -c .scratch/tmp/fnox.toml set AGE_IDENTITY --provider keychain --key-name age-key
    ```
 
-3. Put the three lines of step 1 into `~/AppData/Local/fnox/config.toml` too, and below them the three age providers from [above](#the-private-key-in-1password), each with this line:
+3. Put this into `~/AppData/Local/fnox/config.toml`. When the file already has these parts, such as for 1Password, replace them, because a part may be there only once:
 
    ```toml
+   [providers.keychain]
+   type = "keychain"
+   service = "fnox"
+
+   [providers.age]
+   type = "age"
+   merge = true
+   identity = { provider = "keychain", value = "age-key" }
+
+   [providers.github]
+   type = "age"
+   merge = true
+   identity = { provider = "keychain", value = "age-key" }
+
+   [providers.agents]
+   type = "age"
+   merge = true
    identity = { provider = "keychain", value = "age-key" }
    ```
 
