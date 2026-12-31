@@ -92,7 +92,10 @@ const casesOf = (text: string) => {
 /** Tags above an `Examples` table count only for that table. So a case with several tables is here once for each. */
 const tagsOf = (one: string): string[] => {
   const [own = ""] = one.split("\n");
-  const tables = [...one.matchAll(/^((?: *@.*\n)*) *Examples:/gm)].map(([, tags = ""]) => tags);
+  // Comments and empty lines can stand in between.
+  const tables = [...one.matchAll(/^((?: *(?:[@#].*)?\n)*) *Examples:/gm)].map(([, above = ""]) =>
+    (above.match(/^ *@.*/gm) ?? []).join(" "),
+  );
   return (tables.length > 0 ? tables : [""]).map((tags) => `${own} ${tags}`.trim().replaceAll(/\s+/g, " "));
 };
 

@@ -30,6 +30,8 @@ test("a tag above an Examples table counts only for that table", () => {
     When I do <it>
 
     @web-ai
+
+    # Only what AI can do
     Examples:
       | it |
 
