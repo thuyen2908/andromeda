@@ -2205,8 +2205,12 @@ url = "https://nodejs.org/dist/v26.15.1/node-v26.15.1-win-x64.zip"
 
 [[tools."npm:wrangler"]]
 version = "4.176.0"
+aube = { path = ".mise/locks/npm-wrangler/4.176.0", digest = "sha256:5f2326e23c4bfb2d7f4f3dfa2f06a87006afe6db5a4eff2677514db035435f0f" }
 backend = "npm:wrangler"
 specifiers = ["4.176.0"]
+
+[tools."npm:wrangler".provenance]
+repository = "github.com/cloudflare/workers-sdk"
 
 [[tools.pnpm]]
 version = "12.30.1"
