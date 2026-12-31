@@ -15,7 +15,7 @@ One change in git then reaches all of them.
 | List | Who can open the value | For |
 | --- | --- | --- |
 | `age`, used when nothing else is said | The owner and Devin | Everything that no test needs, such as the key that signs the commits of Devin |
-| `github` | Everyone who works here, Devin, Claude's cloud and GitHub Actions | What a test needs: the addresses of the web app and the portal, the login of the merchant for the test store, the admin login of the portal, for activation codes and the time zone of the store, and the [phone number for messages](../writing-tests.md#tests-that-send-messages). Also the password of [the reports](evidence-and-reports.md#one-login-for-everyone) |
+| `github` | Everyone who works here, Devin, Claude's cloud and GitHub Actions | What a test needs: the addresses of the web app and the portal, the login of the merchant for the test store, the login of the portal, for activation codes and the time zone of the store, and the [phone number for messages](../writing-tests.md#tests-that-send-messages). Also the password of [the reports](evidence-and-reports.md#one-login-for-everyone) |
 | `agents` | The owner, Devin, Claude's cloud and GitHub Actions | What costs money: the key for the AI model. Other people use [their own](../onboarding.md#ai-tests) |
 
 A pull request can change a test, and the packages it uses, before anyone has looked at it.
@@ -24,7 +24,8 @@ So a command takes only its own values, with `fnox exec --only <NAME>`, and that
 A new member gets only into the list `github`, since 2026-12-31.
 The other two are not needed for any work here.
 
-The admin login of the portal can change every store on staging, and an Android test needs it for an activation code.
+The login of the portal is the account of our test store, but it can switch to every store on staging.
+An Android test needs it for an activation code.
 Every run also reads the [time zone of the store](../../apps/galaxy-access/overview.md#settings-of-a-store) with it, and web cases [never get it](test-data-in-the-portal.md#what-every-case-needs).
 The owner decided on 2026-12-27 that GitHub may have it: only people with access to this repo can start a run with secrets, tools review every pull request, new packages wait seven days, and staging has no real customers.
 The key of Claude's cloud is an environment variable there, so every command of a session can read it.
@@ -32,8 +33,9 @@ Until 2026-12-31 it opened only the login of the merchant.
 Then a session there could not look up the time zone, and could not run an AI test, so the owner gave it the lists `github` and `agents`: a session there should do the same as Devin.
 What is left to protect us: the environment belongs to one person, it reaches only the hosts on its list, and the AI key has a spending limit.
 
-A portal account for only our test store would be safer.
-Use one when it can open the POS profiles, see [the portal](../../apps/galaxy-access/overview.md#galaxy-portal).
+Until 2027-01-01 it was the general admin.
+An account that sees only our test store would be safer still.
+Use one when it can open the POS profiles and the time zone, see [the portal](../../apps/galaxy-access/overview.md#galaxy-portal).
 
 Test usernames, the PINs of technicians, and every address of staging count as secrets too.
 With a public address, a stranger could flood staging with requests.

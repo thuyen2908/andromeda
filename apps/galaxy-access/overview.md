@@ -41,7 +41,15 @@ The addresses and logins are [encrypted](../../docs/decisions/encrypted-secrets.
 ## Galaxy Portal
 
 The internal website of XSofts, where QA and tech support set up stores for customers.
-We use the one of staging, with an admin login, so it can change every store there. Tests change only our own test stores.
+We use the one of staging, with an account that belongs to PINK TESTING NATIVE and opens this store by itself.
+The owner gave it to us on 2027-01-01.
+Before, we had the general admin, which opens another store first.
+
+Our account still sees all stores on staging, and **Select Merchant** in the menu switches to another one.
+So look at the name of the store in the top right corner before you change anything.
+Our code does the same, and stops in another store.
+Tests change only our own test stores.
+
 We do not test it, but tests may need it before and after:
 
 - **Before:** stores, merchants, settings, employees and services. The Android and Windows apps also need an **activation code** to start. It is in the portal under Settings, Device Profiles, POS.
@@ -53,8 +61,8 @@ Tests [look such data up there](../../docs/decisions/test-data-in-the-portal.md)
 ### Settings of a store
 
 **Store Management** shows every store with its settings, such as the time zone, the address and the status.
-Only the admin login sees it.
-The login of the merchant has no such page, and shows no time zone anywhere else.
+Our portal account sees it.
+The login of the merchant, which opens the app, has no such page, and shows no time zone anywhere else.
 We looked on 2026-12-29.
 
 1. Choose the menu button in the top right corner, then **Store Management**. Its path is `/manage/stores`.
