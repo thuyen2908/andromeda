@@ -15,7 +15,7 @@ One change in git then reaches all of them.
 | List | Who can open the value | For |
 | --- | --- | --- |
 | `age`, used when nothing else is said | The owner and Devin | Everything that no test needs, such as the key that signs the commits of Devin |
-| `github` | Everyone who works here, Devin, Claude's cloud and GitHub Actions | What a test needs: the addresses of the web app and the portal, the login of the merchant for the test store, the admin login of the portal, for activation codes and the time zone of the store, and the [phone number for messages](../writing-tests.md#tests-that-send-messages) |
+| `github` | Everyone who works here, Devin, Claude's cloud and GitHub Actions | What a test needs: the addresses of the web app and the portal, the login of the merchant for the test store, the admin login of the portal, for activation codes and the time zone of the store, and the [phone number for messages](../writing-tests.md#tests-that-send-messages). Also the password of [the reports](evidence-and-reports.md#one-login-for-everyone) |
 | `agents` | The owner, Devin, Claude's cloud and GitHub Actions | What costs money: the key for the AI model. Other people use [their own](../onboarding.md#ai-tests) |
 
 A pull request can change a test, and the packages it uses, before anyone has looked at it.

@@ -91,7 +91,7 @@ The report of a full run has its videos in files of their own. With all cases, t
 ## Traces stay on your own computer
 
 A trace holds the login, addresses of staging, and the PINs that the app gets from its server.
-Everyone can open our reports and the files of a run, and no search can promise that it finds all of that.
+Everyone who is signed in to GitHub can open the files of a run, and no search can promise that it finds all of that.
 So only a web case that fails on your own computer leaves a trace, and nobody uploads it.
 
 When a web case fails on GitHub, look at its notes, video, screenshot and page text first.
@@ -99,7 +99,7 @@ When these are not enough, run the case on your own computer, and read the trace
 
 ## The page with the reports
 
-[Everyone can open it](#everyone-can-open-it): <https://andromeda-reports.thylia.workers.dev>
+It is at <https://andromeda-reports.thylia.workers.dev>, with [one login for everyone](#one-login-for-everyone).
 
 Somebody starts a [full run](where-tests-run.md#a-full-run-has-parts) by hand.
 Runs at fixed times are not built yet.
@@ -125,7 +125,7 @@ flowchart LR
   end
   P --> R["Bucket at Cloudflare"]
   R --> D
-  R --> S["A small program shows the files to everyone"]
+  R --> S["A small program asks for the login and shows the files"]
 ```
 
 | In the bucket | What it is | How long |
@@ -172,13 +172,24 @@ The owner chose both on 2026-12-29, after a trial page.
 
 The totals are the numbers in `specs/`, with the [placeholders](../writing-tests.md#a-case-that-nobody-has-automated-yet) of cases that nobody has automated yet.
 
-### Everyone can open it
+### One login for everyone
 
-The owner decided on 2026-12-31 that the page needs no login.
-It shows only staging, with made-up customers, and a login is annoying for everyone who only wants to look at a report.
+The owner decided on 2026-12-31 that everyone uses the same username and password.
+A list of people with a code by email was annoying, for the readers and for the owner.
 
-- **Nothing secret may be in a report**, so [traces stay out](#traces-stay-on-your-own-computer), and the search for our secrets comes before every upload.
-- **Search engines leave it out.** The program sends `X-Robots-Tag: noindex` with every file.
+The username is `andromeda`.
+The password is the secret `REPORTS_PASSWORD` in `fnox.toml`.
+Print it in your own terminal, and not through an agent:
+
+```sh
+fnox get REPORTS_PASSWORD
+```
+
+The browser asks for both, and can save them.
+Someone without a key for our secrets gets the password from the owner, in a private chat.
+
+- **To change the password**, for example when somebody leaves, run `fnox set REPORTS_PASSWORD` and merge that. Then the owner runs `mise run report:setup`, see [Cloudflare](../setup/services.md#cloudflare). Until then, the old one works.
+- **Nothing secret may be in a report**, because many people know the password. So [traces stay out](#traces-stay-on-your-own-computer), and the search for our secrets comes before every upload.
 - **It only shows files.** Nobody can change one or get a list of them, and the bucket has no address of its own.
 - **The results of a full run are also on GitHub for 7 days**, with the videos, for everyone who is signed in there.
 

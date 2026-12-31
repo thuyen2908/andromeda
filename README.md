@@ -38,12 +38,12 @@ Use a private chat for that, because everything here is public.
 | GitHub | Push branches and open pull requests | Adds you as a **collaborator** | Accept the invitation in your email |
 | [Linear](docs/board.md) | Find, claim and write tickets | Invites you to the team Andromeda | Accept it, and [connect your agent](docs/board.md#access) |
 | [fnox](docs/onboarding.md#your-key-for-secrets) | Sign in to the test store on staging | Lets your key open our secrets | Create your key, and open a pull request with the public part |
+| [The reports](https://andromeda-reports.thylia.workers.dev) | See the full runs with their videos | Nothing more | Sign in with the [login for everyone](docs/decisions/evidence-and-reports.md#one-login-for-everyone). Your key opens the password |
 
 These work without an account of your own:
 
 | Tool | Why you need nothing |
 | --- | --- |
-| [The reports](https://andromeda-reports.thylia.workers.dev) | Everyone can open them, with the videos of every full run |
 | [CodeRabbit and Kodus](docs/pull-requests.md#ask-for-a-review) | They review your pull requests right on GitHub, and your agent deals with them |
 | [Devin](docs/setup/devin.md) | Our plan is for one person, so the owner starts it for now |
 | [OpenRouter](docs/tools.md) | It pays for the AI in our tests, and its key is one of our secrets |

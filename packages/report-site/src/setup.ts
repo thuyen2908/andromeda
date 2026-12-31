@@ -1,5 +1,5 @@
-// Sets up Cloudflare for the reports: the bucket, and the program that shows what is in it.
-// The owner runs it with `mise run report:setup`, and types the key. It makes only what is missing, so it can run again.
+// Sets up Cloudflare for the reports: the bucket, the program that shows what is in it, and its password.
+// The owner runs it with `mise run report:setup`, and types the key. It can run again, for example after a change of the password in fnox.toml.
 import { resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { Writable } from "node:stream";
@@ -9,6 +9,8 @@ import { execaSync } from "execa";
 import { type Ask, askCloudflare } from "./cloudflare.ts";
 
 const name = "andromeda-reports";
+const password = process.env["REPORTS_PASSWORD"];
+if (!password) throw new Error("REPORTS_PASSWORD is missing. Use mise run report:setup.");
 
 // The key stays hidden, so only our own code writes to the screen.
 const prompt = createInterface({
@@ -30,12 +32,16 @@ const inAccount: Ask = (method, path, body) => ask(method, `/accounts/${account.
 const { buckets } = await inAccount<{ buckets: { name: string }[] }>("GET", "/r2/buckets?per_page=1000");
 if (!buckets.some((bucket) => bucket.name === name)) await inAccount("POST", "/r2/buckets", { name });
 
-// On Windows, wrangler is a script. Unlike Node, execa starts one without a shell.
-execaSync("wrangler", ["deploy"], {
+const options = {
   cwd: resolve(import.meta.dirname, ".."),
   env: { CLOUDFLARE_API_TOKEN: key, CLOUDFLARE_ACCOUNT_ID: account.id },
-  stdio: "inherit",
-});
+  stdout: "inherit",
+  stderr: "inherit",
+} as const;
+// On Windows, wrangler is a script. Unlike Node, execa starts one without a shell.
+execaSync("wrangler", ["deploy"], options);
+// Until this is done, the program lets nobody in.
+execaSync("wrangler", ["secret", "put", "REPORTS_PASSWORD"], { ...options, input: password });
 
 const { subdomain } = await inAccount<{ subdomain: string }>("GET", "/workers/subdomain");
 console.log(`Address: https://${name}.${subdomain}.workers.dev/\nAccount ID, for the agent: ${account.id}`);

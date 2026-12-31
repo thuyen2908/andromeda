@@ -36,7 +36,7 @@ For a tester or developer who is new here, guided by an AI agent.
 2. **Write to the owner**, [thuyen2908](https://github.com/thuyen2908), in a private chat. Only the owner can add you to GitHub and Linear, so your agent cannot do this for you. Send your name on GitHub, and your email address for Linear. The owner says when you are in. The table is in the [README](../README.md#get-access-).
 3. **Install** Git, mise and your agent, such as [Claude Code](https://code.claude.com/docs/en/setup). Then clone the repo, and run the steps above.
 4. **Make your key and your first pull request.** It has only your public key, see [your key](#your-key-for-secrets). Your agent opens it, the owner approves it, and you merge it. This is the goal of your setup.
-5. **Pull `main`**, and run `mise run test:web --only LOG-1`. From now on, your computer can test. The [reports](https://andromeda-reports.thylia.workers.dev) show how all the other cases do.
+5. **Pull `main`**, and run `mise run test:web --only LOG-1`. From now on, your computer can test. The [reports](https://andromeda-reports.thylia.workers.dev) show how all the other cases do, with the [login for everyone](decisions/evidence-and-reports.md#one-login-for-everyone).
 6. **Take a small ticket** from Todo. That is your second pull request, and the first one with real work.
 
 ## First installs
