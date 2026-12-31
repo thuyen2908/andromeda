@@ -45,6 +45,7 @@ Merge only when a person said so, following [merge](../../../docs/pull-requests.
 ### tc:ai-test
 
 Write the test case as a scenario with an AI tag, following [docs/writing-tests.md](../../../docs/writing-tests.md), and run it once on each platform it names.
+Like a test with code, it must be able to run [at the same time](../../../docs/writing-tests.md#tests-at-the-same-time) as others.
 A ticket for a [new platform](../tickets-new/SKILL.md#support-a-new-platform) lists cases that run already.
 Run each one there once, and change only its tags, as the ticket says.
 [Placeholders](../../../docs/writing-tests.md#a-case-that-nobody-has-automated-yet) need steps first.
@@ -55,6 +56,7 @@ From ten on, offer to suggest which ones should get code, by following "Suggest 
 ### tc:coded-test
 
 Write the test as code, following [docs/writing-tests.md](../../../docs/writing-tests.md).
+Before you open the pull request, go through its steps once with the question from [tests at the same time](../../../docs/writing-tests.md#tests-at-the-same-time): what if another test does the same right now?
 A placeholder says what to check, not how, so make one good flow out of it, following [automate a journey](../../../docs/journeys.md#automate-a-journey).
 When you see that an important case is missing, [suggest it](../../../docs/journeys.md#suggest-a-missing-case).
 If AI runs the case already, keep every step and expected result, write the code for its phrases, and change the tag in the same pull request.
