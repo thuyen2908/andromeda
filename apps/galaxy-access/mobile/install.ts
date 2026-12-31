@@ -18,6 +18,8 @@ export async function installApp(device: string): Promise<void> {
   await setTimeZone(device);
   await hideSystemMessages(device);
   await stopAnimations(device);
+  // A tap on a dark screen is lost, and a phone can wait up to 15 minutes for a free POS profile.
+  await adb("-s", device, "shell", "svc", "power", "stayon", "true");
   // Not in `reports`, because the search for secrets reads that folder, and the app holds addresses of staging.
   await using folder = await mkdtempDisposable(join(tmpdir(), "andromeda-"));
   const copy = join(folder.path, build.file);

@@ -32,7 +32,8 @@ export const test = base.extend<{ app: Phone; film: Film; notes: Notes }, { phon
         await stop();
       }
     },
-    { scope: "worker", timeout: 10 * 60_000 },
+    // Also the time to wait for a free POS profile.
+    { scope: "worker", timeout: 25 * 60_000 },
   ],
 
   /** Only a run with a step that needs a PIN looks them up. */

@@ -86,8 +86,8 @@ test.each<[string, Partial<Choice>, string, number, number]>([
   expect([made.only, made.web.length, made.android.length]).toEqual([only, web, android]);
 });
 
-test("each phone has a POS profile of its own", () => {
-  expect(plan({}, 74).android.map(({ profile }) => profile)).toEqual(["POS-5", "POS-1"]);
+test("each phone begins at another POS profile", () => {
+  expect(plan({}, 74).android.map(({ first }) => first)).toEqual([74, 75]);
 });
 
 test.each<[string, Partial<Choice>, string]>([

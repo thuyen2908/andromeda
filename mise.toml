@@ -73,6 +73,10 @@ depends = ["app:download --app galaxy-access"]
 tools = { java = "temurin-21.0.13+9.0.LTS", maestro = "cli-2.14.0", "conda:ffmpeg" = "9.0.2" }
 run = "fnox exec --only STAGING_PORTAL_URL --only STAGING_PORTAL_USERNAME --only STAGING_PORTAL_PASSWORD --only STAGING_WEB_USERNAME --only STAGING_WEB_PASSWORD -- node apps/galaxy-access/run-tests.ts android"
 
+[tasks."android:give-back"]
+description = "Give the POS profile of an Android run back that was stopped. GitHub does it, and on your computer the next run"
+run = "fnox exec --only STAGING_PORTAL_URL --only STAGING_PORTAL_USERNAME --only STAGING_PORTAL_PASSWORD -- node apps/galaxy-access/mobile/give-back.ts"
+
 [tasks."test:web-ai"]
 description = "Run the web tests that AI does. Costs a few cents. Needs your key for the secrets, and one of OpenRouter"
 # "ignore", because most people have their own key of OpenRouter in the variable, and cannot open ours.
