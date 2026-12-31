@@ -6,7 +6,8 @@ description: Guides a person step by step through setting up a new or another co
 # Set up a computer
 
 The goal is that coded tests and AI tests pass here, on every platform that has tests and that this computer can run.
-Installed tools are not the goal. A setup ends with [the proof](#6-prove-it), or the person knows exactly what is left out and why.
+Installed tools are not the goal.
+A setup ends with [the proof](#6-prove-it), or the person knows exactly what is left out and why.
 [Joining this repo](../../../docs/onboarding.md) has the checks and the commands.
 This skill decides which of them this computer needs, and what to take when one is not possible.
 
@@ -17,7 +18,8 @@ When you run in the cloud or on another computer, say so, and ask the person to 
 
 ## 2. Ask what you cannot see
 
-Ask these together, with your guess for each. Leave out what the person already said:
+Ask these together, with your guess for each.
+Leave out what the person already said:
 
 1. **Whose computer is it?** A company often forbids private projects, own tools or keys on its laptop. The person checks that with the company, not you. When it is not clear, suggest the cloud.
 2. **Can you install programs**, with an administrator password?
@@ -65,7 +67,7 @@ Take the first one that is possible here.
 | Agent | Claude Code: the desktop app, the terminal, or an editor | Desktop app |
 | | Orca, Paseo and similar apps start Claude Code or Codex for you, so our instructions work there too. They also make worktrees: let only one of them do that | No |
 | | Devin or Claude in the browser | Devin |
-| Android emulator | On Windows, only the [command line tools](../../../docs/onboarding.md#the-emulator-without-android-studio), which are smaller | On Linux and Windows |
+| Android emulator | On Linux and Windows, only the [command line tools](../../../docs/onboarding.md#the-emulator-without-android-studio), which are smaller | On Linux and Windows |
 | | On a Mac, Android Studio | On a Mac |
 | | None: open a pull request, and GitHub runs the Android tests | Yes |
 | Own settings for agents | The dotfiles of the person | Yes |
@@ -135,7 +137,7 @@ Do not call the computer ready before every "Yes" of its level passed on this co
 
 - **A case may have changed.** When one has no such tag any more, take another one from `apps/galaxy-access/specs`.
 - **The two Android runs go one after the other**, because they use the same phone.
-- **Only the owner can use our key for the AI model.** Offer everyone else to make [their own](../../../docs/onboarding.md#ai-tests). When they say no, the computer is ready without the AI tests. Say so, and that GitHub runs them.
+- **Only the owner can use our key for the AI model.** Offer everyone else to make [their own](../../../docs/onboarding.md#ai-tests). When they say no, the computer is ready without the AI tests, and you say so. GitHub runs only the AI cases that a pull request adds or changes. To see one there, start it with `gh workflow run tests.yml -f cases=APT-3`.
 - **A new person waits for the owner**, who gives access and lets their key in. So let them ask on the first day, and do the rest meanwhile.
 - **When one fails, find out why.** The mistake can be in our code: on the first Windows laptop, the checks hung and the emulator was never found. Then repair it in a pull request.
 - **A platform without tests**, such as Windows and iOS today, is no reason to wait. Name it.

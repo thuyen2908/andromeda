@@ -9,12 +9,12 @@ For a tester or developer who is new here, guided by an AI agent.
 
 ## How the agent guides
 
-1. Run every check in the table that you can run, before you ask anything.
+1. Run every check in the table that you can run and that installs nothing, before you ask anything. So `mise run check` and `mise run android:open` wait until the person has chosen the setup in step 2.
 2. Show a short list: ready, missing, and not needed yet. Suggest the full setup, and show how the light one [compares](../.agents/skills/computer-setup/SKILL.md#3-full-is-the-default).
 3. Fix the missing ones one at a time, in the order of the table. Say why each is needed, and check it again before the next one.
 4. The person creates accounts, signs in, and types passwords. Do not ask for a password or a private key, and do not open a file that holds one.
 5. When you cannot check something, ask. Do not guess that it works.
-6. The setup is done when coded and AI tests [pass on this computer](../.agents/skills/computer-setup/SKILL.md#6-prove-it), not when everything is installed.
+6. The setup is done when coded and AI tests [pass on this computer](../.agents/skills/computer-setup/SKILL.md#6-prove-it), not when everything is installed. Without a key for the AI model, the coded ones are enough.
 
 ## Steps
 
@@ -271,7 +271,8 @@ GitHub runs the AI cases that your pull request adds or changes, and all of them
 The only thing you cannot do without a key is to try an AI case on your own computer before you push.
 
 **With a key of your own**, you can.
-During a setup, the agent offers it once. It guides the person through this only after a yes:
+During a setup, the agent offers it once.
+It guides the person through this only after a yes:
 
 1. **Person:** open [openrouter.ai](https://openrouter.ai) and make an account. OpenRouter sells access to the models of many companies.
 2. **Person:** under **Credits**, buy a small amount. One case costs less than a cent with our normal model, so $5 is a lot.
