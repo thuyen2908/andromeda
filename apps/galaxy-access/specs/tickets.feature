@@ -2693,33 +2693,3 @@ Feature: Tickets
     [3] See the employee "Dylan" in the employee list
     [6] See a popup dialog with title "Confirm Void"
     [7] See the selected "SERVICE" tab on the Home page
-
-  @TKT-62 @todo
-  Scenario: Earnings of today are shown for a technician
-    The amounts of today match the closed ticket
-    Note: From an older version of the app (old repo salon-auto). Check first if the feature still exists
-
-    Before:
-    - Logged in to the salon; HOME page is available
-    - The technician has no other ticket today
-
-    Steps:
-    1. Open the HOME page
-    2. Clock in the timesheet with PIN "<PIN: Paige>"
-    3. Select the "Paige" employee
-    4. Add the services "Gel removal" and "Cut cuticle" to the cart
-    5. Add a tip of $5.00
-    6. Click on the "PAY" button
-    7. Pay by "Credit" with the last 4 digits "1234"
-    8. Open the earnings of today
-    9. Enter the PIN "<PIN: Paige>"
-    10. Close the dialog
-    11. Reopen the ticket to void it
-    12. Clock out the timesheet with PIN "<PIN: Paige>"
-
-    Expected, with the number of the step:
-    [4] See 2 items in the cart
-    [5] See a tip of "$5.00" in the cart
-    [6] See the card price "$56.50" and the cash price "$55.00"
-    [9] See a popup dialog with title "Paige Earnings Today"
-    [9] See "COMMISSION $29.40", "TOTAL SALES $50.00", "TOTAL NON-CASH TIPS $5.00" and "NET TOTAL SALES $49.00"
