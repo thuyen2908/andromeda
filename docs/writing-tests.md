@@ -141,6 +141,27 @@ A value that differs, with everything else shared:
 - A check of our own setup is not a test case, such as "the app opens". It is a step that real cases start with, so it gets no file in `specs/`.
 - Before a test relies on a business rule, check [where the rule comes from](writing-pages.md#business-rules).
 
+## Tests at the same time
+
+Many tests share one store, so write each one as if ten others were running.
+[The reason](decisions/tests-at-the-same-time.md) is how the old tests ended: in groups that wait for each other.
+
+| Do | Not | Why |
+| --- | --- | --- |
+| "technician "A"", "an hourly technician" | "Dylan", because the old text says so | Only one test at a time can use a name. This step is not built yet, so a case that needs it waits for its ticket |
+| "with the PIN of the role "Owner"" | A name, when the case is only about what somebody may do | Everyone can share a PIN |
+| "The total is $20.11 higher than before" | "The total is $20.11" | Another ticket of today changes the total |
+| Find the ticket by its number, and the customer by a name that only this case has | The first row, or the newest one | It can belong to another test |
+| Make a gift card or a customer that the case changes | The gift card 2222 for everyone | The balance changes in the middle |
+| Clean up only what the case made | Void all open tickets, or empty the waiting list | That breaks the other tests |
+
+**A few cases need the whole store**, such as the order of all closed tickets.
+First try to check only the own rows: "my newer ticket stands above my older one".
+When that does not work, say so in the pull request, because such a case has to run alone.
+
+A case that needs a special person, such as one with a day off, says that in words: "a technician who is off today".
+When you need a person or a setting that the store does not have, stop and ask. Do not change an employee that other tests use.
+
 ## Web tests with Playwright
 
 **Look at the documentation of Playwright before you build something around it**, such as a set-up, a sign-in, a wait or data that cases share.
