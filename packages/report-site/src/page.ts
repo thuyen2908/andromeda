@@ -103,7 +103,7 @@ export function listPage(runs: Run[], repo: string, reports: Set<number>): strin
 }
 
 /** Lets a page load only from our own address. */
-export function onlyOurs(html: string): string {
+function onlyOurs(html: string): string {
   const start = /<head>|<meta charset="utf-8">/i;
   if (!start.test(html)) throw new Error("This page has no <head>. Look at onlyOurs in page.ts.");
   const policy = `<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:">`;

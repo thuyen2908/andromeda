@@ -148,8 +148,7 @@ if (import.meta.main) {
       Number(PULL_REQUEST || 0),
       PULL_REQUEST ? readNewAiCases(files) : [],
     );
-    const isFull = !PULL_REQUEST && only === "" && choice.platform === "all";
-    const lines = `full=${isFull ? "yes" : ""}\nonly=${only}\nweb=${JSON.stringify(web)}\nandroid=${JSON.stringify(android)}\n`;
+    const lines = `only=${only}\nweb=${JSON.stringify(web)}\nandroid=${JSON.stringify(android)}\n`;
     console.log(lines);
     if (GITHUB_OUTPUT) appendFileSync(GITHUB_OUTPUT, lines);
   } catch (error) {

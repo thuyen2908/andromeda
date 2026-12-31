@@ -29,14 +29,7 @@ const afterTheEnd = (size: number) =>
   new Response(null, { status: 416, headers: { "Content-Range": `bytes */${size}` } });
 
 export default {
-  /** `access` is there only when Cloudflare Access has checked who is asking. */
-  async fetch(
-    request: Request,
-    { REPORTS }: { REPORTS: Bucket },
-    { access }: { access?: object },
-  ): Promise<Response> {
-    // The login page comes before this program. When somebody switches it off, nobody gets in, and not everybody.
-    if (!access) return new Response("Only for people who signed in.", { status: 403 });
+  async fetch(request: Request, { REPORTS }: { REPORTS: Bucket }): Promise<Response> {
     if (!["GET", "HEAD"].includes(request.method)) return new Response("Only for reading.", { status: 405 });
     const { pathname } = new URL(request.url);
     const key = pathname.endsWith("/") ? `${pathname.slice(1)}index.html` : pathname.slice(1);
@@ -63,13 +56,14 @@ export default {
       return new Response(text, { status: 404, headers });
     }
 
-    const headers = new Headers();
+    // Everyone may open the reports, but nobody has to find them with a search engine.
+    const headers = new Headers({ "X-Robots-Tag": "noindex" });
     file.writeHttpMetadata(headers);
     headers.set("ETag", file.httpEtag);
     if (isAttachment) headers.set("Accept-Ranges", "bytes");
     // The names of these files change with their content. For the others, the browser asks whether they are still the newest.
     const staysTheSame = isAttachment || pathname.endsWith(".js");
-    headers.set("Cache-Control", `private, ${staysTheSame ? "max-age=31536000, immutable" : "no-cache"}`);
+    headers.set("Cache-Control", staysTheSame ? "max-age=31536000, immutable" : "no-cache");
     if (!file.body) return new Response(null, { status: 304, headers });
     if (part && start >= file.size) {
       await file.body.cancel();

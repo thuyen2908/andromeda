@@ -25,7 +25,7 @@ flowchart TD
   A --> P
   P -->|"A person says yes"| M["main"]
   M -->|"Somebody starts it"| F["Full run on GitHub, in parts"]
-  F --> D["Reports and dashboard on Cloudflare, behind a login"]
+  F --> D["Reports and dashboard on Cloudflare"]
 ```
 
 ## The parts

@@ -38,8 +38,7 @@ const web: PlaywrightTestConfig["use"] = {
         }),
   },
   // It holds a login and the address of staging, so it never leaves your own computer.
-  // A full run on GitHub makes one too, and `traces.ts` takes the secrets out.
-  trace: process.env["CI"] && !process.env["TRACES"] ? "off" : "retain-on-failure",
+  trace: process.env["CI"] ? "off" : "retain-on-failure",
 };
 // For the portal, which shows codes, logins and names of people. So nothing may film, photograph or record it.
 const portal: PlaywrightTestConfig["use"] = { screenshot: "off", video: "off", trace: "off" };

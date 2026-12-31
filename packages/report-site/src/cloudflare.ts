@@ -1,5 +1,5 @@
 /** Asks Cloudflare. The answer is what stands under `result`. */
-export type Ask = <Answer>(method: "GET" | "POST" | "PUT", path: string, body?: object) => Promise<Answer>;
+export type Ask = <Answer>(method: "GET" | "POST", path: string, body?: object) => Promise<Answer>;
 
 export const askCloudflare =
   (key: string): Ask =>

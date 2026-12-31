@@ -25,7 +25,6 @@
           "src/worker.ts"
         ],
         "ignoreBinaries": [
-          "age",
           "allure",
           "ffmpeg",
           "rclone",

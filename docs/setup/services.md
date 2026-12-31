@@ -22,7 +22,7 @@ The person signs up, pays and enters passwords. You explain each click.
 | Kodus | More reviews, without a limit | It answers `@kody review` on a pull request | Install the GitHub app for this repo only, then follow [Kodus](#kodus) |
 | Claude on GitHub | Answers and small fixes by [thylia-bot](../thylia-bot.md) | A comment with `@thylia-bot` on a pull request gets 👀 and then an answer | Follow [its setup](../thylia-bot.md#set-it-up). Needs a Claude plan |
 | Renovate | Library updates | A pull request or issue from Renovate exists | Install the GitHub app for this repo only. Our config is in `renovate.json`, see [the decision](../decisions/library-updates.md) |
-| Cloudflare | The [page with the reports](../decisions/evidence-and-reports.md#the-page-with-the-reports) of full runs | The page asks for a login, and then shows the newest full run | Follow [Cloudflare](#cloudflare) |
+| Cloudflare | The [page with the reports](../decisions/evidence-and-reports.md#the-page-with-the-reports) of full runs | The page shows the newest full run | Follow [Cloudflare](#cloudflare) |
 | Devin | Doing tickets in the cloud | Devin can be picked as assignee in Linear | Follow [setting up Devin](devin.md). Needs a paid plan |
 
 Come back later for Argos.
@@ -30,25 +30,22 @@ The repo cannot use it yet, see [tools](../tools.md).
 
 ## Cloudflare
 
-It stores the reports of full runs, and shows them only to people who signed in.
+It stores the reports of full runs, and shows them to [everyone](../decisions/evidence-and-reports.md#everyone-can-open-it).
 Do this with a yes of the owner, and before `publish-reports.yml` is in `main`.
 
 **Person, first**, about 15 minutes:
 
 - Make an account on [dash.cloudflare.com](https://dash.cloudflare.com/sign-up), with a login in two steps.
-- Switch on **R2** and **Zero Trust** with its free plan. Both ask for a bank card and for agreements, which only the person accepts. [Up to 10 GB](https://developers.cloudflare.com/r2/pricing/) and 50 people are free.
+- Switch on **R2**. It asks for a bank card and for agreements, which only the person accepts. [Up to 10 GB](https://developers.cloudflare.com/r2/pricing/) are free.
 - Choose the name for the address under **Workers & Pages**.
-- Change the team name under **Zero Trust, Settings, Team domain**. Cloudflare chooses a random one without asking, and it is in the address of the login page. Change it before the setup.
-- The title of the login page is a setting of its own, and keeps the random name: **Zero Trust, Reusable components, Custom pages, Access login page, Your organization's name**.
 - Set a budget alert, because R2 has no limit that stops it.
 
-Then there are three keys. The person makes and types them, and no agent ever sees them.
+Then there are two keys. The person makes and types them, and no agent ever sees them.
 
 | Key | Where it goes | What it may do |
 | --- | --- | --- |
 | For the setup | Only into the command of step 2. Nobody saves it, and it ends after a day | Everything in the table of step 1 |
 | For the uploads | The GitHub environment `reports`, which works only on `main` | Read, write and delete files in this one bucket |
-| For the people | The same environment | Say who may open the reports, and sign people out |
 
 1. **Person:** open [API Tokens](https://dash.cloudflare.com/profile/api-tokens), **Create Token, Create Custom Token**. Give it these rights, choose only your account under **Account Resources**, and let it end tomorrow under **TTL**:
 
@@ -57,18 +54,15 @@ Then there are three keys. The person makes and types them, and no agent ever se
    | Account | Account Settings | Read |
    | Account | Workers Scripts | Edit |
    | Account | Workers R2 Storage | Edit |
-   | Account | Access: Apps and Policies | Edit |
-   | Account | Access: Organizations, Identity Providers, and Groups | Edit |
 
-2. **Person:** run this, paste the key, and type the email address that may open the reports:
+2. **Person:** run this, and paste the key:
 
    ```sh
    mise run report:setup
    ```
 
-   It makes the bucket, puts the program online that shows the files, switches on the code by email, and puts the login in front. It can run again, and then makes only what is missing.
-   It stops when a login "Test reports" is there that guards something else, or lets in more than our group.
-   At the end it says whether the login works, and prints the address and the account ID.
+   It makes the bucket when it is missing, and puts the program online that shows the files. It can run again.
+   At the end it prints the address and the account ID.
 3. **Agent:** make the environment on GitHub, and allow only `main` there. Without that rule, every branch could use the key. Save the address and the account ID, which are no secrets:
 
    ```sh
@@ -86,19 +80,11 @@ Then there are three keys. The person makes and types them, and no agent ever se
    gh secret set R2_SECRET_ACCESS_KEY --env reports
    ```
 
-5. **Person:** make the key for [the people](../decisions/evidence-and-reports.md#who-may-open-it). Open [API Tokens](https://dash.cloudflare.com/profile/api-tokens), **Create Token, Create Custom Token**, with one right: **Account, Access: Organizations, Identity Providers, and Groups, Edit**. Choose only your account, and no end, or a reminder to make a new one:
-
-   ```sh
-   gh secret set CLOUDFLARE_ACCESS_TOKEN --env reports
-   ```
-
-   Add your own address first, see [open the reports](../onboarding.md#open-the-reports). The first run takes out everyone who is not in the list, also you.
-6. **Agent:** after the merge, start "Publish reports" once by hand with `gh workflow run publish-reports.yml`.
-7. **Person:** open the address, type the email address, then the code from the email. Then open it in a private window, where only the login page may appear.
+5. **Agent:** after the merge, start "Publish reports" once by hand with `gh workflow run publish-reports.yml`.
+6. **Agent:** open the address, a report and a video.
 
 - **To change the program** in `packages/report-site/src/worker.ts`, do steps 1 and 2 again. GitHub cannot do it, because its key opens only the bucket.
-- **Who may open the reports** stands only in the rule group "People who can open the reports", under **Zero Trust, Access controls, Policies, Rule groups**. A login lasts one month.
-- **To take the page down**, delete the Worker `andromeda-reports` under **Workers & Pages**, and the login "Test reports" under **Zero Trust, Access controls, Applications**. The bucket stays.
+- **To take the page down**, delete the Worker `andromeda-reports` under **Workers & Pages**. The bucket stays.
 
 ## CodeRabbit
 

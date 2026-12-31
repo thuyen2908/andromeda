@@ -40,12 +40,10 @@ jobs:
           R2_ENDPOINT: https://${{ vars.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-      # Everyone who is signed in to GitHub can download the files of a job here, but the report is behind a login.
-      - run: mise run report:seal state
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: state
-          path: reports/site/state.tar.age
+          path: reports/site/state
           retention-days: 1
           overwrite: true
 
@@ -66,22 +64,18 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: state
-          path: reports/site
-      - run: mise run report:open state
-        env:
-          FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
+          path: reports/site/state
       - run: mise run report:build
         env:
           GH_TOKEN: ${{ github.token }}
           FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
           REPORTS_ADDRESS: ${{ vars.REPORTS_ADDRESS }}
-      - run: mise run report:seal upload
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: upload
-          path: reports/site/upload.tar.age
+          path: reports/site/upload
           retention-days: 1
-          # An encrypted file does not get smaller.
+          # Nearly all of it is videos, which do not get smaller.
           compression-level: 0
           overwrite: true
 
@@ -102,9 +96,6 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: upload
-          path: reports/site
-      - run: mise run report:open upload
-        env:
-          FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
+          path: reports/site/upload
       - run: mise run report:upload
         env: *key

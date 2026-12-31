@@ -42,7 +42,7 @@ So the pull request also says how the test failed on purpose.
 | `video.webm` | Everything after the sign-in | Yes |
 | `test-failed-1.png` | The screen at the end | Yes |
 | `error-context.md` | The text of the page at the end, for agents | Yes |
-| `trace.zip` | Every click, server call and message of the browser | **Never as it is**, because it holds a login. A full run leaves [a cleaned one](#the-trace-of-a-failed-web-case) for the report behind the login |
+| `trace.zip` | Every click, server call and message of the browser | **Never**, because it holds a login. No run on GitHub [makes one](#traces-stay-on-your-own-computer) |
 
 - **Start with the notes.** A message of the app is gone after about 6 seconds, but a check waits 30. So the screenshot often misses it.
 - **When the sign-in fails**, the folder is `sign-in`, and its screenshot covers the fields. There is no video.
@@ -88,28 +88,18 @@ When one platform fails or cannot start, the report still appears with the other
 The report of a pull request is one file with all videos inside, because one file is easy to open from GitHub.
 The report of a full run has its videos in files of their own. With all cases, the browser would otherwise load hundreds of MB before it shows anything.
 
-## The trace of a failed web case
+## Traces stay on your own computer
 
-In the report of a full run, a failed web case has the link **Open the trace**.
-It shows every step with the page as it was, the calls to the server with their answers, and the messages of the browser.
-The owner decided on 2026-12-29 that only failed web cases have one, to save space, and that comfort matters: hide only real secrets.
-Android has no trace. There, the video and the steps are enough.
+A trace holds the login, addresses of staging, and the PINs that the app gets from its server.
+Everyone can open our reports and the files of a run, and no search can promise that it finds all of that.
+So only a web case that fails on your own computer leaves a trace, and nobody uploads it.
 
-A trace holds much more than a video, so it goes a longer way:
-
-1. **The tests clean it on the machine that made it.** `apps/galaxy-access/shared/trace.ts` hides our logins, every address of staging, PINs, everything that a test types, cookies, session keys, and fields such as `password`, `pin` and `token`.
-2. **Then it searches the result for our secrets**, also in files that are no text. When one is left, or when it cannot read the trace, there is none, and the case says so in the report.
-3. **The raw trace is deleted**, and the job encrypts the cleaned one. The repo is public, so everyone who is signed in to GitHub can download what a job leaves.
-4. **The publisher puts it next to the report**, with the viewer of Playwright. So a trace opens on our own site, behind the login, and goes to no other website.
-
-- **Left out:** the pictures between the steps, because nobody can search a picture, and the video shows the same. Also the code and the fonts of the app, so a page can have other letters. A trace of 38 MB becomes 3.5 MB.
-- **A pull request has no trace.** Its report is not behind the login. Run the case on your own computer, and read the trace there with `mise run evidence:trace`.
-- **A trace on your own computer stays as it is**, with all secrets. Never upload it.
-- **A new kind of secret needs a new rule** and a test in `shared/trace.test.ts`. The search in step 2 finds only the values that we know.
+When a web case fails on GitHub, look at its notes, video, screenshot and page text first.
+When these are not enough, run the case on your own computer, and read the trace there with `mise run evidence:trace`.
 
 ## The page with the reports
 
-Only people on a list can open it, with a code by email, see [the login](#the-login).
+[Everyone can open it](#everyone-can-open-it): <https://andromeda-reports.thylia.workers.dev>
 
 Somebody starts a [full run](where-tests-run.md#a-full-run-has-parts) by hand.
 Runs at fixed times are not built yet.
@@ -135,24 +125,22 @@ flowchart LR
   end
   P --> R["Bucket at Cloudflare"]
   R --> D
-  R --> S["A small program shows the files"] --> A["Login: Cloudflare Access"]
+  R --> S["A small program shows the files to everyone"]
 ```
 
 | In the bucket | What it is | How long |
 | --- | --- | --- |
 | `records/<number>.json` | The numbers of a run: date, commit, the cases and the time of each platform, and whether it made a report | Forever |
-| `runs/<number>/` | Its report, with the videos and the traces | The newest 10 reports. A run without a report takes no place |
-| `trace/<version>/` | The viewer of Playwright for the traces, 1.7 MB | Forever, because older reports use it |
+| `runs/<number>/` | Its report, with the videos | The newest 10 reports. A run without a report takes no place |
 | `dashboard/` | The dashboard, 1.9 MB | Until the next run with a report |
 | `runs/index.html`, `index.html`, and the pictures | The list, the first page, which opens the dashboard, the icon for the browser tab, and both logos | Until the next run |
 
 All of it is in `packages/report-site`.
 
 - **No run is lost.** Each publish adds all full runs that are not there yet. When one fails, start "Publish reports" by hand within 7 days. After that, GitHub has removed the results, and the run is left out.
-- **It searches for our secrets before every upload**, also for an address of staging without its `https`. When it finds one, the report is not uploaded, and the log of the run names the secret. It cannot read videos and pictures, so nothing may film a login.
+- **It searches for our secrets before every upload**: the logins, the key for the AI model, and every address under the domains of staging. When it finds one, the report is not uploaded, and the log of the run names the secret. It cannot read videos and pictures, so nothing may film a login.
 - **No package runs next to the key.** The key of Cloudflare can delete the numbers of all runs. So only the first and the last job get it, and they run nothing but `rclone` and our own script. It is in the GitHub environment `reports`, which works only on `main`. In `fnox.toml`, the tests of every pull request could open it.
 - **Videos are MP4.** Playwright records WebM. The same video is about 8 times smaller as MP4, with 12 pictures a second. An Android video stays a small HTML page with an MP4 inside, because the page also draws the steps and the taps. When a video cannot be converted, it stays WebM.
-- **Jobs hand over encrypted files.** The repo is public, so everyone who is signed in to GitHub can download what a job leaves. `seal.ts` encrypts the report for the key that GitHub has already.
 - **A report asks no other website.** Allure puts Google Analytics into every report and has no option for it. `makeOurs` in `page.ts` takes it out, and lets a page load only from our own address. It stops when a new version of Allure has another page.
 - **Allure takes the commit from git**, not from GitHub. Here that would be the newest one of `main`, so `build.ts` hides git from it and passes the commit of the tests.
 
@@ -184,29 +172,15 @@ The owner chose both on 2026-12-29, after a trial page.
 
 The totals are the numbers in `specs/`, with the [placeholders](../writing-tests.md#a-case-that-nobody-has-automated-yet) of cases that nobody has automated yet.
 
-### The login
+### Everyone can open it
 
-The owner decided on 2026-12-29 that the page is behind a login from the first day.
-[Cloudflare Access](https://developers.cloudflare.com/workers/configuration/cloudflare-access/) shows a login page before every address, also the direct one of a video.
-A person types an email address and gets a code.
-Only an address in the rule group "People who can open the reports" gets one.
-A login lasts one month, the longest that Cloudflare allows.
+The owner decided on 2026-12-31 that the page needs no login.
+It shows only staging, with made-up customers, and a login is annoying for everyone who only wants to look at a report.
 
-#### Who may open it
-
-The list of people is in `fnox.toml`, one `REPORT_<NAME ON GITHUB>` for each, so a merged pull request is enough.
-[Open the reports](../onboarding.md#open-the-reports) has the command.
-
-When that file changes on `main`, the workflow "People who can open the reports" writes the whole list to Cloudflare.
-Then it ends the login of everyone who is not in the list, because a login would go on for a month.
-
-- **A mistake locks nobody out.** With an empty list, or a value that it cannot read, it stops before the first change.
-- **A run that broke off is no problem.** Each one writes everything again. You can also start it by hand under "Actions".
-- **Do not add a person in Cloudflare.** The next run takes them out again.
-
-- **It stays shut when the login is off.** The program answers only when Access has checked the person. So a wrong click in Cloudflare hides the reports, and does not open them.
-- **The bucket has no address of its own.** Only the program can read it.
-- **The results of a full run are still on GitHub for 7 days**, with the videos, for everyone who is signed in there. "Tests" leaves them for "Publish reports". So a trace may not go there, also not a cleaned one, unless it is encrypted like the report.
+- **Nothing secret may be in a report**, so [traces stay out](#traces-stay-on-your-own-computer), and the search for our secrets comes before every upload.
+- **Search engines leave it out.** The program sends `X-Robots-Tag: noindex` with every file.
+- **It only shows files.** Nobody can change one or get a list of them, and the bucket has no address of its own.
+- **The results of a full run are also on GitHub for 7 days**, with the videos, for everyone who is signed in there.
 
 ### How large and how fast
 
@@ -224,7 +198,8 @@ Tried on 2026-12-29 on one computer, with 388 made-up cases on both platforms, c
 R2, the storage of Cloudflare, is [free up to 10 GB](https://developers.cloudflare.com/r2/pricing/).
 After that, each GB costs $0.015 a month.
 Downloads are free.
-The program that shows the files is free up to 100,000 requests a day, and the login for up to 50 people.
+The program that shows the files is [free up to 100,000 requests a day](https://developers.cloudflare.com/workers/platform/limits/).
+After that, it answers with an error until the next day, so many visitors cost us nothing.
 
 ### What we did not take
 
