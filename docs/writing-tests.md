@@ -157,7 +157,8 @@ When the answer is "one of them fails", change the step:
 | Do | Not | Why |
 | --- | --- | --- |
 | Name everybody in one step at the start: `Given I work with "Employee 1" and "Employee 2"`. Then use these names in the other steps | "Dylan", because the old text says so | Only one test at a time can use a name. |
-| "with the PIN of the role "Owner"" | A name, when the case is only about what somebody may do | Everyone can share a PIN |
+| "with the PIN of the role "Owner"" | A name, when the case is only about what somebody may do | Everyone can share a PIN. Nobody is borrowed for it, so nobody waits, also after a crash |
+| "I clock in as "Employee 1"", for everyone who clocks in or gets a ticket | "Owner" or "Jamie", because the old text clocks them in | There they are names of people, and not roles. With two tests at once, one clocks out the technician of the other |
 | "The sales of "Employee 1" are $20.11 higher than before" | "The sales of "Employee 1" are $20.11" | An earlier test may have sold something with the same person today |
 | A number that only this case changes: its own ticket, or somebody it has borrowed | The total of the store, also not "$20.11 higher than before" | Another test can pay between the two looks |
 | Find the ticket by its number, and the customer by a name that only this case has | The first row, or the newest one | It can belong to another test |
@@ -255,7 +256,7 @@ This is the recommended way to keep an idea for a test, and nobody has to: you c
 
 | In the text | It stands for |
 | --- | --- |
-| `<PIN: Owner>` | The PIN of any employee with this role, when the case is about what a role may do. Choose this one when you can |
+| `<PIN: Owner>` | The PIN of any employee with this role, when the case is about what a role may do. Choose this one when you can, but not for somebody who [clocks in](#tests-at-the-same-time) |
 | `<PIN: Dylan>` | The PIN of this employee of our test store, when the case is about the person, such as a technician who clocks in |
 | `<TEST_PHONE_NUMBER>` | The one real phone number for [messages](#tests-that-send-messages), the secret `TEST_PHONE_NUMBER` |
 | `<OTP>` | The code in the message that the app just sent. It is new each time. The test reads it in the portal, see [booking online](../apps/galaxy-access/features/booking-online.md#messages-to-the-customer), and never on a phone |

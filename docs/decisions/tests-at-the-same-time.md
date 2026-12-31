@@ -124,6 +124,7 @@ No case may need what another case left behind with the same person.
 
 **Owner and Manager:** the store has two Owners and one Manager with a PIN (2027-01-01).
 That is enough, because typing a PIN takes nobody away: seven phones typed the same one within 30 seconds on 2026-12-31, and it worked.
+Nobody borrows them for that, so a run that crashes leaves nothing behind, and no other run waits.
 A few old cases clock in the people named "Owner" and "Jamie". They only need a technician, so they become "Employee 1".
 
 **For AI steps**, the code puts the real name into the sentence, because "Employee 1" stands nowhere in the app.
