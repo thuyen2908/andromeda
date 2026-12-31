@@ -188,7 +188,7 @@ fnox get REPORTS_PASSWORD
 The browser asks for both, and can save them.
 Someone without a key for our secrets gets the password from the owner, in a private chat.
 
-- **To change the password**, for example when somebody leaves, run `fnox set REPORTS_PASSWORD` and merge that. Then the owner runs `mise run report:setup`, see [Cloudflare](../setup/services.md#cloudflare). Until then, the old one works.
+- **To change the password**, for example when somebody leaves, run `fnox set REPORTS_PASSWORD` and merge that. It needs at least 16 characters. Then the owner pulls `main` and runs `mise run report:setup`, see [Cloudflare](../setup/services.md#cloudflare). Until then, the old one works.
 - **Nothing secret may be in a report**, because many people know the password. So [traces stay out](#traces-stay-on-your-own-computer), and the search for our secrets comes before every upload.
 - **It only shows files.** Nobody can change one or get a list of them, and the bucket has no address of its own.
 - **The results of a full run are also on GitHub for 7 days**, with the videos, for everyone who is signed in there.

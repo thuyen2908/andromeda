@@ -10,7 +10,12 @@ import { type Ask, askCloudflare } from "./cloudflare.ts";
 
 const name = "andromeda-reports";
 const password = process.env["REPORTS_PASSWORD"];
-if (!password) throw new Error("REPORTS_PASSWORD is missing. Use mise run report:setup.");
+// Short ones can be guessed, wrangler cuts a space at the end, and the program cannot compare other letters.
+if (!/^[!-~]{16,}$/.test(password ?? "")) {
+  throw new Error(
+    "REPORTS_PASSWORD needs at least 16 letters, digits or signs of the English keyboard, without spaces. Set a new one with `fnox set REPORTS_PASSWORD`, and use mise run report:setup.",
+  );
+}
 
 // The key stays hidden, so only our own code writes to the screen.
 const prompt = createInterface({
