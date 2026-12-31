@@ -34,8 +34,8 @@ Then a session there could not look up the time zone, and could not run an AI te
 What is left to protect us: the environment belongs to one person, it reaches only the hosts on its list, and the AI key has a spending limit.
 
 Until 2027-01-01 it was the general admin.
-An account that sees only our test store would be safer still.
-Use one when it can open the POS profiles and the time zone, see [the portal](../../apps/galaxy-access/overview.md#galaxy-portal).
+Every portal account can switch to other stores, says the owner, so no account is limited to ours.
+The difference is the store that opens first, see [the portal](../../apps/galaxy-access/overview.md#galaxy-portal).
 
 Test usernames, the PINs of technicians, and every address of staging count as secrets too.
 With a public address, a stranger could flood staging with requests.

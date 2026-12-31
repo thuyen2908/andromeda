@@ -45,7 +45,8 @@ We use the one of staging, with an account that belongs to PINK TESTING NATIVE a
 The owner gave it to us on 2027-01-01.
 Before, we had the general admin, which opens another store first.
 
-Our account still sees all stores on staging, and **Select Merchant** in the menu switches to another one.
+Every portal account can switch to other stores with **Select Merchant** in the menu, ours too.
+The only difference is the store that opens first.
 So look at the name of the store in the top right corner before you change anything.
 Our code does the same, and stops in another store.
 Tests change only our own test stores.
