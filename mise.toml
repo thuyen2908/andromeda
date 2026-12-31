@@ -123,7 +123,7 @@ run = "fnox exec --only POOL_KEY -- node packages/pool/src/setup.ts"
 
 [tasks."pool:show"]
 description = "Show which people and POS profiles the test runs use right now, and until when"
-run = "fnox exec --only POOL_KEY -- node packages/pool/src/show.ts staging 'PINK TESTING NATIVE'"
+run = "fnox exec --only POOL_KEY -- node packages/pool/src/show.ts staging \"PINK TESTING NATIVE\""
 
 [tasks."evidence:download"]
 description = "Get what failed tests left on GitHub. For this branch, or with the number of a pull request or run"

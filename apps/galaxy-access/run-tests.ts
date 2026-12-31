@@ -65,7 +65,7 @@ for (const step of steps) {
   }
 }
 
-// It says so when it fails. That is no reason to fail a good test, because the profile is free again after 45 minutes.
+// It says so when it fails. That is no reason to fail a good test, because the profile is free again after 50 minutes.
 if (platform.startsWith("android")) await run("node", "mobile/give-back.ts");
 
 const results = join(reports, "results");

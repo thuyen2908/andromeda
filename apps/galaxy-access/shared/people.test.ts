@@ -31,6 +31,11 @@ test("does not take somebody whose settings were changed, and takes another one"
   expect(choosePeople(all)["Employee"]).not.toContain("A");
 });
 
+test("never lends somebody whose name another one has too", () => {
+  const all = [person("Employee", "A"), person("Employee", "A"), ...store()];
+  expect(choosePeople(all)["Employee"]).not.toContain("A");
+});
+
 test("says who was changed when too few are left", () => {
   const all = store({ cashPct: 40 }).slice(1);
   expect(() => choosePeople(all)).toThrow(/only 19 people for "Employee".*Extra: cashPct is 40 and not 50/);

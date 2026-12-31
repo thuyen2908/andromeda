@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { setTimeout as wait } from "node:timers/promises";
 
 import type { Browser } from "@playwright/test";
 
@@ -62,17 +63,24 @@ export async function activate(phone: Phone, browser: Browser): Promise<void> {
     while (Date.now() < end) {
       // oxlint-disable no-await-in-loop -- each try needs the result of the one before
       // A little longer than a run, so that the device in the portal is old enough when the loan is over.
-      const { holder, loans } = await list.borrow([posProfile], { minutes: longestRun + 5, longestWait });
+      const { holder, loans } = await list.borrow([posProfile], {
+        minutes: longestRun + 5,
+        longestWait: Math.ceil((end - Date.now()) / 60_000),
+      });
+      remember({ holder }); // At once, so that it goes back also when the portal does not answer.
       const profile = (await portal.profiles()).find(({ computerName }) => computerName === loans[0]?.name);
       if (!profile) throw new Error(`The portal does not show ${loans[0]?.name} any more.`);
       if (profile.deviceId && minutesSince(await portal.activatedAt(profile)) < longestRun) {
-        // The loan stays, so that no other run tries it in the next minutes.
         console.log(`Somebody uses ${profile.computerName} without the shared list. Taking another one.`);
+        await list.giveBack(holder, false); // Not clean, so the list lends it last.
+        await wait(15_000);
         continue;
       }
-      remember({ holder });
       const code = await portal.free(profile);
-      if (!code) continue; // The same, but only a moment ago.
+      if (!code) {
+        await list.giveBack(holder, false); // The same, but only a moment ago.
+        continue;
+      }
       const refusal = await enter(phone, await openApp(phone), code);
       if (!refusal) {
         // The app has accepted us and refuses every other device, so the device in the portal is ours.

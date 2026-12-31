@@ -97,7 +97,13 @@ A second program, `andromeda-pool`, says [who and what is lent](../decisions/tes
 3. **Agent:** when the address that it prints is a new one, write it into `packages/pool/src/client.ts` and into the list of [hosts in Claude's cloud](cloud.md). Then `mise run pool:show` prints a table.
 
 It can run again, after a change of the program or of `POOL_KEY` in `fnox.toml`.
-**In a new account**, there is nothing to copy: do these steps while no test runs, because the first run fills the new list.
+Do that while no test runs, because a run that has started keeps the old key.
+
+**In a new account**, there is nothing to copy, because the first run fills the new list:
+
+1. Wait until no test runs, and until `mise run pool:show` says that nobody was left behind.
+2. Do the steps above.
+3. When the new address is on `main`, delete the Worker `andromeda-pool` in the old account, after a yes of the owner. Otherwise an old checkout still borrows there, and two runs get the same person.
 
 ### Change or remove
 

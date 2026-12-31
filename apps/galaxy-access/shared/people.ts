@@ -60,8 +60,13 @@ export const kinds: Record<string, { count: number; settings: Partial<Settings> 
 export function choosePeople(employees: Employee[]): Record<string, string[]> {
   const pool: Record<string, string[]> = {};
   const problems: string[] = [];
-  const active = employees.filter(
-    ({ role, isActive, pin }) => role === "Employee" && isActive && /^\d+$/.test(pin),
+  const working = employees.filter(({ isActive }) => isActive);
+  const active = working.filter(
+    ({ name, role, pin }) =>
+      role === "Employee" &&
+      /^\d+$/.test(pin) &&
+      // A step finds people by their name in the app, so nobody else may have the same one.
+      working.filter((other) => other.name === name).length === 1,
   );
   for (const [kind, { count, settings }] of Object.entries(kinds)) {
     const differences = active.map(({ name, settings: theirs }) => ({
@@ -143,8 +148,9 @@ export async function withPeople(
   }
   const list = sharedList();
   // The longest that a case can need: Playwright gives it `timeout`, and the same time once more for cleaning up.
+  // The first look-up of a PIN (90 s) and asking the list again (about 60 s) can come on top.
   // Never shorter, or somebody else gets a person who is still at work. After a crash, others wait for this long.
-  const minutes = Math.ceil((testInfo.timeout * 2) / 60_000) + 1;
+  const minutes = Math.ceil((testInfo.timeout * 2 + 150_000) / 60_000);
   const { holder, loans } = await list.borrow(wanted.map(kindOf), { minutes, longestWait: 10 });
   const names = new Map(wanted.map((name, place) => [name, loans[place]?.name ?? ""]));
   for (const [name, person] of names) console.log(`"${name}" is ${person}.`);

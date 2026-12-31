@@ -51,6 +51,7 @@ on:
     paths:
       - .github/workflows/tests.yml
       - apps/galaxy-access/**
+      - packages/pool/**
       - "!**/*.md"
 
 permissions:

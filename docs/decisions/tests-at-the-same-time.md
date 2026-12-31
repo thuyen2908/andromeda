@@ -53,7 +53,8 @@ With two steps, one case can hold Dylan and another one Kim, and both wait for a
 
 The list never decides who exists, so the two cannot drift apart.
 Before its first case, each run compares the list with the portal.
-When they are the same, the list stays as it is. When they differ, the run corrects it and writes into its log what was wrong.
+When they are the same, the list stays as it is.
+When they differ, the run corrects it and writes into its log what was wrong.
 Who is taken stays as it was, because other runs are working with these people.
 
 - **We take only as many as we need**, not all 139 employees of the store.
@@ -66,7 +67,7 @@ Who is taken stays as it was, because other runs are working with these people.
 
 | What happens | What the list does |
 | --- | --- |
-| A run crashes | Every loan has an end: some minutes for an employee, 45 for a POS profile |
+| A run crashes | Every loan has an end: some minutes for an employee, 50 for a POS profile |
 | A slow run gives somebody back too late | Nothing. Only who holds a person can give them back |
 | The answer gets lost | The same case asks again, and gets the same people |
 | A case failed, or its time was over | The person may still be clocked in. So the list lends others first. Nothing clocks them out yet: that comes with the first journey that clocks somebody in |
@@ -125,7 +126,8 @@ No case may need what another case left behind with the same person.
 **Owner and Manager:** the store has two Owners and one Manager with a PIN (2027-01-01).
 That is enough, because typing a PIN takes nobody away: seven phones typed the same one within 30 seconds on 2026-12-31, and it worked.
 Nobody borrows them for that, so a run that crashes leaves nothing behind, and no other run waits.
-A few old cases clock in the people named "Owner" and "Jamie". They only need a technician, so they become "Employee 1".
+A few old cases clock in the people named "Owner" and "Jamie".
+They only need a technician, so they become "Employee 1".
 
 **For AI steps**, the code puts the real name into the sentence, because "Employee 1" stands nowhere in the app.
 
