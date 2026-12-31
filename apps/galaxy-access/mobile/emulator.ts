@@ -19,6 +19,12 @@ const adbOfSdk = join(sdk, "platform-tools", process.platform === "win32" ? "adb
 /** A computer without Android Studio, such as the one of Claude's cloud, can have it from its own packages. */
 export const adbProgram = existsSync(adbOfSdk) ? adbOfSdk : "adb";
 
+/**
+ * On Windows, the emulator and Maestro only start the real program, so stopping them must also stop that one.
+ * Not on other systems, because there Ctrl+C would no longer reach it.
+ */
+export const killDescendants = process.platform === "win32";
+
 export async function adb(...args: string[]): Promise<string> {
   // An emulator that hangs must not keep us waiting forever. Installing the app can take a minute on a busy computer.
   const { stdout } = await execa(adbProgram, args, { timeout: 300_000 });
@@ -52,7 +58,12 @@ export async function findOurs(
 /** One that hangs must not keep us waiting, because it can be the one of somebody else. */
 async function askId(device: string): Promise<string> {
   const { stdout } = await execa(adbProgram, ["-s", device, "emu", "avd", "id"], { timeout: 5000 });
-  return stdout.split(/\r?\n/)[0] ?? ""; // The next line is "OK".
+  return readId(stdout);
+}
+
+/** The next line is "OK". On Windows, a line ends with two `\r`. */
+export function readId(answer: string): string {
+  return answer.split("\n")[0]?.trim() ?? "";
 }
 
 /** Starts the first emulator of this computer, without a window. Never uses one that is already running. */
@@ -90,6 +101,7 @@ export async function useEmulator(): Promise<{ device: string; stop: () => Promi
   mkdirSync(reports, { recursive: true });
   const log = { file: join(reports, "emulator.log") };
   const emulator = execa(program, ["-avd", name, ...options], {
+    killDescendants,
     reject: false,
     stdio: ["ignore", log, log],
   });
