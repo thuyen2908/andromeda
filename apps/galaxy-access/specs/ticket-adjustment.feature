@@ -1,7 +1,12 @@
 Feature: Ticket adjustment
 
+  # Merged from:
+  # - ADJ-1: Add a service, replace Cash by Credit and adjust the tip
+  # - ADJ-4: Change the price, replace Cash by gift card and adjust the tip
   @ADJ-1 @todo
-  Scenario: Add a service, replace Cash by Credit and adjust the tip
+  Scenario: Adjust a ticket: service, price, payment and tip
+
+    Part ADJ-1: Add a service, replace Cash by Credit and adjust the tip
     The changes are saved from the Ticket Adjustment page
 
     Before:
@@ -62,8 +67,78 @@ Feature: Ticket adjustment
     [21] See a popup dialog with title "Confirm Save Ticket"
     [22] See the text "Please select a ticket." in the ticket adjustment screen
 
+    Part ADJ-4: Change the price, replace Cash by gift card and adjust the tip
+    The new total is paid by gift card and saved
+
+    Before:
+    - Logged in to the salon; HOME page is available
+    - Technician Addison is clocked in
+
+    Steps:
+    1. Open the HOME page
+    2. Clock in the timesheet with PIN "<PIN: Addison>" by UI
+    3. Select the "Addison" employee
+    4. Add the "Gel removal" service to the cart
+    5. Click on the total price of "Gel removal"
+    6. Change price amount "42"
+    7. Pay the exact amount by "Cash" (wait until the page is loaded)
+    8. Click on the header menu
+    9. Select the "Manager" label in the menu list
+    10. Select the "Ticket Adjustment" label in the expanded list
+    11. Search for the current ticket id
+    12. Select the current ticket in closed tickets
+    13. Select the service "Gel removal" in the cart
+    14. Click on the action "PRICE" button
+    15. Enter the amount "20"
+    16. Click on the "OK" button in the popup dialog
+    17. Select the "PAYMENT" tab
+    18. Remove the payment history "Cash"
+    19. Click on the "PAY" button
+    20. Select the "Gift" payment type on the payment ticket dialog
+    21. Fill the Gift card with "1111"
+    22. Click on the "CHECK BALANCE" button
+    23. Click on the element with id "payment"
+    24. Adjust tip amount "10" in ticket adjustment
+    25. Click on the "CONFIRM" button
+    26. Click on the "SAVE" button in the popup dialog
+
+    Data:
+    Technician: Addison
+    Service / product: Gel removal
+    Price: 42
+    Tip: 10
+    Payment type: Cash, Gift
+    Gift card: 1111
+    Amount entered: 20
+
+    Expected, with the number of the step:
+    [2] See the employee "Addison" in the employee list
+    [3] See the "Ticket View" screen
+    [3] See the "Gel removal" service
+    [4] See the cart showing 1 item added
+    [7] See the selected "SERVICE" tab on the Home page
+    [10] The TICKET_ADJUSTMENT page opens
+    [10] See the "Ticket Adjustment" screen
+    [10] See the text "TICKET" visible
+    [11] See the current ticket in closed tickets
+    [12] See the service "Gel removal" in the cart
+    [13] See the check icon
+    [14] See a popup dialog with title "CHANGE PRICE"
+    [16] See the charge display "TOTAL$20.00"
+    [17] See the payment history "Cash" visible in payment tab
+    [19] See a popup dialog with title "PAYMENT TICKET"
+    [20] See the "ID GIFT CARD" name
+    [23] See the payment history "Gift (1111)" visible in payment tab
+    [25] See a popup dialog with title "Confirm Save Ticket"
+    [26] See the text "Please select a ticket." in the ticket adjustment screen
+
+  # Merged from:
+  # - ADJ-2: Check the DETAILS of a combo shared by two technicians
+  # - ADJ-6: Change the technician and split the tip
   @ADJ-2 @todo
-  Scenario: Check the DETAILS of a combo shared by two technicians
+  Scenario: Adjust technicians and shared tip
+
+    Part ADJ-2: Check the DETAILS of a combo shared by two technicians
     Tip, supply fees, package amount and commission are right for each service
 
     Before:
@@ -132,203 +207,7 @@ Feature: Ticket adjustment
     [22] See the detail "Package Amount$29.00"
     [22] See the detail "Commission$15.00"
 
-  @ADJ-3 @todo
-  Scenario: Create a ticket with tip, ticket discount and item discount
-    A ticket created on the page is paid and saved with the right amount
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page (wait until the page is loaded)
-    2. Click on the header menu
-    3. Select the "Manager" label in the menu list
-    4. Select the "Ticket Adjustment" label in the expanded list
-    5. Click on the "Create Ticket" button
-    6. Click on the "Anna" text inside the content section of the opening dialog
-    7. Click on the "Save" button in the popup dialog
-    8. Add the "Acrylic removal" service to the cart
-    9. Click on the charge item "Tip" in the ticket adjustment screen
-    10. Enter the amount "10"
-    11. Click on the "OK" button in the add tip dialog
-    12. Click on the charge item "Discount" in the ticket adjustment screen
-    13. Select the discount "$5 Off"
-    14. Select the service "Acrylic removal" in the cart
-    15. Click on the action "DISCOUNT ITEM" button
-    16. Select the discount "10% Off"
-    17. Click on the "PAY" button
-    18. Select the "Credit" payment type on the payment ticket dialog
-    19. Fill the last 4 digits of card number "1234" on the payment ticket dialog
-    20. Click on the element with id "payment"
-    21. Click on the "CONFIRM" button
-    22. Click on the "SAVE" button in the popup dialog
-
-    Data:
-    Technician: Anna
-    Service / product: Acrylic removal
-    Payment type: Credit
-    Card last 4 digits: 1234
-    Discount: $5 Off, 10% Off
-    Amount entered: 10
-
-    Expected, with the number of the step:
-    [4] The TICKET_ADJUSTMENT page opens
-    [4] See the "Ticket Adjustment" screen
-    [4] See the text "TICKET" visible
-    [5] See a popup dialog containing the title "Create Ticket"
-    [7] See the "Acrylic removal" service
-    [8] See the service "Acrylic removal" in the cart
-    [8] See the employee "Anna" in the cart
-    [9] See a popup dialog with title "ADD TIP TICKET"
-    [11] See the charge display "Tip$10.00"
-    [12] See a popup dialog with title "DISCOUNT TICKET"
-    [12] See the "Original Price (Owner)" option is active
-    [13] See the charge display "Discount($5.00)"
-    [14] See the check icon
-    [15] See a popup dialog with title "DISCOUNT ITEM"
-    [15] See the "Original Price (Owner)" option is active
-    [16] See the "10% Off" discount in the cart
-    [16] See discount "($3.00)" in the cart
-    [17] See a popup dialog with title "PAYMENT TICKET"
-    [19] See the amount "$32.66" in the payment ticket
-    [20] See the payment history "VISA (1234)" visible in payment tab
-    [20] See the payment price contain amount "+ $10.00"
-    [21] See a popup dialog with title "Confirm Save Ticket"
-    [22] See the text "Please select a ticket." in the ticket adjustment screen
-
-  @ADJ-4 @todo
-  Scenario: Change the price, replace Cash by gift card and adjust the tip
-    The new total is paid by gift card and saved
-
-    Before:
-    - Logged in to the salon; HOME page is available
-    - Technician Addison is clocked in
-
-    Steps:
-    1. Open the HOME page
-    2. Clock in the timesheet with PIN "<PIN: Addison>" by UI
-    3. Select the "Addison" employee
-    4. Add the "Gel removal" service to the cart
-    5. Click on the total price of "Gel removal"
-    6. Change price amount "42"
-    7. Pay the exact amount by "Cash" (wait until the page is loaded)
-    8. Click on the header menu
-    9. Select the "Manager" label in the menu list
-    10. Select the "Ticket Adjustment" label in the expanded list
-    11. Search for the current ticket id
-    12. Select the current ticket in closed tickets
-    13. Select the service "Gel removal" in the cart
-    14. Click on the action "PRICE" button
-    15. Enter the amount "20"
-    16. Click on the "OK" button in the popup dialog
-    17. Select the "PAYMENT" tab
-    18. Remove the payment history "Cash"
-    19. Click on the "PAY" button
-    20. Select the "Gift" payment type on the payment ticket dialog
-    21. Fill the Gift card with "1111"
-    22. Click on the "CHECK BALANCE" button
-    23. Click on the element with id "payment"
-    24. Adjust tip amount "10" in ticket adjustment
-    25. Click on the "CONFIRM" button
-    26. Click on the "SAVE" button in the popup dialog
-
-    Data:
-    Technician: Addison
-    Service / product: Gel removal
-    Price: 42
-    Tip: 10
-    Payment type: Cash, Gift
-    Gift card: 1111
-    Amount entered: 20
-
-    Expected, with the number of the step:
-    [2] See the employee "Addison" in the employee list
-    [3] See the "Ticket View" screen
-    [3] See the "Gel removal" service
-    [4] See the cart showing 1 item added
-    [7] See the selected "SERVICE" tab on the Home page
-    [10] The TICKET_ADJUSTMENT page opens
-    [10] See the "Ticket Adjustment" screen
-    [10] See the text "TICKET" visible
-    [11] See the current ticket in closed tickets
-    [12] See the service "Gel removal" in the cart
-    [13] See the check icon
-    [14] See a popup dialog with title "CHANGE PRICE"
-    [16] See the charge display "TOTAL$20.00"
-    [17] See the payment history "Cash" visible in payment tab
-    [19] See a popup dialog with title "PAYMENT TICKET"
-    [20] See the "ID GIFT CARD" name
-    [23] See the payment history "Gift (1111)" visible in payment tab
-    [25] See a popup dialog with title "Confirm Save Ticket"
-    [26] See the text "Please select a ticket." in the ticket adjustment screen
-
-  @ADJ-5 @todo
-  Scenario: Void an item and replace the payment
-    The total is updated, then paid by Credit and saved
-
-    Before:
-    - Logged in to the salon; HOME page is available
-    - Technician Olivia is clocked in
-
-    Steps:
-    1. Open the HOME page
-    2. Select the "Olivia" employee
-    3. Add the "Gel removal" service to the cart
-    4. Add the "Manicure" service to the cart
-    5. Click on the total price of "Manicure"
-    6. Change price amount "11"
-    7. Pay the exact amount by "Cash" (wait until the page is loaded)
-    8. Click on the header menu
-    9. Select the "Manager" label in the menu list
-    10. Select the "Ticket Adjustment" label in the expanded list
-    11. Search for the current ticket id
-    12. Select the current ticket in closed tickets
-    13. Select the service "Manicure" in the cart
-    14. Click on the action "VOID ITEM" button
-    15. Select the reason "Mistake"
-    16. Click on the "OK" button in the popup dialog
-    17. Select the "PAYMENT" tab
-    18. Remove the payment history "Cash"
-    19. Click on the "PAY" button
-    20. Select the "Credit" payment type on the payment ticket dialog
-    21. Fill the last 4 digits of card number "1234" on the payment ticket dialog
-    22. Click on the element with id "payment"
-    23. Click on the "CONFIRM" button
-    24. Click on the "SAVE" button in the popup dialog
-    25. Go back to the HOME page
-    26. Clock out the timesheet with PIN "<PIN: Olivia>"
-
-    Data:
-    Technician: Olivia
-    Service / product: Gel removal, Manicure
-    Price: 11
-    Payment type: Cash, Credit
-    Card last 4 digits: 1234
-    Reason: Mistake
-
-    Expected, with the number of the step:
-    [1] See the employee "Olivia" in the employee list
-    [2] See the "Ticket View" screen
-    [2] See the "Gel removal" service
-    [4] See the cart showing 2 item added
-    [7] See the selected "SERVICE" tab on the Home page
-    [10] The TICKET_ADJUSTMENT page opens
-    [10] See the "Ticket Adjustment" screen
-    [10] See the text "TICKET" visible
-    [11] See the current ticket in closed tickets
-    [12] See the service "Gel removal" in the cart
-    [12] See the service "Manicure" in the cart
-    [13] See the check icon
-    [14] See a popup dialog with title "VOID ITEM"
-    [16] See the charge display "TOTAL$40.00"
-    [17] See the payment history "Cash" visible in payment tab
-    [19] See a popup dialog with title "PAYMENT TICKET"
-    [22] See the payment history "VISA (1234)" visible in payment tab
-    [23] See a popup dialog with title "Confirm Save Ticket"
-    [24] See the text "Please select a ticket." in the ticket adjustment screen
-
-  @ADJ-6 @todo
-  Scenario: Change the technician and split the tip
+    Part ADJ-6: Change the technician and split the tip
     The tip is shared by percent between both technicians and saved
 
     Before:
@@ -399,6 +278,266 @@ Feature: Ticket adjustment
     [24] See all split tips non-zero in the split tip dialog
     [26] See a popup dialog with title "Confirm Save Ticket"
     [27] See the text "Please select a ticket." in the ticket adjustment screen
+
+  # Merged from:
+  # - ADJ-3: Create a ticket with tip, ticket discount and item discount
+  # - ADJ-10: Add a customer to a closed ticket and check the points
+  @ADJ-3 @todo
+  Scenario: Create on the adjustment page, and add a customer
+
+    Part ADJ-3: Create a ticket with tip, ticket discount and item discount
+    A ticket created on the page is paid and saved with the right amount
+
+    Before:
+    - Logged in to the salon; HOME page is available
+
+    Steps:
+    1. Open the HOME page (wait until the page is loaded)
+    2. Click on the header menu
+    3. Select the "Manager" label in the menu list
+    4. Select the "Ticket Adjustment" label in the expanded list
+    5. Click on the "Create Ticket" button
+    6. Click on the "Anna" text inside the content section of the opening dialog
+    7. Click on the "Save" button in the popup dialog
+    8. Add the "Acrylic removal" service to the cart
+    9. Click on the charge item "Tip" in the ticket adjustment screen
+    10. Enter the amount "10"
+    11. Click on the "OK" button in the add tip dialog
+    12. Click on the charge item "Discount" in the ticket adjustment screen
+    13. Select the discount "$5 Off"
+    14. Select the service "Acrylic removal" in the cart
+    15. Click on the action "DISCOUNT ITEM" button
+    16. Select the discount "10% Off"
+    17. Click on the "PAY" button
+    18. Select the "Credit" payment type on the payment ticket dialog
+    19. Fill the last 4 digits of card number "1234" on the payment ticket dialog
+    20. Click on the element with id "payment"
+    21. Click on the "CONFIRM" button
+    22. Click on the "SAVE" button in the popup dialog
+
+    Data:
+    Technician: Anna
+    Service / product: Acrylic removal
+    Payment type: Credit
+    Card last 4 digits: 1234
+    Discount: $5 Off, 10% Off
+    Amount entered: 10
+
+    Expected, with the number of the step:
+    [4] The TICKET_ADJUSTMENT page opens
+    [4] See the "Ticket Adjustment" screen
+    [4] See the text "TICKET" visible
+    [5] See a popup dialog containing the title "Create Ticket"
+    [7] See the "Acrylic removal" service
+    [8] See the service "Acrylic removal" in the cart
+    [8] See the employee "Anna" in the cart
+    [9] See a popup dialog with title "ADD TIP TICKET"
+    [11] See the charge display "Tip$10.00"
+    [12] See a popup dialog with title "DISCOUNT TICKET"
+    [12] See the "Original Price (Owner)" option is active
+    [13] See the charge display "Discount($5.00)"
+    [14] See the check icon
+    [15] See a popup dialog with title "DISCOUNT ITEM"
+    [15] See the "Original Price (Owner)" option is active
+    [16] See the "10% Off" discount in the cart
+    [16] See discount "($3.00)" in the cart
+    [17] See a popup dialog with title "PAYMENT TICKET"
+    [19] See the amount "$32.66" in the payment ticket
+    [20] See the payment history "VISA (1234)" visible in payment tab
+    [20] See the payment price contain amount "+ $10.00"
+    [21] See a popup dialog with title "Confirm Save Ticket"
+    [22] See the text "Please select a ticket." in the ticket adjustment screen
+
+    Part ADJ-10: Add a customer to a closed ticket and check the points
+    The loyalty points of the ticket are issued to the customer
+
+    Before:
+    - Logged in to the salon; HOME page is available
+    - Technician Hazel is clocked in
+
+    Steps:
+    1. Open the HOME page
+    2. Clock in the timesheet with PIN "<PIN: Hazel>" by UI
+    3. Select the "Hazel" employee
+    4. Add the "Manicure" service to the cart
+    5. Select the service "Manicure" in the cart
+    6. Change price amount "51.51"
+    7. Click on the "Pay" button
+    8. Select the "Cash" payment type
+    9. Click on the "Close Ticket" button in the popup dialog
+    10. Click on the header menu
+    11. Select the "Manager" label in the menu list
+    12. Select the "Ticket Adjustment" label in the expanded list
+    13. Search for the current ticket id
+    14. Select the current ticket in closed tickets
+    15. Add the phone number customer "9999999999"
+    16. Click on the "CONFIRM" button
+    17. Click on the "SAVE" button in the popup dialog
+    18. Open the GIFT_CARD_BALANCE page
+    19. Click on the "LOYALTY" button
+    20. Search gift card "9999999999"
+    21. Go back to the HOME page
+    22. Clock out the timesheet with PIN "<PIN: Hazel>"
+
+    Data:
+    Technician: Hazel
+    Customer: 9999999999, Tin
+    Service / product: Manicure
+    Price: 51.51
+    Payment type: Cash
+    Gift card: 9999999999
+
+    Expected, with the number of the step:
+    [2] See the employee "Hazel" in the employee list
+    [3] See the "Ticket View" screen
+    [3] See the "Manicure" service
+    [4] See the cart showing 1 item added
+    [6] See the total price "$51.51" visible
+    [8] See a popup dialog with title "Change Due"
+    [8] See a popup dialog with content "CHANGE$0.00"
+    [9] The HOME page opens
+    [9] See the selected "SERVICE" tab on the Home page
+    [12] The TICKET_ADJUSTMENT page opens
+    [12] See the "Ticket Adjustment" screen
+    [12] See the text "TICKET" visible
+    [13] See the current ticket in closed tickets
+    [14] See the service "Manicure" in the cart
+    [15] See a new customer "Tin" on ticket
+    [16] See a popup dialog with title "Confirm Save Ticket"
+    [17] See the text "Please select a ticket." in the ticket adjustment screen
+    [20] See the first date is today in the loyalty detail list
+    [20] See the first type "Issuance" in the loyalty detail list
+    [20] See the first amount "102" in the gift card detail list
+
+  # Merged from:
+  # - ADJ-5: Void an item and replace the payment
+  # - ADJ-11: Remove the payment and void the item
+  @ADJ-5 @todo
+  Scenario: Adjust a ticket: void an item, or empty it
+
+    Part ADJ-5: Void an item and replace the payment
+    The total is updated, then paid by Credit and saved
+
+    Before:
+    - Logged in to the salon; HOME page is available
+    - Technician Olivia is clocked in
+
+    Steps:
+    1. Open the HOME page
+    2. Select the "Olivia" employee
+    3. Add the "Gel removal" service to the cart
+    4. Add the "Manicure" service to the cart
+    5. Click on the total price of "Manicure"
+    6. Change price amount "11"
+    7. Pay the exact amount by "Cash" (wait until the page is loaded)
+    8. Click on the header menu
+    9. Select the "Manager" label in the menu list
+    10. Select the "Ticket Adjustment" label in the expanded list
+    11. Search for the current ticket id
+    12. Select the current ticket in closed tickets
+    13. Select the service "Manicure" in the cart
+    14. Click on the action "VOID ITEM" button
+    15. Select the reason "Mistake"
+    16. Click on the "OK" button in the popup dialog
+    17. Select the "PAYMENT" tab
+    18. Remove the payment history "Cash"
+    19. Click on the "PAY" button
+    20. Select the "Credit" payment type on the payment ticket dialog
+    21. Fill the last 4 digits of card number "1234" on the payment ticket dialog
+    22. Click on the element with id "payment"
+    23. Click on the "CONFIRM" button
+    24. Click on the "SAVE" button in the popup dialog
+    25. Go back to the HOME page
+    26. Clock out the timesheet with PIN "<PIN: Olivia>"
+
+    Data:
+    Technician: Olivia
+    Service / product: Gel removal, Manicure
+    Price: 11
+    Payment type: Cash, Credit
+    Card last 4 digits: 1234
+    Reason: Mistake
+
+    Expected, with the number of the step:
+    [1] See the employee "Olivia" in the employee list
+    [2] See the "Ticket View" screen
+    [2] See the "Gel removal" service
+    [4] See the cart showing 2 item added
+    [7] See the selected "SERVICE" tab on the Home page
+    [10] The TICKET_ADJUSTMENT page opens
+    [10] See the "Ticket Adjustment" screen
+    [10] See the text "TICKET" visible
+    [11] See the current ticket in closed tickets
+    [12] See the service "Gel removal" in the cart
+    [12] See the service "Manicure" in the cart
+    [13] See the check icon
+    [14] See a popup dialog with title "VOID ITEM"
+    [16] See the charge display "TOTAL$40.00"
+    [17] See the payment history "Cash" visible in payment tab
+    [19] See a popup dialog with title "PAYMENT TICKET"
+    [22] See the payment history "VISA (1234)" visible in payment tab
+    [23] See a popup dialog with title "Confirm Save Ticket"
+    [24] See the text "Please select a ticket." in the ticket adjustment screen
+
+    Part ADJ-11: Remove the payment and void the item
+    The emptied ticket returns to HOME, where it is voided
+
+    Before:
+    - Logged in to the salon; HOME page is available
+    - Technician Luna is clocked in
+
+    Steps:
+    1. Open the HOME page
+    2. Clock in the timesheet with PIN "<PIN: Luna>" by UI
+    3. Select the "Luna" employee
+    4. Add the "Manicure" service to the cart
+    5. Pay the exact amount by "Cash" (wait until the page is loaded)
+    6. Click on the header menu
+    7. Select the "Manager" label in the menu list
+    8. Select the "Ticket Adjustment" label in the expanded list
+    9. Search for the current ticket id
+    10. Select the current ticket in closed tickets
+    11. Select the "PAYMENT" tab
+    12. Remove the payment history "Cash"
+    13. Select the service "Manicure" in the cart
+    14. Click on the action "VOID ITEM" button
+    15. Select the reason "System Test"
+    16. Click on the "OK" button
+    17. Click on the "CONFIRM" button
+    18. Click on the "SAVE" button in the popup dialog
+    19. Go back to the HOME page
+    20. Click ticket of current ticket
+    21. Click on the "Void Ticket" button
+    22. Select the reason "Mistake"
+    23. Click on the "confirm" button in the popup dialog
+    24. Clock out the timesheet with PIN "<PIN: Luna>"
+
+    Data:
+    Technician: Luna
+    Service / product: Manicure
+    Payment type: Cash
+    Reason: System Test, Mistake
+
+    Expected, with the number of the step:
+    [2] See the employee "Luna" in the employee list
+    [3] See the "Ticket View" screen
+    [3] See the "Manicure" service
+    [4] See the cart showing 1 item added
+    [5] See the selected "SERVICE" tab on the Home page
+    [8] The TICKET_ADJUSTMENT page opens
+    [8] See the "Ticket Adjustment" screen
+    [8] See the text "TICKET" visible
+    [9] See the current ticket in closed tickets
+    [10] See the service "Manicure" in the cart
+    [11] See the payment history "Cash" visible in payment tab
+    [13] See the check icon
+    [14] See a popup dialog containing the title "VOID ITEM"
+    [16] Do NOT see the service "Manicure" in the cart
+    [17] See a popup dialog with title "Confirm Save Ticket"
+    [17] See a popup dialog with content "Are you sure you want to save this ticket?"
+    [18] See the text "Please select a ticket." in the ticket adjustment screen
+    [22] See a popup dialog with title "Confirm Void"
+    [23] See the selected "SERVICE" tab on the Home page
 
   @ADJ-7 @todo
   Scenario: Void a sold gift card and check its history
@@ -482,8 +621,13 @@ Feature: Ticket adjustment
     [30] See the first type "ActivateAddOn" in the gift card detail list
     [30] See the first amount "$50.00" in the gift card detail list
 
+  # Merged from:
+  # - ADJ-8: Remove the tax and pay by gift card
+  # - ADJ-9: Add the tax back and pay by gift card
   @ADJ-8 @todo
-  Scenario: Remove the tax and pay by gift card
+  Scenario: Adjust a ticket: remove the tax and add it back
+
+    Part ADJ-8: Remove the tax and pay by gift card
     The tax becomes $0.00 and the ticket is paid again and saved
 
     Before:
@@ -546,8 +690,7 @@ Feature: Ticket adjustment
     [23] See a popup dialog with title "Confirm Save Ticket"
     [24] See the text "Please select a ticket." in the ticket adjustment screen
 
-  @ADJ-9 @todo
-  Scenario: Add the tax back and pay by gift card
+    Part ADJ-9: Add the tax back and pay by gift card
     The tax is charged again and the ticket is paid again and saved
 
     Before:
@@ -611,126 +754,3 @@ Feature: Ticket adjustment
     [22] See the payment history "Gift (1111)" visible in payment tab
     [24] See a popup dialog with title "Confirm Save Ticket"
     [25] See the text "Please select a ticket." in the ticket adjustment screen
-
-  @ADJ-10 @todo
-  Scenario: Add a customer to a closed ticket and check the points
-    The loyalty points of the ticket are issued to the customer
-
-    Before:
-    - Logged in to the salon; HOME page is available
-    - Technician Hazel is clocked in
-
-    Steps:
-    1. Open the HOME page
-    2. Clock in the timesheet with PIN "<PIN: Hazel>" by UI
-    3. Select the "Hazel" employee
-    4. Add the "Manicure" service to the cart
-    5. Select the service "Manicure" in the cart
-    6. Change price amount "51.51"
-    7. Click on the "Pay" button
-    8. Select the "Cash" payment type
-    9. Click on the "Close Ticket" button in the popup dialog
-    10. Click on the header menu
-    11. Select the "Manager" label in the menu list
-    12. Select the "Ticket Adjustment" label in the expanded list
-    13. Search for the current ticket id
-    14. Select the current ticket in closed tickets
-    15. Add the phone number customer "9999999999"
-    16. Click on the "CONFIRM" button
-    17. Click on the "SAVE" button in the popup dialog
-    18. Open the GIFT_CARD_BALANCE page
-    19. Click on the "LOYALTY" button
-    20. Search gift card "9999999999"
-    21. Go back to the HOME page
-    22. Clock out the timesheet with PIN "<PIN: Hazel>"
-
-    Data:
-    Technician: Hazel
-    Customer: 9999999999, Tin
-    Service / product: Manicure
-    Price: 51.51
-    Payment type: Cash
-    Gift card: 9999999999
-
-    Expected, with the number of the step:
-    [2] See the employee "Hazel" in the employee list
-    [3] See the "Ticket View" screen
-    [3] See the "Manicure" service
-    [4] See the cart showing 1 item added
-    [6] See the total price "$51.51" visible
-    [8] See a popup dialog with title "Change Due"
-    [8] See a popup dialog with content "CHANGE$0.00"
-    [9] The HOME page opens
-    [9] See the selected "SERVICE" tab on the Home page
-    [12] The TICKET_ADJUSTMENT page opens
-    [12] See the "Ticket Adjustment" screen
-    [12] See the text "TICKET" visible
-    [13] See the current ticket in closed tickets
-    [14] See the service "Manicure" in the cart
-    [15] See a new customer "Tin" on ticket
-    [16] See a popup dialog with title "Confirm Save Ticket"
-    [17] See the text "Please select a ticket." in the ticket adjustment screen
-    [20] See the first date is today in the loyalty detail list
-    [20] See the first type "Issuance" in the loyalty detail list
-    [20] See the first amount "102" in the gift card detail list
-
-  @ADJ-11 @todo
-  Scenario: Remove the payment and void the item
-    The emptied ticket returns to HOME, where it is voided
-
-    Before:
-    - Logged in to the salon; HOME page is available
-    - Technician Luna is clocked in
-
-    Steps:
-    1. Open the HOME page
-    2. Clock in the timesheet with PIN "<PIN: Luna>" by UI
-    3. Select the "Luna" employee
-    4. Add the "Manicure" service to the cart
-    5. Pay the exact amount by "Cash" (wait until the page is loaded)
-    6. Click on the header menu
-    7. Select the "Manager" label in the menu list
-    8. Select the "Ticket Adjustment" label in the expanded list
-    9. Search for the current ticket id
-    10. Select the current ticket in closed tickets
-    11. Select the "PAYMENT" tab
-    12. Remove the payment history "Cash"
-    13. Select the service "Manicure" in the cart
-    14. Click on the action "VOID ITEM" button
-    15. Select the reason "System Test"
-    16. Click on the "OK" button
-    17. Click on the "CONFIRM" button
-    18. Click on the "SAVE" button in the popup dialog
-    19. Go back to the HOME page
-    20. Click ticket of current ticket
-    21. Click on the "Void Ticket" button
-    22. Select the reason "Mistake"
-    23. Click on the "confirm" button in the popup dialog
-    24. Clock out the timesheet with PIN "<PIN: Luna>"
-
-    Data:
-    Technician: Luna
-    Service / product: Manicure
-    Payment type: Cash
-    Reason: System Test, Mistake
-
-    Expected, with the number of the step:
-    [2] See the employee "Luna" in the employee list
-    [3] See the "Ticket View" screen
-    [3] See the "Manicure" service
-    [4] See the cart showing 1 item added
-    [5] See the selected "SERVICE" tab on the Home page
-    [8] The TICKET_ADJUSTMENT page opens
-    [8] See the "Ticket Adjustment" screen
-    [8] See the text "TICKET" visible
-    [9] See the current ticket in closed tickets
-    [10] See the service "Manicure" in the cart
-    [11] See the payment history "Cash" visible in payment tab
-    [13] See the check icon
-    [14] See a popup dialog containing the title "VOID ITEM"
-    [16] Do NOT see the service "Manicure" in the cart
-    [17] See a popup dialog with title "Confirm Save Ticket"
-    [17] See a popup dialog with content "Are you sure you want to save this ticket?"
-    [18] See the text "Please select a ticket." in the ticket adjustment screen
-    [22] See a popup dialog with title "Confirm Void"
-    [23] See the selected "SERVICE" tab on the Home page
