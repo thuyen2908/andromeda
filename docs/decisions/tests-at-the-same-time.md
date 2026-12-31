@@ -72,6 +72,10 @@ The app has three roles by default: Employee, Manager and Owner.
 | Something rare, such as a day off or another queue | In words: "an employee who is off today" | Yes. There is only one, so the few journeys wait for each other |
 | The default technician for Quick Sale | "the default technician" | No. A store has only one, so find the ticket by its own number |
 | A new role or a new employee | The case makes it with a name of its own, and deletes it | No |
+| Somebody whose own data the case changes, such as the commission | The case makes this employee too | No. Otherwise the next case gets a person with another commission |
+
+One person stays with a journey from its start to its end, and nobody else gets them in between.
+No case may need what another case left behind with the same person.
 
 Everyone in the pool of "Employee" needs the same commission, hours and services.
 Otherwise a case passes with one of them and fails with another.
