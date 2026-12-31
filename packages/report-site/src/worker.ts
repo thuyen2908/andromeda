@@ -1,4 +1,5 @@
 // The program at Cloudflare that shows the files of the bucket. `mise run report:setup` puts it online.
+import { isSignedIn, loginPage, signIn } from "./login.ts";
 
 /** The part of Cloudflare's bucket that we use, see https://developers.cloudflare.com/r2/api/workers/workers-api-reference/ */
 export interface Bucket {
@@ -28,17 +29,6 @@ function startOfPart(range: string | null): number | undefined {
 const afterTheEnd = (size: number) =>
   new Response(null, { status: 416, headers: { "Content-Range": `bytes */${size}` } });
 
-const hash = async (text: string) =>
-  new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))).join();
-
-/** One login for everyone. Without a password in the settings of the program, nobody gets in. */
-async function mayRead(request: Request, password: string | undefined): Promise<boolean> {
-  if (!password) return false;
-  const right = `Basic ${btoa(`andromeda:${password}`)}`;
-  // Hashes, because comparing the texts takes longer the more of the password is right.
-  return (await hash(request.headers.get("Authorization") ?? "")) === (await hash(right));
-}
-
 interface Settings {
   REPORTS: Bucket;
   /** `mise run report:setup` takes it from fnox.toml. */
@@ -47,15 +37,15 @@ interface Settings {
 
 export default {
   async fetch(request: Request, { REPORTS, REPORTS_PASSWORD }: Settings): Promise<Response> {
-    if (!(await mayRead(request, REPORTS_PASSWORD))) {
-      const headers = { "WWW-Authenticate": 'Basic realm="Andromeda Report"' };
-      return new Response("This page needs the username and the password of the reports.", {
-        status: 401,
-        headers,
-      });
+    const { pathname } = new URL(request.url);
+    // The login page shows these two, so they need no login.
+    if (!["/icon.png", "/andromeda.webp"].includes(pathname)) {
+      // Without a password in the settings, nobody gets in.
+      if (!REPORTS_PASSWORD) return loginPage();
+      if (request.method === "POST") return signIn(request, REPORTS_PASSWORD);
+      if (!(await isSignedIn(request, REPORTS_PASSWORD))) return loginPage();
     }
     if (!["GET", "HEAD"].includes(request.method)) return new Response("Only for reading.", { status: 405 });
-    const { pathname } = new URL(request.url);
     const key = pathname.endsWith("/") ? `${pathname.slice(1)}index.html` : pathname.slice(1);
     const isAttachment = pathname.includes("/data/attachments/");
     // A player jumps in a video by asking for a part. Only attachments, because the name of one never gets another content.

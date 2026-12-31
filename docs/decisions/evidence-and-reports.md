@@ -185,11 +185,12 @@ Print it in your own terminal, and not through an agent:
 fnox get REPORTS_PASSWORD
 ```
 
-The browser asks for both, and can save them.
+A login lasts one week, and ends early when the password changes.
 Someone without a key for our secrets gets the password from the owner, in a private chat.
 
 - **To change the password**, for example when somebody leaves, run `fnox set REPORTS_PASSWORD` and merge that. It needs at least 16 characters. Then the owner pulls `main` and runs `mise run report:setup`, see [Cloudflare](../setup/services.md#cloudflare). Until then, the old one works.
 - **Nothing secret may be in a report**, because many people know the password. So [traces stay out](#traces-stay-on-your-own-computer), and the search for our secrets comes before every upload.
+- **The login page is our own**, `login.ts` in `packages/report-site`. The small window of the browser needs no code, but it asks again after every restart, and password managers often cannot fill it in. Only the icon and the logo load without a login.
 - **It only shows files.** Nobody can change one or get a list of them, and the bucket has no address of its own.
 - **The results of a full run are also on GitHub for 7 days**, with the videos, for everyone who is signed in there.
 

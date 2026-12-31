@@ -49,11 +49,14 @@ function row(run: Run, repo: string, reports: Set<number>): string {
 <td>${when(run)}<small>${origin(run, repo)}</small></td>${cells.join("")}<td>${report}</td></tr>`;
 }
 
-const style = `
-:root { color-scheme: light dark; --page: light-dark(#f9f9f9, #0b0b0b); --card: light-dark(#fff, #191919);
+/** Of our own pages, light and dark. */
+export const colors = `:root { color-scheme: light dark; --page: light-dark(#f9f9f9, #0b0b0b); --card: light-dark(#fff, #191919);
   --ink: light-dark(#191919, #efefef); --quiet: light-dark(#666, #9c9c9c); --line: light-dark(#e7e7e7, #303030);
   --link: light-dark(#1b64be, #6aabf1);
-  --good-ink: light-dark(#006c10, #53c556); --bad-ink: light-dark(#b32425, #f08a8a); }
+  --good-ink: light-dark(#006c10, #53c556); --bad-ink: light-dark(#b32425, #f08a8a); }`;
+
+const style = `
+${colors}
 * { box-sizing: border-box; }
 body { margin: 0 auto; max-width: 68rem; padding: 2rem 1rem 4rem; background: var(--page); color: var(--ink);
   font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
