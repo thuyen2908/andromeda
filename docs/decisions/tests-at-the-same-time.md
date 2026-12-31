@@ -8,7 +8,8 @@ date: 2026-12-31
 
 Two tests can run at the same time when they do not touch the same employee, customer or gift card.
 So a scenario names a role, and each running test borrows somebody with this role whom nobody else uses.
-**This is not built yet**, [AND-45](https://linear.app/thylia/issue/AND-45) does it.
+The code is in `packages/pool`, and in `apps/galaxy-access/shared/people.ts` for who can be borrowed.
+`mise run pool:show` prints who and what is lent right now.
 The rules for [writing such a test](../writing-tests.md#tests-at-the-same-time) count already.
 
 ## Why the old tests wait for each other
@@ -51,11 +52,14 @@ With two steps, one case can hold Dylan and another one Kim, and both wait for a
 ## The portal stays the source of truth
 
 The list never decides who exists, so the two cannot drift apart.
-Before its first case, each run reads the portal and writes the pool new.
-Only who is taken stays as it was, because other runs are working with these people.
+Before its first case, each run compares the list with the portal.
+When they are the same, the list stays as it is.
+When they differ, the run corrects it and writes into its log what was wrong.
+Who is taken stays as it was, because other runs are working with these people.
 
 - **We take only as many as we need**, not all 139 employees of the store.
 - **The role alone is not enough.** The 139 have 8 different commission set-ups, so a payroll case would pass with one and fail with another. The run also compares pay, queue and hours, and 42 people have all of them the same (2027-01-01).
+- **To borrow another kind of person**, such as one in the appointment book, add it to `kinds` in `people.ts`, with the settings that it needs.
 - **When too few fit**, the run stops before the first case and says so. Then somebody has changed the store.
 - **For a POS profile, the field Device ID has the last word.** The server refuses a second device, also when a person activated a phone by hand.
 
@@ -63,10 +67,10 @@ Only who is taken stays as it was, because other runs are working with these peo
 
 | What happens | What the list does |
 | --- | --- |
-| A run crashes | Every loan has an end: some minutes for an employee, 45 for a POS profile |
+| A run crashes | Every loan has an end: some minutes for an employee, 50 for a POS profile |
 | A slow run gives somebody back too late | Nothing. Only who holds a person can give them back |
 | The answer gets lost | The same case asks again, and gets the same people |
-| A case failed, or its time was over | The person may still be clocked in. So the list lends others first |
+| A case failed, or its time was over | The person may still be clocked in. So the list lends others first. Nothing clocks them out yet: that comes with the first journey that clocks somebody in |
 | Nobody is free for a long time | The case stops and says who it waited for. This time does not count as time of the case |
 | The list cannot be reached | The run stops and says so. There is no second way, because two ways would lend the same person twice |
 
@@ -89,7 +93,7 @@ Three things make the move small:
 
 - The tests know only three requests: refresh, borrow and give back. Supabase would answer the same three.
 - The rules are plain SQL. In Postgres, `for update skip locked` takes the place of "one request after the other".
-- There is nothing to copy, because every run writes the pool new. Switch while no test runs.
+- There is nothing to copy, because the first run fills an empty list from the portal. Switch while no test runs.
 
 ## What else we thought about
 
@@ -112,7 +116,7 @@ The app has three roles by default: Employee, Manager and Owner.
 | Somebody who works: clocks in, gets tickets and turns | "Employee 1" | Yes. In our 162 planned [journeys](../journeys.md), about 120 need one, 21 need two and one needs three |
 | Hourly pay | "Hourly employee 1" | Yes. It is no role, but the payroll is another one |
 | Something rare, such as a day off or another queue | In words: "an employee who is off today" | Yes. There is only one, so the few journeys wait for each other |
-| The default technician for Quick Sale | "Default technician 1" | Yes. A store has only one, so these few journeys wait for each other. One of them checks that this person has no ticket |
+| The default technician. The app gives this person every ticket of the button FAST SALE, without asking who does the work | "Default technician 1" | Yes. A store has only one, so these few journeys wait for each other. One of them checks that this person has no ticket |
 | A new role or a new employee | The case makes it with a name of its own, and deletes it | No |
 | Somebody whose own data the case changes, such as the commission | The case makes this employee too | No. Otherwise the next case gets a person with another commission |
 
@@ -120,8 +124,10 @@ One person stays with a journey from its start to its end, and nobody else gets 
 No case may need what another case left behind with the same person.
 
 **Owner and Manager:** the store has two Owners and one Manager with a PIN (2027-01-01).
-That is enough, because all tests can use the same PIN.
+That is enough, because typing a PIN takes nobody away: seven phones typed the same one within 30 seconds on 2026-12-31, and it worked.
 Nobody borrows them for that, so a run that crashes leaves nothing behind, and no other run waits.
+A few old cases clock in the people named "Owner" and "Jamie".
+They only need a technician, so they become "Employee 1".
 
 **For AI steps**, the code puts the real name into the sentence, because "Employee 1" stands nowhere in the app.
 
@@ -147,4 +153,3 @@ Names are not the only limit.
 In the old tests, staging answered with errors for some seconds when too much ran at once.
 Ten phones at once worked on 2026-12-31, with cases that change no data.
 So add a few at a time, and look at the errors.
-Until the list is there, cases that change data must not run at the same time.

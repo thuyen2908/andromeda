@@ -217,6 +217,9 @@ importers:
       '@repo/app-files':
         specifier: workspace:*
         version: link:../../packages/app-files
+      '@repo/pool':
+        specifier: workspace:*
+        version: link:../../packages/pool
       execa:
         specifier: 10.2.1
         version: 10.2.1
@@ -269,6 +272,25 @@ importers:
       fflate:
         specifier: 0.8.4
         version: 0.8.4
+    devDependencies:
+      '@types/node':
+        specifier: 26.6.12
+        version: 26.6.12
+      typescript:
+        specifier: 7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+
+  packages/pool:
+    dependencies:
+      '@repo/report-site':
+        specifier: workspace:*
+        version: link:../report-site
+      execa:
+        specifier: 10.2.1
+        version: 10.2.1
     devDependencies:
       '@types/node':
         specifier: 26.6.12

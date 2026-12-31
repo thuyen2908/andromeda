@@ -22,7 +22,7 @@ These pages say what we chose, not what is ready.
 - [Secrets are encrypted in the repo](encrypted-secrets.md)
 - [The portal is the source of truth for test data](test-data-in-the-portal.md)
 - [Tests that need a setting](settings-in-tests.md), not built yet
-- [Each running test has its own test data](tests-at-the-same-time.md), not built yet
+- [Each running test has its own test data](tests-at-the-same-time.md)
 - [Knowledge is linked Markdown](linked-markdown.md)
 - [One folder for Galaxy Access](one-product-folder.md)
 - [The Windows tool depends on how the app is built](windows-tool.md)

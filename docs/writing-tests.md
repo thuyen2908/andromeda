@@ -156,7 +156,7 @@ When the answer is "one of them fails", change the step:
 
 | Do | Not | Why |
 | --- | --- | --- |
-| Name everybody in one step at the start: `Given I work with "Employee 1" and "Employee 2"`. Then use these names in the other steps | "Dylan", because the old text says so | Only one test at a time can use a name. This step is not built yet, so a case that needs it waits for [AND-45](https://linear.app/thylia/issue/AND-45) |
+| Name everybody in one step at the start: `Given I work with "Employee 1" and "Employee 2"`. Then use these names in the other steps | "Dylan", because the old text says so | Only one test at a time can use a name. |
 | "with the PIN of the role "Owner"" | A name, when the case is only about what somebody may do | Everyone can share a PIN. Nobody is borrowed for it, so nobody waits, also after a crash |
 | "I clock in as "Employee 1"", for everyone who clocks in or gets a ticket | "Owner" or "Jamie", because the old text clocks them in | There they are names of people, and not roles. With two tests at once, one clocks out the technician of the other |
 | "The sales of "Employee 1" are $20.11 higher than before" | "The sales of "Employee 1" are $20.11" | An earlier test may have sold something with the same person today |
@@ -194,7 +194,7 @@ It named two reasons against it, and both were wrong.
 | Waiting | Wait for what a person would wait for, with such a check. No `waitForTimeout()`, no `networkidle`, no `force: true` | [Actionability](https://playwright.dev/docs/actionability) |
 | The sign-in | `web/fixtures.ts` signs in once for each worker, and every case starts with a copy. Playwright recommends this for tests that change data on the server. So no case signs in by itself. The copy stays in memory, because a file with it would be a login | [Authentication](https://playwright.dev/docs/auth) |
 | What a case needs before and after | A fixture, because it cleans up in the same place, also after a failure, and runs only for cases that use it. Not `Before` and `After` | [Fixtures](https://playwright.dev/docs/test-fixtures) |
-| What all cases need once | A setup project, such as `shared/time-zone.setup.ts` | [Global setup](https://playwright.dev/docs/test-global-setup-teardown) |
+| What all cases need once | A setup project, such as `shared/store.setup.ts` | [Global setup](https://playwright.dev/docs/test-global-setup-teardown) |
 | A screen that several steps use | A page object, such as `web/appointment-book.ts`: a class with the locators and actions of that screen, which the steps get as a fixture. The checks stay in the `Then` steps. A screen that only one step uses needs none | [Page object models](https://playwright.dev/docs/pom) |
 | Cases that do not disturb each other | Each case makes its own data, with a name that no other case has. No case needs that another one ran before | [Parallel tests](https://playwright.dev/docs/test-parallel) |
 | A server that is not ours | `page.route()` gives the answer. For our own server, see the next table | [Mock APIs](https://playwright.dev/docs/mock) |

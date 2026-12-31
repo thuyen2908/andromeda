@@ -1,8 +1,11 @@
-// Playwright runs this before all cases, because the app refuses a sign-in from another time zone than the one of the store.
+// Playwright runs this before all cases, in this order. When something is wrong with the store, no case starts.
 import { test } from "@playwright/test";
 
+import { lookUpEmployees } from "./employees.ts";
+import { choosePeople, sharedList } from "./people.ts";
 import { lookUpTimeZone } from "./time-zone.ts";
 
+// The app refuses a sign-in from another time zone than the one of the store.
 test("Read the time zone of the test store in the portal", async ({ browser }) => {
   // Without it, Playwright writes the text of the open page into `error-context.md` when the time is over, and everyone can download that on GitHub.
   // The portal shows data of all stores here, and activation codes in the Android cases, so there it stays switched off.
@@ -26,4 +29,9 @@ To go on without the look-up, set the variable STORE_TIME_ZONE, such as to Ameri
     delete process.env["STAGING_PORTAL_PASSWORD"];
     delete process.env["PLAYWRIGHT_NO_COPY_PROMPT"];
   }
+});
+
+// The portal decides who exists, and the shared list only who is taken. When they differ, the list is corrected.
+test("Compare the people in the shared list with the portal", async () => {
+  await sharedList().refresh(choosePeople(await lookUpEmployees()));
 });

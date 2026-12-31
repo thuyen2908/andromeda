@@ -86,10 +86,6 @@ test.each<[string, Partial<Choice>, string, number, number]>([
   expect([made.only, made.web.length, made.android.length]).toEqual([only, web, android]);
 });
 
-test("each phone begins at another POS profile", () => {
-  expect(plan({}, 74).android.map(({ first }) => first)).toEqual([74, 75]);
-});
-
 test.each<[string, Partial<Choice>, string]>([
   ["nothing fits", { cases: "NOPE" }, "These have cases: APT, LOG, TKT"],
   ["the feature is not on this platform", { cases: "LOG", platform: "android" }, 'platform "android"'],

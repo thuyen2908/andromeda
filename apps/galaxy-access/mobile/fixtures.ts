@@ -5,6 +5,7 @@ import { createBdd, test as base } from "playwright-bdd";
 
 import { lookUpPins, type PinOf } from "../shared/employees.ts";
 import { Notes } from "../shared/notes.ts";
+import { type People, withPeople } from "../shared/people.ts";
 import { activate } from "./activate.ts";
 import { around, boxes, drawBoxes } from "./cover.ts";
 import { screenshot, useEmulator } from "./emulator.ts";
@@ -12,7 +13,10 @@ import { Film } from "./film.ts";
 import { installApp } from "./install.ts";
 import { Phone } from "./phone.ts";
 
-export const test = base.extend<{ app: Phone; film: Film; notes: Notes }, { phone: Phone; pinOf: PinOf }>({
+export const test = base.extend<
+  { app: Phone; film: Film; notes: Notes; people: People },
+  { phone: Phone; pinOf: PinOf }
+>({
   /** Installs and activates the app once per worker. After that, the app needs no sign-in. */
   phone: [
     async ({ browser }, use) => {
@@ -40,8 +44,16 @@ export const test = base.extend<{ app: Phone; film: Film; notes: Notes }, { phon
   // oxlint-disable-next-line eslint/no-empty-pattern -- Playwright reads the names from this pattern
   pinOf: [async ({}, use) => use(await lookUpPins()), { scope: "worker", timeout: 90_000 }],
 
+  /** Who a case has borrowed. The time to wait for somebody does not count as time of the case. */
+  people: [
+    // oxlint-disable-next-line eslint/no-unused-vars -- naming `phone` here starts it first, because that takes longer than a loan may
+    ({ $bddTestData, phone }, use, testInfo) => withPeople($bddTestData?.steps ?? [], testInfo, use),
+    { timeout: 12 * 60_000 },
+  ],
+
   /** Starts the app new for every test, so that no test sees the screen of another one, and films it. */
-  film: async ({ phone }, use, testInfo) => {
+  // oxlint-disable-next-line eslint/no-unused-vars -- naming `people` here borrows them first, because the recorder stops after 3 minutes
+  film: async ({ phone, people }, use, testInfo) => {
     await phone.run({ launchApp: { stopApp: true } });
     await waitForHome(phone);
     phone.covers = [];

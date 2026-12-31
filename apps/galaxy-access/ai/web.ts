@@ -14,12 +14,12 @@ export const test = base.extend<{ ai: Ai }>({
 
 const { When, Then } = createBdd(test);
 
-When(anyStep, async ({ ai }, step: string, table?: unknown) => {
+When(anyStep, async ({ ai, people }, step: string, table?: unknown) => {
   refuseTable(table);
-  await ai.do(step);
+  await ai.do(people.fill(step));
 });
 
-Then(anyStep, async ({ ai }, expected: string, table?: unknown) => {
+Then(anyStep, async ({ ai, people }, expected: string, table?: unknown) => {
   refuseTable(table);
-  await ai.check(expected);
+  await ai.check(people.fill(expected));
 });

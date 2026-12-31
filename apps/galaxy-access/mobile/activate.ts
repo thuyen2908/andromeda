@@ -1,82 +1,115 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 
 import type { Browser } from "@playwright/test";
 
-import { type Portal, type Profile, withPortal } from "../shared/portal.ts";
-import { inOrder, leftBehind } from "../shared/profiles.ts";
+import { sharedList } from "../shared/people.ts";
+import { type Portal, withPortal } from "../shared/portal.ts";
 import { adb, reports } from "./emulator.ts";
 import type { Element, Phone } from "./phone.ts";
 
-/** Says which device has to give its profile back. Not in the folder of one run, so the next run still finds it. */
-export const deviceFile = join(reports, "../pos-device.txt");
+const posProfile = "POS profile";
+/** A store has at most 20, and number 20 is its default one. See "Activation codes and POS profiles" in overview.md. */
+const names = Array.from({ length: 19 }, (_, index) => `POS-${index + 1}`);
 
-/** The time of the run counts too, see `globalTimeout` in playwright.config.ts. */
-const longestWait = 15 * 60_000;
+/**
+ * Minutes after the activation. `globalTimeout` in playwright.config.ts stops every run earlier.
+ * So a device that has a profile for longer was left behind by a run that could not clean up.
+ */
+const longestRun = 45;
+
+/** Minutes. The time of the run counts too, see `globalTimeout` in playwright.config.ts. */
+const longestWait = 15;
+
+/** What this computer has to give back. Not in the folder of one run, so the next run still finds it. */
+const file = join(reports, "../pos-profile.json");
+interface Mine {
+  holder: string;
+  /** Missing until the app is activated. */
+  device?: string;
+}
+function remember(mine: Mine): void {
+  mkdirSync(reports, { recursive: true });
+  writeFileSync(file, JSON.stringify(mine));
+}
+
+export const hasProfile = (): boolean => existsSync(file);
+
+export async function giveBackProfile(portal: Portal): Promise<void> {
+  const { holder, device }: Mine = JSON.parse(readFileSync(file, "utf8"));
+  // The portal first, because the next run looks there as soon as the list says that the profile is free.
+  if (device) await portal.giveBack(device);
+  await returnLoan(holder, true);
+}
+
+/** Forgets it here too, so that nobody gives it back a second time as clean. */
+async function returnLoan(holder: string, clean: boolean): Promise<void> {
+  await sharedList().giveBack(holder, clean);
+  rmSync(file, { force: true });
+}
 
 /** Activates the app with a profile that nobody else uses. After that, the app needs no sign-in. */
 export async function activate(phone: Phone, browser: Browser): Promise<void> {
   await withPortal(browser, async (portal) => {
     // After a failed test, Playwright starts again in a new process, and this device still has a profile.
-    if (existsSync(deviceFile)) await portal.giveBack(readFileSync(deviceFile, "utf8"));
+    if (hasProfile()) await giveBackProfile(portal);
 
-    const end = Date.now() + longestWait;
+    const there = new Set((await portal.profiles()).map(({ computerName }) => computerName));
+    const missing = names.filter((name) => !there.has(name));
+    if (missing.length > 0)
+      throw new Error(
+        `The test store has no POS profile ${missing.join(", ")}. Look in the portal under POS Profile.`,
+      );
+    const list = sharedList();
+    await list.refresh({ [posProfile]: names });
+
+    const end = Date.now() + longestWait * 60_000;
     while (Date.now() < end) {
       // oxlint-disable no-await-in-loop -- each try needs the result of the one before
-      // The app first, because another phone can take the profile between our choice and the activation. So that has to be short.
-      const field = await openApp(phone);
-      const profile = await choose(portal, end);
+      // A little longer than a run, so that the device in the portal is old enough when the loan is over.
+      const { holder, loans } = await list.borrow([posProfile], {
+        minutes: longestRun + 5,
+        longestWait: Math.ceil((end - Date.now()) / 60_000),
+      });
+      remember({ holder }); // At once, so that it goes back also when the portal does not answer.
+      const profile = (await portal.profiles()).find(({ computerName }) => computerName === loans[0]?.name);
+      if (!profile) throw new Error(`The portal does not show ${loans[0]?.name} any more.`);
+      if (profile.deviceId && minutesSince(await portal.activatedAt(profile)) < longestRun) {
+        console.log(`Somebody uses ${profile.computerName} without the shared list. Taking another one.`);
+        await returnLoan(holder, false); // Not clean, so the list lends it last.
+        await wait(15_000);
+        continue;
+      }
       const code = await portal.free(profile);
-      if (!code) continue; // Another run was faster.
-      const refusal = await enter(phone, field, code);
+      if (!code) {
+        await returnLoan(holder, false); // The same, but only a moment ago.
+        continue;
+      }
+      const refusal = await enter(phone, await openApp(phone), code);
       if (!refusal) {
-        await remember(portal, profile);
+        // The app has accepted us and refuses every other device, so the device in the portal is ours.
+        const device = (await portal.profiles()).find(({ id }) => id === profile.id)?.deviceId;
+        if (!device)
+          throw new Error(
+            `The portal shows no device for ${profile.computerName}, but the app is activated.`,
+          );
+        remember({ holder, device });
+        console.log(`This run uses the POS profile ${profile.computerName}.`);
         return;
       }
       console.log(`The app refused ${profile.computerName}: ${refusal}`);
       // A device can have only one profile, and it still has the one of a run that was stopped.
       const device = /This device (\S+) has already been registered/.exec(refusal)?.[1];
       if (device) await portal.giveBack(device);
+      await returnLoan(holder, true);
       // oxlint-enable no-await-in-loop
     }
     throw new Error("The app was not activated within 15 minutes. The lines above say why.");
   });
 }
 
-/** Takes a free profile. When there is none, it waits until another run gives one back. */
-async function choose(portal: Portal, end: number): Promise<Profile> {
-  const first = process.env["FIRST_PROFILE"];
-  const names = inOrder(first ? Number(first) : undefined);
-  while (Date.now() < end) {
-    // oxlint-disable no-await-in-loop -- looks again and again, and the portal shows one profile at a time
-    const all = await portal.profiles();
-    const profiles = names.flatMap((name) => all.find(({ computerName }) => computerName === name) ?? []);
-    if (profiles.length === 0)
-      throw new Error("The test store has none of the POS profiles POS-1 to POS-19.");
-    const free = profiles.find(({ deviceId }) => !deviceId);
-    if (free) return free;
-
-    const taken = [];
-    for (const profile of profiles) taken.push({ profile, takenAt: await portal.activatedAt(profile) });
-    const old = leftBehind(taken);
-    if (old) return old;
-    console.log(`Other runs use all ${profiles.length} POS profiles. Waiting for a free one.`);
-    // Not all at the same time, or everyone who waits wants the same profile.
-    await wait(15_000 + Math.random() * 30_000);
-    // oxlint-enable no-await-in-loop
-  }
-  throw new Error("No POS profile was free for 15 minutes. Start this run again later.");
-}
-
-/** The app has accepted us and refuses every other device, so the device in the portal is ours. */
-async function remember(portal: Portal, { id, computerName }: Profile): Promise<void> {
-  const device = (await portal.profiles()).find((profile) => profile.id === id)?.deviceId;
-  if (!device) throw new Error(`The portal shows no device for ${computerName}, but the app is activated.`);
-  mkdirSync(reports, { recursive: true });
-  writeFileSync(deviceFile, device);
-  console.log(`This run uses the POS profile ${computerName}.`);
-}
+const minutesSince = (time: Date) => (Date.now() - time.getTime()) / 60_000;
 
 /** Opens the app on its activation screen, and returns the field for the code. */
 async function openApp(phone: Phone): Promise<Element> {

@@ -2,7 +2,8 @@ import { expect, test } from "vitest";
 
 import { type Employee, findPin } from "./employees.ts";
 
-const owner = (changes: Partial<Employee> = {}): Employee => ({
+type Person = Pick<Employee, "role" | "isActive" | "pin">;
+const owner = (changes: Partial<Person> = {}): Person => ({
   role: "Owner",
   isActive: true,
   pin: "0815",

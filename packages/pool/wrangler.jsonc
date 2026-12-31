@@ -1,0 +1,10 @@
+// How the list of who and what is lent runs at Cloudflare. See docs/decisions/tests-at-the-same-time.md
+{
+  "name": "andromeda-pool",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-16",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": { "bindings": [{ "name": "POOLS", "class_name": "PoolObject" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PoolObject"] }],
+}
