@@ -144,13 +144,22 @@ A value that differs, with everything else shared:
 ## Tests at the same time
 
 Many tests share one store, so write each one as if ten others were running.
-[The reason](decisions/tests-at-the-same-time.md) is how the old tests ended: in groups that wait for each other.
+A test that blocks others makes every run on GitHub longer, for everyone.
+That is how [the old tests](decisions/tests-at-the-same-time.md) ended: in groups that wait for each other.
+
+**Ask for each step: what if another test does the same right now?**
+When the answer is "one of them fails", change the step:
+
+1. **Can the case have its own?** Then make it, such as a customer or a gift card.
+2. **Can the store lend it?** Employees and POS profiles come from the shared list. Borrow them, and never write a name or build a second way to share.
+3. **Can the check look only at what the case changed?** Then compare with before, on a number that nobody else changes.
 
 | Do | Not | Why |
 | --- | --- | --- |
 | Name everybody in one step at the start: `Given I work with "Employee 1" and "Employee 2"`. Then use these names in the other steps | "Dylan", because the old text says so | Only one test at a time can use a name. |
 | "with the PIN of the role "Owner"" | A name, when the case is only about what somebody may do | Everyone can share a PIN |
-| The amount on the own ticket, or in the payroll of "Employee 1" | "The total of today is $20.11", or "$20.11 higher than before" | Another test can pay between the two looks |
+| "The sales of "Employee 1" are $20.11 higher than before" | "The sales of "Employee 1" are $20.11" | An earlier test may have sold something with the same person today |
+| A number that only this case changes: its own ticket, or somebody it has borrowed | The total of the store, also not "$20.11 higher than before" | Another test can pay between the two looks |
 | Find the ticket by its number, and the customer by a name that only this case has | The first row, or the newest one | It can belong to another test |
 | Make a gift card or a customer that the case changes | The gift card 2222 for everyone | The balance changes in the middle |
 | Clean up only what the case made | Void all open tickets, or empty the waiting list | That breaks the other tests |

@@ -52,6 +52,7 @@ Never edit `.claude/skills`, because `mise run setup` overwrites it.
 - When docs and code disagree, the code wins. Fix the docs in the same change.
 - Never weaken a test or change its expected result to make it pass.
 - Do not change tests and agent instructions in the same pull request. Otherwise nobody can tell whether the new instructions work.
+- Write every test so that it can [run at the same time](docs/writing-tests.md#tests-at-the-same-time) as all others: borrow employees by their role, never by name, and check only what the test itself changed. A test that blocks others makes every run on GitHub longer.
 - Test only on staging, never on production, and only with the test stores in the [overview of the app](apps/galaxy-access/overview.md#test-environment). Tests create tickets and payments, and can send messages.
 - Usernames, passwords, PINs, activation codes, keys and every address of staging are secrets. Never write one readable in a file, a ticket, a pull request or a report. They are [encrypted](docs/decisions/encrypted-secrets.md) in `fnox.toml`. Run a command that needs them with `fnox exec -- <command>`, and never print them.
 - The repo is public, and XSofts agreed to that. Store names, business rules and business words are not secret.
