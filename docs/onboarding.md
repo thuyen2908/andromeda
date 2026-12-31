@@ -89,7 +89,7 @@ The command line tools of the Android SDK are enough, and much smaller.
 The first Windows laptop was set up like this, in PowerShell and in the folder of the repo.
 The two tools need Java, and `mise x` brings it:
 
-1. Download the [command line tools](https://developer.android.com/studio#command-line-tools-only), and unpack them so that `<sdk>/cmdline-tools/latest/bin` holds `sdkmanager.bat`. Then set `ANDROID_HOME` for good, with your own folder, and open a new PowerShell:
+1. Download the [command line tools](https://developer.android.com/studio#command-line-tools-only), and unpack them so that `<sdk>/cmdline-tools/latest/bin` holds `sdkmanager.bat`. Then set `ANDROID_HOME` for good, with your own folder. After it, open every terminal again and restart your agent, because they know only the old value:
 
    ```powershell
    [Environment]::SetEnvironmentVariable("ANDROID_HOME", "D:\Android\Sdk", "User")
@@ -212,7 +212,8 @@ The price: every program that runs under your account can read the key without a
    op read "op://<vault>/<item>/password" | fnox -c .scratch/tmp/fnox.toml set AGE_IDENTITY --provider keychain --key-name age-key
    ```
 
-3. Put this into `~/AppData/Local/fnox/config.toml`. When the file already has these parts, such as for 1Password, replace them, because a part may be there only once:
+3. Make the folder `~/AppData/Local/fnox` in your own terminal. When an agent in the Claude desktop app makes it, only that app may see it.
+   Then put this into `config.toml` there. When the file already has these parts, such as for 1Password, replace them, because a part may be there only once:
 
    ```toml
    [providers.keychain]
@@ -236,9 +237,6 @@ The price: every program that runs under your account can read the key without a
    ```
 
 4. Check that `fnox exec --only STAGING_WEB_URL -- node --version` prints a version and nothing asks. Then delete `.scratch/tmp/fnox.toml`.
-
-Make the folder `~/AppData/Local/fnox` in your own terminal.
-When an agent in the Claude desktop app makes it, only that app may see it.
 
 ## Your own second computer
 

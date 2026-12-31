@@ -67,7 +67,7 @@ After it works, add a line here in a pull request.
 
 - **Mac with Apple silicon:** everything works.
 - **Mac with an Intel chip:** `hk` and `agnix` have no ready file for it, so `mise install` stops. See [below](#a-mac-with-an-intel-chip). Homebrew also [stops supporting](https://brew.sh/2026/06/11/homebrew-6.0.0) these Macs in September 2027, so use it only for Git.
-- **Windows:** use Git Bash, never WSL. Install the emulator first, and run `"$ANDROID_HOME/emulator/emulator" -accel-check` in Git Bash. When it says that WHPX is usable, nothing is missing. Otherwise it needs the Windows feature "Windows Hypervisor Platform", and only an administrator can switch it on. Without it, choose Light.
+- **Windows:** use Git Bash, never WSL. Install the emulator first, and run `"${ANDROID_HOME:-$LOCALAPPDATA/Android/Sdk}/emulator/emulator" -accel-check` in Git Bash. When it says that WHPX is usable, nothing is missing. Otherwise it needs the Windows feature "Windows Hypervisor Platform", and only an administrator can switch it on. Without it, choose Light.
 - **Linux:** the checks and tests run there on GitHub and in Devin, but nobody has worked on a Linux laptop yet.
 
 ### A Mac with an Intel chip
