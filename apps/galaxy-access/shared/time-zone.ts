@@ -8,7 +8,7 @@ interface StoreRow {
   timeZone?: string | null;
 }
 
-/** Reads the list of stores in the portal, which only the admin login sees. */
+/** Reads the list of stores in the portal, which the login of the merchant does not see. */
 export async function lookUpTimeZone(browser: Browser): Promise<string> {
   const page = await browser.newPage({ baseURL: env("STAGING_PORTAL_URL") });
   try {

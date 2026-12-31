@@ -70,7 +70,8 @@ test("restoring a file does not run setup", () => {
 test("a tag or a branch that is named origin/main does not count as main", () => {
   git("switch", "--quiet", "-c", "stranger");
   commit("not in main");
-  git("tag", "origin/main");
+  // Without it, git waits for a message in an editor when the person signs all tags.
+  git("tag", "--no-sign", "origin/main");
   git("branch", "origin/main");
   setupRan();
   git("worktree", "add", "--quiet", "--detach", join(repo, "worktree"), "stranger");

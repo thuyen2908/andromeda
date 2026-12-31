@@ -16,7 +16,7 @@ export async function withPortal<T>(browser: Browser, work: (portal: Portal) => 
     const page = await context.newPage();
     page.setDefaultTimeout(30_000);
     await signIn(page, env("STAGING_PORTAL_USERNAME"), env("STAGING_PORTAL_PASSWORD"));
-    await selectTestStore(page);
+    await expectTestStore(page);
     return await work(new Portal(page));
   } catch (error) {
     // Only its message. The error of a failed `expect` also holds the text of the page, such as an activation code,
@@ -113,15 +113,10 @@ export async function signIn(page: Page, username: string, password: string): Pr
   await page.waitForURL("**/dashboard");
 }
 
-/** The login can change every store on staging, so nothing happens before our own store is chosen. */
-async function selectTestStore(page: Page): Promise<void> {
-  await page.goto("/manage/select-merchant");
-  await page.getByPlaceholder("Search…").fill(storeName);
-  await page.getByRole("button", { name: `Switch to Merchant ${storeName}`, exact: true }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "OK" }).click();
-  await expectTestStore(page);
-}
-
+/** The account opens our store by itself. But it can switch to every store on staging, so nothing happens before this check. */
 async function expectTestStore(page: Page): Promise<void> {
-  await expect(page.getByRole("banner").getByText(storeName, { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("banner").getByText(storeName, { exact: true }),
+    `The portal does not show ${storeName}. Sign in with the account in STAGING_PORTAL_USERNAME, and choose this store under Select Merchant.`,
+  ).toBeVisible();
 }

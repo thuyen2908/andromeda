@@ -46,7 +46,10 @@ So we merge to save the starts, and stop where a failure would hide too much.
 - **When a journey fails early, its later checks do not run.** The report names the step, but the rest is unknown until it is repaired.
 - **Some checks lose their fresh start.** A bug that only shows right after the app opened can be missed.
 
-Checks of money stay separate for this reason, and a journey has a limit.
+So a journey has a limit, and amounts of money share one only when they belong to [the same job](../journeys.md#amounts-of-money).
+The owner chose that on 2027-01-01.
+Before, the only check of an amount had to stay separate.
+That would have split 14 of the first 162 journeys, and each part would make its own paid ticket again.
 
 ## Why a comment, and not a tag for each number
 

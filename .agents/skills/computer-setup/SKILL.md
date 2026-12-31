@@ -44,8 +44,8 @@ Take the first one that is possible here.
 | --- | --- | --- |
 | Tools at the right version | mise. It needs no administrator, because it is one file in the home folder | Yes |
 | | Without mise, work in the cloud. Installing every tool by hand at the version in `mise.toml` is possible, but nobody keeps it up to date | No |
-| Private key for the secrets | The keychain of the system, with the [keychain provider](https://fnox.jdx.dev/providers/keychain) of fnox. No other app is needed | On a Mac |
-| | 1Password, see [onboarding](../../../docs/onboarding.md#the-private-key-in-1password) | On a Mac |
+| Private key for the secrets | The keychain of the system, with the [keychain provider](https://fnox.jdx.dev/providers/keychain) of fnox. No other app is needed. On Windows, see [onboarding](../../../docs/onboarding.md#the-private-key-on-windows) | On a Mac and Windows |
+| | 1Password, see [onboarding](../../../docs/onboarding.md#the-private-key-in-1password). On Windows, it asks for every command | On a Mac and Windows |
 | | Bitwarden, Proton Pass, KeePass and [others](https://fnox.jdx.dev/providers/overview.html) | No |
 | | The file `age.txt`, only when the disk is encrypted | Yes |
 | Passwords of the person | Any password manager. The repo needs none | Yes |
@@ -54,7 +54,7 @@ Take the first one that is possible here.
 | | Orca, Paseo and similar apps start Claude Code or Codex for you, so our instructions work there too. They also make worktrees: let only one of them do that | No |
 | | Devin or Claude in the browser | Devin |
 | Android emulator | Android Studio | On a Mac |
-| | Only its [command line tools](https://developer.android.com/studio#command-line-tools-only), which are smaller | On Linux |
+| | Only its [command line tools](https://developer.android.com/studio#command-line-tools-only), which are smaller | On Linux and Windows |
 | | None: open a pull request, and GitHub runs the Android tests | Yes |
 | Own settings for agents | The dotfiles of the person | Yes |
 | | When they are not allowed here, ask for the three rules they miss most, and put them into the own instructions of the agent on this computer. Never into this repo | No |
@@ -67,7 +67,7 @@ After it works, add a line here in a pull request.
 
 - **Mac with Apple silicon:** everything works.
 - **Mac with an Intel chip:** `hk` and `agnix` have no ready file for it, so `mise install` stops. See [below](#a-mac-with-an-intel-chip). Homebrew also [stops supporting](https://brew.sh/2026/06/11/homebrew-6.0.0) these Macs in September 2027, so use it only for Git.
-- **Windows:** use Git Bash, never WSL. The emulator needs the Windows feature "Windows Hypervisor Platform", and only an administrator can switch it on. Without it, choose Light.
+- **Windows:** use Git Bash, never WSL. Install the emulator first, and run `"${ANDROID_HOME:-$LOCALAPPDATA/Android/Sdk}/emulator/emulator" -accel-check` in Git Bash. When it says that WHPX is usable, nothing is missing. Otherwise it needs the Windows feature "Windows Hypervisor Platform", and only an administrator can switch it on. Without it, choose Light.
 - **Linux:** the checks and tests run there on GitHub and in Devin, but nobody has worked on a Linux laptop yet.
 
 ### A Mac with an Intel chip

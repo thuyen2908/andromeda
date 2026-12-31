@@ -11,7 +11,7 @@ test("Read the time zone of the test store in the portal", async ({ browser }) =
   // The portal shows data of all stores here, and activation codes in the Android cases, so there it stays switched off.
   process.env["PLAYWRIGHT_NO_COPY_PROMPT"] = "1";
   try {
-    // Playwright hands changed variables on to the cases. Whoever cannot open the admin login, such as Claude's cloud, sets this one before.
+    // Playwright hands changed variables on to the cases. Whoever cannot open the portal login sets this one before.
     process.env["STORE_TIME_ZONE"] ||= await lookUpTimeZone(browser);
   } catch (error) {
     // Only the first line, because the others can show what was typed into the sign-in. And no address, because everyone can read the log on GitHub.
@@ -23,7 +23,7 @@ test("Read the time zone of the test store in the portal", async ({ browser }) =
 To go on without the look-up, set the variable STORE_TIME_ZONE, such as to America/Phoenix. A person finds the right one in the portal: apps/galaxy-access/overview.md#settings-of-a-store`);
   }
   console.log(`The test store has the time zone ${process.env["STORE_TIME_ZONE"]}.`);
-  // This login can change every store. Android needs it for its POS profile, and web cases must never have it.
+  // This login can switch to every store. Android needs it for its POS profile, and web cases must never have it.
   if (!process.env["PLATFORM"]?.startsWith("android")) {
     delete process.env["STAGING_PORTAL_USERNAME"];
     delete process.env["STAGING_PORTAL_PASSWORD"];

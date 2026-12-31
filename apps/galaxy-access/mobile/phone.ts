@@ -4,7 +4,7 @@ import { setTimeout as wait } from "node:timers/promises";
 
 import { execa } from "execa";
 
-import { adb } from "./emulator.ts";
+import { adb, killDescendants } from "./emulator.ts";
 
 const app = "app.xsofts.pos.staging";
 
@@ -74,6 +74,7 @@ export class Phone {
     this.#maestro = execa("maestro", ["mcp", "--no-viewer"], {
       buffer: false,
       env: { MAESTRO_CLI_NO_ANALYTICS: "1" },
+      killDescendants,
       reject: false,
       stderr: "ignore",
     });
