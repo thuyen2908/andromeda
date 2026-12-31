@@ -15,6 +15,7 @@ These pages say what we chose, not what is ready.
 - [Devin in the cloud, Claude Code locally](devin-and-claude-code.md)
 - [Each ticket gets a worktree](worktrees.md)
 - [One Gherkin spec for all platforms](one-spec-for-all-platforms.md)
+- [Cases are journeys](journeys.md)
 - [AI runs a case only when someone asks](ai-tests.md)
 - [Evidence stays out of git](evidence-and-reports.md)
 - [Heavy tests run on GitHub](where-tests-run.md)
