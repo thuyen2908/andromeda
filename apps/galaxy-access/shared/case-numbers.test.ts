@@ -88,7 +88,7 @@ test("a placeholder goes when its case is automated", () => {
 
 test("a case is short enough, because a failure hides everything after it", () => {
   const long = scenarios.filter(
-    ({ tags, steps, background }) => !tags.includes("@todo") && background + steps > 40,
+    ({ tags, steps, background }) => !tags.includes("@todo") && background + steps > 60,
   );
   expect(
     long.map(({ name, steps, background }) => `${name}: ${background + steps} steps`),

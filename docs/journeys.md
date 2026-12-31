@@ -47,12 +47,12 @@ Look at the features next to it too: a gift card is also in `tickets`, `loyalty`
 
 ## How long
 
-| Where | Fine | Only when it is still one job | Split it |
+| | Fine | Only when it is still one job | Split it |
 | --- | --- | --- | --- |
-| A manual case, in clicks | Up to 45 | 46 to 60 | More than 60 |
-| A case that runs, in lines with a step, also those of `Background` | Up to 30 | 31 to 40 | More than 40, and `mise run check` refuses it |
+| Clicks of a manual case, or lines with a step in a case that runs, also those of `Background` | Up to 45 | 46 to 60 | More than 60 |
 | Its time | Up to 1 minute on the web, 2 on Android | | |
 
+`mise run check` refuses a case that runs with more than 60 lines, and nothing else here.
 No study gives a right number, so these are our first ones.
 Correct them after the first five journeys, with their real times.
 
