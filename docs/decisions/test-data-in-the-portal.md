@@ -17,8 +17,8 @@ Then only the store changes, and not the tests.
 
 | Step | What it does | State |
 | --- | --- | --- |
-| Look up | A test names a role, such as "Owner", and the code reads the PIN of somebody with that role in the portal | Works for PINs, and for the [time zone of the store](../../apps/galaxy-access/overview.md#settings-of-a-store). Android runs also take their POS profile there |
-| Check before a run | Is everything there that the tests need, such as an active employee with the role "Owner", and enough POS profiles? When not, the run stops before the first test, and says what is missing and where to set it up | Not built yet |
+| Look up | A test names a role, such as "Owner", and the code reads the PIN of somebody with that role in the portal | Works for PINs, and for the [time zone of the store](../../apps/galaxy-access/overview.md#settings-of-a-store). Android runs also get their activation code there |
+| Check before a run | Is everything there that the tests need, such as an active employee with the role "Owner", and enough POS profiles? When not, the run stops before the first test, and says what is missing and where to set it up | Works for the [people that tests borrow](tests-at-the-same-time.md) and the POS profiles. The other roles come with [AND-36](https://linear.app/thylia/issue/AND-36) |
 | Create by code | The code sets up what is missing. Today a QA does it by hand | Not built yet |
 
 ## What stays in this repo
@@ -40,7 +40,8 @@ When a run can choose its environment, that prefix goes away.
 
 ## What every case needs
 
-The time zone is needed before the first case, so a [setup project](https://playwright.dev/docs/test-global-setup-teardown) of Playwright reads it: `shared/time-zone.setup.ts`.
+The time zone is needed before the first case, so a [setup project](https://playwright.dev/docs/test-global-setup-teardown) of Playwright reads it: `shared/store.setup.ts`.
+The same project also compares the [people that tests can borrow](tests-at-the-same-time.md) with the portal.
 The owner chose this on 2026-12-29, because it is the way that Playwright recommends. When it fails, no case runs, and the report shows why.
 
 - **It hands over a value with `process.env`.** Playwright gives the changed variables to all cases that come after it.

@@ -61,7 +61,7 @@ export default defineConfig({
   fullyParallel: true,
   // The recorder of Android stops after 3 minutes.
   timeout: ai ? 170_000 : 90_000,
-  // Other runs may take the POS profile of an Android run 45 minutes after the activation, see shared/profiles.ts.
+  // Other runs may take the POS profile of an Android run 45 minutes after the activation, see mobile/activate.ts.
   globalTimeout: folder === "mobile" ? 40 * 60_000 : 0,
   expect: { timeout: 30_000 },
   reporter: [

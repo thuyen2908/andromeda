@@ -181,7 +181,6 @@ jobs:
         env:
           ONLY: ${{ matrix.only }}
           FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
-          FIRST_PROFILE: ${{ matrix.first }}
       # The tests do it themselves at the end, but not when somebody stops them.
       - name: Give the POS profile back
         if: ${{ cancelled() }}

@@ -83,7 +83,25 @@ Then there are two keys. The person makes and types them, and no agent ever sees
 5. **Agent:** after the merge, start "Publish reports" once by hand with `gh workflow run publish-reports.yml`.
 6. **Person:** open the address in a private window, sign in, and open a report and a video.
 
-- **To change the program** in `packages/report-site/src/worker.ts`, do steps 1 and 2 again. GitHub cannot do it, because its key opens only the bucket.
+### The shared list of people and POS profiles
+
+A second program, `andromeda-pool`, says [who and what is lent](../decisions/tests-at-the-same-time.md) to a test run.
+
+1. **Person:** make a key for the setup like in step 1 above. It needs only **Account Settings, Read** and **Workers Scripts, Edit**.
+2. **Person:** pull `main`, run this, and paste the key:
+
+   ```sh
+   mise run pool:setup
+   ```
+
+3. **Agent:** when the address that it prints is a new one, write it into `packages/pool/src/client.ts` and into the list of [hosts in Claude's cloud](cloud.md). Then `mise run pool:show` prints a table.
+
+It can run again, after a change of the program or of `POOL_KEY` in `fnox.toml`.
+**In a new account**, there is nothing to copy: do these steps while no test runs, because every run writes the list new.
+
+### Change or remove
+
+- **To change the program of the reports** in `packages/report-site/src/worker.ts`, do steps 1 and 2 of the reports again. GitHub cannot do it, because its key opens only the bucket.
 - **To take the page down**, delete the Worker `andromeda-reports` under **Workers & Pages**. The bucket stays.
 
 ## CodeRabbit

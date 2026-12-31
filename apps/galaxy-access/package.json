@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@repo/app-files": "workspace:*",
+    "@repo/pool": "workspace:*",
     "execa": "10.2.1",
     "fflate": "0.8.4",
     "trash": "10.1.1",

@@ -27,8 +27,7 @@ interface Part {
 interface Plan {
   only: string;
   web: Part[];
-  /** `first` is where the phone begins to look for a free POS profile. */
-  android: (Part & { first: number })[];
+  android: Part[];
 }
 
 const has = (tags: string, pattern: string) => new RegExp(pattern, "i").test(tags);
@@ -69,8 +68,7 @@ export function makePlan(
   const plan = {
     only,
     web: partsOf("web"),
-    // Another place for each phone, so that those that start together do not all want the same profile.
-    android: partsOf("android").map((part, index) => Object.assign(part, { first: pullRequest + index })),
+    android: partsOf("android"),
   };
   if (plan.web.length + plan.android.length === 0) {
     const prefixes = [...new Set(cases.flatMap((tags) => /@([A-Z]+)-\d+/.exec(tags)?.[1] ?? []))];

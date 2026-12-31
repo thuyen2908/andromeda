@@ -5,6 +5,7 @@ import { createBdd, test as base } from "playwright-bdd";
 
 import { lookUpPins, type PinOf } from "../shared/employees.ts";
 import { Notes } from "../shared/notes.ts";
+import { type People, withPeople } from "../shared/people.ts";
 import { type Store, testStore } from "../shared/store.ts";
 import { AppointmentBook } from "./appointment-book.ts";
 import { watch } from "./watch.ts";
@@ -21,16 +22,14 @@ export async function waitForHome(page: Page): Promise<void> {
 }
 
 export const test = base.extend<
-  { notes: Notes; book: AppointmentBook },
+  { notes: Notes; book: AppointmentBook; people: People },
   { store: Store; signIn: SignIn; pinOf: PinOf }
 >({
   store: [
     // oxlint-disable-next-line eslint/no-empty-pattern -- Playwright reads the names from this pattern
     async ({}, use) => {
       if (process.env["STAGING_PORTAL_PASSWORD"])
-        throw new Error(
-          "Web cases must not have the admin login of the portal. See shared/time-zone.setup.ts.",
-        );
+        throw new Error("Web cases must not have the admin login of the portal. See shared/store.setup.ts.");
       await use(testStore());
     },
     { scope: "worker" },
@@ -71,11 +70,18 @@ export const test = base.extend<
   // oxlint-disable-next-line eslint/no-empty-pattern -- Playwright reads the names from this pattern
   pinOf: [async ({}, use) => use(await lookUpPins()), { scope: "worker", timeout: 90_000 }],
 
+  /** Who a case has borrowed. The time to wait for somebody does not count as time of the case. */
+  people: [
+    ({ $bddTestData }, use, testInfo) => withPeople($bddTestData?.steps ?? [], testInfo, use),
+    { timeout: 12 * 60_000 },
+  ],
+
   book: ({ page }, use) => use(new AppointmentBook(page)),
 
   baseURL: ({ store }, use) => use(store.address),
   timezoneId: ({ store }, use) => use(store.timeZone),
-  storageState: ({ signIn }, use) => use(signIn),
+  // oxlint-disable-next-line eslint/no-unused-vars -- naming `people` here borrows them before the page opens, so the video does not show the waiting
+  storageState: ({ signIn, people }, use) => use(signIn),
 
   notes: [
     async ({ page, store }, use, testInfo) => {
