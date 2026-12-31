@@ -75,7 +75,7 @@ async function remember(portal: Portal, { id, computerName }: Profile): Promise<
  */
 async function enter(phone: Phone, code: string): Promise<string | undefined> {
   if (process.env["GITHUB_ACTIONS"]) console.log(`::add-mask::${code}`);
-  await phone.runFile("open-app.yaml");
+  await phone.runFile("open-app.yaml", 240_000); // It tries twice, for 90 seconds each.
   const field = (await phone.screen()).find(({ kind }) => kind.endsWith("EditText"));
   if (!field) throw new Error("The activation screen has no field for the code.");
   await phone.tap((field.left + field.right) / 2, (field.top + field.bottom) / 2);

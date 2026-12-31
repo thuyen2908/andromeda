@@ -17,6 +17,7 @@ export async function installApp(device: string): Promise<void> {
 
   await setTimeZone(device);
   await hideSystemMessages(device);
+  await stopAnimations(device);
   // Not in `reports`, because the search for secrets reads that folder, and the app holds addresses of staging.
   await using folder = await mkdtempDisposable(join(tmpdir(), "andromeda-"));
   const copy = join(folder.path, build.file);
@@ -46,4 +47,12 @@ async function hideSystemMessages(device: string): Promise<void> {
   const put = (...setting: string[]) => adb("-s", device, "shell", "settings", "put", ...setting);
   await put("global", "hide_error_dialogs", "1"); // "Pixel Launcher isn't responding"
   await put("secure", "immersive_mode_confirmations", "confirmed"); // "Viewing full screen"
+}
+
+/** As the phone on GitHub does, so that a case behaves the same on every computer. */
+async function stopAnimations(device: string): Promise<void> {
+  for (const scale of ["window_animation_scale", "transition_animation_scale", "animator_duration_scale"]) {
+    // oxlint-disable-next-line no-await-in-loop -- there are only three
+    await adb("-s", device, "shell", "settings", "put", "global", scale, "0");
+  }
 }
