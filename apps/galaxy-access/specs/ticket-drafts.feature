@@ -1,7 +1,13 @@
 Feature: Ticket drafts
 
+  # Merged from:
+  # - DRAFT-1: Ticket Draft OFF: waiting list creates a real ticket
+  # - DRAFT-7: Blank Ticket Draft OFF: Back keeps the empty ticket
+  # - DRAFT-10: Blank Ticket Draft OFF: Cancel keeps the empty ticket
   @DRAFT-1 @todo
-  Scenario: Ticket Draft OFF: waiting list creates a real ticket
+  Scenario: Tickets without drafts
+
+    Part DRAFT-1: Ticket Draft OFF: waiting list creates a real ticket
     The ticket is started at once
 
     Before:
@@ -47,8 +53,76 @@ Feature: Ticket drafts
     [12] See a popup dialog with title "Confirm Void"
     [13] See the selected "SERVICE" tab on the Home page
 
+    Part DRAFT-7: Blank Ticket Draft OFF: Back keeps the empty ticket
+    The empty ticket stays on the SERVICE tab
+
+    Before:
+    - Logged in to the salon; HOME page is available
+    - Technician Dylan is clocked in
+    - Setting: Queue Option = Just Create Ticket
+    - Setting: Blank Ticket Draft = OFF
+    - Notes from the old test: Blank Ticket Draft =====================
+
+    Steps:
+    1. Open the HOME page
+    2. Select the "Dylan" employee
+    3. Go back to the HOME page
+    4. Open the ticket of "Dylan" from the Home page
+    5. Click on the "Void Ticket" button
+    6. Select the reason "Mistake"
+    7. Click on the "confirm" button in the popup dialog
+    8. Clock out the timesheet with PIN "<PIN: Dylan>"
+
+    Data:
+    Technician: Dylan
+    Reason: Mistake
+
+    Expected, with the number of the step:
+    [1] See the employee "Dylan" in the employee list
+    [2] See the "Ticket View" screen
+    [3] See a ticket of "Dylan" on the Home page
+    [6] See a popup dialog with title "Confirm Void"
+    [7] See the selected "SERVICE" tab on the Home page
+
+    Part DRAFT-10: Blank Ticket Draft OFF: Cancel keeps the empty ticket
+    The empty ticket stays on the SERVICE tab
+
+    Before:
+    - Logged in to the salon; HOME page is available
+    - Technician Dylan is clocked in
+    - Setting: Queue Option = Just Create Ticket
+    - Setting: Blank Ticket Draft = OFF
+
+    Steps:
+    1. Open the HOME page
+    2. Select the "Dylan" employee
+    3. Click on the "Cancel" button
+    4. Open the ticket of "Dylan" from the Home page
+    5. Click on the "Void Ticket" button
+    6. Select the reason "Mistake"
+    7. Click on the "confirm" button in the popup dialog
+    8. Clock out the timesheet with PIN "<PIN: Dylan>"
+
+    Data:
+    Technician: Dylan
+    Reason: Mistake
+
+    Expected, with the number of the step:
+    [1] See the employee "Dylan" in the employee list
+    [2] See the "Ticket View" screen
+    [3] See the selected "SERVICE" tab on the Home page
+    [3] See a ticket of "Dylan" on the Home page
+    [6] See a popup dialog with title "Confirm Void"
+    [7] See the selected "SERVICE" tab on the Home page
+
+  # Merged from:
+  # - DRAFT-2: Ticket Draft ON: draft from the waiting list
+  # - DRAFT-5: Ticket Draft ON: starting a waiting list draft starts only the first service
+  # - DRAFT-6: Ticket Draft ON: starting an appointment draft starts only the first service
   @DRAFT-2 @todo
-  Scenario: Ticket Draft ON: draft from the waiting list
+  Scenario: A draft from the waiting list and an appointment
+
+    Part DRAFT-2: Ticket Draft ON: draft from the waiting list
     The waiting creates a draft that is started afterwards
 
     Before:
@@ -107,106 +181,7 @@ Feature: Ticket drafts
     [18] See a popup dialog with title "Confirm Void"
     [19] See the selected "SERVICE" tab on the Home page
 
-  @DRAFT-3 @todo
-  Scenario: Ticket Draft ON: draft from the Check-In popup
-    A waiting chosen in the popup creates a draft
-
-    Before:
-    - Logged in to the salon; HOME page is available
-    - Technician Dylan is clocked in
-    - Setting: Ticket Draft = ON
-    - Setting: Queue Option = Just Create Ticket
-    - Setting: Show Check In Popup = ON
-    - Notes from the old test: Create a ticket draft from the Check-In popup (tap the technician, pick the waiting, CREATE TICKET).
-
-    Steps:
-    1. Open the HOME page
-    2. Select the "WAITING LIST" tab
-    3. Remove every waiting of the customer "Blank Ticket"
-    4. Navigate to "WAIT" on the navigation bar
-    5. Add the "0000009876" customer
-    6. Add the "Manicure" service to the cart
-    7. Click on the "Dylan" text inside the content section of the opening dialog
-    8. Click on the "SAVE" button
-    9. Select the "SERVICE" tab
-    10. Tap the technician "Dylan" once in the queue
-    11. Select the waiting of the customer "Blank Ticket" in the waiting customers dialog
-    12. Create the ticket from the waiting customers dialog
-    13. Go back to the HOME page
-    14. Select the "WAITING LIST" tab
-    15. Remove every waiting of the customer "Blank Ticket"
-    16. Clock out the timesheet with PIN "<PIN: Dylan>"
-
-    Data:
-    Technician: Dylan
-    Customer: Blank Ticket, 0000009876
-    Service / product: Manicure
-
-    Expected, with the number of the step:
-    [1] See the employee "Dylan" in the employee list
-    [4] See the text "Create Waiting" visible
-    [5] See a new customer "Blank Ticket" on ticket
-    [6] See a popup dialog with title "Pick Technician"
-    [8] See the selected "WAITING LIST" tab on the Home page
-    [10] See the waiting customers dialog
-    [12] See the "Ticket View" screen
-    [12] See a new customer "Blank Ticket" on ticket
-    [12] See the service "Manicure" in the cart
-    [12] See the ticket without a ticket number
-    [12] See the "Start Ticket" button on the ticket
-    [13] Do NOT see a ticket of "Dylan" on the Home page
-
-  @DRAFT-4 @todo
-  Scenario: Ticket Draft ON: draft from a Wait number
-    Entering the wait number creates a draft
-
-    Before:
-    - Logged in to the salon; HOME page is available
-    - Technician Dylan is clocked in
-    - Setting: Ticket Draft = ON
-    - Setting: Queue Option = Just Create Ticket
-    - Setting: Show Check In Popup = ON
-    - Setting: Auto Prompt Wait List Number = ON
-    - Notes from the old test: Create a ticket draft by entering a Wait # (Auto Prompt Wait List Number).
-
-    Steps:
-    1. Open the HOME page
-    2. Select the "WAITING LIST" tab
-    3. Remove every waiting of the customer "Blank Ticket"
-    4. Navigate to "WAIT" on the navigation bar
-    5. Add the "0000009876" customer
-    6. Add the "Manicure" service to the cart
-    7. Click on the "Dylan" text inside the content section of the opening dialog
-    8. Click on the "SAVE" button
-    9. Select the "SERVICE" tab
-    10. Tap the technician "Dylan" once in the queue
-    11. Enter the wait number of the customer "Blank Ticket"
-    12. Go back to the HOME page
-    13. Select the "WAITING LIST" tab
-    14. Remove every waiting of the customer "Blank Ticket"
-    15. Clock out the timesheet with PIN "<PIN: Dylan>"
-
-    Data:
-    Technician: Dylan
-    Customer: Blank Ticket, 0000009876
-    Service / product: Manicure
-
-    Expected, with the number of the step:
-    [1] See the employee "Dylan" in the employee list
-    [4] See the text "Create Waiting" visible
-    [5] See a new customer "Blank Ticket" on ticket
-    [6] See a popup dialog with title "Pick Technician"
-    [8] See the selected "WAITING LIST" tab on the Home page
-    [10] See a popup dialog with title "ENTER WAIT #"
-    [11] See the "Ticket View" screen
-    [11] See a new customer "Blank Ticket" on ticket
-    [11] See the service "Manicure" in the cart
-    [11] See the ticket without a ticket number
-    [11] See the "Start Ticket" button on the ticket
-    [12] Do NOT see a ticket of "Dylan" on the Home page
-
-  @DRAFT-5 @todo
-  Scenario: Ticket Draft ON: starting a waiting list draft starts only the first service
+    Part DRAFT-5: Ticket Draft ON: starting a waiting list draft starts only the first service
     The other services keep waiting
 
     Before:
@@ -259,8 +234,7 @@ Feature: Ticket drafts
     [16] See a popup dialog with title "Confirm Void"
     [17] See the selected "SERVICE" tab on the Home page
 
-  @DRAFT-6 @todo
-  Scenario: Ticket Draft ON: starting an appointment draft starts only the first service
+    Part DRAFT-6: Ticket Draft ON: starting an appointment draft starts only the first service
     The other services keep waiting (US 8626)
 
     Before:
@@ -318,40 +292,118 @@ Feature: Ticket drafts
     [17] See a popup dialog with title "Confirm Delete"
     [18] Do NOT see the customer "Blank Ticket" booked
 
-  @DRAFT-7 @todo
-  Scenario: Blank Ticket Draft OFF: Back keeps the empty ticket
-    The empty ticket stays on the SERVICE tab
+  # Merged from:
+  # - DRAFT-3: Ticket Draft ON: draft from the Check-In popup
+  # - DRAFT-4: Ticket Draft ON: draft from a Wait number
+  @DRAFT-3 @todo
+  Scenario: A draft from the popup and a wait number
+
+    Part DRAFT-3: Ticket Draft ON: draft from the Check-In popup
+    A waiting chosen in the popup creates a draft
 
     Before:
     - Logged in to the salon; HOME page is available
     - Technician Dylan is clocked in
+    - Setting: Ticket Draft = ON
     - Setting: Queue Option = Just Create Ticket
-    - Setting: Blank Ticket Draft = OFF
-    - Notes from the old test: Blank Ticket Draft =====================
+    - Setting: Show Check In Popup = ON
+    - Notes from the old test: Create a ticket draft from the Check-In popup (tap the technician, pick the waiting, CREATE TICKET).
 
     Steps:
     1. Open the HOME page
-    2. Select the "Dylan" employee
-    3. Go back to the HOME page
-    4. Open the ticket of "Dylan" from the Home page
-    5. Click on the "Void Ticket" button
-    6. Select the reason "Mistake"
-    7. Click on the "confirm" button in the popup dialog
-    8. Clock out the timesheet with PIN "<PIN: Dylan>"
+    2. Select the "WAITING LIST" tab
+    3. Remove every waiting of the customer "Blank Ticket"
+    4. Navigate to "WAIT" on the navigation bar
+    5. Add the "0000009876" customer
+    6. Add the "Manicure" service to the cart
+    7. Click on the "Dylan" text inside the content section of the opening dialog
+    8. Click on the "SAVE" button
+    9. Select the "SERVICE" tab
+    10. Tap the technician "Dylan" once in the queue
+    11. Select the waiting of the customer "Blank Ticket" in the waiting customers dialog
+    12. Create the ticket from the waiting customers dialog
+    13. Go back to the HOME page
+    14. Select the "WAITING LIST" tab
+    15. Remove every waiting of the customer "Blank Ticket"
+    16. Clock out the timesheet with PIN "<PIN: Dylan>"
 
     Data:
     Technician: Dylan
-    Reason: Mistake
+    Customer: Blank Ticket, 0000009876
+    Service / product: Manicure
 
     Expected, with the number of the step:
     [1] See the employee "Dylan" in the employee list
-    [2] See the "Ticket View" screen
-    [3] See a ticket of "Dylan" on the Home page
-    [6] See a popup dialog with title "Confirm Void"
-    [7] See the selected "SERVICE" tab on the Home page
+    [4] See the text "Create Waiting" visible
+    [5] See a new customer "Blank Ticket" on ticket
+    [6] See a popup dialog with title "Pick Technician"
+    [8] See the selected "WAITING LIST" tab on the Home page
+    [10] See the waiting customers dialog
+    [12] See the "Ticket View" screen
+    [12] See a new customer "Blank Ticket" on ticket
+    [12] See the service "Manicure" in the cart
+    [12] See the ticket without a ticket number
+    [12] See the "Start Ticket" button on the ticket
+    [13] Do NOT see a ticket of "Dylan" on the Home page
 
+    Part DRAFT-4: Ticket Draft ON: draft from a Wait number
+    Entering the wait number creates a draft
+
+    Before:
+    - Logged in to the salon; HOME page is available
+    - Technician Dylan is clocked in
+    - Setting: Ticket Draft = ON
+    - Setting: Queue Option = Just Create Ticket
+    - Setting: Show Check In Popup = ON
+    - Setting: Auto Prompt Wait List Number = ON
+    - Notes from the old test: Create a ticket draft by entering a Wait # (Auto Prompt Wait List Number).
+
+    Steps:
+    1. Open the HOME page
+    2. Select the "WAITING LIST" tab
+    3. Remove every waiting of the customer "Blank Ticket"
+    4. Navigate to "WAIT" on the navigation bar
+    5. Add the "0000009876" customer
+    6. Add the "Manicure" service to the cart
+    7. Click on the "Dylan" text inside the content section of the opening dialog
+    8. Click on the "SAVE" button
+    9. Select the "SERVICE" tab
+    10. Tap the technician "Dylan" once in the queue
+    11. Enter the wait number of the customer "Blank Ticket"
+    12. Go back to the HOME page
+    13. Select the "WAITING LIST" tab
+    14. Remove every waiting of the customer "Blank Ticket"
+    15. Clock out the timesheet with PIN "<PIN: Dylan>"
+
+    Data:
+    Technician: Dylan
+    Customer: Blank Ticket, 0000009876
+    Service / product: Manicure
+
+    Expected, with the number of the step:
+    [1] See the employee "Dylan" in the employee list
+    [4] See the text "Create Waiting" visible
+    [5] See a new customer "Blank Ticket" on ticket
+    [6] See a popup dialog with title "Pick Technician"
+    [8] See the selected "WAITING LIST" tab on the Home page
+    [10] See a popup dialog with title "ENTER WAIT #"
+    [11] See the "Ticket View" screen
+    [11] See a new customer "Blank Ticket" on ticket
+    [11] See the service "Manicure" in the cart
+    [11] See the ticket without a ticket number
+    [11] See the "Start Ticket" button on the ticket
+    [12] Do NOT see a ticket of "Dylan" on the Home page
+
+  # Merged from:
+  # - DRAFT-8: Blank Ticket Draft ON: Back creates nothing
+  # - DRAFT-9: Blank Ticket Draft ON: Cancel creates nothing
+  # - DRAFT-11: Blank Ticket Draft ON: first item creates one ticket
+  # - DRAFT-12: Blank Ticket Draft ON: HOLD creates the empty ticket
+  # - DRAFT-15: Blank Ticket Draft ON: ticket created by an item is paid normally
   @DRAFT-8 @todo
-  Scenario: Blank Ticket Draft ON: Back creates nothing
+  Scenario: Blank ticket draft
+
+    Part DRAFT-8: Blank Ticket Draft ON: Back creates nothing
     No ticket is created and no turn is counted
 
     Before:
@@ -378,8 +430,7 @@ Feature: Ticket drafts
     [4] See the employee "Dylan" in the employee list
     [4] See the turn of "Dylan" unchanged
 
-  @DRAFT-9 @todo
-  Scenario: Blank Ticket Draft ON: Cancel creates nothing
+    Part DRAFT-9: Blank Ticket Draft ON: Cancel creates nothing
     No ticket is created and no turn is counted
 
     Before:
@@ -406,40 +457,7 @@ Feature: Ticket drafts
     [4] See the employee "Dylan" in the employee list
     [4] See the turn of "Dylan" unchanged
 
-  @DRAFT-10 @todo
-  Scenario: Blank Ticket Draft OFF: Cancel keeps the empty ticket
-    The empty ticket stays on the SERVICE tab
-
-    Before:
-    - Logged in to the salon; HOME page is available
-    - Technician Dylan is clocked in
-    - Setting: Queue Option = Just Create Ticket
-    - Setting: Blank Ticket Draft = OFF
-
-    Steps:
-    1. Open the HOME page
-    2. Select the "Dylan" employee
-    3. Click on the "Cancel" button
-    4. Open the ticket of "Dylan" from the Home page
-    5. Click on the "Void Ticket" button
-    6. Select the reason "Mistake"
-    7. Click on the "confirm" button in the popup dialog
-    8. Clock out the timesheet with PIN "<PIN: Dylan>"
-
-    Data:
-    Technician: Dylan
-    Reason: Mistake
-
-    Expected, with the number of the step:
-    [1] See the employee "Dylan" in the employee list
-    [2] See the "Ticket View" screen
-    [3] See the selected "SERVICE" tab on the Home page
-    [3] See a ticket of "Dylan" on the Home page
-    [6] See a popup dialog with title "Confirm Void"
-    [7] See the selected "SERVICE" tab on the Home page
-
-  @DRAFT-11 @todo
-  Scenario: Blank Ticket Draft ON: first item creates one ticket
+    Part DRAFT-11: Blank Ticket Draft ON: first item creates one ticket
     Exactly one ticket is created with its number at once
 
     Before:
@@ -475,8 +493,7 @@ Feature: Ticket drafts
     [9] See a popup dialog with title "Confirm Void"
     [10] See the selected "SERVICE" tab on the Home page
 
-  @DRAFT-12 @todo
-  Scenario: Blank Ticket Draft ON: HOLD creates the empty ticket
+    Part DRAFT-12: Blank Ticket Draft ON: HOLD creates the empty ticket
     HOLD saves a ticket without items
 
     Before:
@@ -507,8 +524,45 @@ Feature: Ticket drafts
     [6] See a popup dialog with title "Confirm Void"
     [7] See the selected "SERVICE" tab on the Home page
 
+    Part DRAFT-15: Blank Ticket Draft ON: ticket created by an item is paid normally
+    The payment works as for a normal ticket
+
+    Before:
+    - Logged in to the salon; HOME page is available
+    - Technician Dylan is clocked in
+    - Setting: Queue Option = Just Create Ticket
+    - Setting: Blank Ticket Draft = ON
+
+    Steps:
+    1. Open the HOME page
+    2. Select the "Dylan" employee
+    3. Add the "Manicure" service to the cart
+    4. Pay the exact amount by "Cash"
+    5. Select the "CLOSED TICKET" tab
+    6. Search for the current ticket id
+    7. Reopen to void the current ticket
+    8. Clock out the timesheet with PIN "<PIN: Dylan>"
+
+    Data:
+    Technician: Dylan
+    Service / product: Manicure
+    Payment type: Cash
+
+    Expected, with the number of the step:
+    [1] See the employee "Dylan" in the employee list
+    [2] See the "Ticket View" screen
+    [3] See a ticket number on the ticket and remember it as "PAID"
+    [4] See the selected "SERVICE" tab on the Home page
+    [6] See the current ticket in closed tickets
+    [7] See the selected "SERVICE" tab on the Home page
+
+  # Merged from:
+  # - DRAFT-13: Blank Ticket Draft ON: Fast Sale creates the ticket with the first item
+  # - DRAFT-14: Blank Ticket Draft ON: Go Again is kept until an item is added
   @DRAFT-13 @todo
-  Scenario: Blank Ticket Draft ON: Fast Sale creates the ticket with the first item
+  Scenario: Blank draft with Fast Sale and Go Again
+
+    Part DRAFT-13: Blank Ticket Draft ON: Fast Sale creates the ticket with the first item
     No ticket exists before an item is added
 
     Before:
@@ -544,8 +598,7 @@ Feature: Ticket drafts
     [9] See a popup dialog with title "Confirm Void"
     [10] See the selected "SERVICE" tab on the Home page
 
-  @DRAFT-14 @todo
-  Scenario: Blank Ticket Draft ON: Go Again is kept until an item is added
+    Part DRAFT-14: Blank Ticket Draft ON: Go Again is kept until an item is added
     Leaving the empty ticket does not use Go Again
 
     Before:
@@ -587,39 +640,6 @@ Feature: Ticket drafts
     [9] Do NOT see "Dylan" at a queue position
     [12] See a popup dialog with title "Confirm Void"
     [13] See the selected "SERVICE" tab on the Home page
-
-  @DRAFT-15 @todo
-  Scenario: Blank Ticket Draft ON: ticket created by an item is paid normally
-    The payment works as for a normal ticket
-
-    Before:
-    - Logged in to the salon; HOME page is available
-    - Technician Dylan is clocked in
-    - Setting: Queue Option = Just Create Ticket
-    - Setting: Blank Ticket Draft = ON
-
-    Steps:
-    1. Open the HOME page
-    2. Select the "Dylan" employee
-    3. Add the "Manicure" service to the cart
-    4. Pay the exact amount by "Cash"
-    5. Select the "CLOSED TICKET" tab
-    6. Search for the current ticket id
-    7. Reopen to void the current ticket
-    8. Clock out the timesheet with PIN "<PIN: Dylan>"
-
-    Data:
-    Technician: Dylan
-    Service / product: Manicure
-    Payment type: Cash
-
-    Expected, with the number of the step:
-    [1] See the employee "Dylan" in the employee list
-    [2] See the "Ticket View" screen
-    [3] See a ticket number on the ticket and remember it as "PAID"
-    [4] See the selected "SERVICE" tab on the Home page
-    [6] See the current ticket in closed tickets
-    [7] See the selected "SERVICE" tab on the Home page
 
   @DRAFT-16 @todo
   Scenario: Both draft settings ON: waiting list ticket still shows Start Ticket
