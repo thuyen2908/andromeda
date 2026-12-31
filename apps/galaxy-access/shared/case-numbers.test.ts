@@ -97,13 +97,15 @@ test("a case is short enough, because a failure hides everything after it", () =
 });
 
 const mergedIn = (text: string) =>
-  [...text.matchAll(/^ *# Merged from:.*\n((?: *#.*\n)*) *(?:@(\S+))?/gm)].map(([, lines = "", journey]) => ({
-    journey,
-    // Every line that looks like an entry, also a misspelled one. Otherwise its number would be lost.
-    numbers: [...lines.matchAll(/^ *(#(?:\W*[A-Z]+-\d| - ).*)/gm)].map(
-      ([, line = ""]) => /^# - ([A-Z]+-\d+): \S/.exec(line)?.[1],
-    ),
-  }));
+  [...text.matchAll(/^ *# *Merged from\b.*\n((?: *#.*\n)*) *(?:@(\S+))?/gim)].map(
+    ([, lines = "", journey]) => ({
+      journey,
+      // Every line that looks like an entry, also a misspelled one. Otherwise its number would be lost.
+      numbers: [...lines.matchAll(/^ *(#(?:\W*[A-Z]+-\d| - ).*)/gm)].map(
+        ([, line = ""]) => /^# - ([A-Z]+-\d+): \S/.exec(line)?.[1],
+      ),
+    }),
+  );
 
 const wrongMerges = (merged: ReturnType<typeof mergedIn>, own: string[]) => {
   const joined = merged.flatMap(({ numbers }) => numbers.slice(1));
@@ -144,6 +146,7 @@ test.each([
     ["TKT-1"],
     1,
   ],
+  ["another heading", "#merged from\n# - TKT-1: a\n# - TKT-2: b\n@TKT-1 @web\n", ["TKT-1", "TKT-2"], 1],
   ["nothing merged", "# Merged from:\n# - TKT-1: a\n@TKT-1 @web\n", ["TKT-1"], 1],
   [
     "a case that is still there",

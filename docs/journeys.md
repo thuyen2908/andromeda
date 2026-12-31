@@ -27,7 +27,7 @@ The agent decides where it goes, and says why in one sentence: "TKT-70 joins TKT
    | Does the check fit in without undoing earlier steps? | A detour is hard to follow |
    | Is it still one job, and does the name still fit? | A failure has to say what is broken |
    | Is it still under the [limit](#how-long) afterwards? | A long case hides more when it fails early |
-   | May an earlier failure hide this check? | The only check of an amount of money stays separate |
+   | Is it fine if an earlier failure hides this check? | The only check of an amount of money stays separate |
 
 3. **One no?** Then it starts a new journey. When the right journey is full, split it into two jobs, and never in the middle of one.
 
@@ -69,7 +69,8 @@ Pairs inside [one calculation](decisions/settings-in-tests.md#which-ones-to-test
 With two switches that have nothing to do with each other, a failure does not say which one it was.
 
 What the store has already is no change.
-The case still names it, with a [tag for the switch](decisions/settings-in-tests.md#how-a-case-says-it). These tags are not built yet.
+The case still names it, with a [tag for the switch](decisions/settings-in-tests.md#how-a-case-says-it).
+These tags are not built yet.
 
 ## Which cases are in a journey
 
@@ -88,11 +89,12 @@ A comment above its tags lists every case that it holds, with what that case che
 - **A number in this comment is taken.** `mise run check` refuses it anywhere else.
 - **A case that nobody merged** needs no comment.
 - **Two scenarios for one journey**, because [platforms differ](writing-tests.md#when-platforms-differ)? Only the first one has the comment.
-- **For the old text**, search the history of git for the number: `git log -S "@TKT-39 " -- "*.feature"`.
+- **For the old text**, search the history of git for the number: `git log -S "TKT-39" -- "*.feature"`.
 
 ### Merge placeholders
 
-Merging changes no text. Each case becomes a part with its number, and everything that it said stays below:
+Merging changes no text.
+Each case becomes a part with its number, and everything that it said stays below:
 
 ```gherkin
   # Merged from:
