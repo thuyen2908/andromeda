@@ -66,7 +66,7 @@ export function readId(answer: string): string {
   return answer.split("\n")[0]?.trim() ?? "";
 }
 
-/** Starts the first emulator of this computer, without a window. Never uses one that is already running. */
+/** Starts the first emulator of this computer. Never uses one that is already running. */
 export async function useEmulator(): Promise<{ device: string; stop: () => Promise<void> }> {
   // Claude's cloud cannot run an emulator. `ANDROID_PHONE=browser` is for trying the same on another computer.
   if (process.env["CLAUDE_CODE_REMOTE"] === "true" || process.env["ANDROID_PHONE"] === "browser") {
@@ -92,10 +92,13 @@ export async function useEmulator(): Promise<{ device: string; stop: () => Promi
     );
   }
 
-  console.log(`Starting the emulator ${name}. It has no window.`);
+  // To watch a run. Otherwise no window takes the screen while you work.
+  const shown = process.env["ANDROID_WINDOW"] === "1";
+  console.log(`Starting the emulator ${name}. It has ${shown ? "a" : "no"} window.`);
   // Not a port of our own: when it is taken, the emulator moves to another one and does not say so.
   const id = randomUUID();
-  const options = ["-id", id, "-no-window", "-no-audio", "-no-boot-anim", "-no-snapshot-save"];
+  const options = ["-id", id, "-no-audio", "-no-boot-anim", "-no-snapshot-save"];
+  if (!shown) options.push("-no-window");
   // Without a window, the emulator draws with the processor. On a small Mac, Android then stops responding.
   if (process.platform === "darwin") options.push("-gpu", "host");
   mkdirSync(reports, { recursive: true });
