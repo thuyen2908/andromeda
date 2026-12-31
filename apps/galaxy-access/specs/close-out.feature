@@ -1,7 +1,12 @@
 Feature: Close out
 
+  # Merged from:
+  # - CLOSEOUT-2: Close Out: Technician Report of one technician
+  # - CLOSEOUT-3: Close Out: Technician Report Summary
   @CLOSEOUT-2 @todo
-  Scenario: Close Out: Technician Report of one technician
+  Scenario: One paid ticket in Close Out
+
+    Part CLOSEOUT-2: Close Out: Technician Report of one technician
     Item sales, tip, commission and cash owed are right for a ticket with service, product and gift card
     Note: It was switched off in the old web tests.
 
@@ -80,8 +85,7 @@ Feature: Close out
     [25] See the current ticket in closed tickets
     [26] See the selected "SERVICE" tab on the Home page
 
-  @CLOSEOUT-3 @todo
-  Scenario: Close Out: Technician Report Summary
+    Part CLOSEOUT-3: Close Out: Technician Report Summary
     Deductions, tip and amount of the technician are right in the summary
     Note: It was switched off in the old web tests.
 
