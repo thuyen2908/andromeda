@@ -148,7 +148,7 @@ Many tests share one store, so write each one as if ten others were running.
 
 | Do | Not | Why |
 | --- | --- | --- |
-| "technician "A"", "an hourly technician" | "Dylan", because the old text says so | Only one test at a time can use a name. This step is not built yet, so a case that needs it waits for its ticket |
+| The role: "Employee 1 is clocked in", and "Employee 2" for a second person | "Dylan", because the old text says so | Only one test at a time can use a name. This step is not built yet, so a case that needs it waits for its ticket |
 | "with the PIN of the role "Owner"" | A name, when the case is only about what somebody may do | Everyone can share a PIN |
 | "The total is $20.11 higher than before" | "The total is $20.11" | Another ticket of today changes the total |
 | Find the ticket by its number, and the customer by a name that only this case has | The first row, or the newest one | It can belong to another test |
@@ -159,7 +159,7 @@ Many tests share one store, so write each one as if ten others were running.
 First try to check only the own rows: "my newer ticket stands above my older one".
 When that does not work, say so in the pull request, because such a case has to run alone.
 
-A case that needs a special person, such as one with a day off, says that in words: "a technician who is off today".
+A case that needs a special person, such as one with a day off, says that in words: "an employee who is off today".
 When you need a person or a setting that the store does not have, stop and ask. Do not change an employee that other tests use.
 
 ## Web tests with Playwright
