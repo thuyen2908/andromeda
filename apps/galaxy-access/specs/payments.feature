@@ -93,8 +93,13 @@ Feature: Payments
     [31] See the current ticket in closed tickets
     [32] See the selected "SERVICE" tab on the Home page
 
+  # Merged from:
+  # - PAY-2: Ticket Payments: Tickets tab amounts
+  # - PAY-3: Ticket Payments: title, tabs and tables
   @PAY-2 @todo
-  Scenario: Ticket Payments: Tickets tab amounts
+  Scenario: One paid ticket in Ticket Payments
+
+    Part PAY-2: Ticket Payments: Tickets tab amounts
     Total sale, payment, card fee, tip and tax are right for a ticket paid by cash and card
 
     Before:
@@ -160,8 +165,7 @@ Feature: Payments
     [24] See the current ticket in closed tickets
     [25] See the selected "SERVICE" tab on the Home page
 
-  @PAY-3 @todo
-  Scenario: Ticket Payments: title, tabs and tables
+    Part PAY-3: Ticket Payments: title, tabs and tables
     Every tab opens with its table and the date defaults to today
     Note: Not clear in the old text. It expects no results for an invalid search, but no step searches. Add the search.
 
