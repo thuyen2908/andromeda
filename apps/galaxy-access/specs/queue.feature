@@ -267,37 +267,6 @@ Feature: Queue
     [7] See the selected "SERVICE" tab on the Home page
     [7] See the employee "Dylan" in the employee list
 
-  @QUEUE-8 @todo
-  Scenario: Hide Tech On Blank Ticket OFF
-    A technician with a blank ticket stays in the queue
-
-    Before:
-    - Logged in to the salon; HOME page is available
-    - Technician Dylan is clocked in
-    - Setting: Hide Tech On Blank Ticket = OFF
-
-    Steps:
-    1. Open the HOME page
-    2. Select the "Dylan" employee
-    3. Click on the "Hold" button on the header
-    4. Open the ticket of "Dylan" from the Home page
-    5. Click on the "Void Ticket" button
-    6. Select the reason "Mistake"
-    7. Click on the "confirm" button in the popup dialog
-    8. Clock out the timesheet with PIN "<PIN: Dylan>"
-
-    Data:
-    Technician: Dylan
-    Reason: Mistake
-
-    Expected, with the number of the step:
-    [1] See the employee "Dylan" in the employee list
-    [2] See the "Ticket View" screen
-    [3] See a ticket of "Dylan" on the Home page
-    [3] See the employee "Dylan" in the employee list
-    [6] See a popup dialog with title "Confirm Void"
-    [7] See the selected "SERVICE" tab on the Home page
-
   @QUEUE-9 @todo
   Scenario: Turn is removed when the ticket is voided
     The turn is counted after payment and returns to 0 after the void
