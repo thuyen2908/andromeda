@@ -37,7 +37,7 @@ When nobody automates it yet, it is a [placeholder](writing-tests.md#a-case-that
 ### Amounts of money
 
 Several amounts share a journey when they belong to the same job.
-A wrong one still fails the test, and the report names it.
+The test fails at the first wrong one, and the report names it.
 
 | Together | Separate |
 | --- | --- |
