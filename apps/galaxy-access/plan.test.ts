@@ -22,7 +22,7 @@ test("a full run has everything, but no more parts than cases", () => {
 
 const aiParts = (newOnes: string[]) => plan({}, 74, newOnes).web.filter(({ part }) => part === "ai");
 
-test("a tag above an Examples table belongs to its case", () => {
+test("a tag above an Examples table counts only for that table", () => {
   const text = `Feature: A
 
   @A-4
@@ -33,10 +33,14 @@ test("a tag above an Examples table belongs to its case", () => {
     Examples:
       | it |
 
+    @android
+    Examples: on a phone
+      | it |
+
   @A-5 @todo
   Scenario: later
 `;
-  expect(readCases([text])).toEqual(["@A-4 @web-ai"]);
+  expect(readCases([text])).toEqual(["@A-4 @web-ai", "@A-4 @android"]);
 });
 
 test("in a pull request, AI does only the cases that are new or changed there", () => {

@@ -7,6 +7,7 @@ import {
   mkdirSync,
   readFileSync,
   renameSync,
+  rmSync,
 } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -76,9 +77,14 @@ async function download(file: string, name: string, sha256: string): Promise<voi
       next(null, chunk);
     },
   });
-  await pipeline(answer.body, check, createWriteStream(part));
-  if (hash.digest("hex") !== sha256) throw new Error(`${name} has another checksum than the one we know.`);
-  renameSync(part, file);
+  try {
+    await pipeline(answer.body, check, createWriteStream(part));
+    if (hash.digest("hex") !== sha256) throw new Error(`${name} has another checksum than the one we know.`);
+    renameSync(part, file);
+  } catch (error) {
+    rmSync(part, { force: true });
+    throw error;
+  }
 }
 
 export const readPart = (file: string, start: number, end: number) => createReadStream(file, { start, end });

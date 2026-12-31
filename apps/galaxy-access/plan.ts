@@ -59,7 +59,7 @@ export function makePlan(
     // Also with a model behind it, such as `@web-ai:helium`.
     const ai = (pullRequest ? newOnes : chosen).filter((tags) => has(tags, `@${platform}-ai(?![\\w-])`));
     if (ai.length === 0) return coded;
-    const numbers = ai.map((tags) => /@([A-Z]+-\d+)/.exec(tags)?.[1]).join(",");
+    const numbers = [...new Set(ai.map((tags) => /@([A-Z]+-\d+)/.exec(tags)?.[1]))].join(",");
     return [
       ...coded,
       { part: "ai", task: `${platform}-ai`, shard: "1/1", only: pullRequest ? numbers : only },
@@ -89,14 +89,17 @@ const casesOf = (text: string) => {
   return { top: top.trim(), cases: cases.map((one) => one.trim()) };
 };
 
-/** An `Examples` table can have tags too. The number of the case stays in front. */
-const tagsOf = (one: string) =>
-  [...one.matchAll(/^ *(@.*)$/gm)].map(([, tags = ""]) => tags.trim()).join(" ");
+/** Tags above an `Examples` table count only for that table. So a case with several tables is here once for each. */
+const tagsOf = (one: string): string[] => {
+  const [own = ""] = one.split("\n");
+  const tables = [...one.matchAll(/^((?: *@.*\n)*) *Examples:/gm)].map(([, tags = ""]) => tags);
+  return (tables.length > 0 ? tables : [""]).map((tags) => `${own} ${tags}`.trim().replaceAll(/\s+/g, " "));
+};
 
 export const readCases = (texts: string[]): string[] =>
   texts
     .flatMap((text) => casesOf(text).cases)
-    .map(tagsOf)
+    .flatMap(tagsOf)
     // Nobody has automated these yet, so they cannot be chosen.
     .filter((tags) => !/@todo\b/.test(tags));
 
@@ -109,7 +112,7 @@ export function newAiCases(files: Map<string, string>, before: (file: string) =>
       cases
         // Something new above the first case counts for all of them.
         .filter((one) => top !== old.top || !old.cases.includes(one))
-        .map(tagsOf)
+        .flatMap(tagsOf)
         .filter((tags) => /@\w+-ai\b/.test(tags))
     );
   });

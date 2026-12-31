@@ -17,30 +17,35 @@ const adbPort = 15_555;
 export async function startBrowserPhone(): Promise<{ device: string; stop: () => Promise<void> }> {
   const device = `127.0.0.1:${adbPort}`;
   await installAdb();
-  const pages = await serve(await phoneFiles());
-  const lines = await openBridge();
-  // On disk, because a private window gives the phone too little space, and its own disk then turns read-only.
-  const profile = mkdtempSync(join(tmpdir(), "andromeda-phone-"));
-  const browser = await chromium.launchPersistentContext(profile, {
-    // Draws with the processor, because the computer has no graphics card.
-    args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
-    viewport: { width: 1600, height: 1000 },
-  });
-  const stop = async () => {
-    await adb("disconnect", device).catch(() => {});
-    await browser.close();
-    lines.close();
-    pages.close();
-    pages.closeAllConnections();
-    rmSync(profile, { recursive: true, force: true });
-  };
+  // Closes what is open, the newest first. Also when a later part does not start, because an open server keeps Node running.
+  const open = new AsyncDisposableStack();
+  const stop = () => open.disposeAsync();
   try {
+    const pages = await serve(await phoneFiles());
+    open.defer(() => {
+      pages.close();
+      pages.closeAllConnections();
+    });
+    const lines = await openBridge();
+    open.defer(lines.close);
+    // On disk, because a private window gives the phone too little space, and its own disk then turns read-only.
+    const profile = mkdtempSync(join(tmpdir(), "andromeda-phone-"));
+    open.defer(() => rmSync(profile, { recursive: true, force: true }));
+    const browser = await chromium.launchPersistentContext(profile, {
+      // Draws with the processor, because the computer has no graphics card.
+      args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
+      viewport: { width: 1600, height: 1000 },
+    });
+    open.defer(() => browser.close());
     const page = await browser.newPage();
     await page.goto(pageAddress);
     await page.getByRole("button", { name: "Start", exact: true }).click();
     await letAdbIn(page);
     await lines.called();
     await adb("connect", device);
+    open.defer(async () => {
+      await adb("disconnect", device).catch(() => {});
+    });
     await adb("-s", device, "wait-for-device");
     // Our app needs a wide screen. The page still draws the phone upright, but pictures through `adb` are right.
     await adb(
@@ -64,8 +69,12 @@ async function installAdb(): Promise<void> {
   );
   if (isThere || process.env["CLAUDE_CODE_REMOTE"] !== "true") return;
   console.log("Installing adb.");
-  const install = "apt-get install -y adb";
-  await execa("sh", ["-c", `${install} || (apt-get update && ${install})`]);
+  const install = ["install", "-y", "adb"];
+  await execa("apt-get", install).catch(async () => {
+    // It does not know the package before it has the newest list.
+    await execa("apt-get", ["update"]);
+    await execa("apt-get", install);
+  });
 }
 
 /** Its terminal is a root shell. It starts Android's own part of `adb`, and connects that to our bridge. */
@@ -114,9 +123,18 @@ async function openBridge(): Promise<{ called: () => Promise<void>; close: () =>
     phone.on("close", () => client.destroy());
     client.pipe(phone).pipe(client);
   });
+  const close = () => {
+    forPhone.close();
+    forAdb.close();
+  };
   forPhone.listen(bridge.port, "127.0.0.1");
   forAdb.listen(adbPort, "127.0.0.1");
-  await Promise.all([once(forPhone, "listening"), once(forAdb, "listening")]);
+  try {
+    await Promise.all([once(forPhone, "listening"), once(forAdb, "listening")]);
+  } catch (error) {
+    close();
+    throw error;
+  }
   return {
     called: async () => {
       if (waiting.length > 0) return;
@@ -124,9 +142,6 @@ async function openBridge(): Promise<{ called: () => Promise<void>; close: () =>
         throw new Error("The phone in the browser tab started, but did not call `adb` within a minute.");
       });
     },
-    close: () => {
-      forPhone.close();
-      forAdb.close();
-    },
+    close,
   };
 }

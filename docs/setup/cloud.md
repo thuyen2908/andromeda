@@ -208,7 +208,8 @@ The owner decided on 2026-12-31 that an agent there uses both:
 2. **The run on GitHub, as the proof.** Only a green Android run there makes a change ready, because wasmdroid is only some weeks old and has another Android version than the emulator there.
 
 The commands are the same as everywhere: `mise run test:android --only APT-7` for a case, and `mise run android:open` to look at the app.
-In Claude's cloud, they start this phone by themselves. The code is in `apps/galaxy-access/mobile/browser-phone`.
+In Claude's cloud, they start this phone by themselves.
+The code is in `apps/galaxy-access/mobile/browser-phone`.
 To try it on another computer, set `ANDROID_PHONE=browser`.
 
 | Tried in Claude's cloud on 2026-12-31 | Time |

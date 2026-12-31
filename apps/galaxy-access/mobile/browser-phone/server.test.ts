@@ -44,6 +44,11 @@ test.each([
   ]);
 });
 
+test("gives the whole file for a range that it does not know", async () => {
+  const answer = await fetch(`http://${address}/files/big`, { headers: { range: "bytes=-3" } });
+  expect([answer.status, await answer.text()]).toEqual([200, "0123456789"]);
+});
+
 test("no other page can use our way to the internet", async () => {
   const socket = new WebSocket(`ws://${address}/wisp/`, { origin: "https://example.com" });
   await expect(once(socket, "open")).rejects.toThrow("socket hang up");

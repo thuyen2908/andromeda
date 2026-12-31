@@ -62,16 +62,18 @@ async function answer(phone: Phone, asked: IncomingMessage, response: ServerResp
   const big = phone.big.get(pathname);
   if (big) {
     const { size } = statSync(big);
-    const [, from = "0", to] = /^bytes=(\d+)-(\d*)$/.exec(asked.headers.range ?? "") ?? [];
+    // Anything else, such as only the end of a file, gets the whole file.
+    const range = /^bytes=(\d+)-(\d*)$/.exec(asked.headers.range ?? "");
+    const [, from = "0", to] = range ?? [];
     const start = Number(from);
     const end = to ? Math.min(Number(to), size - 1) : size - 1;
-    response.writeHead(asked.headers.range ? 206 : 200, {
+    response.writeHead(range ? 206 : 200, {
       ...isolated,
       "accept-ranges": "bytes",
       "content-type": "application/octet-stream",
       "content-length": end - start + 1,
       etag: `"${size}"`,
-      ...(asked.headers.range ? { "content-range": `bytes ${start}-${end}/${size}` } : {}),
+      ...(range ? { "content-range": `bytes ${start}-${end}/${size}` } : {}),
     });
     if (asked.method === "HEAD") response.end();
     else await pipeline(readPart(big, start, end), response);
@@ -107,20 +109,24 @@ function relay(page: WebSocket): void {
     if (connections.delete(id)) send(close, id, Buffer.from([reason]));
   };
   const listen = (id: number, socket: Socket) => {
+    let look: NodeJS.Timeout | undefined;
     socket.setNoDelay(true);
     socket.on("data", (chunk: Buffer) => {
       send(data, id, chunk);
       // The phone reads slower than the internet sends.
       if (page.bufferedAmount < 2 ** 22) return;
       socket.pause();
-      const look = setInterval(() => {
+      look = setInterval(() => {
         if (page.bufferedAmount > 2 ** 20) return;
         clearInterval(look);
         socket.resume();
       }, 20);
     });
     socket.on("error", () => end(id, 3));
-    socket.on("close", () => end(id, 2));
+    socket.on("close", () => {
+      clearInterval(look);
+      end(id, 2);
+    });
   };
 
   page.on("message", (message: Buffer) => {
