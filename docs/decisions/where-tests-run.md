@@ -78,6 +78,16 @@ There, messages of Android itself covered the app, such as "Pixel Launcher isn't
 Google also makes smaller images for tests, called ATD.
 They leave out apps and services that tests do not need. We have not tried them yet.
 
+## The emulator on Windows
+
+It works without Android Studio, with only the command line tools of the Android SDK and `ANDROID_HOME`.
+On a laptop with an i7-13700HX, an RTX 4060 and 16 GB, from nothing to the open app took 59 seconds, on 2026-12-31.
+Its phone is like the one on GitHub: `system-images;android-34;google_apis;x86_64`, a Pixel 6 with 4 cores and 4 GB.
+In the `config.ini` of the phone, `hw.gpu.enabled=yes` and `hw.gpu.mode=host` let it use the graphics card.
+
+Ask `emulator -accel-check` before you change Windows.
+There, it said that WHPX is usable, although the feature "Windows Hypervisor Platform" was off and WSL was on.
+
 ## Only our own emulator
 
 A test installs an app, changes settings and empties the staging app.
