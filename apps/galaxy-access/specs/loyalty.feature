@@ -1,7 +1,13 @@
 Feature: Loyalty
 
+  # Merged from:
+  # - LOY-1: New customer form shows the default loyalty program and the program list
+  # - LOY-4: Search a loyalty balance
+  # - LOY-5: Adjust a loyalty balance
   @LOY-1 @todo
-  Scenario: New customer form shows the default loyalty program and the program list
+  Scenario: Loyalty: program and balance
+
+    Part LOY-1: New customer form shows the default loyalty program and the program list
     The default program is preselected and the list is correct
 
     Before:
@@ -28,8 +34,69 @@ Feature: Loyalty
     [5] See the loyalty program "2 Points = $1" visible
     [5] See the loyalty program list displayed correctly
 
+    Part LOY-4: Search a loyalty balance
+    The balance screen shows visits, value, points and history of a customer
+
+    Before:
+    - Logged in to the salon; HOME page is available
+
+    Steps:
+    1. Open the HOME page
+    2. Navigate to "Balance" on the navigation bar
+    3. Click on the "LOYALTY" button
+    4. Enter the amount "9999999999"
+    5. Click on the "SEARCH" button (wait until loading finishes)
+    6. Click on the reset key
+    7. Enter the amount "1234567891"
+    8. Click on the "SEARCH" button (wait until loading finishes)
+
+    Data:
+    Amount entered: 9999999999, 1234567891
+
+    Expected, with the number of the step:
+    [2] See the "Gift Card / Loyalty Balance" screen
+    [5] See the text "FIRST VISIT" visible
+    [5] See the text "LAST VISIT" visible
+    [5] See the text "VALUE" visible
+    [5] See the text "LAST USED POINTS" visible
+    [5] See the text "BALANCE" visible
+    [8] See the first type "PosManualIssuance" in the loyal detail list
+
+    Part LOY-5: Adjust a loyalty balance
+    The manual issuance is recorded in the loyalty history
+
+    Before:
+    - Logged in to the salon; HOME page is available
+
+    Steps:
+    1. Open the HOME page
+    2. Navigate to "Balance" on the navigation bar
+    3. Click on the "LOYALTY" button
+    4. Enter the amount "9999999999"
+    5. Click on the "SEARCH" button (wait until the page is loaded)
+    6. Click on the queue "+$/PTS" button
+    7. Enter the amount "1000" on the second numpad
+    8. Click on the "OK" button in the popup dialog
+    9. Click on the "OK" button in the popup dialog (wait until the page is loaded)
+
+    Data:
+    Amount entered: 9999999999, 1000
+
+    Expected, with the number of the step:
+    [2] See the "Gift Card / Loyalty Balance" screen
+    [6] See a popup dialog with title "Enter Point"
+    [8] See a second popup dialog with title "Enter Reason"
+    [9] See the first type "PosManualIssuance" in the loyal detail list
+
+  # Merged from:
+  # - LOY-2: Pay a ticket with loyalty points and check the Redemption
+  # - LOY-3: Loyalty points are removed when the ticket is voided
+  # - LOY-6: Redemption Fixed: 1 point = $0.01
+  # - LOY-9: Points come back when the ticket paid with points is voided
   @LOY-2 @todo
-  Scenario: Pay a ticket with loyalty points and check the Redemption
+  Scenario: Loyalty: pay with points and void
+
+    Part LOY-2: Pay a ticket with loyalty points and check the Redemption
     600 points pay $6.00 and the loyalty history shows the redemption
 
     Before:
@@ -74,8 +141,7 @@ Feature: Loyalty
     [14] See the first type "Redemption" in the loyalty detail list
     [14] See the first amount "(600)" in the gift card detail list
 
-  @LOY-3 @todo
-  Scenario: Loyalty points are removed when the ticket is voided
+    Part LOY-3: Loyalty points are removed when the ticket is voided
     The customer has no loyalty record after the void
 
     Before:
@@ -119,64 +185,7 @@ Feature: Loyalty
     [10] See the selected "SERVICE" tab on the Home page
     [14] See the text "No rows" visible
 
-  @LOY-4 @todo
-  Scenario: Search a loyalty balance
-    The balance screen shows visits, value, points and history of a customer
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page
-    2. Navigate to "Balance" on the navigation bar
-    3. Click on the "LOYALTY" button
-    4. Enter the amount "9999999999"
-    5. Click on the "SEARCH" button (wait until loading finishes)
-    6. Click on the reset key
-    7. Enter the amount "1234567891"
-    8. Click on the "SEARCH" button (wait until loading finishes)
-
-    Data:
-    Amount entered: 9999999999, 1234567891
-
-    Expected, with the number of the step:
-    [2] See the "Gift Card / Loyalty Balance" screen
-    [5] See the text "FIRST VISIT" visible
-    [5] See the text "LAST VISIT" visible
-    [5] See the text "VALUE" visible
-    [5] See the text "LAST USED POINTS" visible
-    [5] See the text "BALANCE" visible
-    [8] See the first type "PosManualIssuance" in the loyal detail list
-
-  @LOY-5 @todo
-  Scenario: Adjust a loyalty balance
-    The manual issuance is recorded in the loyalty history
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page
-    2. Navigate to "Balance" on the navigation bar
-    3. Click on the "LOYALTY" button
-    4. Enter the amount "9999999999"
-    5. Click on the "SEARCH" button (wait until the page is loaded)
-    6. Click on the queue "+$/PTS" button
-    7. Enter the amount "1000" on the second numpad
-    8. Click on the "OK" button in the popup dialog
-    9. Click on the "OK" button in the popup dialog (wait until the page is loaded)
-
-    Data:
-    Amount entered: 9999999999, 1000
-
-    Expected, with the number of the step:
-    [2] See the "Gift Card / Loyalty Balance" screen
-    [6] See a popup dialog with title "Enter Point"
-    [8] See a second popup dialog with title "Enter Reason"
-    [9] See the first type "PosManualIssuance" in the loyal detail list
-
-  @LOY-6 @todo
-  Scenario: Redemption Fixed: 1 point = $0.01
+    Part LOY-6: Redemption Fixed: 1 point = $0.01
     A $6.00 ticket is paid with 600 points
 
     Before:
@@ -239,6 +248,69 @@ Feature: Loyalty
     [24] The loyalty balance should be 600 points less than remembered
     [24] See the first type "Redemption" in the loyalty detail list
     [24] See the first amount "(600)" in the gift card detail list
+
+    Part LOY-9: Points come back when the ticket paid with points is voided
+    Reopening and voiding the ticket gives every point back
+
+    Before:
+    - Logged in to the salon; HOME page is available
+    - Technician Dylan is clocked in
+    - Setting: Loyalty redemption = Fixed, 1 point = $0.01
+    - Setting: Reward popup is shown from 500 points
+    - Notes from the old test: Void: the points come back ----
+
+    Steps:
+    1. Open the HOME page
+    2. Navigate to "Balance" on the navigation bar
+    3. Click on the "LOYALTY" button
+    4. Enter the amount "5555555555"
+    5. Click on the "SEARCH" button (wait until the page is loaded)
+    6. Remember the loyalty balance
+    7. Open the HOME page
+    8. Select the "Dylan" employee
+    9. Add the "Manicure" service to the cart
+    10. Add the phone number customer "5555555555"
+    11. Click on the "Pay" button
+    12. Click on the "OK" button in the popup dialog
+    13. Redeem the loyalty option "600 pts" for "$6.00 OFF"
+    14. Click on the "OK" button
+    15. Click on the "Close Ticket" button
+      Note: closed: 600 points taken
+    16. Select the "CLOSED TICKET" tab
+    17. Click on refresh
+    18. Search for the current ticket id
+    19. Select the current ticket in closed tickets
+      Note: reopened and voided: the 600 points come back
+    20. Reopen to void the current ticket
+    21. Open the HOME page
+    22. Navigate to "Balance" on the navigation bar
+    23. Click on the "LOYALTY" button
+    24. Enter the amount "5555555555"
+    25. Click on the "SEARCH" button (wait until the page is loaded)
+    26. Go back to the HOME page
+    27. Clock out the timesheet with PIN "<PIN: Dylan>"
+
+    Data:
+    Technician: Dylan
+    Customer: 5555555555, Bonnie
+    Service / product: Manicure
+    Amount entered: 5555555555
+
+    Expected, with the number of the step:
+    [2] See the "Gift Card / Loyalty Balance" screen
+    [7] See the employee "Dylan" in the employee list
+    [8] See the "Ticket View" screen
+    [10] See a new customer "Bonnie" on ticket
+    [11] See a popup dialog with title "Reward"
+    [13] See the text points used "Points Used: (600) pts" visible
+    [14] See the payment history "Loyalty (600 pts) $6.00" visible
+    [15] See the selected "SERVICE" tab on the Home page
+    [17] See the toast message "Refresh data successfully" visible
+    [18] See the current ticket in closed tickets
+    [19] The receipt point should be 600 points less than the remembered loyalty balance
+    [20] See the selected "SERVICE" tab on the Home page
+    [22] See the "Gift Card / Loyalty Balance" screen
+    [25] The loyalty balance should be back to the remembered balance
 
   @LOY-7 @todo
   Scenario: Redemption Fixed: 10 points = $1.00
@@ -366,70 +438,6 @@ Feature: Loyalty
     [24] The loyalty balance should be 100 points less than remembered
     [24] See the first type "Redemption" in the loyalty detail list
     [24] See the first amount "(100)" in the gift card detail list
-
-  @LOY-9 @todo
-  Scenario: Points come back when the ticket paid with points is voided
-    Reopening and voiding the ticket gives every point back
-
-    Before:
-    - Logged in to the salon; HOME page is available
-    - Technician Dylan is clocked in
-    - Setting: Loyalty redemption = Fixed, 1 point = $0.01
-    - Setting: Reward popup is shown from 500 points
-    - Notes from the old test: Void: the points come back ----
-
-    Steps:
-    1. Open the HOME page
-    2. Navigate to "Balance" on the navigation bar
-    3. Click on the "LOYALTY" button
-    4. Enter the amount "5555555555"
-    5. Click on the "SEARCH" button (wait until the page is loaded)
-    6. Remember the loyalty balance
-    7. Open the HOME page
-    8. Select the "Dylan" employee
-    9. Add the "Manicure" service to the cart
-    10. Add the phone number customer "5555555555"
-    11. Click on the "Pay" button
-    12. Click on the "OK" button in the popup dialog
-    13. Redeem the loyalty option "600 pts" for "$6.00 OFF"
-    14. Click on the "OK" button
-    15. Click on the "Close Ticket" button
-      Note: closed: 600 points taken
-    16. Select the "CLOSED TICKET" tab
-    17. Click on refresh
-    18. Search for the current ticket id
-    19. Select the current ticket in closed tickets
-      Note: reopened and voided: the 600 points come back
-    20. Reopen to void the current ticket
-    21. Open the HOME page
-    22. Navigate to "Balance" on the navigation bar
-    23. Click on the "LOYALTY" button
-    24. Enter the amount "5555555555"
-    25. Click on the "SEARCH" button (wait until the page is loaded)
-    26. Go back to the HOME page
-    27. Clock out the timesheet with PIN "<PIN: Dylan>"
-
-    Data:
-    Technician: Dylan
-    Customer: 5555555555, Bonnie
-    Service / product: Manicure
-    Amount entered: 5555555555
-
-    Expected, with the number of the step:
-    [2] See the "Gift Card / Loyalty Balance" screen
-    [7] See the employee "Dylan" in the employee list
-    [8] See the "Ticket View" screen
-    [10] See a new customer "Bonnie" on ticket
-    [11] See a popup dialog with title "Reward"
-    [13] See the text points used "Points Used: (600) pts" visible
-    [14] See the payment history "Loyalty (600 pts) $6.00" visible
-    [15] See the selected "SERVICE" tab on the Home page
-    [17] See the toast message "Refresh data successfully" visible
-    [18] See the current ticket in closed tickets
-    [19] The receipt point should be 600 points less than the remembered loyalty balance
-    [20] See the selected "SERVICE" tab on the Home page
-    [22] See the "Gift Card / Loyalty Balance" screen
-    [25] The loyalty balance should be back to the remembered balance
 
   @LOY-10 @todo
   Scenario: Redemption by percent: 100 points = 50%

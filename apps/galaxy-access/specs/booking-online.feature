@@ -1,7 +1,16 @@
 Feature: Booking online
 
+  # Merged from:
+  # - ONLINE-1: Home screen default display
+  # - ONLINE-2: Phone number is required
+  # - ONLINE-3: 10-digit phone number enables History
+  # - ONLINE-4: First name is required
+  # - ONLINE-5: Phone input keeps only valid digits
+  # - ONLINE-6: 9-digit phone number cannot start a booking
   @ONLINE-1 @todo
-  Scenario: Home screen default display
+  Scenario: Booking online: the form
+
+    Part ONLINE-1: Home screen default display
     The first screen of online booking shows its default content
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
 
@@ -18,8 +27,7 @@ Feature: Booking online
     [1] See the Booking Online Group Appointment checkbox unchecked
     [1] See the Booking Online History link "disabled"
 
-  @ONLINE-2 @todo
-  Scenario: Phone number is required
+    Part ONLINE-2: Phone number is required
     Booking cannot go on with an empty phone number
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
 
@@ -41,8 +49,7 @@ Feature: Booking online
     [5] Should stay on the Booking Online home screen
     [5] See the Booking Online History link "disabled"
 
-  @ONLINE-3 @todo
-  Scenario: 10-digit phone number enables History
+    Part ONLINE-3: 10-digit phone number enables History
     The boundary value of 10 digits is accepted
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
 
@@ -58,8 +65,7 @@ Feature: Booking online
     [2] Do NOT see any Booking Online field error under "Phone *"
     [2] See the Booking Online History link "enabled"
 
-  @ONLINE-4 @todo
-  Scenario: First name is required
+    Part ONLINE-4: First name is required
     Booking cannot go on without a first name
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
 
@@ -75,8 +81,7 @@ Feature: Booking online
     [3] See the Booking Online field error "First name is required." under "First Name *"
     [3] Should stay on the Booking Online home screen
 
-  @ONLINE-5 @todo
-  Scenario: Phone input keeps only valid digits
+    Part ONLINE-5: Phone input keeps only valid digits
     What is typed is displayed in the expected format for each example
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
 
@@ -97,8 +102,7 @@ Feature: Booking online
     [2] See the Booking Online phone value "<shown>"
     [2] See the Booking Online History link "<history>"
 
-  @ONLINE-6 @todo
-  Scenario: 9-digit phone number cannot start a booking
+    Part ONLINE-6: 9-digit phone number cannot start a booking
     The boundary value below 10 digits is refused
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
 
@@ -172,8 +176,13 @@ Feature: Booking online
     [3] See the salon hotline in the Booking Online notice
     [4] Should stay on the Booking Online home screen
 
+  # Merged from:
+  # - ONLINE-9: Book with a technician, receive the SMS, approve in the POS
+  # - ONLINE-10: Book with Any Technician, confirm from the SMS link
   @ONLINE-9 @todo
-  Scenario: Book with a technician, receive the SMS, approve in the POS
+  Scenario: Booking online: approve in the app, confirm by SMS
+
+    Part ONLINE-9: Book with a technician, receive the SMS, approve in the POS
     End to end: the online booking reaches the POS and is approved there
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
 
@@ -227,8 +236,7 @@ Feature: Booking online
     [19] See the toast message "The Appointments have been confirmed successfully." visible
     [21] Do NOT see the Booking Online appointment in the POS appointment book
 
-  @ONLINE-10 @todo
-  Scenario: Book with Any Technician, confirm from the SMS link
+    Part ONLINE-10: Book with Any Technician, confirm from the SMS link
     End to end: the confirmation made by the customer reaches the POS
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
 
@@ -276,8 +284,13 @@ Feature: Booking online
     [17] See the Booking Online appointment confirmed by the customer in the POS
     [18] Do NOT see the Booking Online appointment in the POS appointment book
 
+  # Merged from:
+  # - ONLINE-11: Book two services with one technician, cancel from the SMS link
+  # - ONLINE-14: Close the cancel dialog, then cancel an appointment without deposit
   @ONLINE-11 @todo
-  Scenario: Book two services with one technician, cancel from the SMS link
+  Scenario: Booking online: cancel by SMS and in the history
+
+    Part ONLINE-11: Book two services with one technician, cancel from the SMS link
     End to end: the cancellation made by the customer reaches the POS
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
 
@@ -335,6 +348,73 @@ Feature: Booking online
     [23] Do NOT see the "Confirm Appt" button on the SMS link page
     [23] Do NOT see the "Cancel Appt" button on the SMS link page
     [25] Do NOT see the Booking Online appointment cancelled by the customer in the POS
+
+    Part ONLINE-14: Close the cancel dialog, then cancel an appointment without deposit
+    Closing the dialog keeps the appointment; confirming cancels it
+    Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
+
+    Before:
+    - The online booking page can be reached; the salon is logged in on the POS where the steps use the POS
+    - Setting: Creates a real online booking on the salon
+    - Setting: The real OTP is read from the portal Run Logs
+    - Setting: A real SMS is sent to the test phone
+    - Notes from the old test: Real data end to end: the appointment is booked for real on the real phone, found in the real Booking History (real OTP from the portal Run Logs) and cancelled there; the POS no longer shows it. Only the store setting "view and cancel" is mocked.
+    - The Booking Online store lets customers "view and cancel" their bookings
+
+    Steps:
+    1. Open the Booking Online page
+    2. Enter the Booking Online customer "AutoCancel" with the real phone "<TEST_PHONE_NUMBER>"
+    3. Choose the Booking Online option "Select Technician"
+    4. Select the Booking Online technician "Jerry"
+    5. Select the Booking Online service "Manicure"
+    6. Select the Booking Online booking date 21 days from today
+    7. Select the first available Booking Online time slot
+    8. Click on the "NEXT" button in the Booking Online modal
+    9. Click on the "ADD" button in the Booking Online modal
+    10. Click on the Booking Online checkout button
+    11. Submit the Booking Online booking "to cancel" for real
+      Note: the same phone opens its real Booking History
+    12. Click on the Booking Online book another appointment button
+    13. Fill the Booking Online phone "<TEST_PHONE_NUMBER>"
+    14. Click on the Booking Online History link
+    15. Open the portal Run Logs in a new browser
+    16. Sign in to the portal with the web account
+    17. Go back to the Booking Online page
+    18. Enter the Booking Online OTP from the portal
+    19. Click on the Booking Online OTP "VERIFY" button
+      Note: TC-F3-CAN-002: CLOSE keeps the appointment, nothing is sent
+    20. Click on the "Cancel" button of the Booking Online history appointment "to cancel"
+    21. Click on the "CLOSE" button in the Booking Online modal
+      Note: TC-F3-CAN-001: CANCEL APPT - the real cancel succeeds, the appointment moves to Cancelled
+    22. Click on the "Cancel" button of the Booking Online history appointment "to cancel"
+    23. Click on the "CANCEL APPT" button in the Booking Online modal
+      Note: POS: the cancelled appointment is gone from the APPT BOOK
+    24. Open the POS appointment book on the Booking Online booking date
+
+    Data:
+    Technician: Jerry
+    Customer: AutoCancel
+
+    Expected, with the number of the step:
+    [10] See the Booking Online checkout screen with 1 service
+    [11] See the Booking Online booking success
+    [16] See the "OTPBookingOnline" SMS of the phone in the portal Run Logs with the message "Your Booking Online OTP is <OTP>. It expires in 1 minute(s)."
+    [19] See the Booking Online booking history with the title "Booking History"
+    [19] See the Booking Online history tab "Upcoming" selected
+    [19] See the Booking Online history appointment "to cancel" on its booking date
+    [19] See the Booking Online history appointment "to cancel" line 1 with service "Manicure" and technician "Jerry" at the booked time
+    [19] See only the "Cancel" button on the Booking Online history appointment "to cancel"
+    [20] See the Booking Online modal "CANCEL APPOINTMENT"
+    [20] See the Booking Online modal text "Are you sure you want to cancel this appointment?"
+    [20] See the Booking Online modal text "All selected services will be canceled."
+    [21] Do NOT see any Booking Online modal
+    [21] No Booking Online cancel request should be sent
+    [21] See the Booking Online history tab "Upcoming" selected
+    [21] See the "Cancel" button on the Booking Online history appointment "to cancel"
+    [23] The Booking Online cancel request should be sent for "to cancel"
+    [23] See the Booking Online history tab "Cancelled" selected
+    [23] See the Booking Online history appointment "to cancel"
+    [24] Do NOT see the Booking Online appointment cancelled by the customer in the POS
 
   @ONLINE-12 @todo
   Scenario: Book with a deposit, check in, pay cash, void and delete
@@ -405,8 +485,13 @@ Feature: Booking online
     [24] See the selected "SERVICE" tab on the Home page
     [26] Do NOT see the Booking Online appointment in the POS appointment book
 
+  # Merged from:
+  # - ONLINE-13: Open Booking History with the real OTP
+  # - ONLINE-30: OTP form: 6 digits, wrong code, resend
   @ONLINE-13 @todo
-  Scenario: Open Booking History with the real OTP
+  Scenario: Booking online: code by SMS
+
+    Part ONLINE-13: Open Booking History with the real OTP
     The phone is verified with the code read from the portal Run Logs
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
 
@@ -445,73 +530,47 @@ Feature: Booking online
     [11] See the Booking Online history tab "Cancelled" selected
     [12] See the Booking Online history tab "Upcoming" selected
 
-  @ONLINE-14 @todo
-  Scenario: Close the cancel dialog, then cancel an appointment without deposit
-    Closing the dialog keeps the appointment; confirming cancels it
+    Part ONLINE-30: OTP form: 6 digits, wrong code, resend
+    The code form accepts 6 digits only, refuses a wrong code and resends after the countdown
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
 
     Before:
     - The online booking page can be reached; the salon is logged in on the POS where the steps use the POS
-    - Setting: Creates a real online booking on the salon
     - Setting: The real OTP is read from the portal Run Logs
     - Setting: A real SMS is sent to the test phone
-    - Notes from the old test: Real data end to end: the appointment is booked for real on the real phone, found in the real Booking History (real OTP from the portal Run Logs) and cancelled there; the POS no longer shows it. Only the store setting "view and cancel" is mocked.
-    - The Booking Online store lets customers "view and cancel" their bookings
 
     Steps:
     1. Open the Booking Online page
-    2. Enter the Booking Online customer "AutoCancel" with the real phone "<TEST_PHONE_NUMBER>"
-    3. Choose the Booking Online option "Select Technician"
-    4. Select the Booking Online technician "Jerry"
-    5. Select the Booking Online service "Manicure"
-    6. Select the Booking Online booking date 21 days from today
-    7. Select the first available Booking Online time slot
-    8. Click on the "NEXT" button in the Booking Online modal
-    9. Click on the "ADD" button in the Booking Online modal
-    10. Click on the Booking Online checkout button
-    11. Submit the Booking Online booking "to cancel" for real
-      Note: the same phone opens its real Booking History
-    12. Click on the Booking Online book another appointment button
-    13. Fill the Booking Online phone "<TEST_PHONE_NUMBER>"
-    14. Click on the Booking Online History link
-    15. Open the portal Run Logs in a new browser
-    16. Sign in to the portal with the web account
-    17. Go back to the Booking Online page
-    18. Enter the Booking Online OTP from the portal
-    19. Click on the Booking Online OTP "VERIFY" button
-      Note: TC-F3-CAN-002: CLOSE keeps the appointment, nothing is sent
-    20. Click on the "Cancel" button of the Booking Online history appointment "to cancel"
-    21. Click on the "CLOSE" button in the Booking Online modal
-      Note: TC-F3-CAN-001: CANCEL APPT - the real cancel succeeds, the appointment moves to Cancelled
-    22. Click on the "Cancel" button of the Booking Online history appointment "to cancel"
-    23. Click on the "CANCEL APPT" button in the Booking Online modal
-      Note: POS: the cancelled appointment is gone from the APPT BOOK
-    24. Open the POS appointment book on the Booking Online booking date
-
-    Data:
-    Technician: Jerry
-    Customer: AutoCancel
+    2. Fill the Booking Online phone "<TEST_PHONE_NUMBER>"
+    3. Click on the Booking Online History link
+    4. Open the portal Run Logs in a new browser
+    5. Sign in to the portal with the web account
+    6. Go back to the Booking Online page
+      Note: TC-SHR-006: 5 digits - VERIFY disabled; no 7th digit; digits only; a wrong code is refused
+    7. Type "12345" into the Booking Online OTP form
+    8. Type "1234567" into the Booking Online OTP form
+    9. Type "1a2b3#" into the Booking Online OTP form
+    10. Submit a wrong Booking Online OTP (wait until the Booking Online OTP can be resent)
+      Note: TC-SHR-007: resend only after the countdown, a new code is sent and works
+    11. Resend the Booking Online OTP
+    12. Go back to the portal Run Logs
+    13. Go back to the Booking Online page
+    14. Enter the Booking Online OTP from the portal
+    15. Click on the Booking Online OTP "VERIFY" button
 
     Expected, with the number of the step:
-    [10] See the Booking Online checkout screen with 1 service
-    [11] See the Booking Online booking success
-    [16] See the "OTPBookingOnline" SMS of the phone in the portal Run Logs with the message "Your Booking Online OTP is <OTP>. It expires in 1 minute(s)."
-    [19] See the Booking Online booking history with the title "Booking History"
-    [19] See the Booking Online history tab "Upcoming" selected
-    [19] See the Booking Online history appointment "to cancel" on its booking date
-    [19] See the Booking Online history appointment "to cancel" line 1 with service "Manicure" and technician "Jerry" at the booked time
-    [19] See only the "Cancel" button on the Booking Online history appointment "to cancel"
-    [20] See the Booking Online modal "CANCEL APPOINTMENT"
-    [20] See the Booking Online modal text "Are you sure you want to cancel this appointment?"
-    [20] See the Booking Online modal text "All selected services will be canceled."
-    [21] Do NOT see any Booking Online modal
-    [21] No Booking Online cancel request should be sent
-    [21] See the Booking Online history tab "Upcoming" selected
-    [21] See the "Cancel" button on the Booking Online history appointment "to cancel"
-    [23] The Booking Online cancel request should be sent for "to cancel"
-    [23] See the Booking Online history tab "Cancelled" selected
-    [23] See the Booking Online history appointment "to cancel"
-    [24] Do NOT see the Booking Online appointment cancelled by the customer in the POS
+    [3] See the Booking Online OTP form sent to the last 4 digits of the phone
+    [3] See the Booking Online OTP countdown
+    [3] See the Booking Online resend OTP link disabled with a countdown
+    [5] See the "OTPBookingOnline" SMS of the phone in the portal Run Logs with the message "Your Booking Online OTP is <OTP>. It expires in 1 minute(s)."
+    [7] See the Booking Online OTP input value "12345"
+    [7] See the Booking Online OTP "VERIFY" button disabled
+    [8] See the Booking Online OTP input value "123456"
+    [9] See the Booking Online OTP input value "123"
+    [10] See a Booking Online OTP error
+    [11] See the Booking Online OTP countdown
+    [12] See the "OTPBookingOnline" SMS of the phone in the portal Run Logs with the message "Your Booking Online OTP is <OTP>. It expires in 1 minute(s)."
+    [15] See the Booking Online booking history with the title "Booking History"
 
   @ONLINE-15 @todo
   Scenario: Any Available slot follows the salon threshold and locks the date
@@ -608,8 +667,14 @@ Feature: Booking online
     [7] See the "NEXT" button disabled in the Booking Online modal
     [8] See the "NEXT" button enabled in the Booking Online modal
 
+  # Merged from:
+  # - ONLINE-17: Remove services from the summary down to none
+  # - ONLINE-19: Date lock, summary and a second service with another technician
+  # - ONLINE-20: Change the booking date from the summary
   @ONLINE-17 @todo
-  Scenario: Remove services from the summary down to none
+  Scenario: Booking online: services and dates
+
+    Part ONLINE-17: Remove services from the summary down to none
     Removing the last service goes back to step 1
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
 
@@ -662,59 +727,7 @@ Feature: Booking online
     [18] See the Booking Online screen "SELECT TECHNICIAN"
     [18] See the Booking Online technician list
 
-  @ONLINE-18 @todo
-  Scenario: Slot taken by another customer just before submit
-    An error is shown and another time can be picked
-    Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
-
-    Before:
-    - The online booking page can be reached; the salon is logged in on the POS where the steps use the POS
-    - Setting: Creates a real online booking on the salon
-    - Notes from the old test: Two real customers want the same slot: customer A (own browser) books it for real while customer B is on the checkout screen; B's SUBMIT meets the real conflict of validate-booking, picks another time and books for real. Both are deleted in the POS.
-
-    Steps:
-    1. Open the Booking Online page
-    2. Enter the Booking Online customer "AutoConflictB" with a unique last name and a new virtual phone
-    3. Choose the Booking Online option "Select Technician"
-    4. Select the Booking Online technician "Jerry"
-    5. Select the Booking Online service "Manicure"
-    6. Select the Booking Online booking date 14 days from today
-    7. Select the first available Booking Online time slot
-    8. Click on the "NEXT" button in the Booking Online modal
-    9. Click on the "ADD" button in the Booking Online modal
-    10. Click on the Booking Online checkout button
-      Note: customer A completes the booking of the same slot first (real booking)
-    11. Another customer books "Manicure" with "Jerry" at the same slot for real
-    12. Click on the "SUBMIT" button on the Booking Online checkout screen
-      Note: customer B is sent straight back to the slot picker of that service, no crash
-    13. Select the first available Booking Online time slot
-    14. Click on the "SAVE" button in the Booking Online modal
-    15. Submit the Booking Online booking for real
-      Note: POS: B's appointment is on the new time; both bookings are deleted at the end
-    16. Open the POS appointment book on the Booking Online booking date
-    17. Delete the Booking Online appointment from the POS appointment book
-
-    Data:
-    Technician: Jerry
-    Customer: AutoConflictB
-
-    Expected, with the number of the step:
-    [10] See the Booking Online checkout screen with 1 service
-    [12] The Booking Online validation request should contain 1 service for the current customer
-    [12] See the Booking Online checkout error "That service needs a new time. Everything else is kept."
-    [12] See the Booking Online summary line 1 warning "{selected slot} was just taken. Pick another time for this service."
-    [12] No appointment should be sent to the Booking Online API
-    [12] See the Booking Online modal "CHANGE SERVICE TIME"
-    [12] See the Booking Online slot notice "{selected slot} was just taken. Pick another time for this service."
-    [12] See the Booking Online booking date locked in the modal
-    [14] See the Booking Online checkout screen with 1 service
-    [14] Do NOT see any Booking Online checkout error
-    [15] See the Booking Online booking success
-    [16] See the Booking Online appointment in the POS appointment book
-    [17] Do NOT see the Booking Online appointment in the POS appointment book
-
-  @ONLINE-19 @todo
-  Scenario: Date lock, summary and a second service with another technician
+    Part ONLINE-19: Date lock, summary and a second service with another technician
     The booking date is locked, the summary is on the technician page and services can have different technicians
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
 
@@ -770,8 +783,7 @@ Feature: Booking online
     [12] See the Booking Online summary line 2 start no earlier than the end of line 1
     [12] See the Booking Online summary booking date as the selected date
 
-  @ONLINE-20 @todo
-  Scenario: Change the booking date from the summary
+    Part ONLINE-20: Change the booking date from the summary
     The date is read-only when changing a slot; changing it from the summary resets the services
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
 
@@ -832,6 +844,57 @@ Feature: Booking online
     [20] See the Booking Online screen "SELECT TECHNICIAN"
     [22] See the Booking Online modal "SELECT SLOT TIME"
     [22] See the Booking Online booking date locked in the modal
+
+  @ONLINE-18 @todo
+  Scenario: Slot taken by another customer just before submit
+    An error is shown and another time can be picked
+    Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
+
+    Before:
+    - The online booking page can be reached; the salon is logged in on the POS where the steps use the POS
+    - Setting: Creates a real online booking on the salon
+    - Notes from the old test: Two real customers want the same slot: customer A (own browser) books it for real while customer B is on the checkout screen; B's SUBMIT meets the real conflict of validate-booking, picks another time and books for real. Both are deleted in the POS.
+
+    Steps:
+    1. Open the Booking Online page
+    2. Enter the Booking Online customer "AutoConflictB" with a unique last name and a new virtual phone
+    3. Choose the Booking Online option "Select Technician"
+    4. Select the Booking Online technician "Jerry"
+    5. Select the Booking Online service "Manicure"
+    6. Select the Booking Online booking date 14 days from today
+    7. Select the first available Booking Online time slot
+    8. Click on the "NEXT" button in the Booking Online modal
+    9. Click on the "ADD" button in the Booking Online modal
+    10. Click on the Booking Online checkout button
+      Note: customer A completes the booking of the same slot first (real booking)
+    11. Another customer books "Manicure" with "Jerry" at the same slot for real
+    12. Click on the "SUBMIT" button on the Booking Online checkout screen
+      Note: customer B is sent straight back to the slot picker of that service, no crash
+    13. Select the first available Booking Online time slot
+    14. Click on the "SAVE" button in the Booking Online modal
+    15. Submit the Booking Online booking for real
+      Note: POS: B's appointment is on the new time; both bookings are deleted at the end
+    16. Open the POS appointment book on the Booking Online booking date
+    17. Delete the Booking Online appointment from the POS appointment book
+
+    Data:
+    Technician: Jerry
+    Customer: AutoConflictB
+
+    Expected, with the number of the step:
+    [10] See the Booking Online checkout screen with 1 service
+    [12] The Booking Online validation request should contain 1 service for the current customer
+    [12] See the Booking Online checkout error "That service needs a new time. Everything else is kept."
+    [12] See the Booking Online summary line 1 warning "{selected slot} was just taken. Pick another time for this service."
+    [12] No appointment should be sent to the Booking Online API
+    [12] See the Booking Online modal "CHANGE SERVICE TIME"
+    [12] See the Booking Online slot notice "{selected slot} was just taken. Pick another time for this service."
+    [12] See the Booking Online booking date locked in the modal
+    [14] See the Booking Online checkout screen with 1 service
+    [14] Do NOT see any Booking Online checkout error
+    [15] See the Booking Online booking success
+    [16] See the Booking Online appointment in the POS appointment book
+    [17] Do NOT see the Booking Online appointment in the POS appointment book
 
   @ONLINE-21 @todo
   Scenario: Appointment with a deposit cannot be cancelled online
@@ -1202,8 +1265,13 @@ Feature: Booking online
     [43] See the Booking Online appointment service "Gel removal" in the POS
     [44] Do NOT see the Booking Online appointment in the POS appointment book
 
+  # Merged from:
+  # - ONLINE-25: Group Appointment flag
+  # - ONLINE-26: Book for another person with a note, change technician and slot in the review
   @ONLINE-25 @todo
-  Scenario: Group Appointment flag
+  Scenario: Booking online: for a group and for another person
+
+    Part ONLINE-25: Group Appointment flag
     Group is only a flag without headcount and the booking arrives as a group
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
 
@@ -1239,8 +1307,7 @@ Feature: Booking online
     [12] See the Booking Online appointment in the POS appointment book
     [13] Do NOT see the Booking Online appointment in the POS appointment book
 
-  @ONLINE-26 @todo
-  Scenario: Book for another person with a note, change technician and slot in the review
+    Part ONLINE-26: Book for another person with a note, change technician and slot in the review
     Changes made from the review and summary are kept in the booking
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
 
@@ -1307,8 +1374,13 @@ Feature: Booking online
     [23] See the Booking Online appointment service "Pedicure" in the POS
     [24] Do NOT see the Booking Online appointment in the POS appointment book
 
+  # Merged from:
+  # - ONLINE-27: Change Any Technician to a technician who is busy
+  # - ONLINE-33: Existing customer books a combo for two technicians
   @ONLINE-27 @todo
-  Scenario: Change Any Technician to a technician who is busy
+  Scenario: Booking online: combo and busy technician
+
+    Part ONLINE-27: Change Any Technician to a technician who is busy
     The technician is busy at the slot and becomes free after a time change
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
 
@@ -1370,6 +1442,36 @@ Feature: Booking online
     [29] See the Booking Online booking success
     [30] See the Booking Online appointment in the POS appointment book
     [30] See the Booking Online appointment service "Manicure" in the POS
+
+    Part ONLINE-33: Existing customer books a combo for two technicians
+    A known phone number is recognized, and each service of the combo gets a technician
+
+    Before:
+    - Online booking of the test store is open
+    - A customer with a known phone number exists
+
+    Steps:
+    1. Open the Booking Online page
+    2. Click to select a service
+    3. Select "MANI & PEDI", then "Combo 1"
+    4. Select "Any Technician" for the first service
+    5. Select "Any Technician" for the last service
+    6. Add the note "Lorem Ipsum"
+    7. Select the next date
+    8. Click on the "Next Step" button
+    9. Select a time slot
+    10. Click on the "Continue" button
+    11. Fill the phone number of the existing customer
+    12. Click on the "Submit" button
+      Note: the test store has a Google Captcha here
+
+    Expected, with the number of the step:
+    [3] See the selected services "Manicure - 20 mins" and "Pedicure - 25 mins"
+    [5] See "Any Technician" for both services
+    [10] See the text "How do we say hello?"
+    [11] See the name of the existing customer
+    [12] See the text "Your appointment has been sent to the "
+    [12] See the next day, the chosen time, "Manicure", "Pedicure" and "Any Technician" twice
 
   @ONLINE-28 @todo
   Scenario: Refuse the policy, then add a service and sign again
@@ -1525,49 +1627,6 @@ Feature: Booking online
     [38] See the Booking Online appointment service "Pedicure" in the POS
     [39] Do NOT see the Booking Online appointment in the POS appointment book
 
-  @ONLINE-30 @todo
-  Scenario: OTP form: 6 digits, wrong code, resend
-    The code form accepts 6 digits only, refuses a wrong code and resends after the countdown
-    Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
-
-    Before:
-    - The online booking page can be reached; the salon is logged in on the POS where the steps use the POS
-    - Setting: The real OTP is read from the portal Run Logs
-    - Setting: A real SMS is sent to the test phone
-
-    Steps:
-    1. Open the Booking Online page
-    2. Fill the Booking Online phone "<TEST_PHONE_NUMBER>"
-    3. Click on the Booking Online History link
-    4. Open the portal Run Logs in a new browser
-    5. Sign in to the portal with the web account
-    6. Go back to the Booking Online page
-      Note: TC-SHR-006: 5 digits - VERIFY disabled; no 7th digit; digits only; a wrong code is refused
-    7. Type "12345" into the Booking Online OTP form
-    8. Type "1234567" into the Booking Online OTP form
-    9. Type "1a2b3#" into the Booking Online OTP form
-    10. Submit a wrong Booking Online OTP (wait until the Booking Online OTP can be resent)
-      Note: TC-SHR-007: resend only after the countdown, a new code is sent and works
-    11. Resend the Booking Online OTP
-    12. Go back to the portal Run Logs
-    13. Go back to the Booking Online page
-    14. Enter the Booking Online OTP from the portal
-    15. Click on the Booking Online OTP "VERIFY" button
-
-    Expected, with the number of the step:
-    [3] See the Booking Online OTP form sent to the last 4 digits of the phone
-    [3] See the Booking Online OTP countdown
-    [3] See the Booking Online resend OTP link disabled with a countdown
-    [5] See the "OTPBookingOnline" SMS of the phone in the portal Run Logs with the message "Your Booking Online OTP is <OTP>. It expires in 1 minute(s)."
-    [7] See the Booking Online OTP input value "12345"
-    [7] See the Booking Online OTP "VERIFY" button disabled
-    [8] See the Booking Online OTP input value "123456"
-    [9] See the Booking Online OTP input value "123"
-    [10] See a Booking Online OTP error
-    [11] See the Booking Online OTP countdown
-    [12] See the "OTPBookingOnline" SMS of the phone in the portal Run Logs with the message "Your Booking Online OTP is <OTP>. It expires in 1 minute(s)."
-    [15] See the Booking Online booking history with the title "Booking History"
-
   @ONLINE-31 @todo
   Scenario: Network drops while the deposit is submitted
     An error is shown and the form keeps its data
@@ -1639,39 +1698,14 @@ Feature: Booking online
     [12] See the text "Your appointment has been sent to the "
     [12] See the next day, the chosen time, "Manicure" and "Any Technician"
 
-  @ONLINE-33 @todo
-  Scenario: Existing customer books a combo for two technicians
-    A known phone number is recognized, and each service of the combo gets a technician
-
-    Before:
-    - Online booking of the test store is open
-    - A customer with a known phone number exists
-
-    Steps:
-    1. Open the Booking Online page
-    2. Click to select a service
-    3. Select "MANI & PEDI", then "Combo 1"
-    4. Select "Any Technician" for the first service
-    5. Select "Any Technician" for the last service
-    6. Add the note "Lorem Ipsum"
-    7. Select the next date
-    8. Click on the "Next Step" button
-    9. Select a time slot
-    10. Click on the "Continue" button
-    11. Fill the phone number of the existing customer
-    12. Click on the "Submit" button
-      Note: the test store has a Google Captcha here
-
-    Expected, with the number of the step:
-    [3] See the selected services "Manicure - 20 mins" and "Pedicure - 25 mins"
-    [5] See "Any Technician" for both services
-    [10] See the text "How do we say hello?"
-    [11] See the name of the existing customer
-    [12] See the text "Your appointment has been sent to the "
-    [12] See the next day, the chosen time, "Manicure", "Pedicure" and "Any Technician" twice
-
+  # Merged from:
+  # - ONLINE-34: Ticket shows the amount due after a deposit that is not the default
+  # - ONLINE-35: Nothing is due when the deposit equals the price
+  # - ONLINE-36: Deposit is higher than the price of the service
   @ONLINE-34 @todo
-  Scenario: Ticket shows the amount due after a deposit that is not the default
+  Scenario: Booking online: other deposits
+
+    Part ONLINE-34: Ticket shows the amount due after a deposit that is not the default
     The deposit paid online is taken off the ticket on the POS
     Note: From an older version of the app (old repo salon-auto). Check first if the feature still exists
 
@@ -1698,8 +1732,7 @@ Feature: Booking online
     [7] See the deposit of $3.00 with the last 4 digits of the card
     [9] See the message "Successfully deleted appointment for ...", and the appointment is gone
 
-  @ONLINE-35 @todo
-  Scenario: Nothing is due when the deposit equals the price
+    Part ONLINE-35: Nothing is due when the deposit equals the price
     The ticket on the POS shows an amount due of zero
     Note: From an older version of the app (old repo salon-auto). Check first if the feature still exists
 
@@ -1725,8 +1758,7 @@ Feature: Booking online
     [7] See the deposit of $6.00 with the last 4 digits of the card
     [9] See the message "Successfully deleted appointment for ...", and the appointment is gone
 
-  @ONLINE-36 @todo
-  Scenario: Deposit is higher than the price of the service
+    Part ONLINE-36: Deposit is higher than the price of the service
     The ticket on the POS handles the money that is left over
     Note: From an older version of the app (old repo salon-auto). Check first if the feature still exists
 

@@ -1,7 +1,16 @@
 Feature: Payroll
 
+  # Merged from:
+  # - PAYROLL-1: Open Single Payroll of an employee
+  # - PAYROLL-2: Open Summary Payroll
+  # - PAYROLL-3: Open Payroll Details of an employee
+  # - PAYROLL-4: Open the Timesheet tab of an employee
+  # - PAYROLL-9: Payroll formulas are displayed
+  # - PAYROLL-13: Quick Payroll: preview the summary and open Send Email
   @PAYROLL-1 @todo
-  Scenario: Open Single Payroll of an employee
+  Scenario: Payroll pages
+
+    Part PAYROLL-1: Open Single Payroll of an employee
     The date, buttons, payroll type and Employee View sections are displayed
     Note: It was switched off in the old web tests.
 
@@ -35,8 +44,7 @@ Feature: Payroll
     [7] See the text "Technician Pay" visible
     [7] See the text "Daily Details" visible
 
-  @PAYROLL-2 @todo
-  Scenario: Open Summary Payroll
+    Part PAYROLL-2: Open Summary Payroll
     The summary table and Print are displayed
 
     Before:
@@ -57,8 +65,7 @@ Feature: Payroll
     [5] See the text "Payroll Type" visible
     [5] See the text "Total Sales" visible
 
-  @PAYROLL-3 @todo
-  Scenario: Open Payroll Details of an employee
+    Part PAYROLL-3: Open Payroll Details of an employee
     The details table is displayed
 
     Before:
@@ -84,8 +91,7 @@ Feature: Payroll
     [7] See the text "Ticket#" visible
     [7] See the text "Item Name" visible
 
-  @PAYROLL-4 @todo
-  Scenario: Open the Timesheet tab of an employee
+    Part PAYROLL-4: Open the Timesheet tab of an employee
     The timesheet table is displayed
 
     Before:
@@ -111,8 +117,75 @@ Feature: Payroll
     [7] See the text "Hours" visible
     [7] See the text "Maintenance Fee" visible
 
+    Part PAYROLL-9: Payroll formulas are displayed
+    Each amount of the Owner View shows the right formula
+
+    Before:
+    - Logged in to the salon; HOME page is available
+    - Technician Owner is clocked in
+
+    Steps:
+    1. Open the HOME page
+    2. Clock in the timesheet with PIN "<PIN: Owner>" by UI
+    3. Click on the header menu
+    4. Select the "Manager" label in the menu list
+    5. Select the "Payroll" label in the expanded list (wait until the page is loaded)
+    6. Search for "Addison"
+    7. Select the employee "Addison"
+
+    Data:
+    Technician: Owner, Addison
+    Search value: Addison
+
+    Expected, with the number of the step:
+    [2] See the employee "Owner" in the employee list
+    [2] See the employee "Owner" in the employee list
+    [5] The PAYROLL page opens
+    [5] See the "Payroll" screen
+    [7] See the Payroll Date default to today
+    [7] See the technician name "Addison" in the employee view
+    [7] See the payroll type "Commission" in the employee view
+    [7] See the formula "Total: Product Sale + Service Sale" in the single payroll view
+    [7] See the formula "Tax Withheld on Cash: Cash X Tax Withheld on Cash %" in the single payroll view
+    [7] See the formula "Net Total Sale: Total Sales - Service Deductions" in the single payroll view
+    [7] See the formula "Net Commission: (Product Commission + Service Commission) - Daily Maintenance Fee" in the single payroll view
+    [7] See the formula "Pay 1: Net Non-Cash Tip + Check (50.00%)" in the single payroll view
+    [7] See the formula "Pay 2: Cash (50.00%) - Tax Withheld on Cash" in the single payroll view
+    [7] See the formula "Gross Profit: Total Sales W Tip - Total Discount - Total Payout" in the single payroll view
+
+    Part PAYROLL-13: Quick Payroll: preview the summary and open Send Email
+    The page, its buttons, the preview and the email dialog are displayed
+
+    Before:
+    - Logged in to the salon; HOME page is available
+
+    Steps:
+    1. Open the HOME page
+    2. Click on the header menu
+    3. Select the "Manager" label in the menu list
+    4. Select the "Quick Payroll" label in the expanded list
+    5. Click on the "Today" button (wait until the page is loaded)
+    6. Click on the "PREVIEW SUMMARY" button
+    7. Click on the "SEND EMAIL" button
+
+    Expected, with the number of the step:
+    [4] The QUICK_PAYROLL page opens
+    [4] See the "Quick Payroll" screen
+    [4] See the default filter set to Today
+    [4] See the "SEND EMAIL" button visible on the header
+    [4] See the "PREVIEW SUMMARY" button visible on the header
+    [4] See the "PRINT SUMMARY" button visible on the header
+    [4] See the "PRINT PAYROLL" button visible on the header
+    [7] See a popup dialog with title "Send Email"
+    [7] See a popup dialog with content "Exclude employees with total = $0.00"
+
+  # Merged from:
+  # - PAYROLL-5: Commission payroll: Employee View amounts
+  # - PAYROLL-6: Commission payroll: Owner View amounts
   @PAYROLL-5 @todo
-  Scenario: Commission payroll: Employee View amounts
+  Scenario: Commission payroll of one paid ticket
+
+    Part PAYROLL-5: Commission payroll: Employee View amounts
     From the ticket to the last total: sale, commission, tip, tax, payout, Pay 1 and Pay 2
     Note: It was switched off in the old web tests.
 
@@ -193,8 +266,7 @@ Feature: Payroll
     [27] See the current ticket in closed tickets
     [28] See the selected "SERVICE" tab on the Home page
 
-  @PAYROLL-6 @todo
-  Scenario: Commission payroll: Owner View amounts
+    Part PAYROLL-6: Commission payroll: Owner View amounts
     From the ticket to the last total: sales, deductions, fees, commission, check, cash, payout and gross profit
 
     Before:
@@ -283,8 +355,13 @@ Feature: Payroll
     [26] See the current ticket in closed tickets
     [27] See the selected "SERVICE" tab on the Home page
 
+  # Merged from:
+  # - PAYROLL-7: Hourly payroll: Employee View amounts
+  # - PAYROLL-8: Hourly payroll: Owner View amounts
   @PAYROLL-7 @todo
-  Scenario: Hourly payroll: Employee View amounts
+  Scenario: Hourly payroll of one paid ticket
+
+    Part PAYROLL-7: Hourly payroll: Employee View amounts
     From the ticket and clock-out to the last total: commission, tip, total pay, Pay 1 and Pay 2
     Note: It was switched off in the old web tests.
 
@@ -362,8 +439,7 @@ Feature: Payroll
     [30] See the current ticket in closed tickets
     [31] See the selected "SERVICE" tab on the Home page
 
-  @PAYROLL-8 @todo
-  Scenario: Hourly payroll: Owner View amounts
+    Part PAYROLL-8: Hourly payroll: Owner View amounts
     From the ticket and clock-out to the hourly line: commission, tip and rate
 
     Before:
@@ -432,43 +508,6 @@ Feature: Payroll
     [24] See the hourly payroll at "$20.00" per hour with Total Sales W Tip less discount "$126.70" in the single payroll view
     [27] See the current ticket in closed tickets
     [28] See the selected "SERVICE" tab on the Home page
-
-  @PAYROLL-9 @todo
-  Scenario: Payroll formulas are displayed
-    Each amount of the Owner View shows the right formula
-
-    Before:
-    - Logged in to the salon; HOME page is available
-    - Technician Owner is clocked in
-
-    Steps:
-    1. Open the HOME page
-    2. Clock in the timesheet with PIN "<PIN: Owner>" by UI
-    3. Click on the header menu
-    4. Select the "Manager" label in the menu list
-    5. Select the "Payroll" label in the expanded list (wait until the page is loaded)
-    6. Search for "Addison"
-    7. Select the employee "Addison"
-
-    Data:
-    Technician: Owner, Addison
-    Search value: Addison
-
-    Expected, with the number of the step:
-    [2] See the employee "Owner" in the employee list
-    [2] See the employee "Owner" in the employee list
-    [5] The PAYROLL page opens
-    [5] See the "Payroll" screen
-    [7] See the Payroll Date default to today
-    [7] See the technician name "Addison" in the employee view
-    [7] See the payroll type "Commission" in the employee view
-    [7] See the formula "Total: Product Sale + Service Sale" in the single payroll view
-    [7] See the formula "Tax Withheld on Cash: Cash X Tax Withheld on Cash %" in the single payroll view
-    [7] See the formula "Net Total Sale: Total Sales - Service Deductions" in the single payroll view
-    [7] See the formula "Net Commission: (Product Commission + Service Commission) - Daily Maintenance Fee" in the single payroll view
-    [7] See the formula "Pay 1: Net Non-Cash Tip + Check (50.00%)" in the single payroll view
-    [7] See the formula "Pay 2: Cash (50.00%) - Tax Withheld on Cash" in the single payroll view
-    [7] See the formula "Gross Profit: Total Sales W Tip - Total Discount - Total Payout" in the single payroll view
 
   @PAYROLL-10 @todo
   Scenario: Recalculate payroll after a commission change (new employee)
@@ -840,8 +879,13 @@ Feature: Payroll
     [89] See a popup dialog with title "Delete Confirmation"
     [90] Do NOT see the Employee "current employee" in the Employees list
 
+  # Merged from:
+  # - PAYROLL-12: Clock-out time and hours match in Payroll and Timesheet
+  # - PAYROLL-15: Quick Payroll: Hourly receipt amounts
   @PAYROLL-12 @todo
-  Scenario: Clock-out time and hours match in Payroll and Timesheet
+  Scenario: Hours in the timesheet and Quick Payroll, Hourly
+
+    Part PAYROLL-12: Clock-out time and hours match in Payroll and Timesheet
     The timesheet of the day has the right times, hours, maintenance fee and total pay
 
     Before:
@@ -924,35 +968,93 @@ Feature: Payroll
     [34] See a popup dialog with content "Are you sure you want to delete this item?"
     [35] See the toast message "Item successfully deleted" visible
 
-  @PAYROLL-13 @todo
-  Scenario: Quick Payroll: preview the summary and open Send Email
-    The page, its buttons, the preview and the email dialog are displayed
+    Part PAYROLL-15: Quick Payroll: Hourly receipt amounts
+    From the ticket and clock-out to the last line of the payroll receipt
+    Note: It was switched off in the old web tests.
 
     Before:
     - Logged in to the salon; HOME page is available
+    - Technician Jenifer2 is clocked in
+    - Old test is currently marked @skip
 
     Steps:
     1. Open the HOME page
-    2. Click on the header menu
-    3. Select the "Manager" label in the menu list
-    4. Select the "Quick Payroll" label in the expanded list
-    5. Click on the "Today" button (wait until the page is loaded)
-    6. Click on the "PREVIEW SUMMARY" button
-    7. Click on the "SEND EMAIL" button
+    2. Clock in the timesheet with PIN "<PIN: Jenifer2>" by UI
+    3. Select the "Jenifer2" employee
+    4. Add the "Manicure" service to the cart
+    5. Select the "GIFT CARD" category
+    6. Add the "Shampoo" service to the cart
+    7. Add the "Gift card $100" service to the cart
+    8. Enter the amount "2222"
+    9. Click on the "OK" button in the popup dialog
+    10. Click on the "ADD ON" button in the popup dialog
+    11. Select the service "Manicure" in the cart
+    12. Change price amount "86.7"
+    13. Add tip amount "10"
+    14. Click on the "Pay" button
+    15. Enter the amount "50"
+    16. Select the "Cash" payment type
+    17. Select the "Credit" payment type
+    18. Fill the last 4 digits of card number "1234"
+    19. Select the "VISA" on the menu
+    20. Click on the "Close Ticket" button (wait until the page is loaded)
+    21. Clock out the timesheet with PIN "<PIN: Jenifer2>"
+    22. Click on the header menu
+    23. Select the "Manager" label in the menu list
+    24. Select the "Quick Payroll" label in the expanded list
+    25. Search for "Jenifer2"
+    26. Select the employee "Jenifer2"
+    27. Go back to the HOME page
+    28. Select the "CLOSED TICKET" tab (wait until the page is loaded)
+    29. Search for the current ticket id
+    30. Reopen to void the current ticket
+
+    Data:
+    Technician: Jenifer2
+    Service / product: Manicure, Shampoo, Gift card $100
+    Price: 86.7
+    Tip: 10
+    Payment type: Cash, Credit
+    Card last 4 digits: 1234
+    Gift card: 2222
+    Search value: Jenifer2
+    Amount entered: 2222, 50
 
     Expected, with the number of the step:
-    [4] The QUICK_PAYROLL page opens
-    [4] See the "Quick Payroll" screen
-    [4] See the default filter set to Today
-    [4] See the "SEND EMAIL" button visible on the header
-    [4] See the "PREVIEW SUMMARY" button visible on the header
-    [4] See the "PRINT SUMMARY" button visible on the header
-    [4] See the "PRINT PAYROLL" button visible on the header
-    [7] See a popup dialog with title "Send Email"
-    [7] See a popup dialog with content "Exclude employees with total = $0.00"
+    [2] See the employee "Jenifer2" in the employee list
+    [3] See the "Ticket View" screen
+    [3] See the "Manicure" service
+    [7] See a popup dialog with title "Activate Gift Card $100.00"
+    [9] See the number card "2222" visible
+    [10] See the service "Gift card $100 (2222)" in the cart
+    [10] See the cart showing 3 item added
+    [20] See the selected "SERVICE" tab on the Home page
+    [21] Do NOT see the employee "Jenifer2" in the employee list
+    [24] The QUICK_PAYROLL page opens
+    [24] See the "Quick Payroll" screen
+    [26] See the default filter set to Today
+    [26] See the detail "Employee Name: Jenifer2" in the payroll receipt
+    [26] See the detail "Payroll Type: Hourly" in the payroll receipt
+    [26] See the title "Employee Pay" in the payroll receipt
+    [26] See the detail "Regular Pay: $0.00" in the payroll receipt
+    [26] See the detail "+Non-Cash Tips: $9.50" in the payroll receipt
+    [26] See the detail "Total Pay: $14.50" in the payroll receipt
+    [26] See the detail "Check: $3.00" in the payroll receipt
+    [26] See the detail "Cash: $2.00" in the payroll receipt
+    [26] See the detail "Pay 1: $12.50" in the payroll receipt
+    [26] See the detail "Pay 2: $2.00" in the payroll receipt
+    [26] See the title "Daily Details" in the payroll receipt
+    [26] See the NC Tip as "$9.50" in the payroll receipt
+    [29] See the current ticket in closed tickets
+    [30] See the selected "SERVICE" tab on the Home page
 
+  # Merged from:
+  # - PAYROLL-14: Quick Payroll: Commission receipt amounts
+  # - TKT-62: Earnings of today are shown for a technician
   @PAYROLL-14 @todo
-  Scenario: Quick Payroll: Commission receipt amounts
+  Scenario: Quick Payroll and earnings of today, Commission
+
+    Part PAYROLL-14: Quick Payroll: Commission receipt amounts
     From the ticket to the last line of the payroll receipt
     Note: It was switched off in the old web tests.
 
@@ -1041,83 +1143,31 @@ Feature: Payroll
     [28] See the current ticket in closed tickets
     [29] See the selected "SERVICE" tab on the Home page
 
-  @PAYROLL-15 @todo
-  Scenario: Quick Payroll: Hourly receipt amounts
-    From the ticket and clock-out to the last line of the payroll receipt
-    Note: It was switched off in the old web tests.
+    Part TKT-62: Earnings of today are shown for a technician
+    The amounts of today match the closed ticket
+    Note: From an older version of the app (old repo salon-auto). Check first if the feature still exists
 
     Before:
     - Logged in to the salon; HOME page is available
-    - Technician Jenifer2 is clocked in
-    - Old test is currently marked @skip
+    - The technician has no other ticket today
 
     Steps:
     1. Open the HOME page
-    2. Clock in the timesheet with PIN "<PIN: Jenifer2>" by UI
-    3. Select the "Jenifer2" employee
-    4. Add the "Manicure" service to the cart
-    5. Select the "GIFT CARD" category
-    6. Add the "Shampoo" service to the cart
-    7. Add the "Gift card $100" service to the cart
-    8. Enter the amount "2222"
-    9. Click on the "OK" button in the popup dialog
-    10. Click on the "ADD ON" button in the popup dialog
-    11. Select the service "Manicure" in the cart
-    12. Change price amount "86.7"
-    13. Add tip amount "10"
-    14. Click on the "Pay" button
-    15. Enter the amount "50"
-    16. Select the "Cash" payment type
-    17. Select the "Credit" payment type
-    18. Fill the last 4 digits of card number "1234"
-    19. Select the "VISA" on the menu
-    20. Click on the "Close Ticket" button (wait until the page is loaded)
-    21. Clock out the timesheet with PIN "<PIN: Jenifer2>"
-    22. Click on the header menu
-    23. Select the "Manager" label in the menu list
-    24. Select the "Quick Payroll" label in the expanded list
-    25. Search for "Jenifer2"
-    26. Select the employee "Jenifer2"
-    27. Go back to the HOME page
-    28. Select the "CLOSED TICKET" tab (wait until the page is loaded)
-    29. Search for the current ticket id
-    30. Reopen to void the current ticket
-
-    Data:
-    Technician: Jenifer2
-    Service / product: Manicure, Shampoo, Gift card $100
-    Price: 86.7
-    Tip: 10
-    Payment type: Cash, Credit
-    Card last 4 digits: 1234
-    Gift card: 2222
-    Search value: Jenifer2
-    Amount entered: 2222, 50
+    2. Clock in the timesheet with PIN "<PIN: Paige>"
+    3. Select the "Paige" employee
+    4. Add the services "Gel removal" and "Cut cuticle" to the cart
+    5. Add a tip of $5.00
+    6. Click on the "PAY" button
+    7. Pay by "Credit" with the last 4 digits "1234"
+    8. Open the earnings of today
+    9. Enter the PIN "<PIN: Paige>"
+    10. Close the dialog
+    11. Reopen the ticket to void it
+    12. Clock out the timesheet with PIN "<PIN: Paige>"
 
     Expected, with the number of the step:
-    [2] See the employee "Jenifer2" in the employee list
-    [3] See the "Ticket View" screen
-    [3] See the "Manicure" service
-    [7] See a popup dialog with title "Activate Gift Card $100.00"
-    [9] See the number card "2222" visible
-    [10] See the service "Gift card $100 (2222)" in the cart
-    [10] See the cart showing 3 item added
-    [20] See the selected "SERVICE" tab on the Home page
-    [21] Do NOT see the employee "Jenifer2" in the employee list
-    [24] The QUICK_PAYROLL page opens
-    [24] See the "Quick Payroll" screen
-    [26] See the default filter set to Today
-    [26] See the detail "Employee Name: Jenifer2" in the payroll receipt
-    [26] See the detail "Payroll Type: Hourly" in the payroll receipt
-    [26] See the title "Employee Pay" in the payroll receipt
-    [26] See the detail "Regular Pay: $0.00" in the payroll receipt
-    [26] See the detail "+Non-Cash Tips: $9.50" in the payroll receipt
-    [26] See the detail "Total Pay: $14.50" in the payroll receipt
-    [26] See the detail "Check: $3.00" in the payroll receipt
-    [26] See the detail "Cash: $2.00" in the payroll receipt
-    [26] See the detail "Pay 1: $12.50" in the payroll receipt
-    [26] See the detail "Pay 2: $2.00" in the payroll receipt
-    [26] See the title "Daily Details" in the payroll receipt
-    [26] See the NC Tip as "$9.50" in the payroll receipt
-    [29] See the current ticket in closed tickets
-    [30] See the selected "SERVICE" tab on the Home page
+    [4] See 2 items in the cart
+    [5] See a tip of "$5.00" in the cart
+    [6] See the card price "$56.50" and the cash price "$55.00"
+    [9] See a popup dialog with title "Paige Earnings Today"
+    [9] See "COMMISSION $29.40", "TOTAL SALES $50.00", "TOTAL NON-CASH TIPS $5.00" and "NET TOTAL SALES $49.00"

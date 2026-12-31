@@ -1,7 +1,13 @@
 Feature: Check in
 
+  # Merged from:
+  # - CHECKIN-1: Create Waiting shows the right categories and services
+  # - CHECKIN-2: Combo for Any Technician creates a ticket of the default waiting list technician
+  # - CHECKIN-4: "Next Available Service" shows a service hint on the ticket
   @CHECKIN-1 @todo
-  Scenario: Create Waiting shows the right categories and services
+  Scenario: Waiting without a chosen technician
+
+    Part CHECKIN-1: Create Waiting shows the right categories and services
     Categories, services and "Next Available Service" are displayed
 
     Before:
@@ -17,8 +23,7 @@ Feature: Check in
     [2] See the services displayed correctly in check-in
     [2] See the "Next Available Service" service
 
-  @CHECKIN-2 @todo
-  Scenario: Combo for Any Technician creates a ticket of the default waiting list technician
+    Part CHECKIN-2: Combo for Any Technician creates a ticket of the default waiting list technician
     The ticket of an Any Technician waiting goes to the default technician
 
     Before:
@@ -59,8 +64,56 @@ Feature: Check in
     [8] See the user info "Christ" in the ticket
     [9] See the selected "SERVICE" tab on the Home page
 
+    Part CHECKIN-4: "Next Available Service" shows a service hint on the ticket
+    The waiting creates a ticket of the default quick sale technician with the requested category as hint
+
+    Before:
+    - Logged in to the salon; HOME page is available
+
+    Steps:
+    1. Open the HOME page
+    2. Select the "WAITING LIST" tab
+    3. Remove every waiting of the customer "Waiting"
+    4. Navigate to "WAIT" on the navigation bar
+    5. Add the "0000069125" customer
+    6. Add the "Next Available Service" service to the cart
+    7. Click on the "Next Available" text inside the content section of the opening dialog
+    8. Click on the "SAVE" button (wait until the page is loaded)
+    9. Click on the first row for customer "Waiting" to expand details
+    10. Select the "Create Ticket" on the Daily Task (wait until the page is loaded)
+    11. Add the "Acrylic removal" service to the cart
+    12. Pay the exact amount by "Cash"
+
+    Data:
+    Technician: Next Available, Christ
+    Customer: Waiting, 0000069125
+    Service / product: Next Available Service, Acrylic removal
+    Payment type: Cash
+
+    Expected, with the number of the step:
+    [4] See the text "Create Waiting" visible
+    [5] See a new customer "Waiting" on ticket
+    [6] See a popup dialog with title "Pick Technician"
+    [7] See the service "MANI & PEDI" in the cart
+    [7] See the employee "Next Available" in the cart
+    [8] See the selected "WAITING LIST" tab on the Home page
+    [8] See the customer "Waiting" in the waiting list
+    [8] See the service "MANI & PEDI" in the waiting list
+    [10] See the "Ticket View" screen
+    [10] See the user info "Christ" in the ticket
+    [10] See the service hint
+    [10] See the hint details "MANI & PEDI (Next Available)"
+    [11] See the cart showing 1 item added
+    [11] See the "Christ" employee in the cart
+    [12] See the selected "SERVICE" tab on the Home page
+
+  # Merged from:
+  # - CHECKIN-3: Waiting with two technicians creates a paid ticket and issues loyalty points
+  # - CHECKIN-6: Make an appointment from a waiting and enter its duration
   @CHECKIN-3 @todo
-  Scenario: Waiting with two technicians creates a paid ticket and issues loyalty points
+  Scenario: Waiting with points and with an appointment
+
+    Part CHECKIN-3: Waiting with two technicians creates a paid ticket and issues loyalty points
     The points of the ticket are added to the existing customer as Issuance
 
     Before:
@@ -123,52 +176,63 @@ Feature: Check in
     [18] See the first type "Issuance" in the loyalty detail list
     [18] See the first amount "28" in the gift card detail list
 
-  @CHECKIN-4 @todo
-  Scenario: "Next Available Service" shows a service hint on the ticket
-    The waiting creates a ticket of the default quick sale technician with the requested category as hint
+    Part CHECKIN-6: Make an appointment from a waiting and enter its duration
+    Make Appt pins the waiting with a 10-minute duration, then the ticket is created and paid
 
     Before:
     - Logged in to the salon; HOME page is available
 
     Steps:
-    1. Open the HOME page
-    2. Select the "WAITING LIST" tab
-    3. Remove every waiting of the customer "Waiting"
-    4. Navigate to "WAIT" on the navigation bar
-    5. Add the "0000069125" customer
-    6. Add the "Next Available Service" service to the cart
-    7. Click on the "Next Available" text inside the content section of the opening dialog
-    8. Click on the "SAVE" button (wait until the page is loaded)
-    9. Click on the first row for customer "Waiting" to expand details
-    10. Select the "Create Ticket" on the Daily Task (wait until the page is loaded)
-    11. Add the "Acrylic removal" service to the cart
-    12. Pay the exact amount by "Cash"
+    1. Open the HOME page (wait until the page is loaded)
+    2. Navigate to "WAIT" on the navigation bar
+    3. Add the "0000518691" customer
+    4. Select the "FULL SET & FILL IN" category
+    5. Add the "Next Available Service" service to the cart
+    6. Click on the "Next Available" text inside the content section of the opening dialog
+    7. Click on the "SAVE" button (wait until the page is loaded)
+    8. Click on the first row for customer "Duration" to expand details
+    9. Select the "Make Appt" on the Daily Task
+    10. Enter the amount "10"
+    11. Click on the "OK" button in the popup dialog (wait until the page is loaded)
+    12. Click on the first row for customer "Duration" to expand details
+    13. Select the "Create Ticket" on the Daily Task (wait until the page is loaded)
+    14. Add the "Fill gel" service to the cart
+    15. Pay the exact amount by "Cash"
 
     Data:
     Technician: Next Available, Christ
-    Customer: Waiting, 0000069125
-    Service / product: Next Available Service, Acrylic removal
+    Customer: 0000518691, Duration
+    Service / product: Next Available Service, Fill gel
     Payment type: Cash
+    Amount entered: 10
 
     Expected, with the number of the step:
-    [4] See the text "Create Waiting" visible
-    [5] See a new customer "Waiting" on ticket
-    [6] See a popup dialog with title "Pick Technician"
-    [7] See the service "MANI & PEDI" in the cart
-    [7] See the employee "Next Available" in the cart
-    [8] See the selected "WAITING LIST" tab on the Home page
-    [8] See the customer "Waiting" in the waiting list
-    [8] See the service "MANI & PEDI" in the waiting list
-    [10] See the "Ticket View" screen
-    [10] See the user info "Christ" in the ticket
-    [10] See the service hint
-    [10] See the hint details "MANI & PEDI (Next Available)"
-    [11] See the cart showing 1 item added
-    [11] See the "Christ" employee in the cart
-    [12] See the selected "SERVICE" tab on the Home page
+    [2] See the text "Create Waiting" visible
+    [3] See a new customer "Duration" on ticket
+    [5] See a popup dialog with title "Pick Technician"
+    [6] See the service "FULL SET & FILL IN" in the cart
+    [6] See the employee "Next Available" in the cart
+    [7] See the selected "WAITING LIST" tab on the Home page
+    [7] See the customer "Duration" in the waiting list
+    [7] See the service "FULL SET & FILL IN" in the waiting list
+    [9] See a popup dialog with title "ENTER DURATION"
+    [11] See the pin appointment
+    [13] See the "Ticket View" screen
+    [13] See the user info "Christ" in the ticket
+    [13] See the service hint
+    [13] See the hint details "FULL SET & FILL IN (Next Available)"
+    [14] See the cart showing 1 item added
+    [14] See the "Christ" employee in the cart
+    [15] See the selected "SERVICE" tab on the Home page
 
+  # Merged from:
+  # - CHECKIN-5: Edit a waiting to add a service, then create the ticket
+  # - CHECKIN-7: Delete a waiting
+  # - LOG-2: Waiting Log records each change of a waiting
   @CHECKIN-5 @todo
-  Scenario: Edit a waiting to add a service, then create the ticket
+  Scenario: Waiting list: add, edit, log and delete
+
+    Part CHECKIN-5: Edit a waiting to add a service, then create the ticket
     The added service is saved in the waiting list and the ticket is created and paid
 
     Before:
@@ -225,58 +289,7 @@ Feature: Check in
     [14] See the user info "Aloha" in the ticket
     [15] See the selected "SERVICE" tab on the Home page
 
-  @CHECKIN-6 @todo
-  Scenario: Make an appointment from a waiting and enter its duration
-    Make Appt pins the waiting with a 10-minute duration, then the ticket is created and paid
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page (wait until the page is loaded)
-    2. Navigate to "WAIT" on the navigation bar
-    3. Add the "0000518691" customer
-    4. Select the "FULL SET & FILL IN" category
-    5. Add the "Next Available Service" service to the cart
-    6. Click on the "Next Available" text inside the content section of the opening dialog
-    7. Click on the "SAVE" button (wait until the page is loaded)
-    8. Click on the first row for customer "Duration" to expand details
-    9. Select the "Make Appt" on the Daily Task
-    10. Enter the amount "10"
-    11. Click on the "OK" button in the popup dialog (wait until the page is loaded)
-    12. Click on the first row for customer "Duration" to expand details
-    13. Select the "Create Ticket" on the Daily Task (wait until the page is loaded)
-    14. Add the "Fill gel" service to the cart
-    15. Pay the exact amount by "Cash"
-
-    Data:
-    Technician: Next Available, Christ
-    Customer: 0000518691, Duration
-    Service / product: Next Available Service, Fill gel
-    Payment type: Cash
-    Amount entered: 10
-
-    Expected, with the number of the step:
-    [2] See the text "Create Waiting" visible
-    [3] See a new customer "Duration" on ticket
-    [5] See a popup dialog with title "Pick Technician"
-    [6] See the service "FULL SET & FILL IN" in the cart
-    [6] See the employee "Next Available" in the cart
-    [7] See the selected "WAITING LIST" tab on the Home page
-    [7] See the customer "Duration" in the waiting list
-    [7] See the service "FULL SET & FILL IN" in the waiting list
-    [9] See a popup dialog with title "ENTER DURATION"
-    [11] See the pin appointment
-    [13] See the "Ticket View" screen
-    [13] See the user info "Christ" in the ticket
-    [13] See the service hint
-    [13] See the hint details "FULL SET & FILL IN (Next Available)"
-    [14] See the cart showing 1 item added
-    [14] See the "Christ" employee in the cart
-    [15] See the selected "SERVICE" tab on the Home page
-
-  @CHECKIN-7 @todo
-  Scenario: Delete a waiting
+    Part CHECKIN-7: Delete a waiting
     The waiting is removed from the list after the confirmation
 
     Before:
@@ -311,8 +324,117 @@ Feature: Check in
     [9] See a popup dialog with title "Remove Confirmation"
     [10] Do NOT see the customer "Delete" in the waiting list
 
+    Part LOG-2: Waiting Log records each change of a waiting
+    The actions made on a waiting are written to the log with the right data
+    Note: It was switched off in the old web tests.
+
+    Before:
+    - Logged in to the salon; HOME page is available
+    - Old test is currently marked @skip
+    - Notes from the old test: Need to check again
+
+    Steps:
+    1. Open the HOME page
+    2. Navigate to "WAIT" on the navigation bar
+    3. Add the "0003281961" customer
+    4. Add the "Manicure" service to the cart
+    5. Click on the "Emily" text inside the content section of the opening dialog
+    6. Click on the "SAVE" button
+    7. Click on the header menu
+    8. Select the "Logging" label in the menu list
+    9. Select the "Waiting Log" label in the expanded list
+    10. Go back to the HOME page
+    11. Select the "WAITING LIST" tab (wait until the page is loaded)
+    12. Click on the first row for customer "Alicu" to expand details
+    13. Select the "Edit" on the Daily Task
+    14. Click to change technician of the "Manicure" service in the cart
+    15. Click on the "Addison" text inside the content section of the opening dialog
+    16. Click on the "SAVE" button
+    17. Click on the header menu
+    18. Select the "Logging" label in the menu list
+    19. Select the "Waiting Log" label in the expanded list
+    20. Go back to the HOME page
+    21. Select the "WAITING LIST" tab
+    22. Click on the first row for customer "Alicu" to expand details
+    23. Select the "Create Ticket" on the Daily Task
+    24. Go back to the HOME page
+    25. Click on the header menu
+    26. Select the "Logging" label in the menu list
+    27. Select the "Waiting Log" label in the expanded list
+    28. Go back to the HOME page
+    29. Select "Addison" employee at queue
+    30. Click on the "Void Ticket" button
+    31. Select the reason "Mistake"
+    32. Click on the "confirm" button in the popup dialog
+    33. Select the "WAITING LIST" tab
+    34. Click on the first row for customer "Alicu" to expand details
+    35. Select the "Delete" on the Daily Task
+    36. Click on the "confirm" button in the popup dialog
+
+    Data:
+    Customer: 0003281961, Alicu
+    Service / product: Manicure
+    Reason: Mistake
+
+    Expected, with the number of the step:
+    [2] The CREATE_WAITING page opens
+    [2] See the text "Create Waiting" visible
+    [2] See the categories displayed correctly in check-in
+    [2] See the services displayed correctly in check-in
+    [2] See the "Next Available Service" service
+    [3] See a new customer "Alicu" on ticket
+    [4] See a popup dialog with title "Pick Technician"
+    [5] See the service "Manicure" in the cart
+    [5] See the duration "20 mins" in the cart
+    [6] Toast message "Your information has been successfully added to the waiting list!" is shown, then disappears
+    [6] See the selected "WAITING LIST" tab on the Home page
+    [6] See the customer "Alicu" in the waiting list
+    [6] See the service "Manicure" in the waiting list
+    [9] The WAIT_LOG page opens
+    [9] See the "Waiting List Log" screen
+    [9] The first activity history row should show the "ticket number" "0"
+    [9] The first activity history row should show the "action" "Create"
+    [9] The first activity history row should show the "phone number" "(000) 328-1961"
+    [9] The first activity history row should show the "customer" "Alicu"
+    [9] The first activity history row should show the "service" "Manicure"
+    [9] The first activity history row should show the "technician" "Emily"
+    [13] See the "Edit Waiting" screen
+    [14] See a popup dialog with title "Change Technician"
+    [15] See the "Addison" employee in the cart
+    [16] Toast message "Your information has been successfully added to the waiting list!" is shown, then disappears
+    [16] See the selected "WAITING LIST" tab on the Home page
+    [16] See the customer "Alicu" in the waiting list
+    [16] See the service "Manicure" in the waiting list
+    [19] The WAIT_LOG page opens
+    [19] See the "Waiting List Log" screen
+    [19] The first activity history row should show the "ticket number" "0"
+    [19] The first activity history row should show the "action" "Edit"
+    [19] The first activity history row should show the "phone number" "(000) 328-1961"
+    [19] The first activity history row should show the "customer" "Alicu"
+    [19] The first activity history row should show the "service" "Manicure"
+    [19] The first activity history row should show the "technician" "Addison"
+    [23] See the "Ticket View" screen
+    [27] The WAIT_LOG page opens
+    [27] See the "Waiting List Log" screen
+    [27] The first activity history row should show the "action" "Edit"
+    [27] The first activity history row should show the "phone number" "(000) 328-1961"
+    [27] The first activity history row should show the "customer" "Alicu"
+    [27] The first activity history row should show the "service" "Manicure"
+    [27] The first activity history row should show the "technician" "Addison"
+    [29] See the "Ticket View" screen
+    [31] See a popup dialog with title "Confirm Void"
+    [32] See the selected "SERVICE" tab on the Home page
+    [35] See a popup dialog with title "Remove Confirmation"
+    [36] Do NOT see the customer "Alicu" in the waiting list
+
+  # Merged from:
+  # - CHECKIN-8: Check-in ticket changes owner when the first technician's service is voided
+  # - CHECKIN-9: Create the ticket again after voiding it
+  # - CHECKIN-13: Warning for a No Show customer in check-in and ticket creation
   @CHECKIN-8 @todo
-  Scenario: Check-in ticket changes owner when the first technician's service is voided
+  Scenario: Waiting: void, create again, No Show warning
+
+    Part CHECKIN-8: Check-in ticket changes owner when the first technician's service is voided
     A check-in ticket goes to the technician of the remaining service
 
     Before:
@@ -367,8 +489,7 @@ Feature: Check in
     [15] See the user info "Anna" in the ticket
     [16] See the selected "SERVICE" tab on the Home page
 
-  @CHECKIN-9 @todo
-  Scenario: Create the ticket again after voiding it
+    Part CHECKIN-9: Create the ticket again after voiding it
     A waiting whose ticket was voided can create a new ticket that is paid
 
     Before:
@@ -415,6 +536,53 @@ Feature: Check in
     [12] See the selected "SERVICE" tab on the Home page
     [15] See the "Ticket View" screen
     [16] See the selected "SERVICE" tab on the Home page
+
+    Part CHECKIN-13: Warning for a No Show customer in check-in and ticket creation
+    The warning is shown when the waiting is created and when its ticket is created
+
+    Before:
+    - Logged in to the salon; HOME page is available
+    - Technician Sam is clocked in
+
+    Steps:
+    1. Open the HOME page
+    2. Clock in the timesheet with PIN "<PIN: Sam>" by UI
+    3. Navigate to "WAIT" on the navigation bar
+    4. Add the "0009998887" customer
+    5. Click on the "Continue" button in the popup dialog
+    6. Add the "Manicure" service to the cart
+    7. Click on the "Sam" text inside the content section of the opening dialog
+    8. Click on the "SAVE" button
+    9. Click on the first row for customer "No Show" to expand details
+    10. Select the "Create Ticket" on the Daily Task
+    11. Click on the "Continue" button in the popup dialog
+    12. Pay the exact amount by "Cash"
+    13. Clock out the timesheet with PIN "<PIN: Sam>"
+
+    Data:
+    Technician: Sam
+    Customer: 0009998887, No Show
+    Service / product: Manicure
+    Payment type: Cash
+
+    Expected, with the number of the step:
+    [2] See the employee "Sam" in the employee list
+    [3] See the text "Create Waiting" visible
+    [4] See a popup dialog with title "No Show Customer"
+    [4] See a popup dialog with content "no-show appointment(s). Do you want to continue?"
+    [5] See a new customer "No Show" on ticket
+    [6] See a popup dialog with title "Pick Technician"
+    [7] See the service "Manicure" in the cart
+    [7] See the duration "20 mins" in the cart
+    [8] See the selected "WAITING LIST" tab on the Home page
+    [8] See the customer "No Show" in the waiting list
+    [8] See the technician "Sam" in the waiting list
+    [10] See a popup dialog with title "No Show Customer"
+    [10] See a popup dialog with content "no-show appointment(s). Do you want to continue?"
+    [11] See the "Ticket View" screen
+    [11] See the "Manicure" service
+    [11] See a new customer "No Show" on ticket
+    [12] See the selected "SERVICE" tab on the Home page
 
   @CHECKIN-10 @todo
   Scenario: Confirm Ticket Creation From Check-Ins
@@ -540,51 +708,3 @@ Feature: Check in
 
     Expected, with the number of the step:
     N/A - no check in the old test
-
-  @CHECKIN-13 @todo
-  Scenario: Warning for a No Show customer in check-in and ticket creation
-    The warning is shown when the waiting is created and when its ticket is created
-
-    Before:
-    - Logged in to the salon; HOME page is available
-    - Technician Sam is clocked in
-
-    Steps:
-    1. Open the HOME page
-    2. Clock in the timesheet with PIN "<PIN: Sam>" by UI
-    3. Navigate to "WAIT" on the navigation bar
-    4. Add the "0009998887" customer
-    5. Click on the "Continue" button in the popup dialog
-    6. Add the "Manicure" service to the cart
-    7. Click on the "Sam" text inside the content section of the opening dialog
-    8. Click on the "SAVE" button
-    9. Click on the first row for customer "No Show" to expand details
-    10. Select the "Create Ticket" on the Daily Task
-    11. Click on the "Continue" button in the popup dialog
-    12. Pay the exact amount by "Cash"
-    13. Clock out the timesheet with PIN "<PIN: Sam>"
-
-    Data:
-    Technician: Sam
-    Customer: 0009998887, No Show
-    Service / product: Manicure
-    Payment type: Cash
-
-    Expected, with the number of the step:
-    [2] See the employee "Sam" in the employee list
-    [3] See the text "Create Waiting" visible
-    [4] See a popup dialog with title "No Show Customer"
-    [4] See a popup dialog with content "no-show appointment(s). Do you want to continue?"
-    [5] See a new customer "No Show" on ticket
-    [6] See a popup dialog with title "Pick Technician"
-    [7] See the service "Manicure" in the cart
-    [7] See the duration "20 mins" in the cart
-    [8] See the selected "WAITING LIST" tab on the Home page
-    [8] See the customer "No Show" in the waiting list
-    [8] See the technician "Sam" in the waiting list
-    [10] See a popup dialog with title "No Show Customer"
-    [10] See a popup dialog with content "no-show appointment(s). Do you want to continue?"
-    [11] See the "Ticket View" screen
-    [11] See the "Manicure" service
-    [11] See a new customer "No Show" on ticket
-    [12] See the selected "SERVICE" tab on the Home page

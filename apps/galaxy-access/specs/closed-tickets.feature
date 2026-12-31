@@ -1,7 +1,16 @@
 Feature: Closed tickets
 
+  # Merged from:
+  # - CLOSED-1: Reopen a ticket and close it again
+  # - CLOSED-8: Reopen to void the ticket
+  # - CLOSED-10: Closed tickets are sorted by number, newest first
+  # - CLOSED-11: Ticket of a previous day cannot be reopened
+  # - CLOSED-12: Filter closed tickets by Void
+  # - CLOSED-13: Filter closed tickets by technician
   @CLOSED-1 @todo
-  Scenario: Reopen a ticket and close it again
+  Scenario: Closed tickets: list, filters and reopen
+
+    Part CLOSED-1: Reopen a ticket and close it again
     The payment is kept when the ticket is closed again
 
     Before:
@@ -41,8 +50,127 @@ Feature: Closed tickets
     [11] See the "Cash" payment history with current total visible
     [12] See the selected "SERVICE" tab on the Home page
 
+    Part CLOSED-8: Reopen to void the ticket
+    A ticket paid by card is reopened and voided
+
+    Before:
+    - Logged in to the salon; HOME page is available
+    - Technician Daisy is clocked in
+
+    Steps:
+    1. Open the HOME page
+    2. Clock in the timesheet with PIN "<PIN: Daisy>" by UI (wait until the page is loaded)
+    3. Select the "Daisy" employee
+    4. Add the "Manicure" service to the cart
+    5. Click on the total price of "Manicure"
+    6. Change price amount "16"
+    7. Click on the "Pay" button
+    8. Select the "Credit" payment type
+    9. Fill the last 4 digits of card number "1234"
+    10. Select the "VISA" on the menu
+    11. Click on the "Close Ticket" button
+    12. Select the "CLOSED TICKET" tab
+    13. Search for the current ticket id
+    14. Reopen to void the current ticket
+    15. Clock out the timesheet with PIN "<PIN: Daisy>"
+
+    Data:
+    Technician: Daisy
+    Service / product: Manicure
+    Price: 16
+    Payment type: Credit
+    Card last 4 digits: 1234
+
+    Expected, with the number of the step:
+    [2] See the employee "Daisy" in the employee list
+    [3] See the "Ticket View" screen
+    [3] See the "Manicure" service
+    [4] See the cart showing 1 item added
+    [10] See the payment history "VISA (1234)$16.48" visible
+    [11] See the selected "SERVICE" tab on the Home page
+    [13] See the current ticket in closed tickets
+    [14] See the selected "SERVICE" tab on the Home page
+
+    Part CLOSED-10: Closed tickets are sorted by number, newest first
+    The ticket numbers are in descending order
+
+    Before:
+    - Logged in to the salon; HOME page is available
+
+    Steps:
+    1. Open the HOME page (wait until the page is loaded)
+    2. Select the "CLOSED TICKET" tab
+    3. Click on refresh
+
+    Expected, with the number of the step:
+    [3] See ticket number sort by descending
+
+    Part CLOSED-11: Ticket of a previous day cannot be reopened
+    The reopen action is not allowed on a past date
+
+    Before:
+    - Logged in to the salon; HOME page is available
+
+    Steps:
+    1. Open the HOME page (wait until the page is loaded)
+    2. Select the "CLOSED TICKET" tab (wait until the page is loaded)
+    3. Click on the button date calender
+    4. Select the previous date (wait until the page is loaded)
+
+    Expected, with the number of the step:
+    [4] It is NOT allowed to reopen the ticket
+
+    Part CLOSED-12: Filter closed tickets by Void
+    Only voided tickets are displayed
+
+    Before:
+    - Logged in to the salon; HOME page is available
+
+    Steps:
+    1. Open the HOME page (wait until the page is loaded)
+    2. Select the "CLOSED TICKET" tab (wait until the page is loaded)
+    3. Select Ticket Type as "Void"
+
+    Expected, with the number of the step:
+    [3] See all voided tickets displayed
+
+    Part CLOSED-13: Filter closed tickets by technician
+    Only the tickets of the selected technician are displayed
+
+    Before:
+    - Logged in to the salon; HOME page is available
+    - Technician Owner is clocked in
+
+    Steps:
+    1. Open the HOME page
+    2. Clock in the timesheet with PIN "<PIN: Owner>" by UI (wait until the page is loaded)
+    3. Select the "Owner" employee
+    4. Add the "Manicure" service to the cart
+    5. Pay the exact amount by "Cash"
+    6. Select the "CLOSED TICKET" tab
+    7. Select Technician Type as "Owner"
+
+    Data:
+    Technician: Owner
+    Service / product: Manicure
+    Payment type: Cash
+
+    Expected, with the number of the step:
+    [2] See the employee "Owner" in the employee list
+    [3] See the "Ticket View" screen
+    [3] See the "Manicure" service
+    [4] See the cart showing 1 item added
+    [5] See the selected "SERVICE" tab on the Home page
+    [7] See all filtered technicians displayed
+
+  # Merged from:
+  # - CLOSED-2: Reopen to change the technician of a combo service
+  # - CLOSED-3: Reopen to change the technician and split the tip
+  # - CLOSED-6: Reopen to change the tip split from Percent to Equal
   @CLOSED-2 @todo
-  Scenario: Reopen to change the technician of a combo service
+  Scenario: Reopen: technician and shared tip
+
+    Part CLOSED-2: Reopen to change the technician of a combo service
     One service of the package is given to another technician and the payment is kept
 
     Before:
@@ -90,8 +218,7 @@ Feature: Closed tickets
     [14] See the "Cash" payment history with current total visible
     [15] See the selected "SERVICE" tab on the Home page
 
-  @CLOSED-3 @todo
-  Scenario: Reopen to change the technician and split the tip
+    Part CLOSED-3: Reopen to change the technician and split the tip
     The tip is shared by percent between both technicians
 
     Before:
@@ -149,111 +276,7 @@ Feature: Closed tickets
     [22] See all split tips non-zero
     [23] See the selected "SERVICE" tab on the Home page
 
-  @CLOSED-4 @todo
-  Scenario: Reopen to adjust the tip of a Credit payment
-    The tip is added to the card payment
-
-    Before:
-    - Logged in to the salon; HOME page is available
-    - Technician Angie is clocked in
-
-    Steps:
-    1. Open the HOME page
-    2. Clock in the timesheet with PIN "<PIN: Angie>" by UI (wait until the page is loaded)
-    3. Select the "Angie" employee
-    4. Add the "Manicure" service to the cart
-    5. Click on the total price of "Manicure"
-    6. Change price amount "12"
-    7. Click on the "Pay" button
-    8. Select the "Credit" payment type
-    9. Fill the last 4 digits of card number "1234"
-    10. Select the "VISA" on the menu
-    11. Click on the "Close Ticket" button
-    12. Select the "CLOSED TICKET" tab
-    13. Search for the current ticket id
-    14. Reopen the current ticket
-    15. Click on the "Pay" button
-    16. Select the payment history "VISA (1234)$12.36"
-    17. Click on the action button "Adjust Tip" of the opening dialog
-    18. Enter the amount "10"
-    19. Click on the "Adjust" button
-    20. Click on the "Close Ticket" button
-    21. Clock out the timesheet with PIN "<PIN: Angie>"
-
-    Data:
-    Technician: Angie
-    Service / product: Manicure
-    Price: 12
-    Payment type: Credit
-    Card last 4 digits: 1234
-    Amount entered: 10
-
-    Expected, with the number of the step:
-    [2] See the employee "Angie" in the employee list
-    [3] See the "Ticket View" screen
-    [3] See the "Manicure" service
-    [4] See the cart showing 1 item added
-    [10] See the payment history "VISA (1234)$12.36" visible
-    [11] See the selected "SERVICE" tab on the Home page
-    [13] See the current ticket in closed tickets
-    [14] See the "Ticket View" screen
-    [14] See the user info "Angie" in the ticket
-    [15] See the payment history "VISA (1234)$12.36" visible
-    [16] See a popup dialog with title "CONFIRM ADJUST TIP "
-    [19] See the payment history "VISA (1234)$12.36 + $10.00" visible
-    [20] See the selected "SERVICE" tab on the Home page
-
-  @CLOSED-5 @todo
-  Scenario: Reopen to replace a Cash payment by Credit
-    The cash payment is removed and the card price is charged
-
-    Before:
-    - Logged in to the salon; HOME page is available
-    - Technician Samantha is clocked in
-
-    Steps:
-    1. Open the HOME page
-    2. Clock in the timesheet with PIN "<PIN: Samantha>" by UI (wait until the page is loaded)
-    3. Select the "Samantha" employee
-    4. Add the "Manicure" service to the cart
-    5. Click on the total price of "Manicure"
-    6. Change price amount "23.5"
-    7. Pay the exact amount by "Cash"
-    8. Select the "CLOSED TICKET" tab
-    9. Search for the current ticket id
-    10. Reopen the current ticket
-    11. Click on the "Pay" button
-    12. Select the payment history "Cash $23.50"
-    13. Click on the "Remove" button in the popup dialog
-    14. Select the "Credit" payment type
-    15. Fill the last 4 digits of card number "1234"
-    16. Select the "VISA" on the menu
-    17. Click on the "Close Ticket" button
-    18. Clock out the timesheet with PIN "<PIN: Samantha>"
-
-    Data:
-    Technician: Samantha
-    Service / product: Manicure
-    Price: 23.5
-    Payment type: Cash, Credit
-    Card last 4 digits: 1234
-
-    Expected, with the number of the step:
-    [2] See the employee "Samantha" in the employee list
-    [3] See the "Ticket View" screen
-    [3] See the "Manicure" service
-    [4] See the cart showing 1 item added
-    [7] See the selected "SERVICE" tab on the Home page
-    [9] See the current ticket in closed tickets
-    [10] See the "Ticket View" screen
-    [10] See the user info "Samantha" in the ticket
-    [11] See the payment history "Cash $23.50" visible
-    [12] See a popup dialog with title "Cash  - $23.50"
-    [16] See the payment history "VISA (1234)$24.21" visible
-    [17] See the selected "SERVICE" tab on the Home page
-
-  @CLOSED-6 @todo
-  Scenario: Reopen to change the tip split from Percent to Equal
+    Part CLOSED-6: Reopen to change the tip split from Percent to Equal
     The split saved first by percent is changed to equal
 
     Before:
@@ -313,8 +336,120 @@ Feature: Closed tickets
     [23] See all split tips non-zero
     [24] See the selected "SERVICE" tab on the Home page
 
+  # Merged from:
+  # - CLOSED-4: Reopen to adjust the tip of a Credit payment
+  # - CLOSED-5: Reopen to replace a Cash payment by Credit
+  @CLOSED-4 @todo
+  Scenario: Reopen a ticket: tip and type of payment
+
+    Part CLOSED-4: Reopen to adjust the tip of a Credit payment
+    The tip is added to the card payment
+
+    Before:
+    - Logged in to the salon; HOME page is available
+    - Technician Angie is clocked in
+
+    Steps:
+    1. Open the HOME page
+    2. Clock in the timesheet with PIN "<PIN: Angie>" by UI (wait until the page is loaded)
+    3. Select the "Angie" employee
+    4. Add the "Manicure" service to the cart
+    5. Click on the total price of "Manicure"
+    6. Change price amount "12"
+    7. Click on the "Pay" button
+    8. Select the "Credit" payment type
+    9. Fill the last 4 digits of card number "1234"
+    10. Select the "VISA" on the menu
+    11. Click on the "Close Ticket" button
+    12. Select the "CLOSED TICKET" tab
+    13. Search for the current ticket id
+    14. Reopen the current ticket
+    15. Click on the "Pay" button
+    16. Select the payment history "VISA (1234)$12.36"
+    17. Click on the action button "Adjust Tip" of the opening dialog
+    18. Enter the amount "10"
+    19. Click on the "Adjust" button
+    20. Click on the "Close Ticket" button
+    21. Clock out the timesheet with PIN "<PIN: Angie>"
+
+    Data:
+    Technician: Angie
+    Service / product: Manicure
+    Price: 12
+    Payment type: Credit
+    Card last 4 digits: 1234
+    Amount entered: 10
+
+    Expected, with the number of the step:
+    [2] See the employee "Angie" in the employee list
+    [3] See the "Ticket View" screen
+    [3] See the "Manicure" service
+    [4] See the cart showing 1 item added
+    [10] See the payment history "VISA (1234)$12.36" visible
+    [11] See the selected "SERVICE" tab on the Home page
+    [13] See the current ticket in closed tickets
+    [14] See the "Ticket View" screen
+    [14] See the user info "Angie" in the ticket
+    [15] See the payment history "VISA (1234)$12.36" visible
+    [16] See a popup dialog with title "CONFIRM ADJUST TIP "
+    [19] See the payment history "VISA (1234)$12.36 + $10.00" visible
+    [20] See the selected "SERVICE" tab on the Home page
+
+    Part CLOSED-5: Reopen to replace a Cash payment by Credit
+    The cash payment is removed and the card price is charged
+
+    Before:
+    - Logged in to the salon; HOME page is available
+    - Technician Samantha is clocked in
+
+    Steps:
+    1. Open the HOME page
+    2. Clock in the timesheet with PIN "<PIN: Samantha>" by UI (wait until the page is loaded)
+    3. Select the "Samantha" employee
+    4. Add the "Manicure" service to the cart
+    5. Click on the total price of "Manicure"
+    6. Change price amount "23.5"
+    7. Pay the exact amount by "Cash"
+    8. Select the "CLOSED TICKET" tab
+    9. Search for the current ticket id
+    10. Reopen the current ticket
+    11. Click on the "Pay" button
+    12. Select the payment history "Cash $23.50"
+    13. Click on the "Remove" button in the popup dialog
+    14. Select the "Credit" payment type
+    15. Fill the last 4 digits of card number "1234"
+    16. Select the "VISA" on the menu
+    17. Click on the "Close Ticket" button
+    18. Clock out the timesheet with PIN "<PIN: Samantha>"
+
+    Data:
+    Technician: Samantha
+    Service / product: Manicure
+    Price: 23.5
+    Payment type: Cash, Credit
+    Card last 4 digits: 1234
+
+    Expected, with the number of the step:
+    [2] See the employee "Samantha" in the employee list
+    [3] See the "Ticket View" screen
+    [3] See the "Manicure" service
+    [4] See the cart showing 1 item added
+    [7] See the selected "SERVICE" tab on the Home page
+    [9] See the current ticket in closed tickets
+    [10] See the "Ticket View" screen
+    [10] See the user info "Samantha" in the ticket
+    [11] See the payment history "Cash $23.50" visible
+    [12] See a popup dialog with title "Cash  - $23.50"
+    [16] See the payment history "VISA (1234)$24.21" visible
+    [17] See the selected "SERVICE" tab on the Home page
+
+  # Merged from:
+  # - CLOSED-7: Reopen to add a service and pay the difference by Credit
+  # - CLOSED-9: Reopen to void an item and replace the card payment
   @CLOSED-7 @todo
-  Scenario: Reopen to add a service and pay the difference by Credit
+  Scenario: Reopen a ticket: add or void a service
+
+    Part CLOSED-7: Reopen to add a service and pay the difference by Credit
     The first payment is kept and the rest is charged to the card
 
     Before:
@@ -361,50 +496,7 @@ Feature: Closed tickets
     [15] See the payment history "VISA (1234)$8.24" visible
     [16] See the selected "SERVICE" tab on the Home page
 
-  @CLOSED-8 @todo
-  Scenario: Reopen to void the ticket
-    A ticket paid by card is reopened and voided
-
-    Before:
-    - Logged in to the salon; HOME page is available
-    - Technician Daisy is clocked in
-
-    Steps:
-    1. Open the HOME page
-    2. Clock in the timesheet with PIN "<PIN: Daisy>" by UI (wait until the page is loaded)
-    3. Select the "Daisy" employee
-    4. Add the "Manicure" service to the cart
-    5. Click on the total price of "Manicure"
-    6. Change price amount "16"
-    7. Click on the "Pay" button
-    8. Select the "Credit" payment type
-    9. Fill the last 4 digits of card number "1234"
-    10. Select the "VISA" on the menu
-    11. Click on the "Close Ticket" button
-    12. Select the "CLOSED TICKET" tab
-    13. Search for the current ticket id
-    14. Reopen to void the current ticket
-    15. Clock out the timesheet with PIN "<PIN: Daisy>"
-
-    Data:
-    Technician: Daisy
-    Service / product: Manicure
-    Price: 16
-    Payment type: Credit
-    Card last 4 digits: 1234
-
-    Expected, with the number of the step:
-    [2] See the employee "Daisy" in the employee list
-    [3] See the "Ticket View" screen
-    [3] See the "Manicure" service
-    [4] See the cart showing 1 item added
-    [10] See the payment history "VISA (1234)$16.48" visible
-    [11] See the selected "SERVICE" tab on the Home page
-    [13] See the current ticket in closed tickets
-    [14] See the selected "SERVICE" tab on the Home page
-
-  @CLOSED-9 @todo
-  Scenario: Reopen to void an item and replace the card payment
+    Part CLOSED-9: Reopen to void an item and replace the card payment
     The old payment is voided and the new total is charged
 
     Before:
@@ -467,84 +559,13 @@ Feature: Closed tickets
     [26] See the payment history "VISA (4321)$8.24" visible
     [27] See the selected "SERVICE" tab on the Home page
 
-  @CLOSED-10 @todo
-  Scenario: Closed tickets are sorted by number, newest first
-    The ticket numbers are in descending order
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page (wait until the page is loaded)
-    2. Select the "CLOSED TICKET" tab
-    3. Click on refresh
-
-    Expected, with the number of the step:
-    [3] See ticket number sort by descending
-
-  @CLOSED-11 @todo
-  Scenario: Ticket of a previous day cannot be reopened
-    The reopen action is not allowed on a past date
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page (wait until the page is loaded)
-    2. Select the "CLOSED TICKET" tab (wait until the page is loaded)
-    3. Click on the button date calender
-    4. Select the previous date (wait until the page is loaded)
-
-    Expected, with the number of the step:
-    [4] It is NOT allowed to reopen the ticket
-
-  @CLOSED-12 @todo
-  Scenario: Filter closed tickets by Void
-    Only voided tickets are displayed
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page (wait until the page is loaded)
-    2. Select the "CLOSED TICKET" tab (wait until the page is loaded)
-    3. Select Ticket Type as "Void"
-
-    Expected, with the number of the step:
-    [3] See all voided tickets displayed
-
-  @CLOSED-13 @todo
-  Scenario: Filter closed tickets by technician
-    Only the tickets of the selected technician are displayed
-
-    Before:
-    - Logged in to the salon; HOME page is available
-    - Technician Owner is clocked in
-
-    Steps:
-    1. Open the HOME page
-    2. Clock in the timesheet with PIN "<PIN: Owner>" by UI (wait until the page is loaded)
-    3. Select the "Owner" employee
-    4. Add the "Manicure" service to the cart
-    5. Pay the exact amount by "Cash"
-    6. Select the "CLOSED TICKET" tab
-    7. Select Technician Type as "Owner"
-
-    Data:
-    Technician: Owner
-    Service / product: Manicure
-    Payment type: Cash
-
-    Expected, with the number of the step:
-    [2] See the employee "Owner" in the employee list
-    [3] See the "Ticket View" screen
-    [3] See the "Manicure" service
-    [4] See the cart showing 1 item added
-    [5] See the selected "SERVICE" tab on the Home page
-    [7] See all filtered technicians displayed
-
+  # Merged from:
+  # - CLOSED-14: Receipt shows customer, points, discounts, payment and tip guide
+  # - CLOSED-17: Work Slip details
   @CLOSED-14 @todo
-  Scenario: Receipt shows customer, points, discounts, payment and tip guide
+  Scenario: Receipt and Work Slip
+
+    Part CLOSED-14: Receipt shows customer, points, discounts, payment and tip guide
     Every line of the receipt matches the closed ticket
 
     Before:
@@ -637,8 +658,78 @@ Feature: Closed tickets
     [26] See the tip guide "20% TIP = $5.85" on the receipt
     [26] See the QR code on the receipt
 
+    Part CLOSED-17: Work Slip details
+    Technician, price, tip, tax, total and payment are right on the slip
+
+    Before:
+    - Logged in to the salon; HOME page is available
+    - Technician WorkSlip is clocked in
+
+    Steps:
+    1. Open the HOME page
+    2. Clock in the timesheet with PIN "<PIN: WorkSlip>" by UI (wait until the page is loaded)
+    3. Select the "WorkSlip" employee
+    4. Add the "Manicure" service to the cart
+    5. Select the "FULL SET & FILL IN" category
+    6. Add the "Taxable 1" service to the cart
+    7. Select the "GIFT CARD" category
+    8. Add the "Shampoo" service to the cart
+    9. Add the "Gift card $100" service to the cart
+    10. Enter the amount "2222"
+    11. Click on the "OK" button in the popup dialog
+    12. Click on the "ADD ON" button in the popup dialog
+    13. Select the service "Manicure" in the cart
+    14. Change price amount "73.4"
+    15. Add tip amount "10"
+    16. Click on the "Pay" button
+    17. Select the "Credit" payment type
+    18. Fill the last 4 digits of card number "1234"
+    19. Select the "VISA" on the menu
+    20. Click on the "Close Ticket" button
+    21. Select the "CLOSED TICKET" tab
+    22. Click on refresh
+    23. Search for the current ticket id
+    24. Select the current ticket in closed tickets
+    25. Click on item button "Work Slip"
+    26. Reopen to void the current ticket
+    27. Clock out the timesheet with PIN "<PIN: WorkSlip>"
+
+    Data:
+    Technician: WorkSlip
+    Service / product: Manicure, Taxable 1, Shampoo, Gift card $100
+    Price: 73.4
+    Tip: 10
+    Payment type: Credit
+    Card last 4 digits: 1234
+    Gift card: 2222
+    Amount entered: 2222
+
+    Expected, with the number of the step:
+    [2] See the employee "WorkSlip" in the employee list
+    [3] See the "Ticket View" screen
+    [3] See the "Manicure" service
+    [6] See the tax amount non-zero
+    [9] See a popup dialog with title "Activate Gift Card $100.00"
+    [11] See the number card "2222" visible
+    [12] See the service "Gift card $100 (2222)" in the cart
+    [12] See the cart showing 4 item added
+    [20] See the selected "SERVICE" tab on the Home page
+    [23] See the current ticket in closed tickets
+    [25] See the Employee, Price, Tip as "WorkSlip $239.40 $10.00" on the work slip
+    [25] See the "Sub Total: $239.40" on the work slip
+    [25] See the "Tax: $0.96" on the work slip
+    [25] See the "Ticket Tip: $10.00" on the work slip
+    [25] See the "TOTAL: $250.36" on the work slip
+    [25] See the "Visa #1234 $250.36" on the work slip
+    [26] See the selected "SERVICE" tab on the Home page
+
+  # Merged from:
+  # - CLOSED-15: CC Slip after a tip adjustment
+  # - CLOSED-16: CC Slip without a tip
   @CLOSED-15 @todo
-  Scenario: CC Slip after a tip adjustment
+  Scenario: CC Slip
+
+    Part CLOSED-15: CC Slip after a tip adjustment
     Card price, cash price, tip and total are updated on the slip
 
     Before:
@@ -713,8 +804,7 @@ Feature: Closed tickets
     [30] See the detail "TOTAL: $234.22" on the CC slip
     [31] See the selected "SERVICE" tab on the Home page
 
-  @CLOSED-16 @todo
-  Scenario: CC Slip without a tip
+    Part CLOSED-16: CC Slip without a tip
     Tax and prices are right and the tip and total lines are left blank
 
     Before:
@@ -777,72 +867,6 @@ Feature: Closed tickets
     [24] See the detail "TIP: $__________" on the CC slip
     [24] See the detail "TOTAL: $__________" on the CC slip
     [25] See the selected "SERVICE" tab on the Home page
-
-  @CLOSED-17 @todo
-  Scenario: Work Slip details
-    Technician, price, tip, tax, total and payment are right on the slip
-
-    Before:
-    - Logged in to the salon; HOME page is available
-    - Technician WorkSlip is clocked in
-
-    Steps:
-    1. Open the HOME page
-    2. Clock in the timesheet with PIN "<PIN: WorkSlip>" by UI (wait until the page is loaded)
-    3. Select the "WorkSlip" employee
-    4. Add the "Manicure" service to the cart
-    5. Select the "FULL SET & FILL IN" category
-    6. Add the "Taxable 1" service to the cart
-    7. Select the "GIFT CARD" category
-    8. Add the "Shampoo" service to the cart
-    9. Add the "Gift card $100" service to the cart
-    10. Enter the amount "2222"
-    11. Click on the "OK" button in the popup dialog
-    12. Click on the "ADD ON" button in the popup dialog
-    13. Select the service "Manicure" in the cart
-    14. Change price amount "73.4"
-    15. Add tip amount "10"
-    16. Click on the "Pay" button
-    17. Select the "Credit" payment type
-    18. Fill the last 4 digits of card number "1234"
-    19. Select the "VISA" on the menu
-    20. Click on the "Close Ticket" button
-    21. Select the "CLOSED TICKET" tab
-    22. Click on refresh
-    23. Search for the current ticket id
-    24. Select the current ticket in closed tickets
-    25. Click on item button "Work Slip"
-    26. Reopen to void the current ticket
-    27. Clock out the timesheet with PIN "<PIN: WorkSlip>"
-
-    Data:
-    Technician: WorkSlip
-    Service / product: Manicure, Taxable 1, Shampoo, Gift card $100
-    Price: 73.4
-    Tip: 10
-    Payment type: Credit
-    Card last 4 digits: 1234
-    Gift card: 2222
-    Amount entered: 2222
-
-    Expected, with the number of the step:
-    [2] See the employee "WorkSlip" in the employee list
-    [3] See the "Ticket View" screen
-    [3] See the "Manicure" service
-    [6] See the tax amount non-zero
-    [9] See a popup dialog with title "Activate Gift Card $100.00"
-    [11] See the number card "2222" visible
-    [12] See the service "Gift card $100 (2222)" in the cart
-    [12] See the cart showing 4 item added
-    [20] See the selected "SERVICE" tab on the Home page
-    [23] See the current ticket in closed tickets
-    [25] See the Employee, Price, Tip as "WorkSlip $239.40 $10.00" on the work slip
-    [25] See the "Sub Total: $239.40" on the work slip
-    [25] See the "Tax: $0.96" on the work slip
-    [25] See the "Ticket Tip: $10.00" on the work slip
-    [25] See the "TOTAL: $250.36" on the work slip
-    [25] See the "Visa #1234 $250.36" on the work slip
-    [26] See the selected "SERVICE" tab on the Home page
 
   @CLOSED-18 @todo
   Scenario: Work Slip after a tip adjustment and split
