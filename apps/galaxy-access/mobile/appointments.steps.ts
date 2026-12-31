@@ -1,13 +1,10 @@
 import { createBdd } from "playwright-bdd";
 
-import { storeDay } from "../shared/store.ts";
+import { storeDayOnAndroid as day } from "../shared/store.ts";
 import { test, waitForHome } from "./fixtures.ts";
 import { find, middle, type Phone } from "./phone.ts";
 
 const { When, Then } = createBdd(test);
-
-/** The app writes "Friday Dec 25, 2026" where the web has "Friday, December 25, 2026". */
-const day = (daysFromToday: number) => storeDay(daysFromToday).replace(/, (\w{3})\w* /, " $1 ");
 
 When("I open the appointment book", async ({ app }) => {
   await app.tapText("APPT BOOK");

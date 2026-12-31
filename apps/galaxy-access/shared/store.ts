@@ -35,3 +35,10 @@ export function storeDay(daysFromToday: number, now = new Date()): string {
   const day = new Date(now.getTime() + daysFromToday * 24 * 60 * 60 * 1000);
   return new Intl.DateTimeFormat("en-US", { dateStyle: "full", timeZone }).format(day);
 }
+
+/** The same day as the Android app writes it, such as "Friday Jan 01, 2027". */
+export const storeDayOnAndroid = (daysFromToday: number, now?: Date): string =>
+  storeDay(daysFromToday, now).replace(
+    /, (\w{3})\w* (\d+)/,
+    (_all, month: string, date: string) => ` ${month} ${date.padStart(2, "0")}`,
+  );
