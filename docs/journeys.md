@@ -27,12 +27,25 @@ The agent decides where it goes, and says why in one sentence: "TKT-70 joins TKT
    | Does the check fit in without undoing earlier steps? | A detour is hard to follow |
    | Is it still one job, and does the name still fit? | A failure has to say what is broken |
    | Is it still under the [limit](#how-long) afterwards? | A long case hides more when it fails early |
-   | Is it fine if an earlier failure hides this check? | The only check of an amount of money stays separate |
+   | Is it fine if an earlier failure hides this check? | See [amounts of money](#amounts-of-money) |
 
 3. **One no?** Then it starts a new journey. When the right journey is full, split it into two jobs, and never in the middle of one.
 
 In both cases, it takes the next free [number](writing-tests.md#the-number-of-a-case) of its feature.
 When nobody automates it yet, it is a [placeholder](writing-tests.md#a-case-that-nobody-has-automated-yet), or a new part of one.
+
+### Amounts of money
+
+Several amounts share a journey when they belong to the same job.
+The test fails at the first wrong one, and the report names it.
+
+| Together | Separate |
+| --- | --- |
+| What the employee and what the owner sees in one payroll | A payroll, and a gift card that somebody sold on the way |
+| The receipt and the Work Slip of closed tickets | Cash Discount and Surcharge, because they need another setting |
+| Three ways to pay with a surcharge | A refund, after four other ways to pay |
+
+Put the amount that matters most first, because everything after a failure is unknown until it is repaired.
 
 ### Search the cases
 
