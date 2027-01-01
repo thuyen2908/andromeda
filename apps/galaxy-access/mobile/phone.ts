@@ -284,9 +284,12 @@ export const middle = ({ left, top, right, bottom }: Element): [number, number] 
 
 /** The app shows a message in a box that touches the top of the screen in the middle, and a tap closes it. */
 export function messagesIn(nodes: Node[]): string[] {
-  const width = Math.max(...nodes.flatMap(flatten).map(({ right }) => right));
-  const isMessage = ({ clickable, left, top, right }: Element) =>
-    clickable && top === 0 && left > 0 && Math.abs(left + right - width) < width / 10;
+  const all = nodes.flatMap(flatten);
+  const width = Math.max(...all.map(({ right }) => right));
+  const height = Math.max(...all.map(({ bottom }) => bottom));
+  // The menu also touches the top, but it is as high as the screen.
+  const isMessage = ({ clickable, left, top, right, bottom }: Element) =>
+    clickable && top === 0 && left > 0 && Math.abs(left + right - width) < width / 10 && bottom < height / 3;
   const look = (node: Node): string[] => {
     const inside = flatten(node);
     const text = inside.flatMap((one) => one.text || []).join(" ");
