@@ -7,6 +7,8 @@ interface Feature {
   prefix: string;
   /** All its cases, also those that nobody has automated yet. */
   total: number;
+  /** The numbers of journeys that run, but still have open parts. They are not done. */
+  inPart: string[];
 }
 interface Case {
   number: string;
@@ -26,11 +28,16 @@ interface Recent {
 /** The features of the table in overview.md. The total counts the numbers in the specs, also of cases that nobody has automated yet. */
 export function readFeatures(overviewPage: string, specs: string): Feature[] {
   const numbers = new Set(specs.match(/@[A-Z]+-\d+/g));
+  const inPart = specs
+    .split(/^(?= *@[A-Z]+-\d)/m)
+    .filter((one) => /^ *# *Not automated yet/im.test(one))
+    .flatMap((one) => /@([A-Z]+-\d+)/.exec(one)?.[1] ?? []);
   const rows = [...overviewPage.matchAll(/^\| `([\w-]+)` \| `([A-Z]+)` \|/gm)];
   return rows.map(([, name = "", prefix = ""]) => ({
     name: name.charAt(0).toUpperCase() + name.slice(1).replaceAll("-", " "),
     prefix,
     total: [...numbers].filter((number) => number.startsWith(`@${prefix}-`)).length,
+    inPart: inPart.filter((number) => number.startsWith(`${prefix}-`)),
   }));
 }
 
@@ -79,21 +86,28 @@ function progress(features: Feature[], newest: Recent): string {
   const numbers = [...new Set([...newest.cases.values()].map(({ number }) => number))];
   const rows = features
     .map((feature) => {
-      const done = numbers.filter((number) => number.startsWith(`${feature.prefix}-`)).length;
+      const running = numbers.filter((number) => number.startsWith(`${feature.prefix}-`));
+      const part = running.filter((number) => feature.inPart.includes(number)).length;
       // A case can be here before the list has it.
-      return { ...feature, done, total: Math.max(feature.total, done) };
+      return {
+        ...feature,
+        done: running.length - part,
+        part,
+        total: Math.max(feature.total, running.length),
+      };
     })
     .toSorted((a, b) => b.total - a.total);
   const done = rows.reduce((all, row) => all + row.done, 0);
+  const part = rows.reduce((all, row) => all + row.part, 0);
   const total = rows.reduce((all, row) => all + row.total, 0);
   const list = rows.map((row) => {
-    const says = `${row.name}: ${row.done} of ${row.total} cases, ${Math.round(percent(row.done, row.total))}%`;
+    const says = `${row.name}: ${row.done} of ${row.total} cases, ${Math.round(percent(row.done, row.total))}%${row.part > 0 ? `, and ${row.part} in part` : ""}`;
     return `<li ${tip(says)}><span>${row.name}</span>${meter(row.done, row.total)}<em>${row.done} / ${row.total}</em></li>`;
   });
   return card(
     "Progress",
     "Test cases that run by themselves",
-    `<div class="split"><div class="hero"><b>${done}</b> of ${total} cases<small>${Math.round(percent(done, total))}% are automated</small>${meter(done, total)}</div><ul class="features">${list.join("")}</ul></div>`,
+    `<div class="split"><div class="hero"><b>${done}</b> of ${total} cases<small>${Math.round(percent(done, total))}% are automated</small>${part > 0 ? `<small>${part} more in part</small>` : ""}${meter(done, total)}</div><ul class="features">${list.join("")}</ul></div>`,
   );
 }
 
