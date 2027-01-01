@@ -189,7 +189,12 @@ The owner chose both on 2026-12-29, after a trial page.
 `reasons` in `packages/report-site/src/dashboard.ts` has the groups, and the first one that fits the error counts.
 "The app showed an error" comes before the groups about a missing text, because the message of the app says more.
 
-**When the same error comes often under "Another reason"**, a person or an agent adds a line there in a pull request.
+**When the same error comes three times in the newest 10 runs under "Another reason"**, "Publish reports" creates a ticket in Backlog, with the error and links to the reports.
+Two errors are the same when only numbers or names in quotes differ.
+While that ticket is open, it creates no second one. After it is closed, only new failures count.
+It creates 3 tickets at most each time.
+
+Then a person or an agent finds out why the error comes, and repairs it or adds a line to `reasons` in a pull request.
 No AI makes or renames groups by itself: they would change from week to week, and nobody could compare the runs.
 
 #### The totals of Progress

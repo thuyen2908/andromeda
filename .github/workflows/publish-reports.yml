@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Three jobs, so that no package runs next to the key. It can delete the numbers of all runs.
+  # Several jobs, so that no package runs next to a key. The one of Cloudflare can delete the numbers of all runs.
   download:
     # A copy of this repo can have a branch `main` too.
     if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.event != 'pull_request'))
@@ -78,6 +78,12 @@ jobs:
           # Nearly all of it is videos, which do not get smaller.
           compression-level: 0
           overwrite: true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unknown-errors
+          path: reports/site/unknown-errors.json
+          retention-days: 1
+          overwrite: true
 
   publish:
     needs: build
@@ -99,3 +105,25 @@ jobs:
           path: reports/site/upload
       - run: mise run report:upload
         env: *key
+
+  # After `publish`, because a ticket links to the reports. Without its key, it only says so.
+  remind:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: reports
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          install_args: node
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unknown-errors
+          path: reports/site
+      - run: mise run report:remind
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          REPORTS_ADDRESS: ${{ vars.REPORTS_ADDRESS }}

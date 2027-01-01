@@ -1,5 +1,6 @@
 // Draws our own part of the dashboard, above the charts of Allure. How it works: docs/decisions/evidence-and-reports.md#the-dashboard
 import { icon, makeOurs, overview, text } from "./page.ts";
+import type { UnknownError } from "./remind.ts";
 import { type History, isOn, platforms, type Run, sum } from "./runs.ts";
 
 interface Feature {
@@ -66,6 +67,8 @@ function readHistory(line: string): Recent {
     cases: new Map(cases.map((one) => [keyOf(one), one])),
   };
 }
+
+const recentRuns = (history: string[]) => history.slice(-10).map((line) => readHistory(line));
 
 const time = (seconds: number) =>
   seconds < 60 ? `${Math.round(seconds)}s` : `${Math.floor(seconds / 60)}m ${Math.floor(seconds % 60)}s`;
@@ -139,15 +142,17 @@ function failing(recent: Recent[], newest: Recent): string {
   );
 }
 
-/** The first one that fits counts. Add a line when a new kind of error comes often. */
+const unknown = "Another reason";
+/** The first one that fits counts. Add a line when a new kind of error comes often. "Publish reports" creates a ticket for that, see `remind.ts`. */
 const reasons: [string, RegExp][] = [
   ["Test tool stopped", /Maestro has stopped|has been closed/],
   ["The app showed an error", /The app says: /],
   ["App did not load", /did not load|Unable to load|"#1 |hasText: '#1'/],
   ["Something is missing on the screen", /toBeVisible|not visible|There is no |waiting for/],
   ["Wrong text or number", /toHaveText|toHaveValue|toContainText|toHaveCount|toBe\(|toEqual/],
-  ["Another reason", /^/],
+  [unknown, /^/],
 ];
+const reasonOf = ({ message }: Case) => reasons.find(([, sign]) => sign.test(message))?.[0];
 
 /** Two messages are the same when only numbers, times or names in quotes differ. */
 const kindOf = (message: string) =>
@@ -161,12 +166,26 @@ function mostFrequent(messages: string[]): string[] {
     .map((same) => `${same.length} x ${(same[0]?.split("\n")[0] ?? "").slice(0, 200)}`);
 }
 
+/** The errors that no group fits, in the newest 10 runs. */
+export function unknownErrors(history: string[]): UnknownError[] {
+  const all = recentRuns(history).flatMap(({ run, time: at, cases }) =>
+    [...cases.values()]
+      .filter((one) => !one.good && reasonOf(one) === unknown)
+      .map((one) => ({ one, seen: { run, at, case: one.number || one.name, platform: one.platform } })),
+  );
+  return [...Map.groupBy(all, ({ one }) => kindOf(one.message))].map(([kind, same]) => ({
+    kind,
+    message: same.at(-1)?.one.message ?? "",
+    seen: same.map(({ seen }) => seen),
+  }));
+}
+
 function problems(recent: Recent[]): string {
   const all = recent.flatMap(({ cases }) => [...cases.values()]);
   const counted = platforms.map(({ name: platform }) => {
     const ofPlatform = all.filter((one) => one.platform === platform);
     const bad = ofPlatform.filter(({ good }) => !good);
-    const found = Map.groupBy(bad, ({ message }) => reasons.find(([, sign]) => sign.test(message))?.[0]);
+    const found = Map.groupBy(bad, reasonOf);
     const counts = reasons.map(([reason]) => {
       const messages = (found.get(reason) ?? []).map(({ message }) => message);
       return { reason, count: messages.length, says: mostFrequent(messages) };
@@ -373,7 +392,7 @@ interface Data {
 }
 
 export function dashboardPage(html: string, { runs, history, features, repo, newestTime }: Data): string {
-  const recent = history.slice(-10).map((line) => readHistory(line));
+  const recent = recentRuns(history);
   const newest = recent.at(-1);
   const run = runs.find(({ number }) => number === newest?.run);
   if (!newest || !run) throw new Error("The newest run is not in the history of Allure.");
