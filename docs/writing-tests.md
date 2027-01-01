@@ -92,7 +92,7 @@ Many cases work only while a switch in the portal is on, or off.
 Name it in a tag, and the case gets it, whatever the store has:
 
 ```gherkin
-@APT-78 @web @android @toggle-on:add-edit-past-appts
+@APT-94 @web @android @toggle-on:add-edit-past-appts
 Scenario: Book on a past date when the store allows it
 ```
 
