@@ -21,10 +21,17 @@ function defaultStore() {
 }
 
 test("every switch of the list has a name of its own", () => {
-  const list: Record<string, unknown[]> = JSON.parse(
+  const list: Record<string, object[]> = JSON.parse(
     readFileSync(join(import.meta.dirname, "../default-switches.json"), "utf8"),
   );
-  expect(switches.size).toBe(Object.values(list).flat().length);
+  const all = Object.values(list).flat();
+  for (const one of all)
+    expect(one).toMatchObject({
+      label: expect.any(String),
+      name: expect.any(String),
+      on: expect.any(Boolean),
+    });
+  expect(switches.size).toBe(all.length);
   for (const name of switches.keys()) expect(name).toMatch(/^[a-z\d]+(-[a-z\d]+)*$/);
 });
 

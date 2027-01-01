@@ -104,7 +104,7 @@ Scenario: Book on a past date when the store allows it
 - **Run all cases of one switch** with `--only toggle-on:add-edit-past-appts`.
 - **On Android, the phone must allow `adb root`**, see [the phone](onboarding.md#the-phone-for-android-tests). A phone with Google Play does not, and the case then says so.
 - **It works only for what the app itself decides.** Online booking, messages to customers and reports are [decided by the server](decisions/settings-in-tests.md#when-the-short-way-does-not-work).
-- **A run names every switch that differs** from our list, in its log and as a warning on its page on GitHub. Look there when many cases fail at once.
+- **A run names every switch that differs** from our list, in its log and as a warning on its page on GitHub. Look there when many cases fail at once. An Android run compares only when one of its cases has such a tag, so there no warning can also mean that nobody looked.
 
 ## Phrases
 

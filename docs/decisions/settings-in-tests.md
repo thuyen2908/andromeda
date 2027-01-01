@@ -9,7 +9,8 @@ date: 2026-12-30
 A store has more than 500 switches in the portal, see [the settings](../../apps/galaxy-access/settings.md).
 All combinations of only 20 switches are already a million.
 So we need a way to choose, and a way to set them.
-How to use the tags is in [writing tests](../writing-tests.md#switches-of-the-store). This page says why they work like this.
+How to use the tags is in [writing tests](../writing-tests.md#switches-of-the-store).
+This page says why they work like this.
 
 ## How the switches work
 
@@ -91,7 +92,8 @@ A person can still change a switch in the portal, and then a case without a tag 
 So each run compares the store with the list, and names what is different.
 It does not fail, because most cases do not depend on these.
 On Android it compares only when a case has a tag for a switch.
-On 2027-01-01 two switches were already different, **Online Appt OTP Verify** and **Hide Booking Online Header**. Four about the fee for missed appointments were no longer in the answer of the server.
+On 2027-01-01 two switches were already different, **Online Appt OTP Verify** and **Hide Booking Online Header**.
+Four about the fee for missed appointments were no longer in the answer of the server.
 
 ## When the short way does not work
 

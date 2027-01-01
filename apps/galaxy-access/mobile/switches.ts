@@ -107,20 +107,27 @@ async function editDatabase(device: string, edit: (db: DatabaseSync) => void): P
       'This case changes switches of the store, and this phone does not allow it. Create one in Android Studio, Device Manager, with a system image "Google APIs", and not "Google Play". See docs/onboarding.md.',
     );
   await adb("-s", device, "shell", "am", "force-stop", app);
-  const find = asAdmin(`find /data/data/${app} -name '*.db' -size +0`);
+  const find = asAdmin(`find /data/data/${app} -name '*.db*' -size +0 -exec stat -c '%s %n' {} +`);
   const found = await adb("-s", device, "shell", `${find} || true`);
-  for (const file of found.split(/\r?\n/).filter((line) => line.startsWith("/"))) {
+  const sizes = new Map(
+    [...found.matchAll(/^(\d+) (\/.+?)\r?$/gm)].map(([, size, name = ""]) => [name, Number(size)]),
+  );
+  for (const file of [...sizes.keys()].filter((name) => name.endsWith(".db"))) {
     // oxlint-disable no-await-in-loop -- there are only two
     await using folder = await mkdtempDisposable(join(tmpdir(), "andromeda-"));
     const copy = join(folder.path, "copy.db");
     // What the app wrote last is still in the second file. SQLite joins them when it opens the copy.
     for (const end of ["", "-wal"]) {
-      const { stdout } = await execa(
-        adbProgram,
-        ["-s", device, "exec-out", asAdmin(`cat '${file}${end}' 2>/dev/null`)],
-        { encoding: "buffer", reject: false, timeout: 60_000 },
-      );
-      if (stdout.length > 0) await writeFile(copy + end, stdout);
+      const size = sizes.get(file + end);
+      if (size === undefined) continue;
+      const { stdout } = await execa(adbProgram, ["-s", device, "exec-out", asAdmin(`cat '${file}${end}'`)], {
+        encoding: "buffer",
+        timeout: 60_000,
+      });
+      // Half a file would go back to the phone, and the app would lose what it wrote last.
+      if (stdout.length !== size)
+        throw new Error(`Got ${stdout.length} of ${size} bytes of the app's database from the phone.`);
+      await writeFile(copy + end, stdout);
     }
     if (!editCopy(copy, edit)) continue;
     const there = "/data/local/tmp/andromeda.db";
