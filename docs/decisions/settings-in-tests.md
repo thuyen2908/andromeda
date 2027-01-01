@@ -92,8 +92,9 @@ A person can still change a switch in the portal, and then a case without a tag 
 So each run compares the store with the list, and names what is different.
 It does not fail, because most cases do not depend on these.
 On Android it compares only when a case has a tag for a switch.
-On 2027-01-01 two switches were already different, **Online Appt OTP Verify** and **Hide Booking Online Header**.
-Four about the fee for missed appointments were no longer in the answer of the server.
+On 2027-01-01 two switches were different, **Online Appt OTP Verify** and **Hide Booking Online Header**, from our work on [booking online](booking-without-captcha.md).
+The owner had them set back on the same day.
+Four about the fee for missed appointments are no longer in the answer of the server, so every run still names these.
 
 ## When the short way does not work
 
