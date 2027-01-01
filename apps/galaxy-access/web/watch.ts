@@ -12,7 +12,7 @@ declare global {
 export async function watch(page: Page, notes: Notes): Promise<void> {
   // The page only says yes or no here. So its text can never look like a step of the test.
   await page.exposeFunction("noteMessage", (isPageName: boolean, text: string) =>
-    notes.add(isPageName ? "page" : "message of the app", text),
+    isPageName ? notes.add("page", text) : notes.addMessage(text),
   );
   await page.addInitScript(() => {
     const seen = new WeakMap<Element, string>();

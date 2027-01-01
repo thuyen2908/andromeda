@@ -137,6 +137,23 @@ test("says since when a case fails, and names the oldest first", () => {
   );
 });
 
+const failed = (tag: string, message: string) => ({ tag, status: "failed", message });
+
+test("groups the errors, and shows the most frequent ones under the mouse", () => {
+  const html = draw([
+    line(61, [
+      failed("GC-1", "Error: The app says: No technician 12\nexpect(locator).toBeVisible() failed"),
+      failed("GC-2", "Error: The app says: No technician 7\nexpect(locator).toBeVisible() failed"),
+      failed("GC-3", "Error: The app says: Nobody is free"),
+      failed("GC-4", "Error: something new"),
+    ]),
+  ]);
+  expect(html).toContain(
+    'data-tip="2 x Error: The app says: No technician 12\n1 x Error: The app says: Nobody is free"><span>The app showed an error</span>',
+  );
+  expect(html).toContain('data-tip="1 x Error: something new"><span>Another reason</span>');
+});
+
 test("a run without the case does not make an old failure new", () => {
   const bad = [{ tag: "GC-1", status: "failed" }];
   expect(draw([line(61, bad), line(62, []), line(63, bad)])).toContain("<td>Run 61</td>");

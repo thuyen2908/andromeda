@@ -31,3 +31,20 @@ test("keeps the messages, and hides addresses and logins", () => {
   expect(text).toContain("GET <address> failed for <secret>");
   expect(text).not.toMatch(/example\.com|token|made up/);
 });
+
+test("puts the last message of the app in front of an error, but not one from long ago", () => {
+  const notes = new Notes(["secret"]);
+  const explained = () => {
+    const error = new Error("not visible");
+    notes.explain(error);
+    return error;
+  };
+  notes.add("step", "I book");
+  expect(explained().message).toBe("not visible");
+  notes.addMessage("No secret here");
+  notes.add("step", "I see the page");
+  expect(explained().message).toBe("The app says: No <secret> here\nnot visible");
+  expect(explained().stack).toMatch(/^Error: The app says: No <secret> here\nnot visible\n +at /);
+  notes.add("step", "I go back");
+  expect(explained().message).toBe("not visible");
+});

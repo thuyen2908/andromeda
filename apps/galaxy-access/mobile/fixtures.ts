@@ -9,6 +9,7 @@ import { type People, withPeople } from "../shared/people.ts";
 import { changesOf } from "../shared/switches.ts";
 import { activate } from "./activate.ts";
 import { around, boxes, drawBoxes } from "./cover.ts";
+import { readDatabase } from "./database.ts";
 import { screenshot, useEmulator } from "./emulator.ts";
 import { Film } from "./film.ts";
 import { installApp } from "./install.ts";
@@ -95,9 +96,12 @@ export const test = base.extend<
     // oxlint-disable-next-line eslint/no-unused-vars -- naming `switches` here takes the last picture before they stop the app
     async ({ phone, switches }, use, testInfo) => {
       const notes = new Notes([]); // Nothing here has seen a login, because the app is activated before.
+      phone.onMessage = (text) => notes.addMessage(text);
       await use(notes);
+      phone.onMessage = () => {};
       // Before the picture, because that needs an answer of Maestro, and it may have stopped answering.
       if (testInfo.status !== testInfo.expectedStatus) {
+        notes.explain(testInfo.error);
         const file = testInfo.outputPath("what-happened.txt");
         notes.save(file, testInfo.titlePath.slice(1).join(", "), testInfo.error?.message ?? "");
         await testInfo.attach("What happened", { path: file });
@@ -117,7 +121,27 @@ createBdd(test).BeforeStep(({ film, notes, $step }) => {
 
 /** Like on the web, the technicians come last. The time is shorter than a case may take, so that the error says what is missing. */
 export async function waitForHome(phone: Phone, timeout = 45_000): Promise<void> {
-  await phone.run({ extendedWaitUntil: { visible: "#1 .*", timeout } });
+  await phone.run({ extendedWaitUntil: { visible: "#1 .*", timeout } }).catch(async (error: unknown) => {
+    if (!String(error).includes("Assertion is false")) throw error;
+    const isHome = (await phone.screen().catch(() => [])).some(({ text }) => text === "APPT BOOK");
+    throw isHome ? new Error(await whyNobodyIsThere(phone.device), { cause: error }) : error;
+  });
+}
+
+/** It happened twice on 2026-12-31, without a message, and nobody could make it again. */
+async function whyNobodyIsThere(device: string): Promise<string> {
+  const problem = "The technicians did not load on the home page.";
+  let count = 0;
+  try {
+    await readDatabase(device, (db) => {
+      count = Number(db.prepare("SELECT count(*) AS n FROM employees WHERE isDeleted = 0").get()?.["n"]);
+    });
+  } catch (error) {
+    return `${problem} Nobody knows whether the app has them: ${error instanceof Error ? error.message : String(error)}`;
+  }
+  return count > 0
+    ? `${problem} The app has ${count} in its database, so this is probably a bug of the app.`
+    : `${problem} The app has none in its database either, so the server or the loading is the reason.`;
 }
 
 async function savePicture(phone: Phone, file: string): Promise<void> {

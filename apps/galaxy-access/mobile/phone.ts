@@ -45,6 +45,27 @@ export interface Cover {
   to?: number;
 }
 
+/** A wait for something on the screen. Without a time of its own, it is the 17 seconds of Maestro. */
+interface Wait {
+  visible?: string;
+  notVisible?: string;
+  timeout: number;
+}
+export interface Command {
+  extendedWaitUntil?: Wait;
+  assertVisible?: string;
+  assertNotVisible?: string;
+  [other: string]: unknown;
+}
+function waitOf({ extendedWaitUntil, assertVisible, assertNotVisible }: Command): Wait | undefined {
+  if (assertVisible !== undefined) return { visible: assertVisible, timeout: 17_000 };
+  if (assertNotVisible !== undefined) return { notVisible: assertNotVisible, timeout: 17_000 };
+  return extendedWaitUntil;
+}
+
+/** Shorter than the 4 seconds that the app shows a message. */
+const slice = 2500;
+
 /** More than any command needs, apart from the time that it says itself. Maestro would wait 2 minutes, longer than a case may take. */
 const spare = 30_000;
 
@@ -62,6 +83,8 @@ export class Phone {
   readonly device: string;
   /** Called before every tap, so that the video can show its place. */
   onTap: (x: number, y: number) => Promise<void> = async () => {};
+  /** Called for every message that the app shows at the top, such as "Technician not found". It can be the same one again. */
+  onMessage: (text: string) => void = () => {};
   covers: Cover[] = [];
   readonly #maestro;
   readonly #waiting = new Map<number, (answer: Answer) => void>();
@@ -94,7 +117,39 @@ export class Phone {
   }
 
   /** Runs commands of Maestro, such as `{ tapOn: "OK" }`. See https://docs.maestro.dev/reference/commands-available */
-  async run(...commands: object[]): Promise<void> {
+  async run(...commands: Command[]): Promise<void> {
+    for (const command of commands) {
+      const awaited = waitOf(command);
+      // oxlint-disable-next-line no-await-in-loop -- one after the other, as in a file of Maestro
+      await (awaited ? this.#wait(awaited) : this.#run(command));
+    }
+  }
+
+  /**
+   * Waits in slices, and looks at the screen in between, because a message of the app is gone long before a wait is over.
+   * So a wait that ends quickly costs nothing more.
+   */
+  async #wait({ timeout, ...what }: Wait): Promise<void> {
+    const end = Date.now() + timeout;
+    while (true) {
+      const left = Math.max(end - Date.now(), 1);
+      // oxlint-disable no-await-in-loop -- each slice follows the one before
+      try {
+        await this.#run({ extendedWaitUntil: { ...what, timeout: Math.min(left, slice) } });
+        return;
+      } catch (error) {
+        // Something else than a missing text, such as no answer.
+        if (!String(error).includes("Assertion is false")) throw error;
+        // Before the look, because that takes time, and the text may have come meanwhile.
+        const isOver = Date.now() >= end;
+        await this.#look().catch(() => {});
+        if (isOver) throw error;
+      }
+      // oxlint-enable no-await-in-loop
+    }
+  }
+
+  async #run(...commands: Command[]): Promise<void> {
     // JSON is also YAML, so nothing has to be escaped.
     const yaml = `appId: ${app}\n---\n${JSON.stringify(commands)}`;
     // Only the kinds of the commands, because the place of a tap can give a PIN away.
@@ -155,6 +210,7 @@ export class Phone {
     const { elements } = JSON.parse(
       await this.#tool("inspect_screen", {}, "a look at the screen", spare),
     ) as { elements: Node[] };
+    for (const text of messagesIn(elements)) this.onMessage(text);
     return elements.flatMap(flatten);
   }
 
@@ -227,6 +283,22 @@ export const middle = ({ left, top, right, bottom }: Element): [number, number] 
   (left + right) / 2,
   (top + bottom) / 2,
 ];
+
+/** The app shows a message in a box that touches the top of the screen in the middle, and a tap closes it. */
+export function messagesIn(nodes: Node[]): string[] {
+  const all = nodes.flatMap(flatten);
+  const width = Math.max(...all.map(({ right }) => right));
+  const height = Math.max(...all.map(({ bottom }) => bottom));
+  // The menu also touches the top, but it is as high as the screen.
+  const isMessage = ({ clickable, left, top, right, bottom }: Element) =>
+    clickable && top === 0 && left > 0 && Math.abs(left + right - width) < width / 10 && bottom < height / 3;
+  const look = (node: Node): string[] => {
+    const inside = flatten(node);
+    const text = inside.flatMap((one) => one.text || []).join(" ");
+    return text && inside.slice(0, 1).some(isMessage) ? [text] : (node.c ?? []).flatMap(look);
+  };
+  return nodes.flatMap(look);
+}
 
 export function flatten(node: Node): Element[] {
   const [left = 0, top = 0, right = 0, bottom = 0] = (node.b?.match(/-?\d+/g) ?? []).map(Number);

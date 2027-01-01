@@ -49,13 +49,29 @@ So the pull request also says how the test failed on purpose.
 - **Only one run before is kept**, in `reports/web-before`. To run a failed case more than once, first copy its folder to another place in `reports/`.
 - **On GitHub**, a run uploads the files only after a search found none of our secrets in them. The search cannot read pictures, so nothing may film or photograph a login.
 
+## The message of the app is in the error
+
+A check says only what is missing, such as "ENTER PASSWORD is not visible".
+The app often says why, but only for some seconds: about 6 on the web and 4 on Android.
+So an error begins with the last message of the app, such as "The app says: Technician not found or not have permission".
+
+- **Only from the last two steps.** An older message has nothing to do with the failure.
+- **It can also be a message that is no error**, such as that something was saved. So read the rest of the error too.
+- **On the web**, the page itself reports each message, see `web/watch.ts`.
+- **On Android**, nothing reports them, and its log does not have them either. So a wait looks at the screen every 2.5 seconds, see `mobile/phone.ts`. A message is a box that touches the top of the screen in the middle. Passing cases did not get slower on 2027-01-02: LOG-1 took 32 seconds, and 34 before.
+
 ## What a failed Android test leaves
 
 | File in `reports/android/files/<case>` | What it shows | On GitHub too? |
 | --- | --- | --- |
-| `what-happened.txt` | The steps, with the time of each one, and the error | Yes, and on the page of the run |
+| `what-happened.txt` | The steps, with the time of each one, the messages of the app, and the error | Yes, and on the page of the run |
 | `video.mp4` | The app from its home page on | Yes |
 | `test-finished.png` | The screen at the end | Yes |
+
+**The technicians did not load?** The home page then stays without them, and the app shows no message.
+The error says whether the app has them in its database.
+With them, it is probably a bug of the app.
+Without them, the server or the loading is the reason.
 
 When the app could not be activated, there is only the message of the app, because a picture would show the activation code.
 
@@ -158,7 +174,7 @@ The owner chose both on 2026-12-29, after a trial page.
 | --- | --- | --- |
 | Progress | How many cases of each feature are automated | The newest run, and [the totals](#the-totals-of-progress) |
 | Failing the longest | The cases that fail, since when, and their last 10 runs | The history of Allure, from the newest 10 reports |
-| Problems by platform | How often web and Android fail, and why | The same. `reasons` in `dashboard.ts` finds the reason in the message of the error. Add a line there when many land in "Another reason" |
+| Problems by platform | How often web and Android fail, and why | The same, see [the reasons](#the-reasons-of-failures). The mouse shows the three errors that come most often |
 | Slowest cases | The 8 slowest, and their usual time | The same |
 | All runs so far | Passed and failed cases of every run, by month from 120 runs on | `records/`, which stays forever |
 | The charts of Allure | The newest run, new failures and fixes, stability, and time | Allure. Its filter "Environment" counts only for these |
@@ -167,6 +183,14 @@ The owner chose both on 2026-12-29, after a trial page.
 - **The label `feature`** is what the charts of Allure group by. Playwright writes the first line of a spec, such as `Feature: Logs`, only into `subSuite`, so `build.ts` adds the label.
 - **A run has its number, not only its date**, because a day has several. A script on the page puts it into the dates of Allure. When a new version of Allure writes them in another way, the date comes back, and nothing breaks.
 - **Allure 3.34 makes no report when a case has a time such as 12.5 ms**, if a chart of the kind `durations` is there. Playwright writes whole milliseconds, so it never happened to us.
+
+#### The reasons of failures
+
+`reasons` in `packages/report-site/src/dashboard.ts` has the groups, and the first one that fits the error counts.
+"The app showed an error" comes before the groups about a missing text, because the message of the app says more.
+
+**When the same error comes often under "Another reason"**, a person or an agent adds a line there in a pull request.
+No AI makes or renames groups by itself: they would change from week to week, and nobody could compare the runs.
 
 #### The totals of Progress
 

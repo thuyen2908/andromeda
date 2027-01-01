@@ -1,32 +1,13 @@
-import { mkdtempDisposable, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync } from "node:sqlite";
 import { setTimeout as wait } from "node:timers/promises";
 
-import { execa } from "execa";
-
 import { applyChanges, type Change, isSet, sayDifferences } from "../shared/switches.ts";
-import { adb, adbProgram, adminPort } from "./emulator.ts";
+import { adminOf, editDatabase } from "./database.ts";
+import { adb } from "./emulator.ts";
 
 // The app keeps the switches in a database on the phone, see docs/decisions/settings-in-tests.md
-const app = "app.xsofts.pos.staging";
 const table = "company_profiles";
 const trigger = "andromeda_switches";
-
-/** How this phone runs a command as admin, or nothing when it cannot. */
-async function adminOf(device: string): Promise<((command: string) => string) | undefined> {
-  const ways = [
-    (command: string) => command,
-    (command: string) => `echo "${command}" | nc 127.0.0.1 ${adminPort}`, // The browser phone.
-  ];
-  for (const way of ways) {
-    // oxlint-disable-next-line no-await-in-loop -- the second one only when the first does not work
-    const answer = await adb("-s", device, "shell", `${way("id -u")} 2>/dev/null || true`);
-    if (answer === "0") return way;
-  }
-  return undefined;
-}
 
 /**
  * Asks for admin rights, which the cases with switches need, and removes what a killed run has left in the app.
@@ -97,64 +78,4 @@ const rows = (db: DatabaseSync) =>
 
 function dropTriggers(db: DatabaseSync): void {
   for (const event of ["INSERT", "UPDATE"]) db.exec(`DROP TRIGGER IF EXISTS ${trigger}_${event}`);
-}
-
-/** Stops the app, and changes the database that holds the switches. Does nothing when the app has never been opened. */
-async function editDatabase(device: string, edit: (db: DatabaseSync) => void): Promise<void> {
-  const asAdmin = await adminOf(device);
-  if (!asAdmin)
-    throw new Error(
-      'This case changes switches of the store, and this phone does not allow it. Create one in Android Studio, Device Manager, with a system image "Google APIs", and not "Google Play". See docs/onboarding.md.',
-    );
-  await adb("-s", device, "shell", "am", "force-stop", app);
-  const find = asAdmin(`find /data/data/${app} -name '*.db*' -size +0 -exec stat -c '%s %n' {} +`);
-  const found = await adb("-s", device, "shell", `${find} || true`);
-  const sizes = new Map(
-    [...found.matchAll(/^(\d+) (\/.+?)\r?$/gm)].map(([, size, name = ""]) => [name, Number(size)]),
-  );
-  for (const file of [...sizes.keys()].filter((name) => name.endsWith(".db"))) {
-    // oxlint-disable no-await-in-loop -- there are only two
-    await using folder = await mkdtempDisposable(join(tmpdir(), "andromeda-"));
-    const copy = join(folder.path, "copy.db");
-    // What the app wrote last is still in the second file. SQLite joins them when it opens the copy.
-    for (const end of ["", "-wal"]) {
-      const size = sizes.get(file + end);
-      if (size === undefined) continue;
-      const { stdout } = await execa(adbProgram, ["-s", device, "exec-out", asAdmin(`cat '${file}${end}'`)], {
-        encoding: "buffer",
-        stripFinalNewline: false,
-        timeout: 60_000,
-      }).catch(() => {
-        // Never the error itself: it holds what came so far, and everyone can read the log on GitHub.
-        throw new Error("Could not read the app's database from the phone.");
-      });
-      // Half a file would go back to the phone, and the app would lose what it wrote last.
-      if (stdout.length !== size)
-        throw new Error(`Got ${stdout.length} of ${size} bytes of the app's database from the phone.`);
-      await writeFile(copy + end, stdout);
-    }
-    if (!editCopy(copy, edit)) continue;
-    const there = "/data/local/tmp/andromeda.db";
-    await adb("-s", device, "push", copy, there);
-    // `cat` keeps the owner and the label of the file, which the app needs to open it.
-    await adb(
-      "-s",
-      device,
-      "shell",
-      asAdmin(`cat ${there} > '${file}' && rm -f '${file}-wal' '${file}-shm' ${there}`),
-    );
-    // oxlint-enable no-await-in-loop
-  }
-}
-
-function editCopy(copy: string, edit: (db: DatabaseSync) => void): boolean {
-  const db = new DatabaseSync(copy);
-  try {
-    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(table)) return false;
-    edit(db);
-    db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-    return true;
-  } finally {
-    db.close();
-  }
 }

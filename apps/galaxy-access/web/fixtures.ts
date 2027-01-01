@@ -61,6 +61,7 @@ export const test = base.extend<
       } catch (error) {
         // Playwright's own screenshot would show the login, so this one covers it.
         const folder = join(workerInfo.project.outputDir, "sign-in");
+        if (error instanceof Error) notes.explain(error);
         notes.save(join(folder, "what-happened.txt"), "The sign-in failed", String(error));
         // oxlint-disable-next-line playwright/no-raw-locators -- it has to cover every field, also one that we do not know
         await page.screenshot({ path: join(folder, "covered.png"), mask: [page.locator("input")] });
@@ -109,6 +110,7 @@ export const test = base.extend<
       // oxlint-disable-next-line playwright/no-wait-for-timeout -- the test is over, and a person wants to read the last screen in the video
       await page.waitForTimeout(1500);
       if (testInfo.status === testInfo.expectedStatus) return;
+      notes.explain(testInfo.error);
       const file = testInfo.outputPath("what-happened.txt");
       notes.save(file, testInfo.titlePath.slice(1).join(", "), testInfo.error?.message ?? "");
       await testInfo.attach("What happened", { path: file });
