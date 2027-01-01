@@ -27,6 +27,7 @@ The tests run on staging, with `mise run test:web` and `mise run test:android`. 
 | How do I write code? | [docs/writing-code.md](docs/writing-code.md) |
 | How do I write a test? | [docs/writing-tests.md](docs/writing-tests.md) |
 | Where does a new test case go, also a manual one? Which one is missing? | [docs/journeys.md](docs/journeys.md) |
+| How many test cases do we have? "Move the new cases from the sheet to our code" | [docs/test-case-sheet.md](docs/test-case-sheet.md) |
 | Why did a test fail, or can you confirm this bug? | The skill [tests-investigate](.agents/skills/tests-investigate/SKILL.md) |
 | How do I get, add or choose an `.apk` or `.exe`? | [docs/app-files.md](docs/app-files.md) |
 | How do I write a page? | [docs/writing-pages.md](docs/writing-pages.md) |
@@ -51,6 +52,7 @@ Never edit `.claude/skills`, because `mise run setup` overwrites it.
 - Change files in a [worktree](docs/workflow.md#worktrees), not in the main checkout, unless the person asks for something else.
 - When docs and code disagree, the code wins. Fix the docs in the same change.
 - Never weaken a test or change its expected result to make it pass.
+- When you add a test case, also as a placeholder or as a part of a journey, remind the person to add it to [the sheet with all test cases](docs/test-case-sheet.md#from-the-repo-to-the-sheet), and offer to do it.
 - Do not change tests and agent instructions in the same pull request. Otherwise nobody can tell whether the new instructions work.
 - Write every test so that it can [run at the same time](docs/writing-tests.md#tests-at-the-same-time) as all others: borrow employees by their role, never by name, and check only what the test itself changed. A test that blocks others makes every run on GitHub longer.
 - Test only on staging, never on production, and only with the test stores in the [overview of the app](apps/galaxy-access/overview.md#test-environment). Tests create tickets and payments, and can send messages.

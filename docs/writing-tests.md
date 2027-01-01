@@ -57,7 +57,7 @@ The name says what the case checks, and it can get better later. The number neve
 The [features of the app](../apps/galaxy-access/overview.md#features) have the prefixes, and the next free number of each.
 
 - **A [placeholder](#a-case-that-nobody-has-automated-yet)** has its number already. Take that one.
-- **A new case** takes the next free number of its feature, and raises it in the table, in the same pull request. When two pull requests take the same one, git reports a conflict there.
+- **A new case** takes the next free number of its feature, and raises it in the table, in the same pull request. Look into [the sheet](test-case-sheet.md#from-the-repo-to-the-sheet) first, because it can have higher ones. When two pull requests take the same one, git reports a conflict there.
 - **A new feature** gets its own row and prefix: 2 to 8 capital letters that a person understands without the table, such as `GC` for gift cards. `AND` is taken by our tickets.
 - **Never use a number twice**, also not after its case is gone, or [joined another one](journeys.md#which-cases-are-in-a-journey).
 - **Two scenarios for one case**, because [platforms differ](#when-platforms-differ), share its number.
@@ -300,4 +300,4 @@ Do not read a whole one: search for the number, such as `@GC-15 `, and read unti
 3. Take away `@todo`, and add the tags of the platforms. `mise run check` fails when a case has both, or when a placeholder and a case that runs share a number.
 
 The first 382 placeholders came on 2026-12-30 from a Google Sheet of the owner.
-The sheet is only an archive now, and nobody updates it.
+It still lists every case on its own, see [the sheet with all test cases](test-case-sheet.md).
