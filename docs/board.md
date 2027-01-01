@@ -39,6 +39,36 @@ A ticket is **ready** when:
 - it has exactly one [label](workflow.md#labels) for its kind of work, and a "Done when" [checklist](#checklists)
 - it fits in one pull request
 - it has no open questions
+- it has a [size and a priority](#size-and-priority), when it adds test cases
+
+## Size and priority
+
+**Every ticket that adds test cases has both**, so with the label `tc:coded-test` or `tc:ai-test`, and also in Backlog.
+Whoever creates it chooses them, and says why in a few words.
+On other tickets they are optional.
+
+**The size says how hard the ticket is**, and not how long its text is.
+It is the field **Estimate** in Linear:
+
+| Size | The ticket |
+| --- | --- |
+| XS | One small change to cases that exist, such as a tag |
+| S | All steps exist already, and the cases only put them together |
+| M | Some new steps, or many simple screens |
+| L | It builds steps that other tickets need, or its checks are about money, PINs or values of the store |
+| XL | It needs something that nobody has tried yet, or new things in the test store, such as employees. First look whether it can be split |
+
+**The priority says what comes first:**
+
+| Priority | The ticket |
+| --- | --- |
+| Urgent | Only a person sets it, because Linear sends the assignee an email |
+| High | Other tickets wait for it, or a person wants it first |
+| Medium | A salon does this every day, or it is about money |
+| Low | A salon seldom does it, or it is a small detail |
+
+- **A ticket never has a higher priority than the one it [waits for](#waiting-for-another-ticket).**
+- **What a salon does every day is often a guess.** Say so, and never change a priority that a person has set.
 
 ## Checklists
 

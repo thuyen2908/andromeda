@@ -33,7 +33,8 @@ Followed on 2026-12-26.
    | Auto-archive closed items | 1 month, the shortest | Archived tickets do not count for the limit of the free plan |
    | Auto-close stale issues | Off | Linear cancels a ticket after 6 quiet months. Many test cases wait longer |
 
-   Leave cycles, triage, estimates and email intake off.
+   Leave cycles, triage and email intake off.
+   Under **Estimates**, choose **T-Shirt**, for the [size of a ticket](../board.md#size-and-priority).
 
 7. **Person:** in the workspace settings under **Integrations, GitHub**, connect the GitHub account, and choose **Only select repositories** with this repo. Linear asks to read and write code. It needs that only to show changes inside Linear, and moving tickets works without it.
 8. **Together:** create a small ticket with `tickets-new`, do it, and see it move to Done after the merge.
