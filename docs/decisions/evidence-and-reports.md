@@ -191,7 +191,8 @@ The owner chose both on 2026-12-29, after a trial page.
 
 **When the same error comes three times in the newest 10 runs under "Another reason"**, "Publish reports" creates a ticket in Backlog, with the error and links to the reports.
 Two errors are the same when only numbers or names in quotes differ.
-While that ticket is open, it creates no second one. After it is closed, only new failures count.
+While that ticket is open, it creates no second one.
+After it is closed, only new failures count.
 It creates 3 tickets at most each time.
 
 Then a person or an agent finds out why the error comes, and repairs it or adds a line to `reasons` in a pull request.

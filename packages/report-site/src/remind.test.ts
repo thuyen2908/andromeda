@@ -26,6 +26,7 @@ interface Ticket {
   state: { type: string };
   completedAt: string | null;
   canceledAt: null;
+  archivedAt: string | null;
 }
 /** Linear, as far as we use it. */
 function standIn() {
@@ -33,13 +34,20 @@ function standIn() {
   const answer = (question: string, values: { mark?: string; input?: Ticket }) => {
     if (values.input) {
       const url = `https://linear.app/AND-${tickets.length + 1}`;
-      tickets.push({ ...values.input, url, state: { type: "backlog" }, completedAt: null, canceledAt: null });
+      tickets.push({
+        ...values.input,
+        url,
+        state: { type: "backlog" },
+        completedAt: null,
+        canceledAt: null,
+        archivedAt: null,
+      });
       return { issueCreate: { success: true, issue: { url } } };
     }
     if (question.includes("teams"))
       return { teams: { nodes: [{ id: "team", states: { nodes: [{ id: "backlog" }] } }] } };
     const nodes = tickets.filter(({ description }) => description.includes(values.mark ?? "")).toReversed();
-    return { issues: { nodes: nodes.slice(0, 1) } };
+    return { issues: { nodes } };
   };
   const ask: Ask = (question, values) => Promise.resolve(answer(question, values));
   return { tickets, ask };
@@ -82,6 +90,25 @@ test("after the repair, only new failures count", async () => {
   history.push(line(65, ["Error: odd"]), line(66, ["Error: odd"]));
   expect(await remind(unknownErrors(history), address, ask)).toEqual([
     "New ticket: https://linear.app/AND-2",
+  ]);
+});
+
+test("an archived ticket counts as closed, and one that is open again counts", async () => {
+  const { tickets, ask } = standIn();
+  const history = [61, 62, 63].map((run) => line(run, ["Error: odd"]));
+  await remind(unknownErrors(history), address, ask);
+  const [first] = tickets;
+  if (first) first.archivedAt = new Date(63.5 * day).toISOString();
+  history.push(...[64, 65, 66].map((run) => line(run, ["Error: odd"])));
+  expect(await remind(unknownErrors(history), address, ask)).toEqual([
+    "New ticket: https://linear.app/AND-2",
+  ]);
+
+  const [, second] = tickets;
+  if (first) first.archivedAt = null;
+  if (second) second.state.type = "completed";
+  expect(await remind(unknownErrors(history), address, ask)).toEqual([
+    "There is a ticket already: https://linear.app/AND-1",
   ]);
 });
 

@@ -19,6 +19,7 @@ interface Ticket {
   state: { type: string };
   completedAt: string | null;
   canceledAt: string | null;
+  archivedAt: string | null;
 }
 
 /** So often in the newest 10 runs. */
@@ -28,8 +29,8 @@ const most = 3;
 const closed = new Set(["completed", "canceled", "duplicate"]);
 
 const findTicket = `query ($mark: String!) {
-  issues(first: 1, includeArchived: true, filter: { team: { key: { eq: "AND" } }, description: { contains: $mark } }) {
-    nodes { url state { type } completedAt canceledAt }
+  issues(first: 50, includeArchived: true, filter: { team: { key: { eq: "AND" } }, description: { contains: $mark } }) {
+    nodes { url state { type } completedAt canceledAt archivedAt }
   }
 }`;
 const findTeam = `query {
@@ -60,13 +61,15 @@ export async function remind(errors: UnknownError[], address: string, ask: Ask):
     // oxlint-disable no-await-in-loop -- one after the other, so that it stops at the limit
     // oxlint-disable typescript/no-unsafe-type-assertion -- the questions above ask for these fields
     const { issues } = (await ask(findTicket, { mark })) as { issues: { nodes: Ticket[] } };
-    const [ticket] = issues.nodes;
-    if (ticket && !closed.has(ticket.state.type)) {
-      done.push(`There is a ticket already: ${ticket.url}`);
+    // Also an older one that somebody has opened again. An archived one is out of sight, so it counts as closed.
+    const open = issues.nodes.find(({ state, archivedAt }) => !archivedAt && !closed.has(state.type));
+    if (open) {
+      done.push(`There is a ticket already: ${open.url}`);
       continue;
     }
     // The runs from before the repair stay in the newest 10 for a while, and they are no reason for a new ticket.
-    const since = Date.parse(ticket?.completedAt ?? ticket?.canceledAt ?? "") || 0;
+    const ends = issues.nodes.map((one) => one.completedAt ?? one.canceledAt ?? one.archivedAt ?? "");
+    const since = Math.max(0, ...ends.map((end) => Date.parse(end) || 0));
     const seen = error.seen.filter(({ at }) => at > since);
     if (seen.length < often) continue;
     if (created === most) {
@@ -140,6 +143,11 @@ function askLinear(key: string): Ask {
 if (import.meta.main) {
   const file = resolve(import.meta.dirname, "../../../reports/site/unknown-errors.json");
   const errors: UnknownError[] = JSON.parse(readFileSync(file, "utf8"));
+  if (
+    !Array.isArray(errors) ||
+    !errors.every(({ kind, seen }) => typeof kind === "string" && Array.isArray(seen))
+  )
+    throw new Error(`${file} is no list of errors. Build it again: mise run report:build`);
   console.log(`${errors.length} unknown kinds of errors in the newest runs.`);
   const { LINEAR_API_KEY: key, REPORTS_ADDRESS: address } = process.env;
   if (key && address) {
