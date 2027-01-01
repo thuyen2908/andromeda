@@ -121,6 +121,10 @@ description = "Put the new reports on Cloudflare, and delete the old ones. Only 
 tools = { rclone = "1.76.1" }
 run = "node packages/report-site/src/bucket.ts upload"
 
+[tasks."report:remind"]
+description = "Create a ticket for an unknown error that comes often. Only GitHub has the key"
+run = "node packages/report-site/src/remind.ts"
+
 [tasks."report:setup"]
 description = "Set up Cloudflare for the reports. The owner runs it and types the key"
 interactive = true

@@ -83,6 +83,22 @@ Then there are two keys. The person makes and types them, and no agent ever sees
 5. **Agent:** after the merge, start "Publish reports" once by hand with `gh workflow run publish-reports.yml`.
 6. **Person:** open the address in a private window, sign in, and open a report and a video.
 
+### The key of Linear
+
+"Publish reports" creates a ticket when an [unknown error comes often](../decisions/evidence-and-reports.md#the-reasons-of-failures).
+Without this key, it says so in its log and goes on.
+
+1. **Person:** in Linear, open [Settings, Security & access](https://linear.app/settings/account/security), and create a **Personal API key** with the name `andromeda reports`. Choose only the permissions **Read** and **Create issues**, and only the team **Andromeda**.
+2. **Person:** Linear shows the key only once. This command asks for it, and does not show it:
+
+   ```sh
+   gh secret set LINEAR_API_KEY --env reports
+   ```
+
+3. **Agent:** start "Publish reports" once with `gh workflow run publish-reports.yml`. Its job `remind` fails when the key is wrong.
+
+The key belongs to the person who made it, so Linear names them as the author of these tickets.
+
 ### The shared list of people and POS profiles
 
 A second program, `andromeda-pool`, says [who and what is lent](../decisions/tests-at-the-same-time.md) to a test run.
