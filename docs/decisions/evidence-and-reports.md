@@ -171,6 +171,8 @@ The owner chose both on 2026-12-29, after a trial page.
 #### The totals of Progress
 
 The totals are the numbers in `specs/`, with the [placeholders](../writing-tests.md#a-case-that-nobody-has-automated-yet) of cases that nobody has automated yet.
+A journey counts as automated only when all its parts run.
+One that still has a comment "Not automated yet" in `specs/` counts separately, as "1 more in part".
 
 ### One login for everyone
 
