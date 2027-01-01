@@ -130,6 +130,27 @@ Each case becomes a part with its number, and everything that it said stays belo
 
 Trimming comes later, when somebody has the app open.
 
+### A journey that runs only in part
+
+A part that runs already can join a journey whose other parts are still open.
+Then the journey has the tags of its platforms and no `@todo`, so that the part goes on running.
+The open parts stand below its last step, as a comment that begins with `Not automated yet`:
+
+```gherkin
+  @TKT-38 @web @android
+  Scenario: Void a ticket in every state
+    When I void an empty ticket
+    Then the ticket is gone
+
+    # Not automated yet:
+    #
+    # Part TKT-39: Void a ticket whose service is Done
+    # ...
+```
+
+- **The dashboard counts it as automated**, so look for the open parts with `git grep "Not automated yet" -- "*.feature"`.
+- **When you automate a part**, take its text out of the comment. The comment goes with the last one.
+
 ## Automate a journey
 
 The old text says what to check, and not how to do it.

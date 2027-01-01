@@ -292,7 +292,7 @@ It guides the person through this only after a yes:
    ```
 
 5. **Person:** open a new terminal, and start the agent again from there, because it knows only what the terminal knew when it started.
-6. **Agent:** check that it is there without showing it: `node -e "console.log(Boolean(process.env.OPENROUTER_API_KEY))"` prints `true`. Then run `mise run test:web-ai --only APT-3`.
+6. **Agent:** check that it is there without showing it: `node -e "console.log(Boolean(process.env.OPENROUTER_API_KEY))"` prints `true`. Then run `mise run test:web-ai`. When [no case has an AI tag](decisions/ai-tests.md#where-they-run), there is nothing to run yet.
 
 When it fails with 401, the key is wrong. With 402, the credit or the limit is used up.
 
