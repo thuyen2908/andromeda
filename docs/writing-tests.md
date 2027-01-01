@@ -98,7 +98,8 @@ Scenario: Book on a past date when the store allows it
 
 - **The name** is the label of the portal in small letters with `-`. Search for the label in [default-switches.json](../apps/galaxy-access/default-switches.json). `mise run check` refuses a wrong name, and says so when a label is there twice.
 - **Several switches** go into one tag with a comma and no space: `@toggle-on:add-edit-past-appts,auto-reset`. But [aim for one](journeys.md#switches) in a case.
-- **Name a switch also when the store has it already.** Otherwise the case breaks when somebody moves it in the portal, and nobody sees why.
+- **Always name a switch that decides the expected result**, also when the store has it like this by default. "The book returns to today" gets `@toggle-on:go-back-to-current-date`, although it is on. So the case says what it needs, and still passes when somebody moves the switch in the portal.
+- **Leave out a switch that the screen only happens to need**, such as one that could hide a column, or the lists get long.
 - **Nothing changes in the portal**, so other tests at the same time keep their own switches.
 - **Run all cases of one switch** with `--only toggle-on:add-edit-past-appts`.
 - **On Android, the phone must allow `adb root`**, see [the phone](onboarding.md#the-phone-for-android-tests). A phone with Google Play does not, and the case then says so.
