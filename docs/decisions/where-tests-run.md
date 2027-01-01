@@ -130,7 +130,10 @@ In bash or zsh:
 ANDROID_WINDOW=1 mise run test:android --only LOG-1
 ```
 
-Do not touch the app in the window during a test, because a click changes what the test sees.
+It works during a whole test on Windows too, tried with APT-94 and LOG-1 on 2027-01-01.
+Do not click, scroll or type in the window during a test, because that changes what the test sees.
+A scroll and a few taps from outside made LOG-1 fail.
+On a laptop with 16 GB, close big programs such as browsers first, because free memory fell below 1 GB.
 
 ## Only our own emulator
 
