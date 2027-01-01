@@ -56,7 +56,7 @@ This repo is made for agents, so they run the workflow themselves. Asking for sm
 
 | An agent does it without asking | Only after a yes |
 | --- | --- |
-| Branches, worktrees, commits and pushes, but not to `main` | Merging, see [merge](pull-requests.md#merge) |
+| Branches, worktrees, commits and pushes, but not to `main` | Merging a risky change, see [merge](pull-requests.md#merge). A low risk needs no yes |
 | Opening, changing, closing and reopening its own pull requests, asking for reviews, answering them | Closing the work of someone else |
 | Creating, changing, moving and closing tickets | Creating more than one ticket: first the list, then the tickets |
 | Starting, repeating and cancelling runs on GitHub | Deleting releases, secrets or branches of others, and the settings of GitHub, Linear or Devin |
