@@ -14,16 +14,23 @@ interface Row {
   name: string;
 }
 
+/** A name in quotes can go on in the next line. The title row has no number and no comma at its start, so it is left out. */
 export const readSheet = (csv: string): Row[] =>
-  csv
-    .split(/\r?\n/)
-    .slice(1)
-    .flatMap((line) => {
-      const [, number, quoted, plain = ""] =
-        /^([A-Z]+-\d+)?,(?:"((?:[^"]|"")*)"|([^,]*))(?:,|$)/.exec(line) ?? [];
-      const name = quoted?.replaceAll('""', '"') ?? plain;
+  [...csv.matchAll(/^([A-Z]+-\d+)?,(?:"((?:[^"]|"")*)"|([^,\r\n]*))(?:,.*)?$/gm)].flatMap(
+    ([, number, quoted, plain = ""]) => {
+      const name = (quoted?.replaceAll('""', '"') ?? plain).replaceAll(/\s+/g, " ").trim();
       return name ? [{ ...(number && { number }), name }] : [];
-    });
+    },
+  );
+
+/** The next free number of each group, from the table of the features in overview.md. */
+export const readTable = (overview: string): Map<string, number> =>
+  new Map(
+    [...overview.matchAll(/^\| `[a-z-]+` \| `([A-Z]+)` \| (\d+) \|/gm)].map(([, prefix = "", next]) => [
+      prefix,
+      Number(next),
+    ]),
+  );
 
 /** Every case by its number, also those that are a part of a journey. There, the comment has the name of the case itself. */
 export function readNames(specs: string): Map<string, string> {
@@ -61,12 +68,17 @@ export const findTwice = (rows: Row[]): string[] => {
   return [...new Set(numbers.filter((number, index) => numbers.indexOf(number) !== index))];
 };
 
-/** One more than the highest number in both places, also of removed cases, because nobody uses a number twice. */
-export function nextNumber(prefix: string, rows: Row[], names: Map<string, string>): number {
+/** Higher than all numbers in both places, and never below the table, because a removed case can be gone from both. */
+export function nextNumber(
+  prefix: string,
+  rows: Row[],
+  names: Map<string, string>,
+  table: Map<string, number>,
+): number {
   const taken = [...rows.map(({ number = "" }) => number), ...names.keys()]
     .filter((number) => number.startsWith(`${prefix}-`))
     .map((number) => Number(number.slice(prefix.length + 1)));
-  return Math.max(0, ...taken) + 1;
+  return Math.max(table.get(prefix) ?? 1, ...taken.map((number) => number + 1));
 }
 
 export const findSimilar = (words: string, rows: Row[]): Row[] =>
@@ -84,10 +96,10 @@ const allCases = (rows: Row[], names: Map<string, string>): Map<string, string> 
   new Map([...names, ...rows.flatMap(({ number, name }) => (number ? [[number, name] as const] : []))]);
 
 /** One line for each group, with a case as an example, because some groups are only in the sheet. */
-export const listGroups = (rows: Row[], names: Map<string, string>): string[] =>
+export const listGroups = (rows: Row[], names: Map<string, string>, table: Map<string, number>): string[] =>
   [...Map.groupBy(allCases(rows, names), ([number]) => prefixOf(number))].map(
     ([prefix, cases]) =>
-      `${prefix}: ${cases.length} cases, the next number is ${prefix}-${nextNumber(prefix, rows, names)}. Such as "${cases[0]?.[1]}"`,
+      `${prefix}: ${cases.length} cases, the next number is ${prefix}-${nextNumber(prefix, rows, names, table)}. Such as "${cases[0]?.[1]}"`,
   );
 
 /** `wanted` is a group such as APT, or one number. */
@@ -114,11 +126,12 @@ if (import.meta.main) {
     readFileSync(join(app, file), "utf8"),
   );
   const names = readNames(specs.join("\n"));
+  const table = readTable(readFileSync(join(app, "overview.md"), "utf8"));
   try {
     const rows = await loadSheet();
     const isNew = listCases(prefix, rows, names).length === 0;
     if (task === "list") {
-      const lines = prefix ? listCases(prefix, rows, names) : listGroups(rows, names);
+      const lines = prefix ? listCases(prefix, rows, names) : listGroups(rows, names, table);
       console.log(lines.length > 0 ? lines.join("\n") : `Nobody uses ${prefix} yet.`);
     } else if (task === "number") {
       for (const { number = "no number", name } of findSimilar(words.join(" "), rows))
@@ -128,7 +141,7 @@ if (import.meta.main) {
           `No case begins with ${prefix}- yet. Look at \`mise run case:list\` first, because the group can have another name.`,
         );
       console.log(
-        `The next number is ${prefix}-${nextNumber(prefix, rows, names)}. Take it only when no similar case is the same one.`,
+        `The next number is ${prefix}-${nextNumber(prefix, rows, names, table)}. Take it only when no similar case is the same one.`,
       );
     } else {
       const clashes = findClashes(rows, names);
