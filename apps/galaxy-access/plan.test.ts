@@ -3,69 +3,54 @@ import { join } from "node:path";
 
 import { expect, test } from "vitest";
 
-import { type Choice, makePlan, newAiCases, readCases } from "./plan.ts";
+import { type Choice, makePlan, planPullRequest } from "./plan.ts";
 
 const cases = ["@APT-1 @web @android", "@APT-11 @web @android", "@LOG-3 @web @smoke", "@TKT-2 @web-ai"];
 const everything: Choice = { feature: "all cases", cases: "", platform: "all" };
-const plan = (choice: Partial<Choice>, pullRequest?: number, newOnes?: string[]) =>
-  makePlan(cases, { ...everything, ...choice }, { web: 5, android: 5 }, pullRequest, newOnes);
+const plan = (choice: Partial<Choice>) =>
+  makePlan(cases, { ...everything, ...choice }, { web: 5, android: 5 });
 
 const read = (file: string) => readFileSync(join(import.meta.dirname, file), "utf8");
 
 test("a full run has everything, but no more parts than cases", () => {
   expect(plan({})).toMatchObject({
-    only: "",
-    web: [{ part: 1, task: "web", shard: "1/3" }, { part: 2 }, { part: 3 }, { part: "ai", task: "web-ai" }],
+    web: [
+      { part: 1, task: "web", shard: "1/3", only: "" },
+      { part: 2 },
+      { part: 3 },
+      { part: "ai", task: "web-ai" },
+    ],
     android: [{ part: 1 }, { part: 2 }],
   });
 });
 
-const aiParts = (newOnes: string[]) => plan({}, 74, newOnes).web.filter(({ part }) => part === "ai");
+const coded = Array.from({ length: 160 }, (_, index) => `@GC-${index + 1} @web @android`);
+const shards = (parts: { shard: string; only: string }[]) =>
+  parts.map(({ shard, only }) => `${shard} ${only}`);
 
-test("a tag above an Examples table counts only for that table", () => {
-  const text = `Feature: A
-
-  @A-4
-  Scenario Outline: table
-    When I do <it>
-
-    @web-ai
-
-    # Only what AI can do
-    Examples:
-      | it |
-
-    @android
-    Examples: on a phone
-      | it |
-
-  @A-5 @todo
-  Scenario: later
-`;
-  expect(readCases([text])).toEqual(["@A-4 @web-ai", "@A-4 @android"]);
+test("a pull request runs only the cases that it can break, and says so", () => {
+  const made = planPullRequest(cases, { web: ["@APT-11 @web @android", "@LOG-3 @web"], android: [] }, []);
+  expect(shards(made.web)).toEqual(["1/1 APT-11,LOG-3"]);
+  expect(made.android).toEqual([]);
+  expect(made.says).toBe(
+    "Web: APT-11, LOG-3, because this pull request can break only these. The other 1 did not run. Android: no case, because nothing that runs there has changed.",
+  );
 });
+
+test("a pull request that changes shared code runs everything, in up to 7 parts", () => {
+  const few = planPullRequest(cases, { web: "all", android: "all" }, []);
+  expect([shards(few.web), shards(few.android)]).toEqual([["1/1 "], ["1/1 "]]);
+  expect(few.says).toContain("Android: all 2 cases, because shared code has changed.");
+  expect(planPullRequest(coded.slice(0, 16), { web: "all", android: [] }, []).web).toHaveLength(2);
+  expect(planPullRequest(coded, { web: "all", android: "all" }, []).android).toHaveLength(7);
+});
+
+const ai = (different: string[]) =>
+  planPullRequest(cases, { web: "all", android: "all" }, different).web.filter(({ part }) => part === "ai");
 
 test("in a pull request, AI does only the cases that are new or changed there", () => {
-  expect(aiParts([])).toEqual([]);
-  expect(aiParts(["@TKT-9 @web-ai:helium", "@TKT-10 @android-ai"])).toMatchObject([{ only: "TKT-9" }]);
-});
-
-test("finds the AI cases that a pull request adds or changes", () => {
-  const top = "Feature: A\n\n  Background:\n    Given one\n\n";
-  const old = "  @A-1 @web-ai\n  Scenario: old\n    When I do it\n";
-  const found = (text: string) => newAiCases(new Map([["a.feature", text]]), () => top + old);
-  expect(found(top + old)).toEqual([]);
-  expect(found(`${top}${old}\n  @A-2 @web @android-ai\n  Scenario: new\n    When I do it\n`)).toEqual([
-    "@A-2 @web @android-ai",
-  ]);
-  const outline =
-    "  @A-4\n  Scenario Outline: table\n    When I do <it>\n\n    @web-ai\n    Examples:\n      | it |\n";
-  expect(found(`${top}${old}\n${outline}`)).toEqual(["@A-4 @web-ai"]);
-  expect(found(top + old.replace("do it", "do more"))).toEqual(["@A-1 @web-ai"]);
-  expect(found(top.replace("one", "two") + old)).toEqual(["@A-1 @web-ai"]);
-  // A tag above the feature is of no case.
-  expect(found(`@web-ai\n${top}  @A-5 @web\n  Scenario: coded\n    When I do it\n`)).toEqual([]);
-  expect(found(`${top}${old}\n  @A-3 @web\n  Scenario: coded\n    When I do it\n`)).toEqual([]);
+  expect(ai([])).toEqual([]);
+  expect(ai(["@TKT-9 @web-ai:helium", "@TKT-10 @android-ai"])).toMatchObject([{ only: "TKT-9" }]);
 });
 
 test.each<[string, Partial<Choice>, string, number, number]>([
@@ -83,7 +68,7 @@ test.each<[string, Partial<Choice>, string, number, number]>([
   ["a case that AI does", { cases: "TKT-2" }, "TKT-2", 1, 0],
 ])("chooses %s", (_name, choice, only, web, android) => {
   const made = plan(choice);
-  expect([made.only, made.web.length, made.android.length]).toEqual([only, web, android]);
+  expect([made.web[0]?.only, made.web.length, made.android.length]).toEqual([only, web, android]);
 });
 
 test.each<[string, Partial<Choice>, string]>([

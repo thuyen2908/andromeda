@@ -64,7 +64,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # A full run is split into parts, which run at the same time. A pull request has one part, so that it needs only one phone.
+  # A full run is split into parts, which run at the same time. A pull request runs only what it can break, and plan.ts says how many parts that needs.
   # When to raise these numbers: docs/decisions/where-tests-run.md#a-full-run-has-parts
   plan:
     # GitHub gives no secrets to a pull request from a copy of this repo, so the tests could not sign in there.
@@ -72,14 +72,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      only: ${{ steps.split.outputs.only }}
       web: ${{ steps.split.outputs.web }}
       android: ${{ steps.split.outputs.android }}
+      says: ${{ steps.split.outputs.says }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # Also the commit before the merge, because the plan looks for AI cases that a pull request adds or changes.
+          # Also the commit before the merge, because the plan compares a pull request with it.
           fetch-depth: 2
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
@@ -93,6 +93,10 @@ jobs:
           FEATURE: ${{ inputs.feature }}
           CASES: ${{ inputs.cases }}
           PLATFORM: ${{ inputs.platform }}
+      - if: steps.split.outputs.says
+        run: echo "$SAYS" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          SAYS: ${{ steps.split.outputs.says }}
 
   web:
     needs: plan
@@ -260,8 +264,9 @@ jobs:
 
   # A job of its own, because only this one may write to the pull request. It runs no code of the branch.
   comment:
-    needs: [web, android, report]
-    if: ${{ !cancelled() && needs.report.result == 'success' && github.event_name == 'pull_request' }}
+    needs: [plan, web, android, report]
+    # Without a report, only when no case had to run.
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && (needs.report.result == 'success' || (needs.plan.result == 'success' && needs.web.result == 'skipped' && needs.android.result == 'skipped')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -270,19 +275,30 @@ jobs:
       - name: Link the newest report in one comment of the pull request
         # It changes its own last comment, so there is always only one.
         run: |
-          gh pr comment "$NUMBER" --edit-last --create-if-none --body "## 🎬 [Open the report with the videos]($LINK)
+          if [ -z "$LINK" ]; then
+            gh pr comment "$NUMBER" --edit-last --create-if-none --body "## No test had to run
+
+          $SAYS
+
+          Of commit $COMMIT."
+          else
+            gh pr comment "$NUMBER" --edit-last --create-if-none --body "## 🎬 [Open the report with the videos]($LINK)
 
           Choose a test, then **Attachments**, then **Video**. Web: $WEB. Android: $ANDROID.
+
+          $SAYS
 
           Of commit $COMMIT. GitHub keeps the report for 7 days.
 
           $AI"
+          fi
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           NUMBER: ${{ github.event.pull_request.number }}
           COMMIT: ${{ github.event.pull_request.head.sha }}
           LINK: ${{ needs.report.outputs.link }}
+          SAYS: ${{ needs.plan.outputs.says }}
           # The models and the prices of the AI cases, or nothing.
           AI: ${{ needs.report.outputs.ai }}
           WEB: ${{ needs.web.result }}
