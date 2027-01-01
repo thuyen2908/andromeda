@@ -4,6 +4,8 @@ import { join, resolve } from "node:path";
 import { expect, test } from "vitest";
 
 import { models } from "../ai/models.ts";
+import { readCases } from "../plan.ts";
+import { changesOf } from "./switches.ts";
 
 // The rules are in docs/writing-tests.md, and the table is in overview.md.
 const app = resolve(import.meta.dirname, "..");
@@ -52,9 +54,30 @@ const names = Object.keys(models).map((name) => RegExp.escape(name));
 const platform = new RegExp(`^@(web|android|windows|ios)(?:-ai(?::(?:${names.join("|")}))?)?$`);
 
 test("every tag is one that we know, because a case with a wrong one would never run", () => {
-  const known = [platform, /^@no-(?:web|android|windows|ios)$/, /^@[A-Z]+-\d+$/, /^@(?:todo|skip)$/];
+  const known = [
+    platform,
+    /^@no-(?:web|android|windows|ios)$/,
+    /^@[A-Z]+-\d+$/,
+    /^@(?:todo|skip)$/,
+    /^@toggle-(?:on|off):/, // The next test looks at the names of the switches.
+  ];
   const unknown = scenarios.flatMap(({ tags }) => tags.filter((tag) => !known.some((one) => one.test(tag))));
   expect(unknown).toEqual([]);
+});
+
+test("every switch in a tag is in default-switches.json, and never on and off in one case", () => {
+  const texts = globSync("specs/**/*.feature", { cwd: app }).map(read);
+  // `readCases` has each Examples table as a case of its own, because one may have a switch on and the next one off.
+  const placeholders = scenarios.map(({ tags }) => tags).filter((tags) => tags.includes("@todo"));
+  const wrong = [...readCases(texts).map((tags) => tags.split(" ")), ...placeholders].flatMap((tags) => {
+    try {
+      changesOf(tags);
+      return [];
+    } catch (error) {
+      return `${tags[0]}: ${String(error)}`;
+    }
+  });
+  expect(wrong).toEqual([]);
 });
 
 test("a number is used twice only for different platforms", () => {

@@ -140,7 +140,7 @@ The prefix and the number are for the [number of a test case](../../docs/writing
 
 | Feature | Prefix | Next free number | What it holds |
 | --- | --- | --- | --- |
-| `appointments` | `APT` | 78 | The appointment book |
+| `appointments` | `APT` | 80 | The appointment book |
 | `booking-online` | `ONLINE` | 37 | Customers book on the website of the salon |
 | `check-in` | `CHECKIN` | 14 | Check-in and the waiting list |
 | `kiosk` | `KIOSK` | 5 | Customers check in by themselves |

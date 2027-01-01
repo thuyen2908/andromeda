@@ -7,7 +7,9 @@ import { lookUpPins, type PinOf } from "../shared/employees.ts";
 import { Notes } from "../shared/notes.ts";
 import { type People, withPeople } from "../shared/people.ts";
 import { type Store, testStore } from "../shared/store.ts";
+import { changesOf, profilePath, sayDifferences } from "../shared/switches.ts";
 import { AppointmentBook } from "./appointment-book.ts";
+import { setSwitches } from "./switches.ts";
 import { watch } from "./watch.ts";
 
 type SignIn = Exclude<BrowserContextOptions["storageState"], string | undefined>;
@@ -22,7 +24,7 @@ export async function waitForHome(page: Page): Promise<void> {
 }
 
 export const test = base.extend<
-  { notes: Notes; book: AppointmentBook; people: People },
+  { notes: Notes; book: AppointmentBook; people: People; switches: void },
   { store: Store; signIn: SignIn; pinOf: PinOf }
 >({
   store: [
@@ -48,8 +50,13 @@ export const test = base.extend<
         await page.goto("/");
         await page.getByRole("textbox", { name: "Email Address" }).fill(store.username);
         await page.getByRole("textbox", { name: "Password" }).fill(store.password);
-        await page.getByRole("button", { name: "SIGN IN" }).click();
+        const [profile] = await Promise.all([
+          page.waitForResponse((response) => new URL(response.url()).pathname === profilePath),
+          page.getByRole("button", { name: "SIGN IN" }).click(),
+        ]);
         await waitForHome(page);
+        const { data }: { data: unknown } = await profile.json();
+        sayDifferences(data);
         signIn = await context.storageState({ indexedDB: true });
       } catch (error) {
         // Playwright's own screenshot would show the login, so this one covers it.
@@ -74,6 +81,17 @@ export const test = base.extend<
   people: [
     ({ $bddTestData }, use, testInfo) => withPeople($bddTestData?.steps ?? [], testInfo, use),
     { timeout: 12 * 60_000 },
+  ],
+
+  /** The switches in the tags of the case. They are ready before the first step opens the page. */
+  switches: [
+    async ({ page, $tags }, use) => {
+      const changes = changesOf($tags);
+      const check = changes.length > 0 ? await setSwitches(page, changes) : undefined;
+      await use();
+      check?.();
+    },
+    { auto: true },
   ],
 
   book: ({ page }, use) => use(new AppointmentBook(page)),

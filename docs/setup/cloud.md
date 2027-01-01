@@ -225,6 +225,7 @@ A command there may take 10 minutes, so run more than one or two cases in the ba
 How it works, and what to know when it fails:
 
 - **`adb` needs a bridge.** Nothing can call into the phone, so the phone calls out: `nc` in its root terminal connects its `adbd` with a small server on the computer.
+- **`adb` is never admin there.** Cases with [switches of the store](../writing-tests.md#switches-of-the-store) need that, so the root terminal also starts a small shell that only programs inside the phone reach. Tried on a Mac on 2027-01-01, not yet in the cloud.
 - **Android waits for Google.** It asks Google whether it is online, and lets no program out before the answer. The proxy of Claude's cloud blocks Google, so we switch this question off in the phone.
 - **The phone reaches only the hosts on the list of the environment**, through the same proxy. When the app says that it is offline, a host is probably missing.
 - **It cannot reach our own network.** The server refuses addresses that are not on the internet.

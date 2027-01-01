@@ -3,7 +3,7 @@ Feature: Appointments
   Background:
     Given the merchant is signed in
 
-  @APT-11 @web @android
+  @APT-11 @web @android @toggle-off:add-edit-past-appts
   Scenario: Refuse an appointment on a past date
     When I open the appointment book
     Then the book shows today, with a column for "Any Technician"
@@ -11,6 +11,26 @@ Feature: Appointments
     Then the book shows yesterday
     When I try to book "Any Technician" at "10:00 AM"
     Then I see the message "Cannot make appointment prior to today"
+
+  @APT-78 @web @android @toggle-on:add-edit-past-appts
+  Scenario: Book on a past date when the store allows it
+    When I open the appointment book
+    Then the book shows today, with a column for "Any Technician"
+    When I go to the day before
+    Then the book shows yesterday
+    When I try to book "Any Technician" at "10:00 AM"
+    Then I see the screen "Create Appointment"
+
+  @APT-79 @web @android @toggle-off:go-back-to-current-date
+  Scenario: Keep the day when I reopen the appointment book
+    When I open the appointment book
+    Then the book shows today, with a column for "Any Technician"
+    When I go to the next day
+    Then the book shows tomorrow
+    When I go back to the home page
+    Then the home page shows the technicians
+    When I open the appointment book
+    Then the book shows tomorrow
 
   # Merged from:
   # - APT-1: Technician columns follow the configured sort order
@@ -23,7 +43,7 @@ Feature: Appointments
   # - APT-9: Unscheduled technician is hidden on the next day off
   # - APT-43: Search date range is limited to 30 days
   # - APT-44: Appointment Log date range is limited to 30 days
-  @APT-1 @web @android
+  @APT-1 @web @android @toggle-on:go-back-to-current-date
   Scenario: Look around the book
     When I open the appointment book
     Then the book shows today, with a column for "Any Technician"
