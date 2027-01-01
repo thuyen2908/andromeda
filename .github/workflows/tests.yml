@@ -36,7 +36,7 @@ on:
           - back-office (ADMIN)
           - logs (LOG)
       cases:
-        description: "Or only these cases, such as: APT, LOG-3"
+        description: "Or only these cases, such as: APT, LOG-1"
         type: string
         default: ""
       platform:

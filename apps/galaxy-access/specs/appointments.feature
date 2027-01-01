@@ -12,7 +12,7 @@ Feature: Appointments
     When I try to book "Any Technician" at "10:00 AM"
     Then I see the message "Cannot make appointment prior to today"
 
-  @APT-78 @web @android @toggle-on:add-edit-past-appts
+  @APT-94 @web @android @toggle-on:add-edit-past-appts
   Scenario: Book on a past date when the store allows it
     When I open the appointment book
     Then the book shows today, with a column for "Any Technician"
@@ -21,7 +21,7 @@ Feature: Appointments
     When I try to book "Any Technician" at "10:00 AM"
     Then I see the screen "Create Appointment"
 
-  @APT-79 @web @android @toggle-off:go-back-to-current-date
+  @APT-95 @web @android @toggle-off:go-back-to-current-date
   Scenario: Keep the day when I reopen the appointment book
     When I open the appointment book
     Then the book shows today, with a column for "Any Technician"
