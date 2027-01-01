@@ -142,34 +142,48 @@ function failing(recent: Recent[], newest: Recent): string {
 /** The first one that fits counts. Add a line when a new kind of error comes often. */
 const reasons: [string, RegExp][] = [
   ["Test tool stopped", /Maestro has stopped|has been closed/],
+  ["The app showed an error", /The app says: /],
   ["App did not load", /did not load|Unable to load|"#1 |hasText: '#1'/],
   ["Something is missing on the screen", /toBeVisible|not visible|There is no |waiting for/],
   ["Wrong text or number", /toHaveText|toHaveValue|toContainText|toHaveCount|toBe\(|toEqual/],
   ["Another reason", /^/],
 ];
 
+/** Two messages are the same when only numbers, times or names in quotes differ. */
+const kindOf = (message: string) =>
+  (message.split("\n")[0] ?? "").replaceAll(/"[^"]*"|'[^']*'/g, '"..."').replaceAll(/\d+/g, "1");
+
+/** The three that come most often, with their number, such as "4 x Error: ...". */
+function mostFrequent(messages: string[]): string[] {
+  return [...Map.groupBy(messages, kindOf).values()]
+    .toSorted((a, b) => b.length - a.length)
+    .slice(0, 3)
+    .map((same) => `${same.length} x ${(same[0]?.split("\n")[0] ?? "").slice(0, 200)}`);
+}
+
 function problems(recent: Recent[]): string {
   const all = recent.flatMap(({ cases }) => [...cases.values()]);
   const counted = platforms.map(({ name: platform }) => {
     const ofPlatform = all.filter((one) => one.platform === platform);
     const bad = ofPlatform.filter(({ good }) => !good);
-    const found = bad.map(({ message }) => reasons.find(([, sign]) => sign.test(message))?.[0]);
-    const counts = reasons.map(([reason]) => ({
-      reason,
-      count: found.filter((one) => one === reason).length,
-    }));
+    const found = Map.groupBy(bad, ({ message }) => reasons.find(([, sign]) => sign.test(message))?.[0]);
+    const counts = reasons.map(([reason]) => {
+      const messages = (found.get(reason) ?? []).map(({ message }) => message);
+      return { reason, count: messages.length, says: mostFrequent(messages) };
+    });
     return { platform, share: percent(bad.length, ofPlatform.length), counts };
   });
   const most = Math.max(1, ...counted.flatMap(({ counts }) => counts.map(({ count }) => count)));
   const lists = counted.map(({ platform, share, counts }) => {
     const rows = counts.map(
-      ({ reason, count }) => `<li><span>${reason}</span>${bar(count, most, `${count}`)}</li>`,
+      ({ reason, count, says }) =>
+        `<li${count > 0 ? ` ${tip(...says)}` : ""}><span>${reason}</span>${bar(count, most, `${count}`)}</li>`,
     );
     return `<div><h3>${text(platform)}<small>${share.toFixed(1)}% of its cases failed</small></h3><ul class="bars">${rows.join("")}</ul></div>`;
   });
   return card(
     "Problems by platform",
-    `Failed cases in the last ${recent.length} runs, by their reason`,
+    `Failed cases in the last ${recent.length} runs, by their reason. The mouse shows the errors`,
     `<div class="pair">${lists.join("")}</div>`,
     false,
   );

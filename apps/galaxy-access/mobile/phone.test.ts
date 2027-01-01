@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { flatten, limitOf } from "./phone.ts";
+import { flatten, limitOf, messagesIn } from "./phone.ts";
 
 test("lists everything on the screen with its text and place", () => {
   const arrow = { b: "[230,27][290,87]", cls: "android.view.View", clickable: true };
@@ -21,4 +21,14 @@ test("gives Maestro the time that the commands say, and some more", () => {
   const wait = { extendedWaitUntil: { visible: "User", timeout: 30_000 } };
   expect(limitOf([wait, { tapOn: "OK" }, wait])).toBe(90_000);
   expect(limitOf([{ tapOn: "OK" }])).toBe(30_000);
+});
+
+test("finds a message of the app at the top, and nothing else that is there", () => {
+  const screen = "[0,0][2400,1080]";
+  const text = { b: "[1085,37][1535,71]", txt: "Technician not found or not have permission" };
+  const message = { b: "[975,0][1554,107]", c: [{ b: "[975,0][1554,107]", clickable: true, c: [text] }] };
+  const menu = { b: "[0,0][120,107]", clickable: true, c: [{ b: "[10,10][110,90]", txt: "MENU" }] };
+  const button = { b: "[1085,20][1535,90]", clickable: true, txt: "BALANCE" };
+
+  expect(messagesIn([{ b: screen, c: [{ b: screen, c: [message, menu, button] }] }])).toEqual([text.txt]);
 });

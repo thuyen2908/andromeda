@@ -2,13 +2,16 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { stripVTControlCharacters } from "node:util";
 
+/** What the app shows for some seconds, such as "Technician not found". */
+const message = "message of the app";
+
 /**
  * Writes down what happened in a test: its steps, and what the app said in between.
  * A message of the app is gone after some seconds, so the screenshot at the end often misses it.
  * Anyone can read these notes on GitHub, so they never hold an address or a login.
  */
 export class Notes {
-  readonly #lines: string[] = [];
+  readonly #lines: { what: string; text: string; line: string }[] = [];
   readonly #start = Date.now();
   readonly #secrets: string[];
 
@@ -20,12 +23,34 @@ export class Notes {
   add(what: string, text: string): void {
     const seconds = ((Date.now() - this.#start) / 1000).toFixed(1).padStart(5);
     const [firstLine = ""] = this.clean(text).split("\n"); // The rest is only where in the code of the app.
-    this.#lines.push(`${seconds} s  ${what}: ${firstLine}`);
+    this.#lines.push({ what, text: firstLine, line: `${seconds} s  ${what}: ${firstLine}` });
+  }
+
+  /** On Android, we see the same message on several looks. */
+  addMessage(text: string): void {
+    if (this.#lines.at(-1)?.text !== this.clean(text)) this.add(message, text);
+  }
+
+  /**
+   * Puts the last message of the app in front of an error, because it often is the reason, and a check says only what is missing.
+   * Not one from before the last two steps, because that has nothing to do with the failure.
+   */
+  explain(error: { message?: string; stack?: string } | undefined): void {
+    const steps = this.#lines.flatMap(({ what }, index) => (what === "step" ? index : []));
+    const last = this.#lines.slice(steps.at(-2) ?? 0).findLast(({ what }) => what === message);
+    if (!last || !error?.message) return;
+    const before = error.message;
+    const after = `The app says: ${last.text}\n${before}`;
+    error.message = after;
+    if (error.stack) error.stack = error.stack.replace(before, () => after);
   }
 
   save(file: string, title: string, error: string): void {
     mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, `${title}\n\n${this.#lines.join("\n")}\n\n${this.clean(error)}\n`);
+    writeFileSync(
+      file,
+      `${title}\n\n${this.#lines.map(({ line }) => line).join("\n")}\n\n${this.clean(error)}\n`,
+    );
   }
 
   /** The text without addresses and logins, so that others may read it. */
