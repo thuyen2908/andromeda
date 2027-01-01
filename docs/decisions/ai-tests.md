@@ -54,9 +54,13 @@ Before, GitHub ran no AI tests, so the report of a full run left them out.
 | The computer of the owner, Devin and Claude's cloud | What the command says | Ours |
 | Any other computer | What the command says | [Your own](../onboarding.md#ai-tests), and nobody needs one |
 
+**No case has an AI tag today.**
+The only one was APT-3, and the owner made it a part of the coded journey APT-1 on 2027-01-01.
+The code for AI stays, so the next case needs only its tag.
+
 - They are a part of their own in the run, such as `web ai` and `android ai`, and count for that platform in the dashboard.
 - **GitHub says what they cost**: a table with the model and the price of each AI case is on the page of the run, and in the comment on the pull request. The author [copies it into the description](../pull-requests.md#what-an-ai-test-costs).
-- A pull request that changes the code behind them, in `apps/galaxy-access/ai`, runs none by itself. Start a run of `APT-3` on its branch.
+- A pull request that changes the code behind them, in `apps/galaxy-access/ai`, runs none by itself. Start a run of an AI case on its branch. When there is none, change `@web` of APT-11 to `@web-ai` on your computer, run it there, and do not commit that. Never take a case with a PIN, because the AI must not see it.
 - Everyone who can change a test on GitHub could read our key there. The owner accepted that, because its spending limit is low and only the owner can raise it.
 
 ## Which model
@@ -65,7 +69,7 @@ GPT-6 Luna, through OpenRouter.
 Our key there may spend $20 a week.
 
 We chose two models from the [comparison of Midscene](https://www.midscenejs.com/model-comparison.md), the best one and one of the cheapest good ones.
-Then we tried both on 2026-12-28 with [our first case](../../apps/galaxy-access/specs/appointments.feature), which opens the zoom control:
+Then we tried both on 2026-12-28 with our first case, APT-3, which opened the zoom control:
 
 | | GPT-6 Luna | Gemini Helium |
 | --- | --- | --- |
@@ -89,7 +93,7 @@ So the one who looks at the failed test decides, usually an agent:
 
 1. Look at the last screen and at "What the AI saw". When the app is wrong, the test found a bug, and the model stays.
 2. When the app is right, make the sentence clearer first. That costs nothing. The expected result stays the same.
-3. When Luna is still wrong, try the case three times with Helium: `AI_MODEL=helium mise run test:web-ai --grep "@APT-3\b"`.
+3. When Luna is still wrong, try the case three times with Helium: `AI_MODEL=helium mise run test:web-ai --only <number of the case>`.
 4. When all three are right, write the model behind the tag of that platform, such as `@web-ai:helium`, with a comment that says what Luna got wrong. Only this case then costs more, and only there, up to 9 cents a run. A tag without a model means Luna.
 5. When Helium is wrong too, the case needs code.
 
