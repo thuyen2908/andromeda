@@ -95,8 +95,32 @@ When you have both phones, the command takes the first one in the list of `emula
 ## The emulator without Android Studio
 
 The command line tools of the Android SDK are enough, and much smaller.
-The first Windows laptop was set up like this, in PowerShell and in the folder of the repo.
-The two tools need Java, and `mise x` brings it:
+The tools need Java, and `mise x` brings it.
+Run the commands in the folder of the repo.
+
+### On a Mac
+
+Done on an M1 Mac on 2027-01-01.
+It takes about 5 minutes and 6 GB on the disk.
+
+1. **Person:** download the [command line tools](https://developer.android.com/studio#command-line-tools-only) for Apple silicon, and unpack them so that `~/Library/Android/sdk/cmdline-tools/latest/bin` holds `sdkmanager`. Our commands look in this folder, so `ANDROID_HOME` is not needed.
+2. **Person:** install the emulator, `adb` and the image of the phone. It can ask you to accept the licenses of Google:
+
+   ```sh
+   mise x java@temurin-21.0.13+9.0.LTS -- ~/Library/Android/sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=$HOME/Library/Android/sdk "platform-tools" "emulator" "system-images;android-34;google_apis;arm64-v8a"
+   ```
+
+3. Create the phone, and answer `no` when it asks for a custom hardware profile. Nothing has to be changed in its settings:
+
+   ```sh
+   ANDROID_HOME=~/Library/Android/sdk mise x java@temurin-21.0.13+9.0.LTS -- ~/Library/Android/sdk/cmdline-tools/latest/bin/avdmanager create avd -n pixel_6_api_34 -k "system-images;android-34;google_apis;arm64-v8a" -d pixel_6
+   ```
+
+4. Is there an older phone with Google Play? Look what is on it, then delete it with `avdmanager delete avd -n <name>`, started like in step 3.
+
+### On Windows
+
+The first Windows laptop was set up like this, in PowerShell:
 
 1. Download the [command line tools](https://developer.android.com/studio#command-line-tools-only), and unpack them so that `<sdk>/cmdline-tools/latest/bin` holds `sdkmanager.bat`. Then set `ANDROID_HOME` for good, with your own folder. After it, open every terminal again and restart your agent, because they know only the old value:
 
