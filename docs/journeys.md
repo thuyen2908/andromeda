@@ -88,8 +88,7 @@ This is advice, and not a limit, because some journeys need several switches at 
 Then say in the pull request why the journey needs them together.
 
 What the store has already is no change.
-The case still names it, with a [tag for its switches](decisions/settings-in-tests.md#how-a-case-says-it).
-These tags are not built yet.
+The case still names it, with a [tag for its switches](writing-tests.md#switches-of-the-store).
 
 ## Which cases are in a journey
 

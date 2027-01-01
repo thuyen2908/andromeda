@@ -7,14 +7,26 @@ import { setTimeout as wait } from "node:timers/promises";
 import { execa } from "execa";
 
 import { applyChanges, type Change, isSet, sayDifferences } from "../shared/switches.ts";
-import { adb, adbProgram } from "./emulator.ts";
+import { adb, adbProgram, adminPort } from "./emulator.ts";
 
 // The app keeps the switches in a database on the phone, see docs/decisions/settings-in-tests.md
 const app = "app.xsofts.pos.staging";
 const table = "company_profiles";
 const trigger = "andromeda_switches";
 
-const isRoot = async (device: string) => (await adb("-s", device, "shell", "id", "-u")) === "0";
+/** How this phone runs a command as admin, or nothing when it cannot. */
+async function adminOf(device: string): Promise<((command: string) => string) | undefined> {
+  const ways = [
+    (command: string) => command,
+    (command: string) => `echo "${command}" | nc 127.0.0.1 ${adminPort}`, // The browser phone.
+  ];
+  for (const way of ways) {
+    // oxlint-disable-next-line no-await-in-loop -- the second one only when the first does not work
+    const answer = await adb("-s", device, "shell", `${way("id -u")} 2>/dev/null || true`);
+    if (answer === "0") return way;
+  }
+  return undefined;
+}
 
 /**
  * Asks for admin rights, which the cases with switches need, and removes what a killed run has left in the app.
@@ -22,12 +34,12 @@ const isRoot = async (device: string) => (await adb("-s", device, "shell", "id",
  */
 export async function prepareSwitches(device: string): Promise<void> {
   // A phone with the Play Store never gives them. That is fine for all other cases.
-  if (!(await isRoot(device))) {
+  if (!(await adminOf(device))) {
     if ((await adb("-s", device, "shell", "getprop", "ro.debuggable")) !== "1") return;
     await adb("-s", device, "root");
     const end = Date.now() + 30_000;
     // oxlint-disable no-await-in-loop -- asks again until the connection is back
-    while (!(await isRoot(device).catch(() => false))) {
+    while (!(await adminOf(device).catch(() => undefined))) {
       if (Date.now() > end) throw new Error("The phone did not come back after `adb root`.");
       await wait(500);
     }
@@ -38,10 +50,6 @@ export async function prepareSwitches(device: string): Promise<void> {
 
 /** Gives the app other switches, and returns what puts the old ones back. The app is stopped after both. */
 export async function setSwitches(device: string, changes: Change[]): Promise<() => Promise<void>> {
-  if (!(await isRoot(device)))
-    throw new Error(
-      'This case changes switches of the store, and this phone does not allow it. Create one in Android Studio, Device Manager, with a system image "Google APIs", and not "Google Play". See docs/onboarding.md.',
-    );
   const before = new Map<unknown, string>();
   await editDatabase(device, (db) => {
     for (const { id, json } of rows(db)) {
@@ -64,12 +72,12 @@ export async function setSwitches(device: string, changes: Change[]): Promise<()
     const lost = new Set<string>();
     let count = 0;
     await editDatabase(device, (db) => {
+      dropTriggers(db); // First, because they would change the old values again.
       for (const { id, json } of rows(db)) {
         count += 1;
         const profile: unknown = JSON.parse(json);
         for (const change of changes) if (!isSet(profile, change)) lost.add(change.label);
         const old = before.get(id);
-        dropTriggers(db);
         if (old !== undefined) db.prepare(`UPDATE ${table} SET json = ? WHERE id = ?`).run(old, toId(id));
       }
     });
@@ -93,8 +101,14 @@ function dropTriggers(db: DatabaseSync): void {
 
 /** Stops the app, and changes the database that holds the switches. Does nothing when the app has never been opened. */
 async function editDatabase(device: string, edit: (db: DatabaseSync) => void): Promise<void> {
+  const asAdmin = await adminOf(device);
+  if (!asAdmin)
+    throw new Error(
+      'This case changes switches of the store, and this phone does not allow it. Create one in Android Studio, Device Manager, with a system image "Google APIs", and not "Google Play". See docs/onboarding.md.',
+    );
   await adb("-s", device, "shell", "am", "force-stop", app);
-  const found = await adb("-s", device, "shell", `find /data/data/${app} -name '*.db' -size +0 || true`);
+  const find = asAdmin(`find /data/data/${app} -name '*.db' -size +0`);
+  const found = await adb("-s", device, "shell", `${find} || true`);
   for (const file of found.split(/\r?\n/).filter((line) => line.startsWith("/"))) {
     // oxlint-disable no-await-in-loop -- there are only two
     await using folder = await mkdtempDisposable(join(tmpdir(), "andromeda-"));
@@ -103,7 +117,7 @@ async function editDatabase(device: string, edit: (db: DatabaseSync) => void): P
     for (const end of ["", "-wal"]) {
       const { stdout } = await execa(
         adbProgram,
-        ["-s", device, "exec-out", `cat '${file}${end}' 2>/dev/null`],
+        ["-s", device, "exec-out", asAdmin(`cat '${file}${end}' 2>/dev/null`)],
         { encoding: "buffer", reject: false, timeout: 60_000 },
       );
       if (stdout.length > 0) await writeFile(copy + end, stdout);
@@ -116,7 +130,7 @@ async function editDatabase(device: string, edit: (db: DatabaseSync) => void): P
       "-s",
       device,
       "shell",
-      `cat ${there} > '${file}' && rm -f '${file}-wal' '${file}-shm' ${there}`,
+      asAdmin(`cat ${there} > '${file}' && rm -f '${file}-wal' '${file}-shm' ${there}`),
     );
     // oxlint-enable no-await-in-loop
   }

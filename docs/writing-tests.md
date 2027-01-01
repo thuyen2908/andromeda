@@ -76,6 +76,7 @@ A test checks the numbers in `mise run check`.
 | `@web`, `@android`, `@windows`, later `@ios` | Runs there, and our code does the steps |
 | `@web-ai`, `@android-ai`, `@windows-ai`, later `@ios-ai` | Runs there, and AI does the `When` and `Then` steps |
 | `@web-ai:helium`, `@android-ai:helium` | The same, but AI uses the stronger and more expensive model on that platform, see [when Luna is wrong](decisions/ai-tests.md#when-luna-is-wrong). A comment above the tags says what Luna got wrong |
+| `@toggle-on:add-edit-past-appts`, `@toggle-off:show-customer,auto-reset` | The case runs with these [switches of the store](#switches-of-the-store) on or off |
 | `@todo` | [A placeholder](#a-case-that-nobody-has-automated-yet). It has a description and no steps, and never runs |
 | `@skip` | A case that ran before and is broken now. It keeps its platform tags, and a comment above says why, since when, and which ticket repairs it. The report shows it as skipped. Never use it to get a green run |
 | `@no-web`, `@no-android`, `@no-windows`, later `@no-ios` | Cannot work there. A comment above the tags says why |
@@ -84,6 +85,25 @@ A scenario runs on at least one platform, unless it is a `@todo`, and never has 
 When it says nothing about a platform, nobody has checked it there yet. That is fine, but do not guess: use `@no-` only when you know the reason.
 Write all tags of a scenario on one line, directly above it, and none above `Feature`. Then a search finds what is [missing for a platform](../.agents/skills/tickets-new/SKILL.md#support-a-new-platform).
 To turn an AI test into a coded one, write the code for its phrases and change the tag. Do not change the text.
+
+### Switches of the store
+
+Many cases work only while a switch in the portal is on, or off.
+Name it in a tag, and the case gets it, whatever the store has:
+
+```gherkin
+@APT-78 @web @android @toggle-on:add-edit-past-appts
+Scenario: Book on a past date when the store allows it
+```
+
+- **The name** is the label of the portal in small letters with `-`. Search for the label in [default-switches.json](../apps/galaxy-access/default-switches.json). `mise run check` refuses a wrong name, and says so when a label is there twice.
+- **Several switches** go into one tag with a comma and no space: `@toggle-on:add-edit-past-appts,auto-reset`. But [aim for one](journeys.md#switches) in a case.
+- **Name a switch also when the store has it already.** Otherwise the case breaks when somebody moves it in the portal, and nobody sees why.
+- **Nothing changes in the portal**, so other tests at the same time keep their own switches.
+- **Run all cases of one switch** with `--only toggle-on:add-edit-past-appts`.
+- **On Android, the phone must allow `adb root`**, see [the phone](onboarding.md#the-phone-for-android-tests). A phone with Google Play does not, and the case then says so.
+- **It works only for what the app itself decides.** Online booking, messages to customers and reports are [decided by the server](decisions/settings-in-tests.md#when-the-short-way-does-not-work).
+- **A run names every switch that differs** from our list, in its log and as a warning on its page on GitHub. Look there when many cases fail at once.
 
 ## Phrases
 

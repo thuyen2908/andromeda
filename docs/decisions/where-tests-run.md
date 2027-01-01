@@ -41,7 +41,7 @@ When nothing is changed, it is a full run.
 | Field | What it takes |
 | --- | --- |
 | Feature | One feature, such as `appointments (APT)` |
-| Or only these cases | A list of features, cases or other tags, such as `APT, ONLINE` or `APT-11`. It counts instead of the first field |
+| Or only these cases | A list of features, cases or other tags, such as `APT, ONLINE`, `APT-11` or `toggle-on:add-edit-past-appts`. It counts instead of the first field |
 | Platform | All, web or Android |
 
 On your own computer it is `mise run test:web --only APT,LOG-3`, and with GitHub's command `gh workflow run tests.yml -f cases=APT -f platform=web`.
