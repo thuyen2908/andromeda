@@ -25,14 +25,21 @@ export async function adminOf(device: string): Promise<((command: string) => str
 }
 
 /** Stops the app, and changes its database. Does nothing when the app has never been opened. */
-export const editDatabase = (device: string, edit: (db: DatabaseSync) => void): Promise<void> =>
-  useDatabase(device, edit, true);
+export async function editDatabase(device: string, edit: (db: DatabaseSync) => void): Promise<void> {
+  await useDatabase(device, edit, true);
+}
 
 /** Reads the database while the app is running, so it can fail when the app writes at that moment. */
-export const readDatabase = (device: string, read: (db: DatabaseSync) => void): Promise<void> =>
-  useDatabase(device, read, false);
+export async function readDatabase(device: string, read: (db: DatabaseSync) => void): Promise<void> {
+  if (!(await useDatabase(device, read, false))) throw new Error("The app has no database of the store.");
+}
 
-async function useDatabase(device: string, work: (db: DatabaseSync) => void, save: boolean): Promise<void> {
+/** Returns whether there is a database of the store. */
+async function useDatabase(
+  device: string,
+  work: (db: DatabaseSync) => void,
+  save: boolean,
+): Promise<boolean> {
   const asAdmin = await adminOf(device);
   if (!asAdmin)
     throw new Error(
@@ -44,6 +51,7 @@ async function useDatabase(device: string, work: (db: DatabaseSync) => void, sav
   const sizes = new Map(
     [...found.matchAll(/^(\d+) (\/.+?)\r?$/gm)].map(([, size, name = ""]) => [name, Number(size)]),
   );
+  let isThere = false;
   for (const file of [...sizes.keys()].filter((name) => name.endsWith(".db"))) {
     // oxlint-disable no-await-in-loop -- there are only two
     await using folder = await mkdtempDisposable(join(tmpdir(), "andromeda-"));
@@ -65,7 +73,9 @@ async function useDatabase(device: string, work: (db: DatabaseSync) => void, sav
         throw new Error(`Got ${stdout.length} of ${size} bytes of the app's database from the phone.`);
       await writeFile(copy + end, stdout);
     }
-    if (!openCopy(copy, work) || !save) continue;
+    if (!openCopy(copy, work)) continue;
+    isThere = true;
+    if (!save) continue;
     const there = "/data/local/tmp/andromeda.db";
     await adb("-s", device, "push", copy, there);
     // `cat` keeps the owner and the label of the file, which the app needs to open it.
@@ -77,6 +87,7 @@ async function useDatabase(device: string, work: (db: DatabaseSync) => void, sav
     );
     // oxlint-enable no-await-in-loop
   }
+  return isThere;
 }
 
 /** Returns whether it is the database of the store. The app has a small one of its own too. */

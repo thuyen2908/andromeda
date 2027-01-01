@@ -70,7 +70,8 @@ So an error begins with the last message of the app, such as "The app says: Tech
 
 **The technicians did not load?** The home page then stays without them, and the app shows no message.
 The error says whether the app has them in its database.
-With them, it is probably a bug of the app. Without them, the server or the loading is the reason.
+With them, it is probably a bug of the app.
+Without them, the server or the loading is the reason.
 
 When the app could not be activated, there is only the message of the app, because a picture would show the activation code.
 

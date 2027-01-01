@@ -122,7 +122,8 @@ createBdd(test).BeforeStep(({ film, notes, $step }) => {
 /** Like on the web, the technicians come last. The time is shorter than a case may take, so that the error says what is missing. */
 export async function waitForHome(phone: Phone, timeout = 45_000): Promise<void> {
   await phone.run({ extendedWaitUntil: { visible: "#1 .*", timeout } }).catch(async (error: unknown) => {
-    const isHome = (await phone.screen()).some(({ text }) => text === "APPT BOOK");
+    if (!String(error).includes("Assertion is false")) throw error;
+    const isHome = (await phone.screen().catch(() => [])).some(({ text }) => text === "APPT BOOK");
     throw isHome ? new Error(await whyNobodyIsThere(phone.device), { cause: error }) : error;
   });
 }

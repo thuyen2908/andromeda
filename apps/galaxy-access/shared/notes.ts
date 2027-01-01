@@ -39,10 +39,11 @@ export class Notes {
     const steps = this.#lines.flatMap(({ what }, index) => (what === "step" ? index : []));
     const last = this.#lines.slice(steps.at(-2) ?? 0).findLast(({ what }) => what === message);
     if (!last || !error?.message) return;
-    const before = error.message;
+    // The stack first, because JavaScript writes it when somebody reads it, and then with the new message.
+    const { message: before, stack } = error;
     const after = `The app says: ${last.text}\n${before}`;
     error.message = after;
-    if (error.stack) error.stack = error.stack.replace(before, () => after);
+    if (stack) error.stack = stack.replace(before, () => after);
   }
 
   save(file: string, title: string, error: string): void {

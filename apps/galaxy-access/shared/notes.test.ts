@@ -35,7 +35,7 @@ test("keeps the messages, and hides addresses and logins", () => {
 test("puts the last message of the app in front of an error, but not one from long ago", () => {
   const notes = new Notes(["secret"]);
   const explained = () => {
-    const error = { message: "not visible", stack: "Error: not visible\n    at a.ts:1" };
+    const error = new Error("not visible");
     notes.explain(error);
     return error;
   };
@@ -43,10 +43,8 @@ test("puts the last message of the app in front of an error, but not one from lo
   expect(explained().message).toBe("not visible");
   notes.addMessage("No secret here");
   notes.add("step", "I see the page");
-  expect(explained()).toEqual({
-    message: "The app says: No <secret> here\nnot visible",
-    stack: "Error: The app says: No <secret> here\nnot visible\n    at a.ts:1",
-  });
+  expect(explained().message).toBe("The app says: No <secret> here\nnot visible");
+  expect(explained().stack).toMatch(/^Error: The app says: No <secret> here\nnot visible\n +at /);
   notes.add("step", "I go back");
   expect(explained().message).toBe("not visible");
 });

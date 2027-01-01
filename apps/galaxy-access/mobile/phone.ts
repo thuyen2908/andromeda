@@ -140,8 +140,10 @@ export class Phone {
       } catch (error) {
         // Something else than a missing text, such as no answer.
         if (!String(error).includes("Assertion is false")) throw error;
-        await this.#look();
-        if (Date.now() >= end) throw error;
+        // Before the look, because that takes time, and the text may have come meanwhile.
+        const isOver = Date.now() >= end;
+        await this.#look().catch(() => {});
+        if (isOver) throw error;
       }
       // oxlint-enable no-await-in-loop
     }
