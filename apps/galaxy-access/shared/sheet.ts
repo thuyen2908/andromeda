@@ -90,9 +90,10 @@ export const listGroups = (rows: Row[], names: Map<string, string>): string[] =>
       `${prefix}: ${cases.length} cases, the next number is ${prefix}-${nextNumber(prefix, rows, names)}. Such as "${cases[0]?.[1]}"`,
   );
 
-export const listCases = (prefix: string, rows: Row[], names: Map<string, string>): string[] =>
+/** `wanted` is a group such as APT, or one number. */
+export const listCases = (wanted: string, rows: Row[], names: Map<string, string>): string[] =>
   [...allCases(rows, names)]
-    .filter(([number]) => prefixOf(number) === prefix)
+    .filter(([number]) => number === wanted || prefixOf(number) === wanted)
     .map(([number, name]) => `${number}, ${name}`);
 
 async function loadSheet(): Promise<Row[]> {
@@ -118,7 +119,7 @@ if (import.meta.main) {
     const isNew = listCases(prefix, rows, names).length === 0;
     if (task === "list") {
       const lines = prefix ? listCases(prefix, rows, names) : listGroups(rows, names);
-      console.log(lines.length > 0 ? lines.join("\n") : `No case begins with ${prefix}-.`);
+      console.log(lines.length > 0 ? lines.join("\n") : `Nobody uses ${prefix} yet.`);
     } else if (task === "number") {
       for (const { number = "no number", name } of findSimilar(words.join(" "), rows))
         console.log(`Similar: ${number}, ${name}`);

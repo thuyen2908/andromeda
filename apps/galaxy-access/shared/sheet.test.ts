@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import {
   findClashes,
   findSimilar,
+  findTwice,
   listCases,
   listGroups,
   nextNumber,
@@ -46,6 +47,13 @@ test("finds a number that stands for two cases, and accepts two names of one cas
   ]);
 });
 
+test("finds a number that two rows of the sheet have", () => {
+  expect(findTwice(rows)).toEqual([]);
+  expect(findTwice([...rows, { number: "LOG-7", name: "Another one" }, { name: "No number" }])).toEqual([
+    "LOG-7",
+  ]);
+});
+
 test("a new number is higher than all others, also than one of a removed case", () => {
   expect(nextNumber("APT", rows, names)).toBe(79);
   expect(nextNumber("LOG", rows, names)).toBe(8);
@@ -65,6 +73,9 @@ test("lists the groups of both places, and the cases of one", () => {
     "LOG: 1 cases, the next number is LOG-8",
   ]);
   expect(listCases("LOG", rows, more)).toEqual(["LOG-7, Open the Connection Log page"]);
+  expect(listCases("APT-7", rows, more)).toEqual([
+    'APT-7, Book returns to today when "Go Back to Current Date" is on',
+  ]);
   // A prefix can be the beginning of another one, such as PAY and PAYROLL.
   expect(listCases("AP", rows, more)).toEqual([]);
 });

@@ -32,7 +32,7 @@ Never write the link into a file, a ticket, a pull request or a chat.
 The number in **ID** is the [number of the case](writing-tests.md#the-number-of-a-case), and it means the same case in both places.
 `mise run check` compares the names in both places, and fails when two names with one number share no word.
 On 2027-01-01, two numbers stood for one case in the sheet and for another one in `specs/`.
-It also names the cases that are missing in the sheet, and passes when Google does not answer.
+It also names the cases that are missing in the sheet and the numbers that two rows there share, and passes when Google does not answer.
 
 ## From the repo to the sheet
 
@@ -46,6 +46,7 @@ Whoever adds a case to `specs/` adds it to the sheet too, also when it joins a j
 
    The first word is the prefix of the feature, and the others describe the case.
    `mise run case:list` shows all prefixes, and `mise run case:list APT` all cases of one.
+   `mise run case:list APT-90` says whether that number is taken.
    Raise the [next free number](../apps/galaxy-access/overview.md#features) too.
 
 2. **Is a similar case the same one?** Then take its number and its row, and add no second one. A row without a number gets the one of the command. When another case in `specs/` has its number already, ask.
