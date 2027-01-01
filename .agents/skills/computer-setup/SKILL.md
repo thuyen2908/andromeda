@@ -79,7 +79,7 @@ After it works, add a line here in a pull request.
 
 **The phone in the emulator needs an image with Google APIs, and not with Google Play**, see [the phone](../../../docs/onboarding.md#the-phone-for-android-tests).
 Android Studio suggests Google Play first, and then every case that changes a switch of the store stops.
-When the person has such a phone already, say so, and help them to make a second one.
+When the person has such a phone already, say so. The command starts the first phone in the list, so ask whether the old one may go, and make the right one instead.
 
 ### What is special about each system
 
