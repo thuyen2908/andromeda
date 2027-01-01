@@ -36,7 +36,7 @@ Not known yet: whether the server checks some of them again when something is sa
 
 - **The normal store first.** Most cases run with the settings that most salons have. [Martin Fowler](https://martinfowler.com/articles/feature-toggles.html) says the same about feature toggles: test what is live, and not every combination, because most toggles do not touch each other.
 - **Then one switch at a time**, on and off, with everything else normal. [NIST](https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=913242) looked at real bugs in many kinds of software, and about 70% or more came from one value alone or from two together.
-- **A journey changes one switch too**, and a second one only when it [needs the first](../journeys.md#switches), or when both belong to one calculation, as in the next point.
+- **A journey aims for one switch too.** The owner made this advice and not a limit on 2027-01-01, because some journeys [need several at the same time](../journeys.md#switches).
 - **Pairs only inside one calculation:** turns, tips, discounts and payroll. There the switches do touch each other, so a table of `Examples` has the pairs that matter.
 - **Order by harm:** money first, then what stops a salon from working, then what customers see. How the book looks comes last, and a switch that only hides an icon may never need a test.
 - **One case for each page of the portal** that changes a real switch and sees it in the app. It proves that the way from the portal to the app works, so the others may take the short way.
@@ -48,16 +48,23 @@ The owner suggested tags on 2026-12-30, and they fit better than a step at the s
 ```gherkin
 @APT-12 @web @toggle-on:add-edit-past-appts
 Scenario: Book on a past day when the store allows it
+
+@APT-99 @web @toggle-on:add-edit-past-appts,allow-quick-create-appt @toggle-off:go-back-to-current-date
+Scenario: Book quickly on a past day
 ```
 
-- **`@toggle-on:` and `@toggle-off:`, one tag for each switch.** A list in one tag would get long, and a search would not find it.
+- **`@toggle-on:` and `@toggle-off:`, each with one switch or several.** Put a comma between them and no space, because a space ends the tag. The owner chose the list on 2027-01-01.
+- **All tags of a case stay on [one line](../writing-tests.md#tags)**, also with a long list, because our code reads only the line above the scenario.
+- **The same switch on and off in one case** is a mistake, and the check in `mise run check` refuses it.
 - **The name is the label of the portal** in small letters with `-`, such as `add-edit-past-appts`. We tried it with all switches of the list. Two labels are there twice, `check-perform-unassign-tech` and `show-service-price`, and get the tab of the portal in front, such as `online-appointment-check-perform-unassign-tech`. The weekdays are there twice on one page, and get the group in front: `business-hours-monday` and `online-hours-monday`. The check in `mise run check` also refuses a tag that fits two switches.
 - **A check in `mise run check`** compares each tag with [the settings](../../apps/galaxy-access/settings.md), so a misspelled one fails at once and never runs with the wrong store.
 - **The tags are known before the app opens.** A step comes too late, because the `Background` has opened the app already.
 - **On the web**, a fixture changes these values in the answer with [`page.route()`](https://playwright.dev/docs/mock#modify-api-responses). The rest of the answer stays real.
 - **On Android**, a fixture stops the app, puts a trigger into its database as described above, and starts the app again. After the case it stops the app, takes the trigger away and puts the old value back, also when the case failed. Otherwise the next case on the same phone would run with it. Without admin rights, the case stops with a message that names the right image for the emulator.
 - **A case without these tags** runs with the store as it is.
-- **`--only toggle-on:add-edit-past-appts`** should run all cases of one switch. Today it refuses the `:`, so AND-41 has to teach it that in `shared/cases.ts`.
+- **`--only toggle-on:add-edit-past-appts`** should run all cases of one switch, also when it stands in a list. Today it refuses the `:`, so AND-41 has to teach it that in `shared/cases.ts`.
+- **To find all cases of a switch in the files**, search for its name alone, such as `add-edit-past-appts`.
+- **In the report**, a list is one tag. So AND-41 should also add each switch as a tag of its own, or nobody can show all cases of one switch.
 - **Each case names what it depends on**, also when the store has it already. Today APT-11 and APT-7 break when somebody moves a switch in the portal, and nobody would see why.
 
 Our rule is to [never mock our own server](../writing-tests.md#web-tests-with-playwright), except for an error that staging cannot give.

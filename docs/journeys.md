@@ -76,13 +76,19 @@ Correct them after the first five journeys, with their real times.
 
 ## Switches
 
-A journey changes one switch of the store.
-It changes a second one only when that does nothing without the first, such as "Max Rewards Per Ticket", which needs the referral program.
-Pairs inside [one calculation](decisions/settings-in-tests.md#which-ones-to-test), such as tips and discounts, are the exception.
-With two switches that have nothing to do with each other, a failure does not say which one it was.
+**Aim for one switch in a journey.**
+With two that have nothing to do with each other, a failure does not say which one it was.
+
+This is advice, and not a limit, because some journeys need several switches at the same time:
+
+- A switch does nothing without another one, such as "Max Rewards Per Ticket", which needs the referral program.
+- Several belong to [one calculation](decisions/settings-in-tests.md#which-ones-to-test), such as tips and discounts.
+- The job itself needs them, because a salon that works like this has them all set.
+
+Then say in the pull request why the journey needs them together.
 
 What the store has already is no change.
-The case still names it, with a [tag for the switch](decisions/settings-in-tests.md#how-a-case-says-it).
+The case still names it, with a [tag for its switches](decisions/settings-in-tests.md#how-a-case-says-it).
 These tags are not built yet.
 
 ## Which cases are in a journey
