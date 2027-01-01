@@ -84,7 +84,8 @@ When a host is missing, Devin asks for it, and a yes counts only for that sessio
 So add a host that it needs every time to all three automations.
 The list counts only for sessions that a label starts.
 
-Nobody has run our tests with this list yet.
+On 2027-01-02, the web app and the portal worked in a browser that could reach nothing outside this list.
+Nobody has run our tests in Devin with it yet.
 
 ### The API
 
