@@ -131,8 +131,9 @@ async function enter(phone: Phone, field: Element, code: string): Promise<string
   });
   const texts = async () => {
     const all = (await phone.screen()).map(({ text }) => text).filter(Boolean);
-    // Not only `code`, because a digit can get lost while typing, and the rest would still be readable.
-    return all.map((text) => text.replaceAll(/\b\d{6,9}\b/g, "<code>"));
+    // A digit can get lost while typing, and the rest would still be readable. The ID of a device stays, because we need it.
+    const almost = /(?<!device )\b\d{6,9}\b/gi;
+    return all.map((text) => text.replaceAll(code, "<code>").replaceAll(almost, "<code>"));
   };
   const refused = "already|does not correspond";
   try {
