@@ -49,3 +49,7 @@ When("I try to book {string} at {string}", async ({ book }, column: string, time
 Then("I see the message {string}", async ({ page }, message: string) => {
   await expect(page.getByRole("alert").filter({ hasText: message })).toBeVisible();
 });
+
+Then("I see the screen {string}", async ({ page }, title: string) => {
+  await expect(page.getByText(title, { exact: true })).toBeVisible();
+});

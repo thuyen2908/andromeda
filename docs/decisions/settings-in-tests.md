@@ -9,8 +9,8 @@ date: 2026-12-30
 A store has more than 500 switches in the portal, see [the settings](../../apps/galaxy-access/settings.md).
 All combinations of only 20 switches are already a million.
 So we need a way to choose, and a way to set them.
-**It is not built yet**, but the way works on the web and on Android, as two trials showed.
-A small case comes first, see [AND-41](https://linear.app/thylia/issue/AND-41).
+How to use the tags is in [writing tests](../writing-tests.md#switches-of-the-store).
+This page says why they work like this.
 
 ## How the switches work
 
@@ -27,7 +27,7 @@ On Android, tried on 2026-12-31 with APT-7, APT-11 and version 0.1.6 of the app:
 - The app asks the same address, and its code has the same names. It keeps the answer in a database on the phone, in the table `company_profiles`, and reads the switches from there.
 - Changing the value in that table is not enough, because the app gets the answer again when it starts, and writes over it. The case then ran as if nothing had changed.
 - With a trigger in that database, which puts our value back after each write, it stayed. We switched **Go Back to Current Date** off, and the book kept tomorrow when we opened it again. We switched **Add / Edit Past Appts** on, and a slot on a past day opened **Create Appointment**.
-- This needs an emulator that gives us admin rights with `adb root`. The one on GitHub does, with the image `google_apis`. A phone with the Play Store does not, and Android Studio suggests one of those first.
+- This needs an emulator that gives us admin rights with `adb root`. The one on GitHub does, with the image `google_apis`. A phone with the Play Store does not, and Android Studio suggests one of those first. The [browser phone](../setup/cloud.md) of Claude's cloud has another way.
 - Only about half of the switches stand in the code of the Android app by name. So look there first when a switch seems to do nothing on Android.
 
 Not known yet: whether the server checks some of them again when something is saved.
@@ -56,16 +56,16 @@ Scenario: Book quickly on a past day
 - **`@toggle-on:` and `@toggle-off:`, each with one switch or several.** Put a comma between them and no space, because a space ends the tag. The owner chose the list on 2027-01-01.
 - **All tags of a case stay on [one line](../writing-tests.md#tags)**, also with a long list, because our code reads only the line above the scenario.
 - **The same switch on and off in one case** is a mistake, and the check in `mise run check` refuses it.
-- **The name is the label of the portal** in small letters with `-`, such as `add-edit-past-appts`. We tried it with all switches of the list. Two labels are there twice, `check-perform-unassign-tech` and `show-service-price`, and get the tab of the portal in front, such as `online-appointment-check-perform-unassign-tech`. The weekdays are there twice on one page, and get the group in front: `business-hours-monday` and `online-hours-monday`. The check in `mise run check` also refuses a tag that fits two switches.
-- **A check in `mise run check`** compares each tag with [the settings](../../apps/galaxy-access/settings.md), so a misspelled one fails at once and never runs with the wrong store.
+- **The name is the label of the portal** in small letters with `-`, such as `add-edit-past-appts`. Two labels are there twice, `check-perform-unassign-tech` and `show-service-price`, and get the tab of the portal in front, such as `online-appointment-check-perform-unassign-tech`. The weekdays are there twice on one page, and get the group in front: `business-hours-monday` and `online-hours-monday`. The check in `mise run check` also refuses a tag that fits two switches.
+- **A check in `mise run check`** compares each tag with [default-switches.json](../../apps/galaxy-access/default-switches.json), so a misspelled one fails at once and never runs with the wrong store.
 - **The tags are known before the app opens.** A step comes too late, because the `Background` has opened the app already.
-- **On the web**, a fixture changes these values in the answer with [`page.route()`](https://playwright.dev/docs/mock#modify-api-responses). The rest of the answer stays real.
-- **On Android**, a fixture stops the app, puts a trigger into its database as described above, and starts the app again. After the case it stops the app, takes the trigger away and puts the old value back, also when the case failed. Otherwise the next case on the same phone would run with it. Without admin rights, the case stops with a message that names the right image for the emulator.
+- **On the web**, a fixture changes these values in the answer with [`page.route()`](https://playwright.dev/docs/mock#modify-api-responses). The rest of the answer stays real. When the app never asks for its switches, the case fails, because it would have run with the wrong store.
+- **On Android**, a fixture stops the app, puts a trigger into its database as described above, and starts the app again. After the case it stops the app, takes the trigger away and puts the old value back, also when the case failed. Otherwise the next case on the same phone would run with it. It also looks whether the app still had our values. A run that was killed cannot clean up, so the next one takes its trigger away before it starts. Without admin rights, the case stops with a message that names the right image for the emulator.
 - **A case without these tags** runs with the store as it is.
-- **`--only toggle-on:add-edit-past-appts`** should run all cases of one switch, also when it stands in a list. Today it refuses the `:`, so AND-41 has to teach it that in `shared/cases.ts`.
+- **`--only toggle-on:add-edit-past-appts`** runs all cases of one switch, also when it stands in a list.
 - **To find all cases of a switch in the files**, search for its name alone, such as `add-edit-past-appts`.
-- **In the report**, a list is one tag. So AND-41 should also add each switch as a tag of its own, or nobody can show all cases of one switch.
-- **Each case names what it depends on**, also when the store has it already. Today APT-11 and APT-7 break when somebody moves a switch in the portal, and nobody would see why.
+- **In the report**, each switch is a tag of its own, also when the case has them in a list. Otherwise nobody could show all cases of one switch.
+- **Each case names what it depends on**, also when the store has it already. Otherwise it breaks when somebody moves a switch in the portal, and nobody would see why.
 
 Our rule is to [never mock our own server](../writing-tests.md#web-tests-with-playwright), except for an error that staging cannot give.
 This is a second exception, and the owner agreed to it on 2026-12-31: only the switches are changed, and the data and every save stay real.
@@ -76,7 +76,7 @@ This is a second exception, and the owner agreed to it on 2026-12-31: only the s
 The list is [default-switches.json](../../apps/galaxy-access/default-switches.json), saved on 2026-12-31: 469 switches with their label, their name inside, and whether they are on. 96 are on.
 So the default stays the same when somebody changes the store.
 Change the list only when the owner says that the default itself has changed.
-We compared the portal with the answer that the web app gets, and all switches agree.
+On that day we compared the portal with the answer that the web app gets, and all switches agreed.
 Three things in it need care:
 
 - `"opposite": true` means that the name inside says the opposite of the label. There is one, **Require Deposit To Link Appointment**, which is `isNotRequireDeposit`. Turning it on means `false` inside.
@@ -88,8 +88,12 @@ Two are on there, although the manual says off: **Allow Same Tech in Appointment
 Either somebody changed them, or the manual is old.
 So give a case that depends on one of these two its tag.
 
-A person can still change a switch in the portal, and then a case fails for no clear reason.
-So with AND-41, a run compares the store with the list, and names what is different.
+A person can still change a switch in the portal, and then a case without a tag for it fails for no clear reason.
+So each run compares the store with the list, and names what is different.
+It does not fail, because most cases do not depend on these.
+On Android it compares only when a case has a tag for a switch.
+On 2027-01-01 two switches were already different, **Online Appt OTP Verify** and **Hide Booking Online Header**.
+Four about the fee for missed appointments were no longer in the answer of the server.
 
 ## When the short way does not work
 

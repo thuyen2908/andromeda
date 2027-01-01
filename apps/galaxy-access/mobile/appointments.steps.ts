@@ -68,6 +68,10 @@ Then("I see the message {string}", async ({ app }, message: string) => {
   await app.run({ assertVisible: message });
 });
 
+Then("I see the screen {string}", async ({ app }, title: string) => {
+  await app.run({ assertVisible: title });
+});
+
 async function scrollTo(app: Phone, time: string): Promise<void> {
   await app.run({ scrollUntilVisible: { element: time, direction: "DOWN", centerElement: true } });
 }

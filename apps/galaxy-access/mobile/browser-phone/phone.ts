@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { chromium, expect, type Page } from "@playwright/test";
 import { execa } from "execa";
 
-import { adb } from "../emulator.ts";
+import { adb, adminPort } from "../emulator.ts";
 import { phoneFiles } from "./files.ts";
 import { bridge, pageAddress, serve } from "./server.ts";
 
@@ -92,6 +92,8 @@ async function letAdbIn(page: Page): Promise<void> {
     `mkdir -p /data/misc/adb; echo '${kind} andromeda' > /data/misc/adb/adb_keys`,
     "chown system:shell /data/misc/adb/adb_keys; chmod 640 /data/misc/adb/adb_keys",
     "settings put global adb_enabled 1; setprop service.adb.tcp.port 5555; stop adbd; start adbd",
+    // For the switches of the store, see mobile/switches.ts. Only programs inside the phone reach it.
+    `(nc -s 127.0.0.1 -p ${adminPort} -L sh) > /dev/null 2>&1 &`,
     // Nothing can call into the phone, so it calls us. `nc` ends with the connection, and then calls again.
     "mkfifo /data/local/tmp/line; until netstat -lnt | grep -q :5555; do sleep 1; done",
     `(while true; do nc 127.0.0.1 5555 < /data/local/tmp/line | nc ${bridge.host} ${bridge.port} > /data/local/tmp/line; sleep 1; done) > /dev/null 2>&1 &`,

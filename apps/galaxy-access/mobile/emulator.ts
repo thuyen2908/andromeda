@@ -31,6 +31,9 @@ export async function adb(...args: string[]): Promise<string> {
   return stdout.trim();
 }
 
+/** In the browser phone, `adb` is never admin. So its root terminal answers commands on this port inside the phone. */
+export const adminPort = 5556;
+
 export async function screenshot(device: string): Promise<Uint8Array> {
   const args = ["-s", device, "exec-out", "screencap", "-p"];
   const { stdout } = await execa(adbProgram, args, { encoding: "buffer", timeout: 30_000 });

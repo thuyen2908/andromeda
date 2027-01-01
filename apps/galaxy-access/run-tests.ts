@@ -1,11 +1,12 @@
 // Runs the tests of one platform and makes the report, also when a test fails.
 // The tasks in mise.toml start it with the logins, such as `mise run test:web`, or `mise run test:web-ai` for the steps that AI does.
-import { existsSync, globSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { existsSync, globSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 import { execa } from "execa";
 
 import { patternOf, wordsOf } from "./shared/cases.ts";
+import { singleTags } from "./shared/switches.ts";
 
 const app = import.meta.dirname;
 const [platform, ...rest] = process.argv.slice(2);
@@ -68,12 +69,24 @@ for (const step of steps) {
 // It says so when it fails. That is no reason to fail a good test, because the profile is free again after 50 minutes.
 if (platform.startsWith("android")) await run("node", "mobile/give-back.ts");
 
+interface Result {
+  fullName: string;
+  status: string;
+  labels: { name: string; value: string }[];
+}
 const results = join(reports, "results");
-// The look-up before the cases is no case, so the report must not count it. When it failed, the report has to say why nothing ran.
 for (const name of globSync("*-result.json", { cwd: results })) {
   const file = join(results, name);
-  const { fullName, status }: { fullName: string; status: string } = JSON.parse(readFileSync(file, "utf8"));
-  if (fullName.includes(".setup.ts") && status === "passed") rmSync(file);
+  const result: Result = JSON.parse(readFileSync(file, "utf8"));
+  // The look-up before the cases is no case, so the report must not count it. When it failed, the report has to say why nothing ran.
+  if (result.fullName.includes(".setup.ts") && result.status === "passed") rmSync(file);
+  // A tag can hold several switches. The report gets one tag for each, so that it finds all cases of one switch.
+  else if (result.labels.some(({ value }) => singleTags(value).length > 1)) {
+    const labels = result.labels.flatMap((label) =>
+      label.name === "tag" ? singleTags(label.value).map((value) => ({ name: "tag", value })) : label,
+    );
+    writeFileSync(file, JSON.stringify({ ...result, labels }));
+  }
 }
 if (existsSync(results)) await makeReport();
 // Playwright says it when no case fits. But one part of a run may have none, when there are more parts than cases.
