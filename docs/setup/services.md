@@ -99,7 +99,8 @@ A second program, `andromeda-pool`, says [who and what is lent](../decisions/tes
 It can run again, after a change of the program or of `POOL_KEY` in `fnox.toml`.
 Do that while no test runs, because a run that has started keeps the old key.
 
-**In a new account**, there is nothing to copy, because the first run fills the new list:
+**In a new account**, there is nothing to copy, because the first run fills the new list.
+No test may run from step 1 until the end of step 3, except one to try the new list:
 
 1. Wait until no test runs, and until `mise run pool:show` has no time under `lentUntil`. Who has `true` under `leftBehind` can still be clocked in, so clock them out in the app. The new list does not know them.
 2. Do the steps above.
