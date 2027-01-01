@@ -33,7 +33,7 @@ test("a pull request runs only the cases that it can break, and says so", () => 
   expect(shards(made.web)).toEqual(["1/1 APT-11,LOG-3"]);
   expect(made.android).toEqual([]);
   expect(made.says).toBe(
-    "Web: APT-11, LOG-3, because this pull request can break only these. The other 1 did not run. Android: no case, because nothing that runs there has changed.",
+    "Web: APT-11, LOG-3. This pull request cannot break the other 1, so they did not run. Android: no case, because nothing that runs there has changed.",
   );
 });
 

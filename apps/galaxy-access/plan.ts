@@ -95,9 +95,11 @@ export function planPullRequest(
     const total = numbersOf(cases.filter(isOn(platform))).length;
     if (wanted === "all") return `${name}: all ${total} cases, because shared code has changed.`;
     const numbers = numbersOf(wanted.filter(isOn(platform)));
-    return numbers.length > 0
-      ? `${name}: ${numbers.join(", ")}, because this pull request can break only these. The other ${total - numbers.length} did not run.`
-      : `${name}: no case, because nothing that runs there has changed.`;
+    if (numbers.length === 0) return `${name}: no case, because nothing that runs there has changed.`;
+    const others = total - numbers.length;
+    return others > 0
+      ? `${name}: ${numbers.join(", ")}. This pull request cannot break the other ${others}, so they did not run.`
+      : `${name}: all ${total} cases, because they use what has changed.`;
   };
   return {
     web: partsOf("web"),
