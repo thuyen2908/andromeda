@@ -3,7 +3,7 @@ import { createBdd } from "playwright-bdd";
 
 import { test, waitForHome } from "./fixtures.ts";
 
-const { When, Then } = createBdd(test);
+const { When, Then } = createBdd(test); // trial
 
 When("I open the appointment book", async ({ book }) => {
   await book.open();
