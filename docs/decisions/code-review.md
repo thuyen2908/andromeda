@@ -56,7 +56,7 @@ It adds three things:
 
 - **Risk:** Kodus judges each change, also with our own criteria in the config. That can differ from what the agent wrote in the pull request.
 - **Heavy mode:** a risky change gets a deeper review. Kodus says that it costs about 2.5 times as much on our key, and finds one more real problem in every second pull request.
-- **Approvals that depend on the risk:** it never approves a risky change, or one of the files that guard the repo.
+- **Approvals that depend on the risk:** it never approves a risky change, one of the files that guard the repo, or one that it does not review, such as `pnpm-lock.yaml`. The list is `approvalSensitivePaths` in the config. An agent may close findings with a reason, and then Kodus can approve. So its approval is an opinion, and never the yes of a person.
 
 **A seat belongs to the person who opens the pull request**, and not to the one who asks for the review.
 Kodus skips the pull requests of everybody else with "User Not Licensed", also those that Devin and Renovate open under their own names.

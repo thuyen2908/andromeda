@@ -26,6 +26,13 @@ approvalSensitivePaths:
   - kodus-config.yml
   - .kody/**
   - AGENTS.md
+  # These decide which secrets open, and which programs run.
+  - fnox.toml
+  - mise.toml
+  # Kodus does not read these, see ignorePaths below, so it must not approve them either.
+  - mise.lock
+  - pnpm-lock.yaml
+  - .agents/skills/{grill-me,grilling,humanizer}/**
 # Only for critical findings. Kodus takes it back when their threads are closed.
 isRequestChangesActive: true
 
