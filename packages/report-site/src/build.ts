@@ -332,7 +332,10 @@ writeFileSync(join(upload, "keep.json"), JSON.stringify(reports()));
 writeFileSync(join(upload, "index.html"), firstPage(runs.at(-1)?.number, reports()));
 
 // Not for the bucket either. `remind.ts` makes tickets out of it.
-writeFileSync(join(folder, "unknown-errors.json"), JSON.stringify(unknownErrors(newestHistory)));
+const histories = reports()
+  .toReversed()
+  .map((number) => readFileSync(historyOf(number), "utf8").trim());
+writeFileSync(join(folder, "unknown-errors.json"), JSON.stringify(unknownErrors(histories, runs)));
 
 // Everybody can open these files, so the last look is at exactly what goes online.
 const found = findSecrets(upload);

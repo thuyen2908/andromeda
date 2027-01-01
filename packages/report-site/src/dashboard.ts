@@ -68,8 +68,6 @@ function readHistory(line: string): Recent {
   };
 }
 
-const recentRuns = (history: string[]) => history.slice(-10).map((line) => readHistory(line));
-
 const time = (seconds: number) =>
   seconds < 60 ? `${Math.round(seconds)}s` : `${Math.floor(seconds / 60)}m ${Math.floor(seconds % 60)}s`;
 const day = (date: string) =>
@@ -166,13 +164,17 @@ function mostFrequent(messages: string[]): string[] {
     .map((same) => `${same.length} x ${(same[0]?.split("\n")[0] ?? "").slice(0, 200)}`);
 }
 
-/** The errors that no group fits, in the newest 10 runs. */
-export function unknownErrors(history: string[]): UnknownError[] {
-  const all = recentRuns(history).flatMap(({ run, time: at, cases }) =>
-    [...cases.values()]
+/** The errors that no group fits, in the newest 10 runs. A run without a report has no line in `history`, but it counts. */
+export function unknownErrors(history: string[], runs: Run[]): UnknownError[] {
+  // The time in the history is the one of the report, and that can be much later than the tests.
+  const starts = new Map(runs.slice(-10).map(({ number, date }) => [number, Date.parse(date)]));
+  const all = history.map(readHistory).flatMap(({ run, cases }) => {
+    const at = starts.get(run);
+    if (at === undefined) return [];
+    return [...cases.values()]
       .filter((one) => !one.good && reasonOf(one) === unknown)
-      .map((one) => ({ one, seen: { run, at, case: one.number || one.name, platform: one.platform } })),
-  );
+      .map((one) => ({ one, seen: { run, at, case: one.number || one.name, platform: one.platform } }));
+  });
   return [...Map.groupBy(all, ({ one }) => kindOf(one.message))].map(([kind, same]) => ({
     kind,
     message: same.at(-1)?.one.message ?? "",
@@ -392,7 +394,7 @@ interface Data {
 }
 
 export function dashboardPage(html: string, { runs, history, features, repo, newestTime }: Data): string {
-  const recent = recentRuns(history);
+  const recent = history.slice(-10).map(readHistory);
   const newest = recent.at(-1);
   const run = runs.find(({ number }) => number === newest?.run);
   if (!newest || !run) throw new Error("The newest run is not in the history of Allure.");
