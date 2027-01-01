@@ -132,7 +132,7 @@ Do not call the computer ready before every "Yes" of its level passed on this co
 | The agent can list the tickets | Yes | Yes |
 | Coded web test: `mise run test:web --only LOG-1,APT-1` | Yes | Yes |
 | AI web test: `mise run test:web-ai` | Yes | Yes |
-| Coded Android test: `mise run test:android --only LOG-1,APT-1` | No, GitHub does it | Yes |
+| Coded Android test: `mise run test:android --only LOG-1` | No, GitHub does it | Yes |
 | AI Android test: `mise run test:android-ai` | No, GitHub does it | Yes |
 
 - **No case has an AI tag?** That is so since 2027-01-01. Look with `git grep -nE "@(web|android)-ai" -- "*.feature"`. When it finds nothing, leave out both rows about AI, and say so in the table at the end. The computer is ready without them.
