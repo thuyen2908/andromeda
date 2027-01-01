@@ -60,11 +60,33 @@ Only an **automation** can start another one, so there are three, and each waits
 | Run as | Creator | The [commits](#signed-commits) belong to the owner, as before |
 | Instructions | The same line as in the skill `andromeda-ticket`, see step 4 | |
 | Advanced, Auto-start child sessions | Off. It is on by default | Devin asks before it spends more |
-| Advanced, Network policy | Still on, as by default. The owner decides | It allows only Devin's own way to GitHub, so nothing else can be reached, also not staging |
+| Advanced, Shared scratchpad | Off. It is on by default, and shows only after the first save | The same reason as for the [memory](#settings) |
+| Advanced, Network policy | On, with [a list of hosts](#hosts-that-devin-may-reach) | The owner chose the list on 2027-01-02, and not full access |
 
 In the trial, Devin Lite started a few seconds after the label.
 It assigned the ticket to itself and moved it to In Progress, and that started no second session.
 Its last message also becomes a comment on the ticket.
+
+### Hosts that Devin may reach
+
+Devin can read our secrets.
+With full access, a bad package or a text that tricks the agent could send them to any address.
+So the three automations have the same list, which is close to the one of [Claude's cloud](cloud.md#hosts-to-allow):
+
+- **GitHub, with its logs and videos:** `github.com`, `*.github.com`, `*.githubusercontent.com`, `*.blob.core.windows.net`
+- **Packages and tools:** `registry.npmjs.org`, `nodejs.org`, `conda.anaconda.org`, `mise.jdx.dev`, `mise-versions.jdx.dev`, `mise-java.jdx.dev`, `cdn.playwright.dev`
+- **Tests:** `openrouter.ai` for AI, and `andromeda-pool.thylia.workers.dev` for the [people and POS profiles](../decisions/tests-at-the-same-time.md) that they borrow
+- **Google:** `identitytoolkit.googleapis.com`, `securetoken.googleapis.com` and `firestore.googleapis.com` for the sign-in and the data of the app, `www.google.com` and `connectivitycheck.gstatic.com` for the question of Android whether it is online
+- **Staging:** the hosts of the web app, and the one of the portal. They are secret, so they are not on this page
+
+A `*` stands for any text, also with dots.
+When a host is missing, Devin asks for it, and a yes counts only for that session.
+So add a host that it needs every time to all three automations.
+The list counts only for sessions that a label starts.
+
+Nobody has run our tests with this list yet.
+
+### The API
 
 The default agent for the **API** is Fusion, and not Normal.
 So whoever starts a session there names the agent.
