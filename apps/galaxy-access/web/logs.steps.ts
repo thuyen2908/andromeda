@@ -15,8 +15,12 @@ When(
       .getByRole("button")
       .filter({ has: page.getByTestId("MenuHeaderIconIcon") })
       .click();
-    await page.getByText("Logging", { exact: true }).click();
-    await page.getByText(log, { exact: true }).click();
+    const group = page.getByText("Logging", { exact: true });
+    const entry = page.getByText(log, { exact: true });
+    await expect(group).toBeVisible();
+    // The menu stays unfolded from the log before, and another click would close it.
+    if (!(await entry.isVisible())) await group.click();
+    await entry.click();
     const dialog = page.getByRole("dialog", { name: "Enter password" });
     await expect(dialog).toBeVisible();
     // With the keyboard, because the video marks every click, and that would show the PIN.

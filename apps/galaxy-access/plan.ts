@@ -8,7 +8,7 @@ import { patternOf, wordsOf } from "./shared/cases.ts";
 export interface Choice {
   /** One of the dropdown, such as "appointments (APT)", or "all cases". */
   feature: string;
-  /** Free text, such as "APT, LOG-3". It counts instead of the feature. */
+  /** Free text, such as "APT, LOG-1". It counts instead of the feature. */
   cases: string;
   platform: string;
 }

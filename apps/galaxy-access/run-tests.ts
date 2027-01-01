@@ -17,7 +17,7 @@ if (platform.endsWith("-ai") && !process.env["OPENROUTER_API_KEY"]) {
     "AI tests need a key of OpenRouter in OPENROUTER_API_KEY. docs/onboarding.md#ai-tests says how to get one. Without it, GitHub runs the AI tests that your pull request adds or changes.",
   );
 }
-/** `--only APT,LOG-3` chooses cases by their tags. Everything else goes to Playwright as it is. */
+/** `--only APT,LOG-1` chooses cases by their tags. Everything else goes to Playwright as it is. */
 const { only, options } = takeOnly(rest);
 const reports = resolve(app, "../../reports", platform);
 const run = (program: string, ...args: string[]) =>
@@ -84,7 +84,7 @@ function takeOnly(all: string[]): { only: string[]; options: string[] } {
   if (place === -1) return { only: [], options: all };
   const [, written] = /^--only=(.*)$/s.exec(all[place] ?? "") ?? [];
   const value = written ?? all[place + 1];
-  if (value === undefined) throw new Error("Say which cases, such as --only APT,LOG-3");
+  if (value === undefined) throw new Error("Say which cases, such as --only APT,LOG-1");
   return { only: wordsOf(value), options: all.toSpliced(place, written === undefined ? 2 : 1) };
 }
 
