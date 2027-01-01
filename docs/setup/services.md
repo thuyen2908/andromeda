@@ -88,7 +88,7 @@ Then there are two keys. The person makes and types them, and no agent ever sees
 "Publish reports" creates a ticket when an [unknown error comes often](../decisions/evidence-and-reports.md#the-reasons-of-failures).
 Without this key, it says so in its log and goes on.
 
-1. **Person:** in Linear, open [Settings, Security & access](https://linear.app/settings/account/security), and create a **Personal API key** with the name `andromeda reports`. Choose only the permissions **Read** and **Create issues**, and only the team **Andromeda**.
+1. **Person:** in Linear, open [Settings, Security & access](https://linear.app/settings/account/security), and create a **Personal API key** with the name `andromeda reports`. Choose only the permissions **Read** and **Create and update issues**, and only the team **Andromeda**.
 2. **Person:** Linear shows the key only once. This command asks for it, and does not show it:
 
    ```sh
