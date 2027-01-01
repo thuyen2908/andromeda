@@ -36,7 +36,7 @@ Not known yet: whether the server checks some of them again when something is sa
 
 - **The normal store first.** Most cases run with the settings that most salons have. [Martin Fowler](https://martinfowler.com/articles/feature-toggles.html) says the same about feature toggles: test what is live, and not every combination, because most toggles do not touch each other.
 - **Then one switch at a time**, on and off, with everything else normal. [NIST](https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=913242) looked at real bugs in many kinds of software, and about 70% or more came from one value alone or from two together.
-- **A journey changes one switch too**, and a second one only when it [needs the first](../journeys.md#switches), or when both belong to one calculation, as in the next point.
+- **A journey aims for one switch too.** The owner made this advice and not a limit on 2027-01-01, because some journeys [need several at the same time](../journeys.md#switches).
 - **Pairs only inside one calculation:** turns, tips, discounts and payroll. There the switches do touch each other, so a table of `Examples` has the pairs that matter.
 - **Order by harm:** money first, then what stops a salon from working, then what customers see. How the book looks comes last, and a switch that only hides an icon may never need a test.
 - **One case for each page of the portal** that changes a real switch and sees it in the app. It proves that the way from the portal to the app works, so the others may take the short way.
@@ -48,9 +48,16 @@ The owner suggested tags on 2026-12-30, and they fit better than a step at the s
 ```gherkin
 @APT-12 @web @toggle-on:add-edit-past-appts
 Scenario: Book on a past day when the store allows it
+
+@APT-99 @web @android
+@toggle-on:add-edit-past-appts @toggle-on:allow-quick-create-appt
+@toggle-off:go-back-to-current-date
+Scenario: Book quickly on a past day
 ```
 
-- **`@toggle-on:` and `@toggle-off:`, one tag for each switch.** A list in one tag would get long, and a search would not find it.
+- **`@toggle-on:` and `@toggle-off:`, one tag for each switch, and as many as the case needs.** They can go over several lines.
+- **No list in one tag**, such as `@toggle-on:one,two`. In the report, each combination would be a tag of its own, so nobody could show all cases of one switch.
+- **The same switch on and off in one case** is a mistake, and the check in `mise run check` refuses it.
 - **The name is the label of the portal** in small letters with `-`, such as `add-edit-past-appts`. We tried it with all switches of the list. Two labels are there twice, `check-perform-unassign-tech` and `show-service-price`, and get the tab of the portal in front, such as `online-appointment-check-perform-unassign-tech`. The weekdays are there twice on one page, and get the group in front: `business-hours-monday` and `online-hours-monday`. The check in `mise run check` also refuses a tag that fits two switches.
 - **A check in `mise run check`** compares each tag with [the settings](../../apps/galaxy-access/settings.md), so a misspelled one fails at once and never runs with the wrong store.
 - **The tags are known before the app opens.** A step comes too late, because the `Background` has opened the app already.
