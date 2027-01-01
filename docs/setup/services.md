@@ -158,8 +158,9 @@ These settings are not in the file:
 | **AI providers** | OpenRouter, with a key of its own that has a limit | Another company holds this key, and it pays every review |
 | **AI providers**, each model, **Advanced settings** | **Thinking**: Medium | It starts as "Off", also for models that need it to find bugs |
 | **AI providers**, any model, **Advanced settings** | **Pin providers**: `mistral/zdr, moonshotai/mxfp4, moonshotai, fireworks`. **Allow fallbacks**: off | Many hosts offer the same model in different quality. The first three are the makers, and `zdr` means that Mistral does not keep our data. Fireworks runs DeepSeek |
-| **Code review, Routing** | Default model: Kimi K3.2 Flash. Fallback model: DeepSeek V4.1 Flash 1214. Every task uses the default | When Kimi fails, the review runs on DeepSeek. |
-| **Repositories, PR author filters** | Nobody is excluded | Devin and Renovate are bots, and open pull requests too |
+| **Code review, Routing** | Default model: Kimi K3.2 Flash. Fallback model: DeepSeek V4.1 Flash 1214. Every task uses the default | When Kimi fails, the review runs on DeepSeek |
+| **Repositories, PR author filters** | Nobody is excluded | The [seats](../decisions/code-review.md#kodus-for-every-pull-request) decide already whose pull requests get a review |
+| **Billing, PR licenses** | One seat, for `thuyen2908`. **Auto-assign licenses**: off | Otherwise Devin or Renovate could take a free seat |
 
 All models share one list under **Pin providers**, although you see it in each model.
 So a new model needs its host in that list, or none of its reviews can run.

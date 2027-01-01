@@ -43,22 +43,28 @@ Look then whether it still answers.
 
 It has no limit, because we pay the AI model with our own key from OpenRouter.
 Its config is `kodus-config.yml`.
-It never approves, and it asks for changes only when a finding is critical.
+It approves when it finds no risk and none of its findings is open, and it asks for changes only when a finding is critical.
 
 | Model | What it does |
 | --- | --- |
-| Kimi K3.2 Flash | The reviews, and the check of our own rules. The owner chose it on 2026-12-28 |
+| Kimi K3.2 Flash | Everything: the reviews, the check of our own rules, and the question how risky a change is. The owner chose it on 2026-12-28 |
 | DeepSeek V4.1 Flash 1214 | Only when Kimi fails |
 
-We use the [free plan](https://docs.kodus.io/en/how_to_use/pricing).
-The owner chose it on 2026-12-30, before the trial of the paid one ended.
-It reviews without a limit, with our own key and our own rules.
-The Teams plan costs $10 a month for each developer.
-It adds a risk assessment, a heavy mode with a deeper review, and approvals that depend on the risk.
-The free plan knows neither the risk nor the files that guard the repo, so its approval would only mean "I found nothing", and we keep it switched off.
+We use the [Teams plan](https://docs.kodus.io/en/how_to_use/pricing), with one seat for $10 a month.
+The owner bought it on 2027-01-02, after some days with the free plan.
+It adds three things:
 
-What changed with it: no tool approves by itself any more, except CodeRabbit when we ask it.
-So a person who says yes to a merge replaces the approval, see [merge](../pull-requests.md#merge).
+- **Risk:** Kodus judges each change, also with our own criteria in the config. That can differ from what the agent wrote in the pull request.
+- **Heavy mode:** a risky change gets a deeper review. Kodus says that it costs about 2.5 times as much on our key, and finds one more real problem in every second pull request.
+- **Approvals that depend on the risk:** it never approves a risky change, one of the files that guard the repo, or one that it does not review, such as `pnpm-lock.yaml`. The list is `approvalSensitivePaths` in the config. An agent may close findings with a reason, and then Kodus can approve. So its approval is an opinion, and never the yes of a person.
+
+**A seat belongs to the person who opens the pull request**, and not to the one who asks for the review.
+Kodus skips the pull requests of everybody else with "User Not Licensed", also those that Devin and Renovate open under their own names.
+A new seat costs money only when the owner buys it, under **Billing**.
+
+**Back to the free plan:** it has no seats and reviews the pull requests of everybody.
+But it knows neither the risk nor the files that guard the repo, so its approval would only mean "I found nothing".
+So first switch off `pullRequestApprovalActive` and `riskAssessmentActive` in `kodus-config.yml`, like [pull request 84](https://github.com/thuyen2908/andromeda/pull/84) did.
 
 The [benchmark of Kodus](https://codereviewbench.com/leaderboard) uses the same tool as we do, with 250 known bugs.
 We looked on 2026-12-27:
@@ -112,7 +118,7 @@ Any model can be wrong, so agents try a finding before they fix it.
 To compare another model later:
 
 1. Before the first review, make a branch with the same changes for each other model. Add an empty commit with `[skip ci]`, so that the tests do not run twice, and only then open a draft from it.
-2. Choose the model in the panel of Kodus, and ask for the review in the draft with `@kody review`. The choice counts for every pull request, so open no other one until it is done.
+2. Choose the model in the panel of Kodus, and ask for the review in the draft with `@kody review --balanced`, or `--heavy` when the original had a heavy one. The choice counts for every pull request, so open no other one until it is done.
 3. Set the model back.
 4. Look at the usage page of Kodus, if this model did the review and not the backup.
 5. Try every finding, add a line for each model to the table, and close the drafts.

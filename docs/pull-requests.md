@@ -132,7 +132,7 @@ Write the decision at the end of the description, with the reason:
 - "Risk: low, only the wording of two pages."
 - "Risk: high, a shared step changed. It also gets CodeRabbit."
 
-Both tools can ask for changes, and CodeRabbit can approve.
+Both tools can approve a low risk, and ask for changes.
 That is their opinion: the merge still needs a [yes from a person](#merge).
 A person can always ask for both reviews.
 
@@ -192,7 +192,7 @@ We merged pull request 13 like that, and missed six findings.
 | --- | --- | --- |
 | Threads at lines of the code | All its findings. Many can be wrong, so try each one before you change anything | Fix it, or say why not. Close it either way |
 | A comment for each review, "Code Review Started" and later "Completed" | Nothing about the change | Nothing |
-| The check "Kody Code Review" | Only whether a review ran. When it failed, the reason is on the website of Kodus. When it was skipped, its text says why: "Manual mode" after a push is normal, and "No changed files" is an answer to our question. Then it has nothing new to look at, or it ignores all the files of this pull request | Call the owner when it failed |
+| The check "Kody Code Review" | Only whether a review ran. When it failed, the reason is on the website of Kodus. When it was skipped, its text says why: "Manual mode" after a push is normal. "User Not Licensed" means that the person who opened it has no [seat](decisions/code-review.md#kodus-for-every-pull-request), so tell the owner. "No changed files" is an answer to our question. Then it has nothing new to look at, or it ignores all the files of this pull request | Call the owner when it failed |
 
 A review counts only for the version that it looked at. `review:ask` says when that was an older one.
 When we add another tool, it gets its own table here, before anyone relies on it.

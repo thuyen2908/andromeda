@@ -44,7 +44,7 @@ These work without an account of your own:
 
 | Tool | Why you need nothing |
 | --- | --- |
-| [CodeRabbit and Kodus](docs/pull-requests.md#ask-for-a-review) | They review your pull requests right on GitHub, and your agent deals with them |
+| [CodeRabbit and Kodus](docs/pull-requests.md#ask-for-a-review) | They review your pull requests right on GitHub, and your agent deals with them. For Kodus, the owner first has to buy a [seat](docs/decisions/code-review.md#kodus-for-every-pull-request) for you |
 | [Devin](docs/setup/devin.md) | Our plan is for one person, so the owner starts it for now |
 | [OpenRouter](docs/tools.md) | It pays for the AI in our tests, and its key is one of our secrets |
 
