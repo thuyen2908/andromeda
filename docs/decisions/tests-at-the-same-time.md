@@ -133,7 +133,8 @@ They only need a technician, so they become "Employee 1".
 
 ## What this does not solve
 
-Some cases look at the whole store, such as the total of a Close Out or the order of all closed tickets.
+Some cases look at the whole store, such as the order of all closed tickets, or a total of everybody.
+The cases of Close Out mostly do not: they search for one technician first, and a case can borrow that one.
 Every other test that pays changes that, whoever its employee is.
 Such a case has to run alone, and nothing does that yet.
 A store for each running test would, see [AND-16](https://linear.app/thylia/issue/AND-16).
