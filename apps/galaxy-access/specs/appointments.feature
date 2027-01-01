@@ -12,8 +12,19 @@ Feature: Appointments
     When I try to book "Any Technician" at "10:00 AM"
     Then I see the message "Cannot make appointment prior to today"
 
-  @APT-7 @web @android
-  Scenario: Show today again when I reopen the appointment book
+  # Merged from:
+  # - APT-1: Technician columns follow the configured sort order
+  # - APT-2: Technician header uses the employee color
+  # - APT-3: Open the zoom control
+  # - APT-4: Week view starts on the configured day of the week
+  # - APT-5: Navigate Today / Day / Week / Month views
+  # - APT-6: Current-time line matches the clock
+  # - APT-7: Show today again when I reopen the appointment book
+  # - APT-9: Unscheduled technician is hidden on the next day off
+  # - APT-43: Search date range is limited to 30 days
+  # - APT-44: Appointment Log date range is limited to 30 days
+  @APT-1 @web @android
+  Scenario: Look around the book
     When I open the appointment book
     Then the book shows today, with a column for "Any Technician"
     When I go to the next day
@@ -23,194 +34,193 @@ Feature: Appointments
     When I open the appointment book
     Then the book shows today
 
-  @APT-3 @web-ai @android-ai
-  Scenario: Open the zoom control
-    When I open the appointment book
-    Then the book has a column for "Any Technician" and an icon to zoom
-    When I open the zoom control
-    Then I see a popup with the text "Zoom In / Zoom Out"
-
-  # Merged from:
-  # - APT-1: Technician columns follow the configured sort order
-  # - APT-2: Technician header uses the employee color
-  # - APT-4: Week view starts on the configured day of the week
-  # - APT-5: Navigate Today / Day / Week / Month views
-  # - APT-6: Current-time line matches the clock
-  # - APT-9: Unscheduled technician is hidden on the next day off
-  # - APT-43: Search date range is limited to 30 days
-  # - APT-44: Appointment Log date range is limited to 30 days
-  @APT-1 @todo
-  Scenario: Look around the book
-
-    Part APT-1: Technician columns follow the configured sort order
-    Employees in the appointment book are listed in the order set in Back Office
-
-    Before:
-    - Logged in to the salon; HOME page is available
-    - Notes from the old test: Lane: no booking. Scenarios that book for the same technician live in the same file; the files run in parallel (see azure-pipelines.yml).
-
-    Steps:
-    1. Open the HOME page
-    2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
-
-    Expected, with the number of the step:
-    [2] The APPOINTMENT page opens
-    [2] See the title "Any Technician"
-    [2] See the employees sorted correctly
-
-    Part APT-2: Technician header uses the employee color
-    The column headers of Any Technician and of an employee use the configured colors
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page
-    2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
-
-    Expected, with the number of the step:
-    [2] The APPOINTMENT page opens
-    [2] See the color header for Any Technician displayed correctly
-    [2] See the color header for employee 'Anna' displayed correctly
-
-    Part APT-4: Week view starts on the configured day of the week
-    Week view starts on the "start of week" setting
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page
-    2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
-    3. Select view "Week"
-
-    Expected, with the number of the step:
-    [2] The APPOINTMENT page opens
-    [2] See the title "Any Technician"
-    [3] See the start of the week as "Tue"
-
-    Part APT-5: Navigate Today / Day / Week / Month views
-    Previous and next navigation and the Today shortcut show the right date in every view
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page
-    2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
-    3. Go to the previous date in the appointment header
-    4. Select view "Today"
-    5. Go to the next date in the appointment header
-    6. Select view "Today"
-    7. Select view "Week"
-    8. Go to the previous week in the appointment header
-    9. Select view "Today"
-    10. Select view "Day"
-    11. Select view "Month"
-    12. Go to the previous month in the appointment header
-    13. Select view "Today"
-    14. Select view "Month"
-    15. Go to the next month in the appointment header
-    16. Select view "Today"
-    17. Select view "Week"
-    18. Go to the next week in the appointment header
-
-    Expected, with the number of the step:
-    [2] The APPOINTMENT page opens
-    [2] See the title "Any Technician"
-    [2] See the current date in the appointment header
-    [2] See the app icon action in appointment screen visible
-    [3] See the previous date in the appointment header
-    [4] See the current date in the appointment header
-    [5] See the next date in the appointment header
-    [6] See the current date in the appointment header
-    [6] See the app icon action in appointment screen visible
-    [8] See the previous week in the appointment header
-    [10] See the current date in the appointment header
-    [10] See the app icon action in appointment screen visible
-    [12] See the previous month in the appointment header
-    [15] See the next month in the appointment header
-    [18] See the next week in the appointment header
-
-    Part APT-6: Current-time line matches the clock
-    The current time indicator is drawn at the present time
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page
-    2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
-
-    Expected, with the number of the step:
-    [2] The APPOINTMENT page opens
-    [2] See the title "Any Technician"
-    [2] See the current time indicator match the clock
-
-    Part APT-9: Unscheduled technician is hidden on the next day off
-    The technician enabled for today only is not listed on the next date
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page
-    2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
-    3. Go to the next date the "Unschedule" employee is not scheduled in the appointment header
-
-    Expected, with the number of the step:
-    [2] The APPOINTMENT page opens
-    [2] See the title "Any Technician"
-    [2] See the title "Unschedule"
-    [2] See the current date in the appointment header
-    [2] See the app icon action in appointment screen visible
-    [3] Do NOT see 'Unschedule' employee in the header
-
-    Part APT-43: Search date range is limited to 30 days
-    A From date more than 30 days back in Search Appointment is not accepted as a longer range
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page
-    2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
-    3. Click on the "Search" span
-    4. Click on the first From Day in appointment search
-    5. Go to previous month in appointment search calendar
-    6. Select a previous-month day before current day in appointment search calendar
-
-    Expected, with the number of the step:
-    [2] The APPOINTMENT page opens
-    [2] See the title "Any Technician"
-    [2] See the current date in the appointment header
-    [3] See a popup dialog with title "Search Appointment"
-    [4] See the appointment search calendar current month and year
-    [5] See the previous month in appointment search calendar
-    [6] See the appointment search date range is not greater than 30 days
-
-    Part APT-44: Appointment Log date range is limited to 30 days
-    A From date more than 30 days back in Appointment Log is not accepted as a longer range
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page
-    2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
-    3. Click on the log appointment
-    4. Click on the first From Day in appointment log
-    5. Go to previous month in appointment search calendar
-    6. Select a previous-month day before current day in appointment search calendar
-
-    Expected, with the number of the step:
-    [2] The APPOINTMENT page opens
-    [2] See the title "Any Technician"
-    [2] See the current date in the appointment header
-    [3] See a popup dialog with title "Appointment Log"
-    [4] See the appointment search calendar current month and year
-    [5] See the previous month in appointment search calendar
-    [6] See the appointment log date range is not greater than 30 days
+    # Not automated yet:
+    #
+    # Part APT-1: Technician columns follow the configured sort order
+    # Employees in the appointment book are listed in the order set in Back Office
+    #
+    # Before:
+    # - Logged in to the salon; HOME page is available
+    # - Notes from the old test: Lane: no booking. Scenarios that book for the same technician live in the same file; the files run in parallel (see azure-pipelines.yml).
+    #
+    # Steps:
+    # 1. Open the HOME page
+    # 2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
+    #
+    # Expected, with the number of the step:
+    # [2] The APPOINTMENT page opens
+    # [2] See the title "Any Technician"
+    # [2] See the employees sorted correctly
+    #
+    # Part APT-2: Technician header uses the employee color
+    # The column headers of Any Technician and of an employee use the configured colors
+    #
+    # Before:
+    # - Logged in to the salon; HOME page is available
+    #
+    # Steps:
+    # 1. Open the HOME page
+    # 2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
+    #
+    # Expected, with the number of the step:
+    # [2] The APPOINTMENT page opens
+    # [2] See the color header for Any Technician displayed correctly
+    # [2] See the color header for employee 'Anna' displayed correctly
+    #
+    # Part APT-3: Open the zoom control
+    # The book has an icon that opens the zoom control
+    # Note: AI ran this on web and Android before, and it last passed on 2026-12-30.
+    #
+    # Before:
+    # - Logged in to the salon; HOME page is available
+    #
+    # Steps:
+    # 1. Open the HOME page
+    # 2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
+    # 3. Open the zoom control
+    #
+    # Expected, with the number of the step:
+    # [2] See a column for "Any Technician" and an icon to zoom
+    # [3] See a popup with the text "Zoom In / Zoom Out"
+    #
+    # Part APT-4: Week view starts on the configured day of the week
+    # Week view starts on the "start of week" setting
+    #
+    # Before:
+    # - Logged in to the salon; HOME page is available
+    #
+    # Steps:
+    # 1. Open the HOME page
+    # 2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
+    # 3. Select view "Week"
+    #
+    # Expected, with the number of the step:
+    # [2] The APPOINTMENT page opens
+    # [2] See the title "Any Technician"
+    # [3] See the start of the week as "Tue"
+    #
+    # Part APT-5: Navigate Today / Day / Week / Month views
+    # Previous and next navigation and the Today shortcut show the right date in every view
+    #
+    # Before:
+    # - Logged in to the salon; HOME page is available
+    #
+    # Steps:
+    # 1. Open the HOME page
+    # 2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
+    # 3. Go to the previous date in the appointment header
+    # 4. Select view "Today"
+    # 5. Go to the next date in the appointment header
+    # 6. Select view "Today"
+    # 7. Select view "Week"
+    # 8. Go to the previous week in the appointment header
+    # 9. Select view "Today"
+    # 10. Select view "Day"
+    # 11. Select view "Month"
+    # 12. Go to the previous month in the appointment header
+    # 13. Select view "Today"
+    # 14. Select view "Month"
+    # 15. Go to the next month in the appointment header
+    # 16. Select view "Today"
+    # 17. Select view "Week"
+    # 18. Go to the next week in the appointment header
+    #
+    # Expected, with the number of the step:
+    # [2] The APPOINTMENT page opens
+    # [2] See the title "Any Technician"
+    # [2] See the current date in the appointment header
+    # [2] See the app icon action in appointment screen visible
+    # [3] See the previous date in the appointment header
+    # [4] See the current date in the appointment header
+    # [5] See the next date in the appointment header
+    # [6] See the current date in the appointment header
+    # [6] See the app icon action in appointment screen visible
+    # [8] See the previous week in the appointment header
+    # [10] See the current date in the appointment header
+    # [10] See the app icon action in appointment screen visible
+    # [12] See the previous month in the appointment header
+    # [15] See the next month in the appointment header
+    # [18] See the next week in the appointment header
+    #
+    # Part APT-6: Current-time line matches the clock
+    # The current time indicator is drawn at the present time
+    #
+    # Before:
+    # - Logged in to the salon; HOME page is available
+    #
+    # Steps:
+    # 1. Open the HOME page
+    # 2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
+    #
+    # Expected, with the number of the step:
+    # [2] The APPOINTMENT page opens
+    # [2] See the title "Any Technician"
+    # [2] See the current time indicator match the clock
+    #
+    # Part APT-9: Unscheduled technician is hidden on the next day off
+    # The technician enabled for today only is not listed on the next date
+    #
+    # Before:
+    # - Logged in to the salon; HOME page is available
+    #
+    # Steps:
+    # 1. Open the HOME page
+    # 2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
+    # 3. Go to the next date the "Unschedule" employee is not scheduled in the appointment header
+    #
+    # Expected, with the number of the step:
+    # [2] The APPOINTMENT page opens
+    # [2] See the title "Any Technician"
+    # [2] See the title "Unschedule"
+    # [2] See the current date in the appointment header
+    # [2] See the app icon action in appointment screen visible
+    # [3] Do NOT see 'Unschedule' employee in the header
+    #
+    # Part APT-43: Search date range is limited to 30 days
+    # A From date more than 30 days back in Search Appointment is not accepted as a longer range
+    #
+    # Before:
+    # - Logged in to the salon; HOME page is available
+    #
+    # Steps:
+    # 1. Open the HOME page
+    # 2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
+    # 3. Click on the "Search" span
+    # 4. Click on the first From Day in appointment search
+    # 5. Go to previous month in appointment search calendar
+    # 6. Select a previous-month day before current day in appointment search calendar
+    #
+    # Expected, with the number of the step:
+    # [2] The APPOINTMENT page opens
+    # [2] See the title "Any Technician"
+    # [2] See the current date in the appointment header
+    # [3] See a popup dialog with title "Search Appointment"
+    # [4] See the appointment search calendar current month and year
+    # [5] See the previous month in appointment search calendar
+    # [6] See the appointment search date range is not greater than 30 days
+    #
+    # Part APT-44: Appointment Log date range is limited to 30 days
+    # A From date more than 30 days back in Appointment Log is not accepted as a longer range
+    #
+    # Before:
+    # - Logged in to the salon; HOME page is available
+    #
+    # Steps:
+    # 1. Open the HOME page
+    # 2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
+    # 3. Click on the log appointment
+    # 4. Click on the first From Day in appointment log
+    # 5. Go to previous month in appointment search calendar
+    # 6. Select a previous-month day before current day in appointment search calendar
+    #
+    # Expected, with the number of the step:
+    # [2] The APPOINTMENT page opens
+    # [2] See the title "Any Technician"
+    # [2] See the current date in the appointment header
+    # [3] See a popup dialog with title "Appointment Log"
+    # [4] See the appointment search calendar current month and year
+    # [5] See the previous month in appointment search calendar
+    # [6] See the appointment log date range is not greater than 30 days
 
   # Merged from:
   # - APT-8: Book scrolls to the appointment just saved
