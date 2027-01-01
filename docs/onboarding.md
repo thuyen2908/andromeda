@@ -100,7 +100,8 @@ Run the commands in the folder of the repo.
 
 ### On a Mac
 
-Done on an M1 Mac on 2027-01-01. It takes about 5 minutes and 6 GB on the disk.
+Done on an M1 Mac on 2027-01-01.
+It takes about 5 minutes and 6 GB on the disk.
 
 1. **Person:** download the [command line tools](https://developer.android.com/studio#command-line-tools-only) for Apple silicon, and unpack them so that `~/Library/Android/sdk/cmdline-tools/latest/bin` holds `sdkmanager`. Our commands look in this folder, so `ANDROID_HOME` is not needed.
 2. **Person:** install the emulator, `adb` and the image of the phone. It can ask you to accept the licenses of Google:
