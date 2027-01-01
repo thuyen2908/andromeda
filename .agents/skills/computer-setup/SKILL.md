@@ -67,8 +67,8 @@ Take the first one that is possible here.
 | Agent | Claude Code: the desktop app, the terminal, or an editor | Desktop app |
 | | Orca, Paseo and similar apps start Claude Code or Codex for you, so our instructions work there too. They also make worktrees: let only one of them do that | No |
 | | Devin or Claude in the browser | Devin |
-| Android emulator | On Linux and Windows, only the [command line tools](../../../docs/onboarding.md#the-emulator-without-android-studio), which are smaller | On Linux and Windows |
-| | On a Mac, Android Studio | On a Mac |
+| Android emulator | Only the [command line tools](../../../docs/onboarding.md#the-emulator-without-android-studio), which are smaller | Yes |
+| | Android Studio, when the person wants to click | No |
 | | None: open a pull request, and GitHub runs the Android tests | Yes |
 | Own settings for agents | The dotfiles of the person | Yes |
 | | When they are not allowed here, ask for the three rules they miss most, and put them into the own instructions of the agent on this computer. Never into this repo | No |
