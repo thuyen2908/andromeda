@@ -77,6 +77,10 @@ When a tool is missing in this table, or an option fails, look on its official p
 Suggest one alternative with its price and what it cannot do.
 After it works, add a line here in a pull request.
 
+**The phone in the emulator needs an image with Google APIs, and not with Google Play**, see [the phone](../../../docs/onboarding.md#the-phone-for-android-tests).
+Android Studio suggests Google Play first, and then every case that changes a switch of the store stops.
+When the person has such a phone already, say so, and help them to make a second one.
+
 ### What is special about each system
 
 - **Mac with Apple silicon:** everything works.
@@ -132,7 +136,7 @@ Do not call the computer ready before every "Yes" of its level passed on this co
 | The agent can list the tickets | Yes | Yes |
 | Coded web test: `mise run test:web --only LOG-1,APT-1` | Yes | Yes |
 | AI web test: `mise run test:web-ai` | Yes | Yes |
-| Coded Android test: `mise run test:android --only LOG-1` | No, GitHub does it | Yes |
+| Coded Android test: `mise run test:android --only LOG-1,APT-11`. APT-11 passes only on a phone with the right image | No, GitHub does it | Yes |
 | AI Android test: `mise run test:android-ai` | No, GitHub does it | Yes |
 
 - **No case has an AI tag?** That is so since 2027-01-01. Look with `git grep -nE "@(web|android)-ai" -- "*.feature"`. When it finds nothing, leave out both rows about AI, and say so in the table at the end. The computer is ready without them.
