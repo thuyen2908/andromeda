@@ -55,6 +55,12 @@ export const findClashes = (rows: Row[], names: Map<string, string>): string[] =
       : [];
   });
 
+/** Numbers that two rows of the sheet have. */
+export const findTwice = (rows: Row[]): string[] => {
+  const numbers = rows.flatMap(({ number }) => number ?? []);
+  return [...new Set(numbers.filter((number, index) => numbers.indexOf(number) !== index))];
+};
+
 /** One more than the highest number in both places, also of removed cases, because nobody uses a number twice. */
 export function nextNumber(prefix: string, rows: Row[], names: Map<string, string>): number {
   const taken = [...rows.map(({ number = "" }) => number), ...names.keys()]
@@ -132,6 +138,9 @@ if (import.meta.main) {
         );
         process.exitCode = 1;
       }
+      // No reason to fail, because a pull request cannot repair the sheet.
+      for (const number of findTwice(rows))
+        console.log(`Tell the person that two rows of the sheet have the number ${number}.`);
       const inSheet = new Set(rows.map(({ number }) => number));
       const missing = [...names].filter(([number]) => !inSheet.has(number));
       for (const [number, name] of missing)
