@@ -31,7 +31,7 @@ The addresses and logins are [encrypted](../../docs/decisions/encrypted-secrets.
 | --- | --- | --- | --- |
 | PINK TESTING NATIVE | Mesa, Arizona | Set in the portal, and it can change. See below | The merchant |
 
-- **The time zone must match, and our tests look it up.** The server refuses a sign-in from another one: "Invalid time zone. Please adjust current POS timezone from America/Phoenix to America/New_York". Before each run, `shared/time-zone.setup.ts` reads the right one in the portal, under [Store Management](#settings-of-a-store). On 2026-12-29 somebody changed it there, and every web and Android test failed until our tests looked it up.
+- **The time zone must match, and our tests look it up.** The server refuses a sign-in from another one: "Invalid time zone. Please adjust current POS timezone from America/Phoenix to America/New_York". Before each run, `shared/store.setup.ts` reads the right one in the portal, under [Store Management](#settings-of-a-store). On 2026-12-29 somebody changed it there, and every web and Android test failed until our tests looked it up.
 - **There is one store, made by hand.** Tests that change its data can disturb each other when they run at the same time. Later each worker should get a store of its own.
 
 > [!WARNING]
@@ -86,13 +86,13 @@ To get one, open the profile in the portal and look at **Device ID**:
 - **It has a value:** choose **Clear**, copy the new code, and choose **Save**. The device that used the profile before is then signed out.
 
 Our Android tests do this by themselves.
-GitHub, Devin and our own computers share one pool, POS-1 to POS-19, and a run takes any free one:
+GitHub, Devin and our own computers share POS-1 to POS-19, and a [shared list](../../docs/decisions/tests-at-the-same-time.md) says who has which one:
 
-- **Free** means that the Device ID is empty. A run gives its profile back at the end, also when a test failed or when somebody stops it on GitHub.
-- **When none is free**, the run waits up to 15 minutes, and says so in its log.
-- **When a run was stopped on a computer**, its profile stays taken. The next run on the same computer finds it and gives it back. Others may take it 45 minutes after its activation.
+- **A run borrows a free one from the list**, and gives it back at the end, also when a test failed or when somebody stops it on GitHub.
+- **When none is free**, the run waits up to 15 minutes, and says so in its log. `mise run pool:show` says until when they are lent.
+- **When a run was stopped on a computer**, its profile stays taken. The next run on the same computer gives it back. Others get it after 50 minutes.
 - **An Android run may take 40 minutes**, then it stops by itself, so nobody takes the profile of a run that is still working. Split a longer one with `--grep`. A full run on GitHub has [parts](../../docs/decisions/where-tests-run.md#a-full-run-has-parts).
-- **When two runs want the same one**, the app accepts only the first, and the other run takes another one.
+- **You may take one by hand.** The Device ID in the portal has the last word: when it is there for less than 45 minutes, a run takes another profile.
 
 The portal makes the name of a profile from its station number, and a store has only the numbers 1 to 20.
 Number 20 is the default profile, which we do not use.

@@ -46,6 +46,16 @@
           "apt-get",
           "ffmpeg"
         ]
+      },
+      "packages/pool": {
+        "entry": [
+          "src/setup.ts",
+          "src/show.ts",
+          "src/worker.ts"
+        ],
+        "ignoreBinaries": [
+          "wrangler"
+        ]
       }
     },
     "ignoreBinaries": [

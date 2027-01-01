@@ -63,30 +63,30 @@ run = ["pnpm exec oxlint --fix", "pnpm exec oxfmt"]
 
 [tasks."test:web"]
 description = "Run the web tests on staging. Needs your key for the secrets"
-# Only the values that this command needs. The portal login is only for time-zone.setup.ts, which removes it before the first case.
+# Only the values that this command needs. The portal login is only for store.setup.ts, which removes it before the first case.
 # "ignore", because Claude's cloud cannot open that login.
-run = "fnox exec --if-missing ignore --only STAGING_WEB_URL --only STAGING_WEB_USERNAME --only STAGING_WEB_PASSWORD --only STAGING_PORTAL_URL --only STAGING_PORTAL_USERNAME --only STAGING_PORTAL_PASSWORD -- node apps/galaxy-access/run-tests.ts web"
+run = "fnox exec --if-missing ignore --only STAGING_WEB_URL --only STAGING_WEB_USERNAME --only STAGING_WEB_PASSWORD --only STAGING_PORTAL_URL --only STAGING_PORTAL_USERNAME --only STAGING_PORTAL_PASSWORD --only POOL_KEY -- node apps/galaxy-access/run-tests.ts web"
 
 [tasks."test:android"]
 description = "Run the Android tests on staging. Needs your key for the secrets, and Android Studio with a phone"
 depends = ["app:download --app galaxy-access"]
 tools = { java = "temurin-21.0.13+9.0.LTS", maestro = "cli-2.14.0", "conda:ffmpeg" = "9.0.2" }
-run = "fnox exec --only STAGING_PORTAL_URL --only STAGING_PORTAL_USERNAME --only STAGING_PORTAL_PASSWORD --only STAGING_WEB_USERNAME --only STAGING_WEB_PASSWORD -- node apps/galaxy-access/run-tests.ts android"
+run = "fnox exec --only STAGING_PORTAL_URL --only STAGING_PORTAL_USERNAME --only STAGING_PORTAL_PASSWORD --only STAGING_WEB_USERNAME --only STAGING_WEB_PASSWORD --only POOL_KEY -- node apps/galaxy-access/run-tests.ts android"
 
 [tasks."android:give-back"]
 description = "Give the POS profile of an Android run back that was stopped. GitHub does it, and on your computer the next run"
-run = "fnox exec --only STAGING_PORTAL_URL --only STAGING_PORTAL_USERNAME --only STAGING_PORTAL_PASSWORD -- node apps/galaxy-access/mobile/give-back.ts"
+run = "fnox exec --only STAGING_PORTAL_URL --only STAGING_PORTAL_USERNAME --only STAGING_PORTAL_PASSWORD --only POOL_KEY -- node apps/galaxy-access/mobile/give-back.ts"
 
 [tasks."test:web-ai"]
 description = "Run the web tests that AI does. Costs a few cents. Needs your key for the secrets, and one of OpenRouter"
 # "ignore", because most people have their own key of OpenRouter in the variable, and cannot open ours.
-run = "fnox exec --if-missing ignore --only STAGING_WEB_URL --only STAGING_WEB_USERNAME --only STAGING_WEB_PASSWORD --only STAGING_PORTAL_URL --only STAGING_PORTAL_USERNAME --only STAGING_PORTAL_PASSWORD --only OPENROUTER_API_KEY -- node apps/galaxy-access/run-tests.ts web-ai"
+run = "fnox exec --if-missing ignore --only STAGING_WEB_URL --only STAGING_WEB_USERNAME --only STAGING_WEB_PASSWORD --only STAGING_PORTAL_URL --only STAGING_PORTAL_USERNAME --only STAGING_PORTAL_PASSWORD --only POOL_KEY --only OPENROUTER_API_KEY -- node apps/galaxy-access/run-tests.ts web-ai"
 
 [tasks."test:android-ai"]
 description = "Run the Android tests that AI does. Costs a few cents. Needs the same as test:android, and a key of OpenRouter"
 depends = ["app:download --app galaxy-access"]
 tools = { java = "temurin-21.0.13+9.0.LTS", maestro = "cli-2.14.0" }
-run = "fnox exec --if-missing ignore --only STAGING_PORTAL_URL --only STAGING_PORTAL_USERNAME --only STAGING_PORTAL_PASSWORD --only OPENROUTER_API_KEY -- node apps/galaxy-access/run-tests.ts android-ai"
+run = "fnox exec --if-missing ignore --only STAGING_PORTAL_URL --only STAGING_PORTAL_USERNAME --only STAGING_PORTAL_PASSWORD --only STAGING_WEB_USERNAME --only STAGING_WEB_PASSWORD --only POOL_KEY --only OPENROUTER_API_KEY -- node apps/galaxy-access/run-tests.ts android-ai"
 
 [tasks.report]
 description = "Join the results of all platforms in reports/ to one report"
@@ -114,6 +114,16 @@ description = "Set up Cloudflare for the reports. The owner runs it and types th
 interactive = true
 tools = { "npm:wrangler" = "4.176.0" }
 run = "fnox exec --only REPORTS_PASSWORD -- node packages/report-site/src/setup.ts"
+
+[tasks."pool:setup"]
+description = "Put the shared list of people and POS profiles online at Cloudflare. The owner runs it and types the key"
+interactive = true
+tools = { "npm:wrangler" = "4.176.0" }
+run = "fnox exec --only POOL_KEY -- node packages/pool/src/setup.ts"
+
+[tasks."pool:show"]
+description = "Show which people and POS profiles the test runs use right now, and until when"
+run = "fnox exec --only POOL_KEY -- node packages/pool/src/show.ts staging \"PINK TESTING NATIVE\""
 
 [tasks."evidence:download"]
 description = "Get what failed tests left on GitHub. For this branch, or with the number of a pull request or run"
