@@ -29,9 +29,32 @@ So Playwright splits the cases, and GitHub runs the parts at the same time.
 
 - **Raise a number when one of its parts takes more than 15 minutes.** The page of the run shows the time of each part, such as `android 2`.
 - **Each Android part takes one of the 19 POS profiles**, which all runs [share](../../apps/galaxy-access/overview.md#activation-codes-and-pos-profiles). When none is free, it waits.
-- **A pull request has one part**, so that it takes only one phone. When its Android tests take too long, it needs parts too, or only the cases that it changes.
+- **A pull request** gets its parts [by the number of its cases](#what-a-pull-request-runs).
 - **A part that hangs is stopped.** The Android tests stop after 40 minutes and then give their profile back, and GitHub ends an Android part after 55 minutes.
 - **Repeat only the parts that failed** with **Re-run failed jobs**. The report then has the new results of these, and the old ones of the others.
+
+## What a pull request runs
+
+Only the cases that it can break. `apps/galaxy-access/plan.ts` finds them by comparing the files with the branch that it goes into:
+
+| The pull request changes | It runs |
+| --- | --- |
+| A case in `specs/` | Only the cases whose text is new or different |
+| The `Background` or something else above the first case | All cases of that file |
+| A step file, such as `web/appointments.steps.ts` | Every case that uses one of its steps, in all features, on that platform |
+| Another file in `web/` or `mobile/`, such as `fixtures.ts` or a page object | All cases of that platform, because the other one never uses it |
+| Any other shared code, such as `shared/`, `packages/pool` or `builds.json`, and the tools and libraries in `mise.toml`, `mise.lock` and `pnpm-lock.yaml` | All cases, on both platforms |
+| Only placeholders, comments in `specs/`, unit tests or pages | Nothing, and the run is green |
+
+When several rows fit, it runs all of them together.
+The owner decided on 2027-01-02 that shared code runs everything, and not a few cases of each feature, because it is the safe way.
+
+- **The comment on the pull request** names the cases that ran, and how many did not.
+- **One part has about 15 cases**, and each platform has 7 parts at most, so from 106 cases on the parts get longer. The owner chose 7: we have 19 POS profiles, so two big runs fit at the same time.
+- **When the plan is not sure, it runs more.** It reads the phrases of a step file with a small search of its own, because nothing is installed at that moment. A phrase that it cannot read counts for every case, and so does a step with a value from an `Examples` table.
+- **AI cases run only when they are new or changed**, because they [cost money](ai-tests.md#where-they-run).
+- **To run everything on a branch**, start it by hand: `gh workflow run tests.yml --ref <branch>`.
+- **A new version of the app** or of the server can break a case that no pull request touches. Only a full run on `main` finds that.
 
 ## Run only some cases
 

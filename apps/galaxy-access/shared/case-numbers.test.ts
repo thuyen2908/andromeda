@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import { expect, test } from "vitest";
 
 import { models } from "../ai/models.ts";
-import { readCases } from "../plan.ts";
+import { readCases } from "./affected.ts";
 import { changesOf } from "./switches.ts";
 
 // The rules are in docs/writing-tests.md, and the table is in overview.md.
