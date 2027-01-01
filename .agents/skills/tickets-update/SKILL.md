@@ -8,7 +8,7 @@ description: Changes one or more existing tickets on the project board, or repai
 1. Read [docs/board.md](../../../docs/board.md) for how to reach the board, and [docs/workflow.md](../../../docs/workflow.md) for the rules.
 2. Read each ticket before you change it. Keep what the person did not mention.
 3. For more than five tickets, or to cancel any, list the changes and wait for a yes.
-4. Make the changes. When you change the text, put your line into [the last lines](../tickets-new/SKILL.md#the-last-lines) in the same step, so that it never names a change that failed. Check if the preferred model is still right.
+4. Make the changes. When you change the text, put your line into [the last lines](../tickets-new/SKILL.md#the-last-lines) in the same step, so that it never names a change that failed. Check if the preferred model and its agent in Devin are still right. A label that begins with `devin:` [starts Devin](../../../docs/workflow.md#which-agent-in-devin), so add one only when the person wants that now.
 5. Reply with what changed, with links.
 
 ## Repair the board

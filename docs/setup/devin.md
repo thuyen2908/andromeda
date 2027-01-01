@@ -21,7 +21,8 @@ One account needs only one **workspace**, also for several GitHub accounts. A se
 6. **Agent:** in **Settings, Environment**, add this repo. Devin finds the blueprint on `main` by itself. Check that the source is **GitHub**, not **Database**, and that the build is green. After a later change of the file, choose **Sync** there.
 7. **Together:** let Devin [sign its commits](#signed-commits), because `main` accepts no others.
 8. **Person:** give Devin its own private key for the secrets.
-9. **Together:** assign one small ticket to Devin. Check that it works on a branch, runs `mise run check`, opens a pull request whose commits are **Verified**, and does not merge.
+9. **Agent:** make the [labels that start Devin](#labels-that-start-devin).
+10. **Together:** give one small ticket the label `devin:lite`. Check that it works on a branch, runs `mise run check`, opens a pull request whose commits are **Verified**, and does not merge.
 
 ## Settings
 
@@ -41,6 +42,55 @@ The rest stays as Devin sets it.
 | Review | Let Devin Review edit the description: off | Same reason as above. Other [tools](../pull-requests.md#ask-for-a-review) review our pull requests |
 | Preferences | Auto-approve child sessions, workflows and actions: off | Devin asks before it spends more or changes a setting |
 | Preferences | Pre-approve testing: off | Our tests make the [evidence](../pull-requests.md#evidence) |
+
+## Labels that start Devin
+
+Set up and tried on 2027-01-02.
+Devin chooses its agent before it reads the ticket, so the line "Preferred model to implement" cannot do it.
+Assigning a ticket always starts the default agent of the workspace, which is Normal.
+Only an **automation** can start another one, so there are three, and each waits for [its label](../workflow.md#which-agent-in-devin).
+
+- **In Linear:** the labels `devin:lite`, `devin:normal` and `devin:fusion` are in the group **Start Devin**, where a ticket can have only one at a time.
+- **In Devin:** under **Automations**, one for each label. To add another one, open the menu of an old one, choose **Duplicate**, and change its name, label and mode.
+
+| Setting | Value | Why |
+| --- | --- | --- |
+| Trigger | Linear, Label added, team Andromeda, the label | It starts only when somebody adds the label, and not for tickets that have it already |
+| Mode | The agent of the label | |
+| Run as | Creator | The [commits](#signed-commits) belong to the owner, as before |
+| Instructions | The same line as in the skill `andromeda-ticket`, see step 4 | |
+| Advanced, Auto-start child sessions | Off. It is on by default | Devin asks before it spends more |
+| Advanced, Shared scratchpad | Off. It is on by default, and shows only after the first save | The same reason as for the [memory](#settings) |
+| Advanced, Network policy | On, with [a list of hosts](#hosts-that-devin-may-reach) | The owner chose the list on 2027-01-02, and not full access |
+
+In the trial, Devin Lite started a few seconds after the label.
+It assigned the ticket to itself and moved it to In Progress, and that started no second session.
+Its last message also becomes a comment on the ticket.
+
+### Hosts that Devin may reach
+
+Devin can read our secrets.
+With full access, a bad package or a text that tricks the agent could send them to any address.
+So the three automations have the same list, which is close to the one of [Claude's cloud](cloud.md#hosts-to-allow):
+
+- **GitHub, with its logs and videos:** `github.com`, `*.github.com`, `*.githubusercontent.com`, `*.blob.core.windows.net`
+- **Packages and tools:** `registry.npmjs.org`, `nodejs.org`, `conda.anaconda.org`, `mise.jdx.dev`, `mise-versions.jdx.dev`, `mise-java.jdx.dev`, `cdn.playwright.dev`
+- **Tests:** `openrouter.ai` for AI, and `andromeda-pool.thylia.workers.dev` for the [people and POS profiles](../decisions/tests-at-the-same-time.md) that they borrow
+- **Google:** `identitytoolkit.googleapis.com`, `securetoken.googleapis.com` and `firestore.googleapis.com` for the sign-in and the data of the app, `www.google.com` and `connectivitycheck.gstatic.com` for the question of Android whether it is online
+- **Staging:** the hosts of the web app, and the one of the portal. They are secret, so they are not on this page
+
+A `*` stands for any text, also with dots.
+When a host is missing, Devin asks for it, and a yes counts only for that session.
+So add a host that it needs every time to all three automations.
+The list counts only for sessions that a label starts.
+
+On 2027-01-02, the web app and the portal worked in a browser that could reach nothing outside this list.
+Nobody has run our tests in Devin with it yet.
+
+### The API
+
+The default agent for the **API** is Fusion, and not Normal.
+So whoever starts a session there names the agent.
 
 ## Signed commits
 

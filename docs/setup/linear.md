@@ -12,7 +12,7 @@ Followed on 2026-12-26.
 | Workspace | The space of the company or person. Ours is called Thylia |
 | Team | One board. Ours is Andromeda, with the key `AND` that starts every ticket ID |
 | Issue | A ticket |
-| Label | The kind of work |
+| Label | The kind of work, or which agent of Devin starts |
 
 ## The workspace and the team
 
@@ -22,7 +22,7 @@ Followed on 2026-12-26.
 2. **Person:** sign up at [linear.app](https://linear.app) and create a workspace. The free plan has no limit on people, but holds 250 tickets and 2 teams.
 3. **Together:** a new workspace already has one team. Rename it and change its key, in the team's settings under **General**. A second team would use up the limit.
 4. **Together:** compare the team's **Statuses** with [the board](../board.md). Linear's own ones are the same.
-5. **Together:** under the team's **Labels**, create the labels in [the workflow](../workflow.md#labels), except the one that is only on GitHub. Create all of them on GitHub too, with `gh label create <name>`, because a pull request with an unknown label fails. Delete Linear's own labels Bug, Feature and Improvement in the workspace settings, so that nobody picks one by mistake.
+5. **Together:** under the team's **Labels**, create the labels in [the workflow](../workflow.md#labels), except the one that is only on GitHub. Create all of them on GitHub too, with `gh label create <name>`, because a pull request with an unknown label fails. The three that [start Devin](devin.md#labels-that-start-devin) are only in Linear. Delete Linear's own labels Bug, Feature and Improvement in the workspace settings, so that nobody picks one by mistake.
 6. **Together:** set the team's **Rules**:
 
    | Rule | Setting | Why |
