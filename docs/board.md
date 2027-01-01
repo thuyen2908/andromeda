@@ -48,15 +48,16 @@ Whoever creates it chooses them, and says why in a few words.
 On other tickets they are optional.
 
 **The size says how hard the ticket is**, and not how long its text is.
-It is the field **Estimate** in Linear:
+It is the field **Estimate** in Linear.
+Some tools take the name of the size, and others want its number:
 
-| Size | The ticket |
-| --- | --- |
-| XS | One small change to cases that exist, such as a tag |
-| S | All steps exist already, and the cases only put them together |
-| M | Some new steps, or many simple screens |
-| L | It builds steps that other tickets need, or its checks are about money, PINs or values of the store |
-| XL | It needs something that nobody has tried yet, or new things in the test store, such as employees. First look whether it can be split |
+| Size | Number | The ticket |
+| --- | --- | --- |
+| XS | 1 | One small change to cases that exist, such as a tag |
+| S | 2 | All steps exist already, and the cases only put them together |
+| M | 3 | Some new steps, or many simple screens |
+| L | 5 | It builds steps that other tickets need, or its checks are about money, PINs or values of the store |
+| XL | 8 | It needs something that nobody has tried yet, or new things in the test store, such as employees. First look whether it can be split |
 
 **The priority says what comes first:**
 
