@@ -49,13 +49,12 @@ The owner suggested tags on 2026-12-30, and they fit better than a step at the s
 @APT-12 @web @toggle-on:add-edit-past-appts
 Scenario: Book on a past day when the store allows it
 
-@APT-99 @web @android
-@toggle-on:add-edit-past-appts,allow-quick-create-appt @toggle-off:go-back-to-current-date
+@APT-99 @web @toggle-on:add-edit-past-appts,allow-quick-create-appt @toggle-off:go-back-to-current-date
 Scenario: Book quickly on a past day
 ```
 
 - **`@toggle-on:` and `@toggle-off:`, each with one switch or several.** Put a comma between them and no space, because a space ends the tag. The owner chose the list on 2027-01-01.
-- **A long list can go into a second tag** of the same kind, on a line of its own. It means the same.
+- **All tags of a case stay on [one line](../writing-tests.md#tags)**, also with a long list, because our code reads only the line above the scenario.
 - **The same switch on and off in one case** is a mistake, and the check in `mise run check` refuses it.
 - **The name is the label of the portal** in small letters with `-`, such as `add-edit-past-appts`. We tried it with all switches of the list. Two labels are there twice, `check-perform-unassign-tech` and `show-service-price`, and get the tab of the portal in front, such as `online-appointment-check-perform-unassign-tech`. The weekdays are there twice on one page, and get the group in front: `business-hours-monday` and `online-hours-monday`. The check in `mise run check` also refuses a tag that fits two switches.
 - **A check in `mise run check`** compares each tag with [the settings](../../apps/galaxy-access/settings.md), so a misspelled one fails at once and never runs with the wrong store.
