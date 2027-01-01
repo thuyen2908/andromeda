@@ -104,8 +104,17 @@ test("a journey with open parts is not done, and the page says so", () => {
   expect(html).toContain("<b>1</b> of 2 cases");
   expect(html).toContain("1 more in part");
   expect(html).toContain("Gift cards: 1 of 2 cases, 50%, and 1 in part");
-  // No such journey, so nothing about it.
-  expect(draw([line(61, [{ tag: "GC-1" }])])).not.toContain("in part");
+  // It did not run, so it is just as open as a placeholder.
+  const without = [line(61, [{ tag: "GC-2" }])];
+  const other = dashboardPage(allure, {
+    runs: [run(61)],
+    history: without,
+    features,
+    repo: "o/r",
+    newestTime,
+  });
+  expect(other).toContain("<b>1</b> of 2 cases");
+  expect(other).not.toContain("in part");
 });
 
 test("says since when a case fails, and names the oldest first", () => {
