@@ -1,0 +1,135 @@
+import { mkdtempDisposable, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { setTimeout as wait } from "node:timers/promises";
+
+import { execa } from "execa";
+
+import { applyChanges, type Change, isSet, sayDifferences } from "../shared/switches.ts";
+import { adb, adbProgram } from "./emulator.ts";
+
+// The app keeps the switches in a database on the phone, see docs/decisions/settings-in-tests.md
+const app = "app.xsofts.pos.staging";
+const table = "company_profiles";
+const trigger = "andromeda_switches";
+
+const isRoot = async (device: string) => (await adb("-s", device, "shell", "id", "-u")) === "0";
+
+/**
+ * Asks for admin rights, which the cases with switches need, and removes what a killed run has left in the app.
+ * Call it before Maestro connects, because it starts the connection to the phone again.
+ */
+export async function prepareSwitches(device: string): Promise<void> {
+  // A phone with the Play Store never gives them. That is fine for all other cases.
+  if (!(await isRoot(device))) {
+    if ((await adb("-s", device, "shell", "getprop", "ro.debuggable")) !== "1") return;
+    await adb("-s", device, "root");
+    const end = Date.now() + 30_000;
+    // oxlint-disable no-await-in-loop -- asks again until the connection is back
+    while (!(await isRoot(device).catch(() => false))) {
+      if (Date.now() > end) throw new Error("The phone did not come back after `adb root`.");
+      await wait(500);
+    }
+    // oxlint-enable no-await-in-loop
+  }
+  await editDatabase(device, dropTriggers);
+}
+
+/** Gives the app other switches, and returns what puts the old ones back. The app is stopped after both. */
+export async function setSwitches(device: string, changes: Change[]): Promise<() => Promise<void>> {
+  if (!(await isRoot(device)))
+    throw new Error(
+      'This case changes switches of the store, and this phone does not allow it. Create one in Android Studio, Device Manager, with a system image "Google APIs", and not "Google Play". See docs/onboarding.md.',
+    );
+  const before = new Map<unknown, string>();
+  await editDatabase(device, (db) => {
+    for (const { id, json } of rows(db)) {
+      before.set(id, json);
+      const profile: unknown = JSON.parse(json);
+      sayDifferences(profile);
+      applyChanges(profile, changes); // Says it when a switch is not there.
+    }
+    const values = changes.map(({ name, value }) => `'$.${name}', json('${value}')`).join(", ");
+    db.exec(`UPDATE ${table} SET json = json_set(json, ${values})`);
+    // The app gets the switches again at each start and writes over ours, so the database puts ours back.
+    for (const event of ["INSERT", "UPDATE"])
+      db.exec(`CREATE TRIGGER ${trigger}_${event} AFTER ${event} ON ${table}
+        WHEN NEW.json IS NOT json_set(NEW.json, ${values})
+        BEGIN UPDATE ${table} SET json = json_set(json, ${values}) WHERE id = NEW.id; END`);
+  });
+  if (before.size === 0) throw new Error("The app has no switches on this phone. Is it activated?");
+
+  return async () => {
+    const lost = new Set<string>();
+    let count = 0;
+    await editDatabase(device, (db) => {
+      for (const { id, json } of rows(db)) {
+        count += 1;
+        const profile: unknown = JSON.parse(json);
+        for (const change of changes) if (!isSet(profile, change)) lost.add(change.label);
+        const old = before.get(id);
+        dropTriggers(db);
+        if (old !== undefined) db.prepare(`UPDATE ${table} SET json = ? WHERE id = ?`).run(old, toId(id));
+      }
+    });
+    // Otherwise a case could pass with the wrong store.
+    if (count === 0 || lost.size > 0)
+      throw new Error(`The app did not keep these switches: ${[...lost].join(", ") || "all"}.`);
+  };
+}
+
+const toId = (id: unknown) => (typeof id === "number" ? id : String(id));
+
+const rows = (db: DatabaseSync) =>
+  db
+    .prepare(`SELECT id, json FROM ${table}`)
+    .all()
+    .map(({ id, json }) => ({ id, json: String(json) }));
+
+function dropTriggers(db: DatabaseSync): void {
+  for (const event of ["INSERT", "UPDATE"]) db.exec(`DROP TRIGGER IF EXISTS ${trigger}_${event}`);
+}
+
+/** Stops the app, and changes the database that holds the switches. Does nothing when the app has never been opened. */
+async function editDatabase(device: string, edit: (db: DatabaseSync) => void): Promise<void> {
+  await adb("-s", device, "shell", "am", "force-stop", app);
+  const found = await adb("-s", device, "shell", `find /data/data/${app} -name '*.db' -size +0 || true`);
+  for (const file of found.split(/\r?\n/).filter((line) => line.startsWith("/"))) {
+    // oxlint-disable no-await-in-loop -- there are only two
+    await using folder = await mkdtempDisposable(join(tmpdir(), "andromeda-"));
+    const copy = join(folder.path, "copy.db");
+    // What the app wrote last is still in the second file. SQLite joins them when it opens the copy.
+    for (const end of ["", "-wal"]) {
+      const { stdout } = await execa(
+        adbProgram,
+        ["-s", device, "exec-out", `cat '${file}${end}' 2>/dev/null`],
+        { encoding: "buffer", reject: false, timeout: 60_000 },
+      );
+      if (stdout.length > 0) await writeFile(copy + end, stdout);
+    }
+    if (!editCopy(copy, edit)) continue;
+    const there = "/data/local/tmp/andromeda.db";
+    await adb("-s", device, "push", copy, there);
+    // `cat` keeps the owner and the label of the file, which the app needs to open it.
+    await adb(
+      "-s",
+      device,
+      "shell",
+      `cat ${there} > '${file}' && rm -f '${file}-wal' '${file}-shm' ${there}`,
+    );
+    // oxlint-enable no-await-in-loop
+  }
+}
+
+function editCopy(copy: string, edit: (db: DatabaseSync) => void): boolean {
+  const db = new DatabaseSync(copy);
+  try {
+    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(table)) return false;
+    edit(db);
+    db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
+    return true;
+  } finally {
+    db.close();
+  }
+}

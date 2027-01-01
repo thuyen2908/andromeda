@@ -3,7 +3,7 @@ Feature: Appointments
   Background:
     Given the merchant is signed in
 
-  @APT-11 @web @android
+  @APT-11 @web @android @toggle-off:add-edit-past-appts
   Scenario: Refuse an appointment on a past date
     When I open the appointment book
     Then the book shows today, with a column for "Any Technician"
@@ -12,7 +12,16 @@ Feature: Appointments
     When I try to book "Any Technician" at "10:00 AM"
     Then I see the message "Cannot make appointment prior to today"
 
-  @APT-7 @web @android
+  @APT-78 @web @android @toggle-on:add-edit-past-appts
+  Scenario: Book on a past date when the store allows it
+    When I open the appointment book
+    Then the book shows today, with a column for "Any Technician"
+    When I go to the day before
+    Then the book shows yesterday
+    When I try to book "Any Technician" at "10:00 AM"
+    Then I see the screen "Create Appointment"
+
+  @APT-7 @web @android @toggle-on:go-back-to-current-date
   Scenario: Show today again when I reopen the appointment book
     When I open the appointment book
     Then the book shows today, with a column for "Any Technician"
@@ -22,6 +31,17 @@ Feature: Appointments
     Then the home page shows the technicians
     When I open the appointment book
     Then the book shows today
+
+  @APT-79 @web @android @toggle-off:go-back-to-current-date
+  Scenario: Keep the day when I reopen the appointment book
+    When I open the appointment book
+    Then the book shows today, with a column for "Any Technician"
+    When I go to the next day
+    Then the book shows tomorrow
+    When I go back to the home page
+    Then the home page shows the technicians
+    When I open the appointment book
+    Then the book shows tomorrow
 
   @APT-3 @web-ai @android-ai
   Scenario: Open the zoom control
