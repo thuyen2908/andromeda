@@ -32,6 +32,7 @@ approvalSensitivePaths:
   # Kodus does not read these, see ignorePaths below, so it must not approve them either.
   - mise.lock
   - pnpm-lock.yaml
+  - "**/*.{webp,png,jpg,gif,svg,ico}"
   - .agents/skills/{grill-me,grilling,humanizer}/**
 # Only for critical findings. Kodus takes it back when their threads are closed.
 isRequestChangesActive: true

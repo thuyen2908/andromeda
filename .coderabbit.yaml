@@ -25,6 +25,7 @@ reviews:
             - mise.toml
             - mise.lock
             - pnpm-lock.yaml
+            - "**/*.{webp,png,jpg,gif,svg,ico}"
             - .agents/skills/{grill-me,grilling,humanizer}/**
     code_guidelines:
       # CodeRabbit finds AGENTS.md by itself. These are the pages that AGENTS.md links to.

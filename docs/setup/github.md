@@ -55,13 +55,15 @@ The rule also looks at the branch of a pull request: one commit without a signat
 So everyone sets up [signing](../onboarding.md#signed-commits) before their first commit, and [Devin](devin.md) needs its own key.
 
 A pull request needs one approval from someone else, because GitHub does not let people approve their own.
-[CodeRabbit and Kodus](../decisions/code-review.md) can give it when the risk is low. GitHub counted it in [pull request 78](https://github.com/thuyen2908/andromeda/pull/78), for example.
+[CodeRabbit and Kodus](../decisions/code-review.md) can give it when the risk is low.
+GitHub counted it in [pull request 78](https://github.com/thuyen2908/andromeda/pull/78), for example.
 The owner can merge without one, through the bypass.
 
 The admins' bypass lets the owner push straight to `main` while the setup still changes a lot.
 It includes the checks: GitHub runs them only after a push, so requiring them would block every direct push.
 An agent that uses the owner's account can bypass `main.json` too, but not `main-history.json`.
-The owner wants to keep it. Without it, a second person would have to approve every pull request of the owner that neither of the two approves.
+The owner wants to keep it.
+Without it, a second person would have to approve every pull request of the owner that neither of the two approves.
 
 Go to **Settings, Rules, Rulesets, New ruleset, Import a ruleset**, and import both files.
 When you removed the bypass, push the first commit before you import `main.json`. It would block that push.
