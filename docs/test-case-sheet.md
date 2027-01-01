@@ -33,10 +33,11 @@ The number in **ID** is the [number of the case](writing-tests.md#the-number-of-
 
 Whoever adds a case to `specs/` adds it to the sheet too, also when it joins a journey.
 
-1. Before you choose its number, look for the highest one of its feature in the sheet. Take the next one after both places, and raise the [next free number](../apps/galaxy-access/overview.md#features).
-2. In your last message, **remind the person** that the case has to go into the sheet, and name it. Offer to do it when you can write in Google Sheets. When you cannot, give them the rows to paste.
-3. One case is one row below the last one, never a whole journey. Write it like the rows above: name and objective, precondition, numbered steps, and the expected results with the number of their step.
-4. Make the row green and struck through, by copying the format of another green row. When the pull request is closed without a merge, take the color away again.
+1. Search the sheet for the case first, by its words and not only by its number. When a row without color describes it, take that number and that row, and add no second one.
+2. Otherwise, look for the highest number of its feature in the sheet. Take the next one after both places, and raise the [next free number](../apps/galaxy-access/overview.md#features).
+3. In your last message, **remind the person** that the case has to go into the sheet, and name it. Offer to do it when you can write in Google Sheets. When you cannot, give them the rows to paste.
+4. A new case is one row below the last one, never a whole journey. Write it like the rows above: name and objective, precondition, numbered steps, and the expected results with the number of their step.
+5. Make the row green and struck through, by copying the format of another green row. When the pull request is closed without a merge, take the color away again.
 
 A case that we remove from `specs/` becomes red and struck through, like LOG-7, and **Skip / Note** gets "REMOVED", the date and the reason.
 Do not delete its row without a yes from the owner.
