@@ -132,7 +132,7 @@ Follow these steps again for another account.
    ```
 
 5. **Person:** add the environment variable `FNOX_AGE_KEY` with the private key `claude-cloud`. An agent never types it.
-6. **Agent in the cloud:** run `mise trust` and `mise run setup`, then `mise run check`, `mise run test:web` and `mise run test:web-ai`. All of them should pass. When setup cannot get `java`, the host `mise-java.jdx.dev` is missing.
+6. **Agent in the cloud:** run `mise trust` and `mise run setup`, then `mise run check` and `mise run test:web`, and `mise run test:web-ai` when [a case has an AI tag](../decisions/ai-tests.md#where-they-run). All of them should pass. When setup cannot get `java`, the host `mise-java.jdx.dev` is missing.
 7. **Agent in the cloud:** do one small ticket up to the pull request. Open `.agents/skills/tickets-claim/SKILL.md` as a file, because Claude finds our skills by name only when `mise run setup` ran before the session started. Check that its commits are **Verified**.
 8. Write down here what is different from this page.
 
@@ -207,7 +207,7 @@ The owner decided on 2026-12-31 that an agent there uses both:
 1. **wasmdroid, while you work.** Look at the app, and run the case that you change, before you push.
 2. **The run on GitHub, as the proof.** Only a green Android run there makes a change ready, because wasmdroid is only some weeks old and has another Android version than the emulator there.
 
-The commands are the same as everywhere: `mise run test:android --only APT-7` for a case, and `mise run android:open` to look at the app.
+The commands are the same as everywhere: `mise run test:android --only APT-1` for a case, and `mise run android:open` to look at the app.
 In Claude's cloud, they start this phone by themselves.
 The code is in `apps/galaxy-access/mobile/browser-phone`.
 To try it on another computer, set `ANDROID_PHONE=browser`.
@@ -217,7 +217,7 @@ To try it on another computer, set `ANDROID_PHONE=browser`.
 | Download, 1.3 GB, once in each new session | 32 seconds |
 | The phone is ready | 21 seconds |
 | Our app is installed and open | 74 seconds more |
-| APT-7, with the look-up of the time zone and the activation | 5 minutes, and it passed |
+| APT-7, which is a part of APT-1 now, with the look-up of the time zone and the activation | 5 minutes, and it passed |
 
 So it takes about as long as a run on GitHub, but the agent sees the screen, and it does not have to push first.
 A command there may take 10 minutes, so run more than one or two cases in the background.

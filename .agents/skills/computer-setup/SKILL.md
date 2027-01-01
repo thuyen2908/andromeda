@@ -130,14 +130,15 @@ Do not call the computer ready before every "Yes" of its level passed on this co
 | `mise run check` | Yes | Yes |
 | A first commit on a branch has the mark **Verified** on GitHub | Yes | Yes |
 | The agent can list the tickets | Yes | Yes |
-| Coded web test: `mise run test:web --only LOG-1,APT-7` | Yes | Yes |
-| AI web test: `mise run test:web-ai --only APT-3` | Yes | Yes |
-| Coded Android test: `mise run test:android --only LOG-1,APT-7` | No, GitHub does it | Yes |
-| AI Android test: `mise run test:android-ai --only APT-3` | No, GitHub does it | Yes |
+| Coded web test: `mise run test:web --only LOG-1,APT-1` | Yes | Yes |
+| AI web test: `mise run test:web-ai` | Yes | Yes |
+| Coded Android test: `mise run test:android --only LOG-1,APT-1` | No, GitHub does it | Yes |
+| AI Android test: `mise run test:android-ai` | No, GitHub does it | Yes |
 
+- **No case has an AI tag?** That is so since 2027-01-01. Look with `git grep -nE "@(web|android)-ai" -- "*.feature"`. When it finds nothing, leave out both rows about AI, and say so in the table at the end. The computer is ready without them.
 - **A case may have changed.** When one has no such tag any more, take another one from `apps/galaxy-access/specs`.
 - **The two Android runs go one after the other**, because they use the same phone.
-- **Only the owner can use our key for the AI model.** Offer everyone else to make [their own](../../../docs/onboarding.md#ai-tests). When they say no, the computer is ready without the AI tests, and you say so. GitHub runs only the AI cases that a pull request adds or changes. To see one there, start it with `gh workflow run tests.yml -f cases=APT-3`.
+- **Only the owner can use our key for the AI model.** Offer everyone else to make [their own](../../../docs/onboarding.md#ai-tests). When they say no, the computer is ready without the AI tests, and you say so. GitHub runs only the AI cases that a pull request adds or changes. To see one there, start it with `gh workflow run tests.yml -f cases=<number of an AI case>`.
 - **A new person waits for the owner**, who gives access and lets their key in. So let them ask on the first day, and do the rest meanwhile.
 - **When one fails, find out why.** The mistake can be in our code: on the first Windows laptop, the checks hung and the emulator was never found. Then repair it in a pull request.
 - **A platform without tests**, such as Windows and iOS today, is no reason to wait. Name it.
