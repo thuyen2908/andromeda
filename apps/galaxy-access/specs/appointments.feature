@@ -4,7 +4,7 @@ Feature: Appointments
     Given the merchant is signed in
 
   @APT-11 @web @android @toggle-off:add-edit-past-appts
-  Scenario: Refuse an appointment on a past date
+  Scenario: Refuse an appointment on a past day
     When I open the appointment book
     Then the book shows today, with a column for "Any Technician"
     When I go to the day before
