@@ -36,7 +36,7 @@ Labels are in [workflow](workflow.md).
 A ticket is **ready** when:
 
 - a person agreed that we do it
-- it has exactly one label, and a "Done when" [checklist](#checklists)
+- it has exactly one [label](workflow.md#labels) for its kind of work, and a "Done when" [checklist](#checklists)
 - it fits in one pull request
 - it has no open questions
 

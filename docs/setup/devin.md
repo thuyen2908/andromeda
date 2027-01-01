@@ -21,7 +21,8 @@ One account needs only one **workspace**, also for several GitHub accounts. A se
 6. **Agent:** in **Settings, Environment**, add this repo. Devin finds the blueprint on `main` by itself. Check that the source is **GitHub**, not **Database**, and that the build is green. After a later change of the file, choose **Sync** there.
 7. **Together:** let Devin [sign its commits](#signed-commits), because `main` accepts no others.
 8. **Person:** give Devin its own private key for the secrets.
-9. **Together:** assign one small ticket to Devin. Check that it works on a branch, runs `mise run check`, opens a pull request whose commits are **Verified**, and does not merge.
+9. **Agent:** make the [labels that start Devin](#labels-that-start-devin).
+10. **Together:** give one small ticket the label `devin:lite`. Check that it works on a branch, runs `mise run check`, opens a pull request whose commits are **Verified**, and does not merge.
 
 ## Settings
 
@@ -41,6 +42,32 @@ The rest stays as Devin sets it.
 | Review | Let Devin Review edit the description: off | Same reason as above. Other [tools](../pull-requests.md#ask-for-a-review) review our pull requests |
 | Preferences | Auto-approve child sessions, workflows and actions: off | Devin asks before it spends more or changes a setting |
 | Preferences | Pre-approve testing: off | Our tests make the [evidence](../pull-requests.md#evidence) |
+
+## Labels that start Devin
+
+Set up and tried on 2027-01-02.
+Devin chooses its agent before it reads the ticket, so the line "Preferred model to implement" cannot do it.
+Assigning a ticket always starts the default agent of the workspace, which is Normal.
+Only an **automation** can start another one, so there are three, and each waits for [its label](../workflow.md#which-agent-in-devin).
+
+- **In Linear:** the labels `devin:lite`, `devin:normal` and `devin:fusion` are in the group **Start Devin**, where a ticket can have only one at a time.
+- **In Devin:** under **Automations**, one for each label. To add another one, open the menu of an old one, choose **Duplicate**, and change its name, label and mode.
+
+| Setting | Value | Why |
+| --- | --- | --- |
+| Trigger | Linear, Label added, team Andromeda, the label | It starts only when somebody adds the label, and not for tickets that have it already |
+| Mode | The agent of the label | |
+| Run as | Creator | The [commits](#signed-commits) belong to the owner, as before |
+| Instructions | The same line as in the skill `andromeda-ticket`, see step 4 | |
+| Advanced, Auto-start child sessions | Off. It is on by default | Devin asks before it spends more |
+| Advanced, Network policy | Still on, as by default. The owner decides | It allows only Devin's own way to GitHub, so nothing else can be reached, also not staging |
+
+In the trial, Devin Lite started a few seconds after the label.
+It assigned the ticket to itself and moved it to In Progress, and that started no second session.
+Its last message also becomes a comment on the ticket.
+
+The default agent for the **API** is Fusion, and not Normal.
+So whoever starts a session there names the agent.
 
 ## Signed commits
 

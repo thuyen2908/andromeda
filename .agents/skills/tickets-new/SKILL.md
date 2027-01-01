@@ -12,8 +12,8 @@ A ticket here is work on our board. The app also has tickets, which are the bill
 3. Split the request into tickets that each fit in one pull request, and that each deliver something a person can see or check. A few [journeys](../../../docs/journeys.md) of one feature that share their steps are such a ticket, with the page of the feature. For a new test case, first find out whether it [joins a journey](../../../docs/journeys.md#a-new-test-case-join-or-start) that we have. "All the pages first" and "part 1 of 3" are not. The first ticket for something new runs from start to end with one real case, and we keep it and build on it.
 4. If one short question would make a ticket ready, ask it. Ask only what changes the ticket.
 5. For more than one ticket, first show the list: title, status, what it delivers, and which ticket it has to wait for. Create them after a yes. For more than ten, first count the tickets on the board and follow its [limits](../../../docs/board.md#limits).
-6. Create the tickets with exactly one label each. When one has to wait for another, create the other one first, and set "blocked by" on the board. A new test gets `tc:coded-test`. Only when the person asks for AI, it gets `tc:ai-test`, so never suggest AI as the normal way. Use Todo when the ticket is ready, as described in [the board](../../../docs/board.md#statuses). Otherwise use Backlog: it is only an idea, still unclear, or too big to split without decisions. When still in doubt, use Backlog.
-7. Reply with a link to each ticket and its status. When a person wants Devin to do it, name the [agent](../../../docs/workflow.md#which-agent-in-devin) that fits. In Claude's cloud, offer Devin yourself for a ticket that runs on Android, because [no Android runs there](../../../docs/setup/cloud.md#no-android-in-claudes-cloud). After a yes, assign it when the agent that fits is Normal, because that starts Normal. For another agent, the person starts the session in Devin. For one in Backlog, say what is missing, and that claiming it starts the talk to clear it up.
+6. Create the tickets with exactly one label each, for the kind of work. Never add a label that begins with `devin:` here, because it [starts Devin](../../../docs/workflow.md#which-agent-in-devin) at once. When one has to wait for another, create the other one first, and set "blocked by" on the board. A new test gets `tc:coded-test`. Only when the person asks for AI, it gets `tc:ai-test`, so never suggest AI as the normal way. Use Todo when the ticket is ready, as described in [the board](../../../docs/board.md#statuses). Otherwise use Backlog: it is only an idea, still unclear, or too big to split without decisions. When still in doubt, use Backlog.
+7. Reply with a link to each ticket and its status. When a person wants Devin to do it, name the [agent](../../../docs/workflow.md#which-agent-in-devin) that fits. In Claude's cloud, offer Devin yourself for a ticket that runs on Android, because [no Android runs there](../../../docs/setup/cloud.md#no-android-in-claudes-cloud). After a yes, add the label of that agent, such as `devin:normal`, and do not assign Devin. For one in Backlog, say what is missing, and that claiming it starts the talk to clear it up.
 
 ## Suggest AI tests to convert
 
@@ -75,12 +75,12 @@ A person wants to see which model to start, and how far they can trust the ticke
 
 ```text
 ---
-Preferred model to implement: Sonnet or higher, because every choice is made and one test checks it
+Preferred model to implement: Sonnet or higher, in Devin Normal, because every choice is made and one test checks it
 Written by: Opus 5.6, 2026-12-28
 Updated by: Sonnet 5.6, 2026-12-30, added the steps for Android
 ```
 
-- **Preferred model to implement** is the smallest one that should be enough, and a stronger one is always fine. Give the reason in a few words. Write the name without a version, because versions change:
+- **Preferred model to implement** is the smallest one that should be enough, and a stronger one is always fine. Name the agent in Devin next to it, so that a person knows which [label](../../../docs/workflow.md#which-agent-in-devin) to add. Give the reason in a few words. Write the name without a version, because versions change:
 
   | Preferred model to implement | The ticket | In Devin |
   | --- | --- | --- |
@@ -116,7 +116,7 @@ Make them work for a reader who follows them word by word:
 Look at the places yourself before you name them, and try what you can try in a few minutes, such as whether staging behaves as the case says.
 
 A ticket that still needs hard choices, or that touches secrets or who may do what, is not for a smaller model.
-Say so in the line "Preferred model to implement", and name a [stronger agent](../../../docs/workflow.md#which-agent-in-devin).
+Say so in the line "Preferred model to implement": "Opus or higher, in Devin Fusion".
 
 Before you move it to Todo, read it once like somebody who knows only this repo: is there a word, a choice or a check that they would have to ask about?
 Never put a username, a password, a PIN or a key in a ticket. Name the role instead.

@@ -25,7 +25,7 @@ How to reach the board, and when a ticket is ready, is in [board](board.md).
 
 ## Labels
 
-A ticket has exactly one label, and its pull request has the same one.
+A ticket has exactly one label for its kind of work, and its pull request has the same one.
 The names are equal in Linear and on GitHub.
 
 | Label | The work |
@@ -36,9 +36,13 @@ The names are equal in Linear and on GitHub.
 | `repo:docs` | Pages, and the skills and rules for agents |
 | `repo:dependencies` | Updates of libraries and tools. Only on GitHub, and Renovate sets it by itself |
 
+**Three more start Devin:** `devin:lite`, `devin:normal` and `devin:fusion`, each with [the agent of its name](#which-agent-in-devin).
+They are only in Linear, and a ticket can have one of them next to the label for its work.
+Add one only when Devin should start at once, and not when you create a ticket for later.
+
 ## Rules
 
-- **The assignee does the work.** Assigning Devin starts Devin. Claiming a ticket locally assigns that person.
+- **The assignee does the work.** Claiming a ticket locally assigns that person. Devin starts with a [label](#which-agent-in-devin), and not with an assignment.
 - **Only ready tickets are built.** Claiming one from Backlog starts a talk to make it ready, not the work.
 - **A claimed ticket is not free.** Ask before taking it over.
 - **One ticket, one worktree, one branch, one pull request.** Do several tickets one after another.
@@ -67,15 +71,21 @@ Afterwards the agent says what it did, with the links.
 ## Which agent in Devin
 
 Devin has several agents, and the choice decides most of the cost.
-The line "Preferred model to implement" in a ticket says [which one fits](../.agents/skills/tickets-new/SKILL.md#the-last-lines).
+The line "Preferred model to implement" in a ticket [names the one that fits](../.agents/skills/tickets-new/SKILL.md#the-last-lines), such as "in Devin Normal".
+Devin cannot choose it by itself, because the agent is set before it reads the ticket.
+So **add the label of that agent to the ticket in Linear**, or ask an agent to add it.
+Devin starts within seconds.
 
-| The ticket | Agent |
-| --- | --- |
-| `tc:ai-test`, `tc:coded-test`, for a smaller model | **Normal**. It is the default since 2026-12-27, so assigning the ticket in Linear is enough. The first ticket ran on Fusion, and used 14% of the weekly quota or more |
-| `repo:setup` or `repo:docs`, when it is small and clear, such as a docs fix | **Lite**. Start a session in Devin, choose it there, and write `@skills:andromeda-ticket` with the link to the ticket |
-| Any, when the ticket says that it is not for a smaller model | **Fusion**, from the start. Do not assign it in Linear, because that starts Normal. Start a session in Devin, as for Lite |
-| Any, when Lite or Normal stopped or is stuck | **Fusion**. A person switches in the same session |
-| Any, when Fusion tried twice and is stuck | **Claude Opus 5.6**. A person switches in the same session |
+| The ticket | Agent | Label |
+| --- | --- | --- |
+| A small change that is described completely, such as a docs fix | **Lite** | `devin:lite` |
+| For a smaller model, such as most of `tc:coded-test` | **Normal** | `devin:normal` |
+| Not for a smaller model | **Fusion**, from the start. The first ticket ran on it, and used 14% of the weekly quota or more | `devin:fusion` |
+
+- **Do not assign the ticket to Devin as well.** Assigning it starts Devin too, always with Normal, and then two sessions would do the same work.
+- **Lite or Normal stopped or is stuck?** A person switches to **Fusion** in the same session. A new label would start a second one.
+- **Fusion tried twice and is stuck?** A person switches to **Claude Opus 5.6** in the same session, as long as Devin has it.
+- **To start the same ticket again**, take the label off and add it again. First look whether a pull request or a session is still open.
 
 Findings of a [review](pull-requests.md#ask-for-a-review) stay in the same session, because it knows the ticket.
 When that session runs on Lite and a finding is about code, switch it to Normal first.
