@@ -47,7 +47,7 @@ It gives each visitor a score, and a program can get a low one.
 We do not know yet whether a test gets through.
 Do not replace it with a fake one, because it protects the website and the developers decide about it.
 
-**The clean way around it is a setting of the store**, but it does not work on staging yet.
+**The clean way around it is a setting of the store**, but it does not work on staging yet. [Why we chose it](../../../docs/decisions/booking-without-captcha.md).
 With **Online Appt OTP Verify** on, in the portal under **Settings > Email & SMS**, the customer proves the phone number with a code by text message.
 Then the last step has no robot switch, and the page never asks Google.
 We tried it in our store on 2027-01-01, four times:
@@ -80,7 +80,7 @@ The old web tests of the owner did it like this, and we have not tried it here y
 
 ## Probably bugs
 
-We saw this, and no test relies on it until the developers answer.
+We saw this, and no test relies on it. The owner told the developers on 2027-01-01.
 
 | What we saw | How sure |
 | --- | --- |
