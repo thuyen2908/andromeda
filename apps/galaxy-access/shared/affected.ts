@@ -77,6 +77,7 @@ const stepsIn = (text: string) =>
 
 /** The tags of the cases that use a step of these files. */
 function usersOf(files: string[], specs: Iterable<string>): string[] {
+  if (files.length === 0) return [];
   const phrases = files.flatMap(phrasesOf);
   // `<name>` is a value from an `Examples` table. Nobody here fills it in, so it can be any phrase.
   const isUsed = (step: string) => /<[^<>]+>/.test(step) || phrases.some((phrase) => phrase.test(step));
