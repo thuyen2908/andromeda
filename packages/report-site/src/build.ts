@@ -15,7 +15,7 @@ import { basename, join, resolve } from "node:path";
 
 import { execa } from "execa";
 
-import { dashboardPage, readFeatures } from "./dashboard.ts";
+import { dashboardPage, readFeatures, unknownErrors } from "./dashboard.ts";
 import { firstPage, listPage, reportPage } from "./page.ts";
 import {
   addRun,
@@ -330,6 +330,12 @@ for (const picture of ["icon.png", "xsofts.webp", "andromeda.webp"]) {
 // Not for the bucket. It tells `bucket.ts` which reports to leave there.
 writeFileSync(join(upload, "keep.json"), JSON.stringify(reports()));
 writeFileSync(join(upload, "index.html"), firstPage(runs.at(-1)?.number, reports()));
+
+// Not for the bucket either. `remind.ts` makes tickets out of it.
+const histories = reports()
+  .toReversed()
+  .map((number) => readFileSync(historyOf(number), "utf8").trim());
+writeFileSync(join(folder, "unknown-errors.json"), JSON.stringify(unknownErrors(histories, runs)));
 
 // Everybody can open these files, so the last look is at exactly what goes online.
 const found = findSecrets(upload);
