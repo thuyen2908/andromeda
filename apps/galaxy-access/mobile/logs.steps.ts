@@ -11,7 +11,9 @@ When(
   "I open the log {string} with the PIN of the role {string}",
   async ({ app, pinOf }, log: string, role: string) => {
     await openMenu(app);
-    await app.tapText("Logging");
+    await app.run({ extendedWaitUntil: { visible: "Logging", timeout: 30_000 } });
+    // The menu can stay unfolded from the log before, and another tap would close it.
+    if (!(await app.screen()).some(({ text }) => text === log)) await app.tapText("Logging");
     await app.tapText(log);
     if (log === "Activity Log") await hideLogins(app, pinOf(role));
     else await enterPin(app, pinOf(role));

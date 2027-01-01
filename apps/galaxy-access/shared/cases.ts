@@ -1,4 +1,4 @@
-/** The words of `--only`, such as "APT, LOG-3" or "toggle-on:add-edit-past-appts". They go into a pattern and a command, so nothing else gets through. */
+/** The words of `--only`, such as "APT, LOG-1" or "toggle-on:add-edit-past-appts". They go into a pattern and a command, so nothing else gets through. */
 export function wordsOf(only: string): string[] {
   const words = only
     .split(/[\s,]+/)
@@ -6,7 +6,7 @@ export function wordsOf(only: string): string[] {
     .map((word) => word.replace(/^@/, ""));
   const wrong = words.find((word) => !/^(?:toggle-(?:on|off):)?[\w-]+$/.test(word));
   if (wrong !== undefined || (only !== "" && words.length === 0)) {
-    throw new Error(`"${wrong ?? only}" is no tag. Write them like this: APT, LOG-3`);
+    throw new Error(`"${wrong ?? only}" is no tag. Write them like this: APT, LOG-1`);
   }
   return words;
 }

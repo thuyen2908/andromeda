@@ -27,4 +27,6 @@ Each page starts with the entries of today, and can be empty.
 
 - The menu entry can have the same text as the title of its page, so look for the title in the header.
 - The Activity Log shows the login of the store in its column **User**. It is a secret, and everyone can see our videos. So the steps hide that column.
+- The menu stays unfolded. When you open it again from inside a log, "Logging" is open already, and another click closes it. Seen on the web on 2027-01-01.
+- The menu has no "Connection Log", which the old case LOG-7 opens. Seen on the web and on Android on 2027-01-01.
 - On Android, the entries below **Inbound SMS** are partly outside the menu. Scroll before you tap them.

@@ -44,7 +44,7 @@ When nothing is changed, it is a full run.
 | Or only these cases | A list of features, cases or other tags, such as `APT, ONLINE`, `APT-11` or `toggle-on:add-edit-past-appts`. It counts instead of the first field |
 | Platform | All, web or Android |
 
-On your own computer it is `mise run test:web --only APT,LOG-3`, and with GitHub's command `gh workflow run tests.yml -f cases=APT -f platform=web`.
+On your own computer it is `mise run test:web --only APT,LOG-1`, and with GitHub's command `gh workflow run tests.yml -f cases=APT -f platform=web`.
 
 - **No case needs a new tag for this**, because its number starts with the prefix of its feature, see the [features](../../apps/galaxy-access/overview.md#features).
 - **A small run is not on the report page.** There, it would look as if all the other cases were gone. Its page on GitHub has the report with the videos for 7 days.
