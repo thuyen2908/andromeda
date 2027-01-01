@@ -52,7 +52,7 @@ Feature: Gift cards
     Gift card: 2222, 1111, 0987654321
     Amount entered: 2222
 
-    Expected, with the number of the step:
+    Look twice. Expected, with the number of the step:
     [2] See the employee "Alan" in the employee list
     [3] See the "Ticket View" screen
     [4] See a new customer "Duplicate" on ticket
