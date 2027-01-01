@@ -122,7 +122,11 @@ async function editDatabase(device: string, edit: (db: DatabaseSync) => void): P
       if (size === undefined) continue;
       const { stdout } = await execa(adbProgram, ["-s", device, "exec-out", asAdmin(`cat '${file}${end}'`)], {
         encoding: "buffer",
+        stripFinalNewline: false,
         timeout: 60_000,
+      }).catch(() => {
+        // Never the error itself: it holds what came so far, and everyone can read the log on GitHub.
+        throw new Error("Could not read the app's database from the phone.");
       });
       // Half a file would go back to the phone, and the app would lose what it wrote last.
       if (stdout.length !== size)
