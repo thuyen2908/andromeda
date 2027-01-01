@@ -45,6 +45,7 @@ Whoever adds a case to `specs/` adds it to the sheet too, also when it joins a j
    ```
 
    The first word is the prefix of the feature, and the others describe the case.
+   `mise run case:list` shows all prefixes, and `mise run case:list APT` all cases of one.
    Raise the [next free number](../apps/galaxy-access/overview.md#features) too.
 
 2. **Is a similar case the same one?** Then take its number and its row, and add no second one. A row without a number gets the one of the command. When another case in `specs/` has its number already, ask.
@@ -61,7 +62,7 @@ Somebody asks, for example: "Move the new cases from the sheet to our code."
 
 1. Take the rows without color. Tell the person how many there are in each feature, and ask which ones they want when they did not say.
 2. **A row without a number** gets one from `mise run case:number`. Write it into the sheet and raise the table. A number that is there stays, unless another case in `specs/` has it. Then ask.
-3. **A group that we do not have**, such as a new kind of payment, needs [its own row and prefix](writing-tests.md#the-number-of-a-case) in the table of features.
+3. **A group that we do not have**, such as a new kind of payment, is often only in the sheet, so look at `mise run case:list` first. In `specs/`, it needs [its own row and prefix](writing-tests.md#the-number-of-a-case) in the table of features.
 4. Decide for each case whether it [joins a journey or starts one](journeys.md#a-new-test-case-join-or-start), and write it as a [placeholder](writing-tests.md#a-case-that-nobody-has-automated-yet). Change no meaning. Write what **Skip / Note** says in English.
 5. Never copy a PIN, a login, an address or a real customer. The repo is public, so write the [stand-in](writing-tests.md#a-case-that-nobody-has-automated-yet), such as `<PIN: Owner>`.
 6. Open the pull request, and then make the rows green and struck through. When it is closed without a merge, take the color away again.

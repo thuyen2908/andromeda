@@ -1,5 +1,6 @@
 // Compares our test cases with the public list of the Google Sheet, see docs/test-case-sheet.md.
-// `mise run case:number APT zoom control` finds the number for a new case, and `mise run check` looks for numbers that stand for two cases.
+// `mise run case:list` shows the groups, `mise run case:number APT zoom control` finds the number for a new case,
+// and `mise run check` looks for numbers that stand for two cases.
 import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -70,6 +71,24 @@ export const findSimilar = (words: string, rows: Row[]): Row[] =>
     .slice(0, 10)
     .map(({ row }) => row);
 
+const prefixOf = (number: string) => number.replace(/-\d+$/, "");
+
+/** All cases of both places by their number, with the name of the sheet first. */
+const allCases = (rows: Row[], names: Map<string, string>): Map<string, string> =>
+  new Map([...names, ...rows.flatMap(({ number, name }) => (number ? [[number, name] as const] : []))]);
+
+/** One line for each group, with a case as an example, because some groups are only in the sheet. */
+export const listGroups = (rows: Row[], names: Map<string, string>): string[] =>
+  [...Map.groupBy(allCases(rows, names), ([number]) => prefixOf(number))].map(
+    ([prefix, cases]) =>
+      `${prefix}: ${cases.length} cases, the next number is ${prefix}-${nextNumber(prefix, rows, names)}. Such as "${cases[0]?.[1]}"`,
+  );
+
+export const listCases = (prefix: string, rows: Row[], names: Map<string, string>): string[] =>
+  [...allCases(rows, names)]
+    .filter(([number]) => prefixOf(number) === prefix)
+    .map(([number, name]) => `${number}, ${name}`);
+
 async function loadSheet(): Promise<Row[]> {
   const answer = await fetch(address, { signal: AbortSignal.timeout(10_000) });
   const text = await answer.text();
@@ -79,8 +98,10 @@ async function loadSheet(): Promise<Row[]> {
 }
 
 if (import.meta.main) {
-  const [wanted, ...words] = process.argv.slice(2);
-  const prefix = wanted?.toUpperCase();
+  const [task = "check", wanted = "", ...words] = process.argv.slice(2);
+  const prefix = wanted.toUpperCase();
+  if (task === "number" && !/^[A-Z]{2,8}$/.test(prefix))
+    throw new Error("Say which group, such as: mise run case:number APT zoom control");
   const app = join(import.meta.dirname, "..");
   const specs = globSync("specs/**/*.feature", { cwd: app }).map((file) =>
     readFileSync(join(app, file), "utf8"),
@@ -88,9 +109,17 @@ if (import.meta.main) {
   const names = readNames(specs.join("\n"));
   try {
     const rows = await loadSheet();
-    if (prefix) {
+    const isNew = listCases(prefix, rows, names).length === 0;
+    if (task === "list") {
+      const lines = prefix ? listCases(prefix, rows, names) : listGroups(rows, names);
+      console.log(lines.length > 0 ? lines.join("\n") : `No case begins with ${prefix}-.`);
+    } else if (task === "number") {
       for (const { number = "no number", name } of findSimilar(words.join(" "), rows))
         console.log(`Similar: ${number}, ${name}`);
+      if (isNew)
+        console.log(
+          `No case begins with ${prefix}- yet. Look at \`mise run case:list\` first, because the group can have another name.`,
+        );
       console.log(
         `The next number is ${prefix}-${nextNumber(prefix, rows, names)}. Take it only when no similar case is the same one.`,
       );
@@ -109,8 +138,8 @@ if (import.meta.main) {
         console.log(`Remind the person to add ${number}, "${name}", to the sheet.`);
     }
   } catch (error) {
-    console.error(`Nobody could look into the sheet: ${String(error)}`);
+    console.error(`No answer from the sheet: ${String(error)}`);
     // Without the sheet, a number would be a guess. But the checks must not depend on Google.
-    if (prefix) process.exitCode = 1;
+    if (task !== "check") process.exitCode = 1;
   }
 }

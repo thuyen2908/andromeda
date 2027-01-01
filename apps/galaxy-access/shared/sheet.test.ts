@@ -1,6 +1,14 @@
 import { expect, test } from "vitest";
 
-import { findClashes, findSimilar, nextNumber, readNames, readSheet } from "./sheet.ts";
+import {
+  findClashes,
+  findSimilar,
+  listCases,
+  listGroups,
+  nextNumber,
+  readNames,
+  readSheet,
+} from "./sheet.ts";
 
 const rows = readSheet(
   [
@@ -47,4 +55,16 @@ test("a new number is higher than all others, also than one of a removed case", 
 test("shows the most similar case first", () => {
   expect(findSimilar("note for multiple services", rows)[0]?.number).toBe("APT-78");
   expect(findSimilar("the", rows)).toEqual([]);
+});
+
+test("lists the groups of both places, and the cases of one", () => {
+  const more = new Map([...names, ["GC-4", "Sell a gift card"]]);
+  expect(listGroups(rows, more).map((line) => line.split(".")[0])).toEqual([
+    "APT: 3 cases, the next number is APT-79",
+    "GC: 1 cases, the next number is GC-5",
+    "LOG: 1 cases, the next number is LOG-8",
+  ]);
+  expect(listCases("LOG", rows, more)).toEqual(["LOG-7, Open the Connection Log page"]);
+  // A prefix can be the beginning of another one, such as PAY and PAYROLL.
+  expect(listCases("AP", rows, more)).toEqual([]);
 });
