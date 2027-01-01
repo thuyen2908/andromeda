@@ -21,7 +21,8 @@ Each program has a name, a badge, a fee for a month, a fee for a year, and these
 | Discount on gift cards | A percent or an amount, and for how many cards in a month |
 | Birthday reward | A free service, a discount, or a discount on a gift card |
 
-- **A year has more uses.** The uses of a month count times the **Annual Uses Multiplier**, such as 12. The fee does not change with it.
+- **A service that is not in the list of the program costs the full price.** The code of the app, read on 2027-01-02, makes its discounts only from the two lists, and our cases expect the same. The portal says the opposite, see [probably bugs](#probably-bugs).
+- **A year has more uses.** The uses of a month count times the **Annual Uses Multiplier**, such as 12. In the code of the app, that counts for gift cards too. The fee does not change with it.
 - **The birthday reward** counts on the day itself, in the month, or some days around it. With 3 days, it begins 3 days before the birthday and ends 3 days after. It needs the birthday in the profile of the customer.
 
 ## Set it up
@@ -48,7 +49,7 @@ Whether a receipt is printed is a choice of each POS profile, **Print Membership
 - **Look at one:** the customer, tab **Membership**. It has the status, the price, both dates, what is left of each benefit, and what happened.
 - **All cards:** the page **Membership Cards**, with Print, Deactivate and **Renew**.
 - **Renew** adds the new uses to those that are left, and moves the end. A month with 1 use, renewed with a year of 12, has 13 uses. A card that ends on 11/26/2026 then ends on 11/26/2027.
-- **The Membership Log** is under [Logging](logs.md). It lists new cards, renewals and used benefits.
+- **The Membership Log** is under [Logging](logs.md). It lists new cards ("ActivateNew"), renewals and used benefits.
 
 ## Our test store
 
@@ -74,10 +75,10 @@ The amounts in the cases MEM-1 to MEM-8 fit only when the programs look like thi
 With **Apply Mode** on **Automatically**, one card is used at once.
 With several cards, the app asks which one.
 
-## Ask a person first
+## Probably bugs
 
-| What does not fit | Where |
+We saw this, and no test relies on it.
+
+| What we saw | How sure |
 | --- | --- |
-| The portal says that services that are not in the list "are discounted every time". In MEM-2 and MEM-4, they cost the full price, such as Pedicure with Bronze | A picture of the document, and our cases |
-| The uses of gift cards in a year are the uses of a month "by 12". The other benefits use the **Annual Uses Multiplier** | Text of the document |
-| The log is said to write "Active New", and a picture shows "ActivateNew" | Text and picture of the document |
+| In the portal, the form of a program says "Services not listed are discounted every time", below **Discount Limits**. The app gives them no discount | The text is in a picture of the document, and the rest is in the code of the app. Nobody has tried it on a ticket yet |
