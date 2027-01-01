@@ -3,7 +3,7 @@ import "package://github.com/jdx/hk/releases/download/v2.18.0/hk@2.18.0#/Builtin
 
 hooks {
   // Setup after a checkout or a pull is not here, see packages/repo-setup/src/auto-setup.ts.
-  // Quick checks on the staged files. `mise run check` does the full set.
+  // Quick checks on the staged files. `mise run check` does all of them.
   ["pre-commit"] {
     fix = true
     stash = "git"
