@@ -31,7 +31,7 @@ The agent decides where it goes, and says why in one sentence: "TKT-70 joins TKT
 
 3. **One no?** Then it starts a new journey. When the right journey is full, split it into two jobs, and never in the middle of one.
 
-In both cases, it takes the next free [number](writing-tests.md#the-number-of-a-case) of its feature.
+In both cases, it takes the next free [number](writing-tests.md#the-number-of-a-case) of its feature, and gets a row of its own in [the sheet with all test cases](test-case-sheet.md#from-the-repo-to-the-sheet).
 When nobody automates it yet, it is a [placeholder](writing-tests.md#a-case-that-nobody-has-automated-yet), or a new part of one.
 
 ### Amounts of money
