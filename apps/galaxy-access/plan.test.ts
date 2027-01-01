@@ -51,6 +51,9 @@ const ai = (different: string[]) =>
 test("in a pull request, AI does only the cases that are new or changed there", () => {
   expect(ai([])).toEqual([]);
   expect(ai(["@TKT-9 @web-ai:helium", "@TKT-10 @android-ai"])).toMatchObject([{ only: "TKT-9" }]);
+  expect(planPullRequest(cases, { web: [], android: [] }, ["@TKT-9 @web-ai"]).says).toMatch(
+    /^Web: no case with code. With AI: TKT-9. Android: no case, because/,
+  );
 });
 
 test.each<[string, Partial<Choice>, string, number, number]>([

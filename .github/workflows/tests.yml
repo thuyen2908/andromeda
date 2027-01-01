@@ -51,7 +51,12 @@ on:
     paths:
       - .github/workflows/tests.yml
       - apps/galaxy-access/**
+      - packages/app-files/**
       - packages/pool/**
+      # The tools, the commands and the libraries of the tests.
+      - mise.toml
+      - mise.lock
+      - pnpm-lock.yaml
       - "!**/*.md"
 
 permissions:

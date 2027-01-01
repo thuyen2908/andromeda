@@ -75,15 +75,11 @@ export function phrasesOf(code: string): RegExp[] {
 const stepsIn = (text: string) =>
   [...text.matchAll(/^ *(?:Given|When|Then|And|But|\*) +(.*?) *$/gm)].map(([, step = ""]) => step);
 
-/** The tags of the cases that use a step of these files. `others` has the code of the other step files of the platform. */
-function usersOf(files: string[], others: string[], specs: Iterable<string>): string[] {
+/** The tags of the cases that use a step of these files. */
+function usersOf(files: string[], specs: Iterable<string>): string[] {
   const phrases = files.flatMap(phrasesOf);
-  const elsewhere = others.flatMap(phrasesOf);
-  const isUsed = (step: string) => {
-    const fits = (phrase: RegExp) => phrase.test(step);
-    // A step that no file knows can be a phrase with a value from a table, such as `<name>`.
-    return phrases.some(fits) || !elsewhere.some(fits);
-  };
+  // `<name>` is a value from an `Examples` table. Nobody here fills it in, so it can be any phrase.
+  const isUsed = (step: string) => /<[^<>]+>/.test(step) || phrases.some((phrase) => phrase.test(step));
   return [...specs].flatMap((text) => {
     const { top, cases } = casesOf(text);
     return cases
@@ -92,6 +88,17 @@ function usersOf(files: string[], others: string[], specs: Iterable<string>): st
       .filter(isReady);
   });
 }
+
+/** The same list is in .github/workflows/tests.yml, because GitHub starts no run for anything else. */
+export const startsTests = [
+  ".github/workflows/tests.yml",
+  "apps/galaxy-access/",
+  "packages/app-files/",
+  "packages/pool/",
+  "mise.toml",
+  "mise.lock",
+  "pnpm-lock.yaml",
+];
 
 const platforms = { web: "web", android: "mobile" };
 const folderOf = (file: string) => file.split("/")[0] ?? "";
@@ -110,9 +117,7 @@ export interface Repo {
 /** The tags of the cases that can break on each platform, or "all". */
 export function affectedCases({ changed, specs, steps, before }: Repo): Record<Platform, string[] | "all"> {
   const files = changed
-    .filter((file) =>
-      /^(?:apps\/galaxy-access|packages\/pool)\/|^\.github\/workflows\/tests\.yml$/.test(file),
-    )
+    .filter((file) => startsTests.some((place) => file.startsWith(place)))
     .filter((file) => !/\.md$|\.test\.ts$/.test(file))
     .map((file) => file.replace(/^apps\/galaxy-access\//, ""))
     .filter((file) => !/^specs\/.*\.feature$/.test(file));
@@ -122,10 +127,11 @@ export function affectedCases({ changed, specs, steps, before }: Repo): Record<P
   const on = (platform: Platform): string[] | "all" => {
     const own = files.filter((file) => folderOf(file) === platforms[platform]);
     if (isShared || own.some((file) => !file.endsWith(".steps.ts"))) return "all";
-    const ofPlatform = [...steps].filter(([file]) => folderOf(file) === platforms[platform]);
-    const code = (isChanged: boolean) =>
-      ofPlatform.filter(([file]) => own.includes(file) === isChanged).map(([, text]) => text);
-    const users = own.length > 0 ? usersOf(code(true), code(false), specs.values()) : [];
+    // One that is gone has no phrases any more, and then its cases need another file, which is here too.
+    const users = usersOf(
+      own.map((file) => steps.get(file) ?? ""),
+      specs.values(),
+    );
     return [...new Set([...different, ...users])];
   };
   return { web: on("web"), android: on("android") };

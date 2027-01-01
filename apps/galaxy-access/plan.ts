@@ -93,13 +93,16 @@ export function planPullRequest(
   const say = (platform: Platform, name: string): string => {
     const wanted = affected[platform];
     const total = numbersOf(cases.filter(isOn(platform))).length;
-    if (wanted === "all") return `${name}: all ${total} cases, because shared code has changed.`;
+    const byAi = numbersOf(different.filter(isByAi(platform)));
+    const ai = byAi.length > 0 ? ` With AI: ${byAi.join(", ")}.` : "";
+    if (wanted === "all") return `${name}: all ${total} cases, because shared code has changed.${ai}`;
     const numbers = numbersOf(wanted.filter(isOn(platform)));
-    if (numbers.length === 0) return `${name}: no case, because nothing that runs there has changed.`;
+    if (numbers.length === 0)
+      return `${name}: ${ai ? `no case with code.${ai}` : "no case, because nothing that runs there has changed."}`;
     const others = total - numbers.length;
     return others > 0
-      ? `${name}: ${numbers.join(", ")}. This pull request cannot break the other ${others}, so they did not run.`
-      : `${name}: all ${total} cases, because they use what has changed.`;
+      ? `${name}: ${numbers.join(", ")}. This pull request cannot break the other ${others}, so they did not run.${ai}`
+      : `${name}: all ${total} cases, because they use what has changed.${ai}`;
   };
   return {
     web: partsOf("web"),
