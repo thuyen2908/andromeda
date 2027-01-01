@@ -86,6 +86,28 @@ test("counts what is automated, also a case that the list does not have yet", ()
   expect(html).toContain("<b>17</b> of 22 cases");
 });
 
+test("a journey with open parts is not done, and the page says so", () => {
+  const open = `@GC-1 @web
+  Scenario: Life of a gift card
+    When I sell one
+
+    # Not automated yet:
+    #
+    # Part GC-3: Pay with it
+
+@GC-2 @web
+  Scenario: Another one
+    When I sell two`;
+  const features = readFeatures(table, open);
+  const history = [line(61, [{ tag: "GC-1" }, { tag: "GC-2" }])];
+  const html = dashboardPage(allure, { runs: [run(61)], history, features, repo: "o/r", newestTime });
+  expect(html).toContain("<b>1</b> of 2 cases");
+  expect(html).toContain("1 more in part");
+  expect(html).toContain("Gift cards: 1 of 2 cases, 50%, and 1 in part");
+  // No such journey, so nothing about it.
+  expect(draw([line(61, [{ tag: "GC-1" }])])).not.toContain("in part");
+});
+
 test("says since when a case fails, and names the oldest first", () => {
   const bad = { status: "failed", message: "Error: There is no button PAY" };
   const html = draw([
