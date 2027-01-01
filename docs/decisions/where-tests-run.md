@@ -111,6 +111,27 @@ In the `config.ini` of the phone, `hw.gpu.enabled=yes` and `hw.gpu.mode=host` le
 Ask `emulator -accel-check` before you change Windows.
 There, it said that WHPX is usable, although the feature "Windows Hypervisor Platform" was off and WSL was on.
 
+## See the window
+
+The emulator of a command has no window, so it does not get in your way.
+Set `ANDROID_WINDOW=1` to watch it, for `mise run android:open` and the Android tests.
+The window closes when the command ends.
+
+In PowerShell, where it stays set until you close the terminal:
+
+```powershell
+$env:ANDROID_WINDOW = "1"
+mise run test:android --only LOG-1
+```
+
+In bash or zsh:
+
+```sh
+ANDROID_WINDOW=1 mise run test:android --only LOG-1
+```
+
+Do not touch the app in the window during a test, because a click changes what the test sees.
+
 ## Only our own emulator
 
 A test installs an app, changes settings and empties the staging app.
