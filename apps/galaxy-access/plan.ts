@@ -124,7 +124,9 @@ const read = (pattern: string) =>
 
 /** GitHub tests a pull request as it would be after the merge, so the first parent is the branch that it goes into. */
 function readPullRequest(specs: Map<string, string>) {
-  const old = new Set(git("ls-tree", "-r", "-z", "--name-only", "HEAD^1", "specs").split("\0"));
+  const old = new Set(
+    git("ls-tree", "-r", "-z", "--name-only", "HEAD^1", "specs", "web", "mobile").split("\0"),
+  );
   const before = (file: string) => (old.has(file) ? git("show", `HEAD^1:./${file}`) : "");
   // A file with a new name is two: the old one is gone, and the new one is there.
   const changed = git("diff", "-z", "--name-only", "--no-renames", "HEAD^1", "HEAD")

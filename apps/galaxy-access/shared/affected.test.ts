@@ -105,6 +105,13 @@ test("a step file that it cannot read counts for every case", () => {
   expect(fits('When("I see one table(s)", look);', "anything")).toBe(true);
 });
 
+test("a case that still uses the old words of a step runs, and then it fails", () => {
+  const renamed = new Map([...steps, ["web/a.steps.ts", 'When("I walk home", go);'] as const]);
+  const before = (file: string) => specs.get(file) ?? steps.get(file) ?? "";
+  const changed = [full("web/a.steps.ts")];
+  expect(short(affectedCases({ changed, specs, steps: renamed, before }).web)).toContain("A-1");
+});
+
 test("the workflow starts for the same files as the plan knows", () => {
   const workflow = readFileSync(join(import.meta.dirname, "../../../.github/workflows/tests.yml"), "utf8");
   const [, paths = ""] = /^ {4}paths:\n((?: {6}.*\n)+)/m.exec(workflow) ?? [];

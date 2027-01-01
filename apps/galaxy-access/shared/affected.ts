@@ -128,11 +128,9 @@ export function affectedCases({ changed, specs, steps, before }: Repo): Record<P
   const on = (platform: Platform): string[] | "all" => {
     const own = files.filter((file) => folderOf(file) === platforms[platform]);
     if (isShared || own.some((file) => !file.endsWith(".steps.ts"))) return "all";
-    // One that is gone has no phrases any more, and then its cases need another file, which is here too.
-    const users = usersOf(
-      own.map((file) => steps.get(file) ?? ""),
-      specs.values(),
-    );
+    // Also the phrases from before, because a case can still use one that has a new name or is gone.
+    const code = own.flatMap((file) => [steps.get(file) ?? "", before(file)]);
+    const users = usersOf(code, specs.values());
     return [...new Set([...different, ...users])];
   };
   return { web: on("web"), android: on("android") };
