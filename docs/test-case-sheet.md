@@ -33,7 +33,7 @@ The number in **ID** is the [number of the case](writing-tests.md#the-number-of-
 
 Whoever adds a case to `specs/` adds it to the sheet too, also when it joins a journey.
 
-1. Search the sheet for the case first, by its words and not only by its number. When a row without color describes it, take that number and that row, and add no second one.
+1. Search the sheet for the case first, by its words and not only by its number. When a row without color describes it, take that row and its number, and add no second one. A row without a number gets one as in step 2. When another case in `specs/` has its number already, ask.
 2. Otherwise, look for the highest number of its feature in the sheet. Take the next one after both places, and raise the [next free number](../apps/galaxy-access/overview.md#features).
 3. In your last message, **remind the person** that the case has to go into the sheet, and name it. Offer to do it when you can write in Google Sheets. When you cannot, give them the rows to paste.
 4. A new case is one row below the last one, never a whole journey. Write it like the rows above: name and objective, precondition, numbered steps, and the expected results with the number of their step.
