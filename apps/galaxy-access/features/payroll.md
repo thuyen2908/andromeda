@@ -33,6 +33,14 @@ The share is split into **Check** and **Cash**, such as 60% and 40%.
 
 **Show Payroll Formula** prints the formula next to each line, which helps to check a number by hand.
 
+## Good to know for a test
+
+Seen on the web on 2027-01-02, in a store without a paid ticket:
+
+- **The server calculates the payroll.** So a [switch in a tag](../../../docs/writing-tests.md#switches-of-the-store) changes nothing here.
+- **Some views are pictures without text:** the **Employee View** in Payroll, the receipt in **Quick Payroll**, and the reports in **Close Out**. The **Owner View** and the tab **TIMESHEET** are text.
+- **The Owner View comes some seconds after the click on a person.** Wait for "Payroll Date:".
+
 ## Ask a person first
 
 The manual calls Pay 1 cash and Pay 2 check.
