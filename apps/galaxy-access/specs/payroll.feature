@@ -509,7 +509,8 @@ Feature: Payroll
     [27] See the current ticket in closed tickets
     [28] See the selected "SERVICE" tab on the Home page
 
-  @PAYROLL-10 @todo
+  # Not now: the old test was switched off because of a bug, and nobody has checked since (2027-01-02). See AND-90.
+  @PAYROLL-10 @blocked
   Scenario: Recalculate payroll after a commission change (new employee)
     New employee, ticket, payroll, commission change, recalculation, checks, then full cleanup
     Note: It was switched off in the old web tests, because of a bug.
@@ -694,7 +695,8 @@ Feature: Payroll
     [89] See a popup dialog with title "Delete Confirmation"
     [90] Do NOT see the Employee "current employee" in the Employees list
 
-  @PAYROLL-11 @todo
+  # Not now: the old test was switched off because of a bug, and nobody has checked since (2027-01-02). See AND-90.
+  @PAYROLL-11 @blocked
   Scenario: Recalculate payroll after a check percent change (new employee)
     New employee, ticket, payroll, Check change, recalculation, checks, then full cleanup
     Note: It was switched off in the old web tests, because of a bug.

@@ -1,6 +1,7 @@
 Feature: Kiosk
 
-  @KIOSK-1 @todo
+  # Not now: we do not have the kiosk app (2027-01-02). See AND-90.
+  @KIOSK-1 @blocked
   Scenario: Confirm a POS appointment on the kiosk
     The appointment confirmed on the kiosk reaches the waiting list of the POS
     Note: It needs the kiosk app next to the app.
@@ -58,7 +59,8 @@ Feature: Kiosk
     [20] See a popup dialog with title "Confirm Delete"
     [21] Do NOT see the customer "Bonnie" booked
 
-  @KIOSK-2 @todo
+  # Not now: we do not have the kiosk app (2027-01-02). See AND-90.
+  @KIOSK-2 @blocked
   Scenario: Walk-in on the kiosk reaches the POS waiting list
     The walk-in is listed with the technician chosen on the kiosk
     Note: It needs the kiosk app next to the app.
@@ -96,7 +98,8 @@ Feature: Kiosk
     [10] See the service "MANI & PEDI" in the waiting list
     [10] See the technician "<technician>" in the waiting list
 
-  @KIOSK-3 @todo
+  # Not now: we do not have the kiosk app (2027-01-02). See AND-90.
+  @KIOSK-3 @blocked
   Scenario: Create a ticket from a kiosk waiting
     The ticket has the customer and technician chosen on the kiosk
     Note: It needs the kiosk app next to the app.
@@ -138,7 +141,8 @@ Feature: Kiosk
     [12] See the service hint
     [12] See the hint details "MANI & PEDI (Alan)"
 
-  @KIOSK-4 @todo
+  # Not now: we do not have the kiosk app (2027-01-02). See AND-90.
+  @KIOSK-4 @blocked
   Scenario: Clocked-out technician is not offered on the kiosk
     Clocking out on the POS removes the technician from the kiosk
     Note: It needs the kiosk app next to the app.

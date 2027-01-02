@@ -53,12 +53,15 @@ test.each(scenarios)("$name has a number from the table as its first tag", ({ ta
 const names = Object.keys(models).map((name) => RegExp.escape(name));
 const platform = new RegExp(`^@(web|android|windows|ios)(?:-ai(?::(?:${names.join("|")}))?)?$`);
 
+/** Nobody has automated it yet, or nobody can. */
+const isPlaceholder = (tags: string[]) => tags.includes("@todo") || tags.includes("@blocked");
+
 test("every tag is one that we know, because a case with a wrong one would never run", () => {
   const known = [
     platform,
     /^@no-(?:web|android|windows|ios)$/,
     /^@[A-Z]+-\d+$/,
-    /^@(?:todo|skip)$/,
+    /^@(?:todo|blocked|skip)$/,
     /^@toggle-(?:on|off):/, // The next test looks at the names of the switches.
   ];
   const unknown = scenarios.flatMap(({ tags }) => tags.filter((tag) => !known.some((one) => one.test(tag))));
@@ -68,7 +71,7 @@ test("every tag is one that we know, because a case with a wrong one would never
 test("every switch in a tag is in default-switches.json, and never on and off in one case", () => {
   const texts = globSync("specs/**/*.feature", { cwd: app }).map(read);
   // `readCases` has each Examples table as a case of its own, because one may have a switch on and the next one off.
-  const placeholders = scenarios.map(({ tags }) => tags).filter((tags) => tags.includes("@todo"));
+  const placeholders = scenarios.map(({ tags }) => tags).filter(isPlaceholder);
   const wrong = [...readCases(texts).map((tags) => tags.split(" ")), ...placeholders].flatMap((tags) => {
     try {
       changesOf(tags);
@@ -95,23 +98,20 @@ test("a case is either automated, or a placeholder that never runs", () => {
     const runs = tags.some((tag) => platform.test(tag));
     const hasSteps = steps > 0;
     // Without steps, a case that runs would always pass. Without a platform, it would never run.
-    return tags.includes("@todo") ? runs || hasSteps : !runs || !hasSteps;
+    return isPlaceholder(tags) ? runs || hasSteps : !runs || !hasSteps;
   });
   expect(wrong.map(({ name }) => name)).toEqual([]);
 });
 
 test("a placeholder goes when its case is automated", () => {
-  const all = scenarios.map(({ tags: [number = "", ...others] }) => ({
-    number,
-    isTodo: others.includes("@todo"),
-  }));
-  const todo = all.filter(({ isTodo }) => isTodo).map(({ number }) => number);
-  expect(todo.filter((number) => all.filter((one) => one.number === number).length > 1)).toEqual([]);
+  const all = scenarios.map(({ tags }) => ({ number: tags[0], isOpen: isPlaceholder(tags) }));
+  const open = all.filter(({ isOpen }) => isOpen).map(({ number }) => number);
+  expect(open.filter((number) => all.filter((one) => one.number === number).length > 1)).toEqual([]);
 });
 
 test("a case is short enough, because a failure hides everything after it", () => {
   const long = scenarios.filter(
-    ({ tags, steps, background }) => !tags.includes("@todo") && background + steps > 60,
+    ({ tags, steps, background }) => !isPlaceholder(tags) && background + steps > 60,
   );
   expect(
     long.map(({ name, steps, background }) => `${name}: ${background + steps} steps`),

@@ -624,7 +624,8 @@ Feature: Ticket adjustment
   # Merged from:
   # - ADJ-8: Remove the tax and pay by gift card
   # - ADJ-9: Add the tax back and pay by gift card
-  @ADJ-8 @todo
+  # Not now: our store has no tax (2027-01-02). See AND-90.
+  @ADJ-8 @blocked
   Scenario: Adjust a ticket: remove the tax and add it back
 
     Part ADJ-8: Remove the tax and pay by gift card

@@ -27,6 +27,9 @@ test("a tag above an Examples table counts only for that table", () => {
 
   @A-5 @todo
   Scenario: later
+
+  @A-6 @blocked
+  Scenario: when we have a kiosk
 `;
   expect(readCases([text])).toEqual(["@A-4 @web-ai", "@A-4 @android"]);
 });

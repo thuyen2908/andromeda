@@ -18,7 +18,7 @@ const tagsOf = (one: string): string[] => {
 };
 
 /** Nobody has automated these yet, so they cannot run. */
-const isReady = (tags: string) => !/@todo\b/.test(tags);
+const isReady = (tags: string) => !/@(?:todo|blocked)\b/.test(tags);
 
 /** The tags of each case, such as "@APT-11 @web @android". */
 export const readCases = (texts: string[]): string[] =>
