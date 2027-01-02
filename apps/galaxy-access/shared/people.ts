@@ -20,6 +20,17 @@ const everyone: Partial<Settings> = {
   isDefault: false,
 };
 
+const employeeSettings: Partial<Settings> = {
+  ...everyone,
+  payrollType: "Commission",
+  cashPct: 50,
+  checkPct: 50,
+  dailySurchargeMinWorkHours: 1,
+  withholdTaxOnCashPercent: 5,
+  commissions: "Eyelash 60, Facial 60, Hair 60, Massage 60, Nails 60, Waxing 60",
+  hours: "7:00 to 22:00",
+};
+
 /**
  * Who a case can borrow. Two people of one kind must be the same for a case, or it passes with one and fails with the other.
  * So everything counts that changes a ticket, a turn or a payroll. `count` is how many we take of all who fit.
@@ -28,16 +39,11 @@ const everyone: Partial<Settings> = {
 export const kinds: Record<string, { count: number; settings: Partial<Settings> }> = {
   Employee: {
     count: 20,
-    settings: {
-      ...everyone,
-      payrollType: "Commission",
-      cashPct: 50,
-      checkPct: 50,
-      dailySurchargeMinWorkHours: 1,
-      withholdTaxOnCashPercent: 5,
-      commissions: "Eyelash 60, Facial 60, Hair 60, Massage 60, Nails 60, Waxing 60",
-      hours: "7:00 to 22:00",
-    },
+    settings: employeeSettings,
+  },
+  "Bookable employee": {
+    count: 8,
+    settings: { ...employeeSettings, isAddToApptBook: true },
   },
   "Hourly employee": {
     count: 2,

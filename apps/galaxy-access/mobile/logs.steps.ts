@@ -27,7 +27,11 @@ Then("I see the page {string}", async ({ app }, title: string) => {
 
 async function openMenu(app: Phone): Promise<void> {
   // The button has no name. It is the first one on the left, in the row of "BALANCE".
-  const screen = await app.screen();
+  let screen = await app.screen();
+  if (screen.some(({ text }) => text === "SEARCH") && screen.some(({ text }) => text === "BLOCK")) {
+    await app.run({ pressKey: "Back" }, { assertVisible: "BALANCE" });
+    screen = await app.screen();
+  }
   const balance = find(screen, "BALANCE");
   const [, y] = middle(balance);
   const [menu] = screen

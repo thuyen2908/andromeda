@@ -60,7 +60,7 @@ export default defineConfig({
   // With one worker it runs nothing at the same time. It splits the cases of one file too, when GitHub runs them in parts.
   fullyParallel: true,
   // The recorder of Android stops after 3 minutes.
-  timeout: ai ? 170_000 : 90_000,
+  timeout: 170_000,
   // Other runs may take the POS profile of an Android run 45 minutes after the activation, see mobile/activate.ts.
   globalTimeout: folder === "mobile" ? 40 * 60_000 : 0,
   expect: { timeout: 30_000 },

@@ -114,7 +114,7 @@ export async function signIn(page: Page, username: string, password: string): Pr
 }
 
 /** The account opens our store by itself. But it can switch to every store on staging, so nothing happens before this check. */
-async function expectTestStore(page: Page): Promise<void> {
+export async function expectTestStore(page: Page): Promise<void> {
   await expect(
     page.getByRole("banner").getByText(storeName, { exact: true }),
     `The portal does not show ${storeName}. Sign in with the account in STAGING_PORTAL_USERNAME, and choose this store under Select Merchant.`,

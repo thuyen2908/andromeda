@@ -114,6 +114,7 @@ The app has three roles by default: Employee, Manager and Owner.
 | --- | --- | --- |
 | A PIN that may do something, such as a void | "with the PIN of the role "Owner"", or "Manager" | No. Typing a PIN changes nothing, so all tests can use the same person |
 | Somebody who works: clocks in, gets tickets and turns | "Employee 1" | Yes. In our 162 planned [journeys](../journeys.md), about 120 need one, 21 need two and one needs three |
+| A technician who can take appointments in the POS book | "Bookable employee 1" | Yes. The store has eight |
 | Hourly pay | "Hourly employee 1" | Yes. It is no role, but the payroll is another one |
 | Something rare, such as a day off or another queue | In words: "an employee who is off today" | Yes. There is only one, so the few journeys wait for each other |
 | The default technician. The app gives this person every ticket of the button FAST SALE, without asking who does the work | "Default technician 1" | Yes. A store has only one, so these few journeys wait for each other. One of them checks that this person has no ticket |
@@ -122,6 +123,8 @@ The app has three roles by default: Employee, Manager and Owner.
 
 One person stays with a journey from its start to its end, and nobody else gets them in between.
 No case may need what another case left behind with the same person.
+
+**Bookable employee:** These technicians have the Employee role and work from 7:00 to 22:00 every day. In the portal, appointment-book visibility is on (`isAddToApptBook: true`), online booking is off (`isAddToOnlineAppt: false`), and auto clock-in is off (`isAutoClockIn: false`). Each can do every service, including Combo 1, and has all five memberships and Shampoo selected under Service/Product.
 
 **Owner and Manager:** the store has two Owners and one Manager with a PIN (2027-01-01).
 That is enough, because typing a PIN takes nobody away: seven phones typed the same one within 30 seconds on 2026-12-31, and it worked.

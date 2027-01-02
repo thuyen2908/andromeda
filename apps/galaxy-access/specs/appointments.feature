@@ -32,76 +32,32 @@ Feature: Appointments
     When I open the appointment book
     Then the book shows tomorrow
 
-  # Merged from:
-  # - APT-1: Technician columns follow the configured sort order
-  # - APT-2: Technician header uses the employee color
-  # - APT-3: Open the zoom control
-  # - APT-4: Week view starts on the configured day of the week
-  # - APT-5: Navigate Today / Day / Week / Month views
-  # - APT-6: Current-time line matches the clock
-  # - APT-7: Show today again when I reopen the appointment book
-  # - APT-9: Unscheduled technician is hidden on the next day off
-  # - APT-43: Search date range is limited to 30 days
-  # - APT-44: Appointment Log date range is limited to 30 days
-  @APT-1 @web @android @toggle-on:go-back-to-current-date
-  Scenario: Look around the book
+  @APT-1 @web @android @toggle-on:go-back-to-current-date,sort-employees-by-order,use-employee-color-for-appt-header,enable-zoom-in-zoom-out
+  Scenario: Look around the book and check the technician columns
     When I open the appointment book
     Then the book shows today, with a column for "Any Technician"
+    And the technician columns follow the portal order and colors
+    And the current-time line matches the store clock
+    When I open the appointment book zoom control
+    Then I see "Zoom In / Zoom Out"
+    When I close the appointment book zoom control
+    Then I can navigate back, forward and to today in Day, Week and Month
+    And "Unschedule" appears on a workday and not on the next day off
+    When I open Search Appointment
+    Then the Search Appointment date range is limited to one calendar month
+    When I close Search Appointment
     When I go to the next day
     Then the book shows tomorrow
     When I go back to the home page
     Then the home page shows the technicians
     When I open the appointment book
     Then the book shows today
+    When I open the log "Appointment Log" with the PIN of the role "Owner"
+    Then I see the page "Appointment Log"
+    And on web the Appointment Log date range is limited to 30 days
 
     # Not automated yet:
-    #
-    # Part APT-1: Technician columns follow the configured sort order
-    # Employees in the appointment book are listed in the order set in Back Office
-    #
-    # Before:
-    # - Logged in to the salon; HOME page is available
-    # - Notes from the old test: Lane: no booking. Scenarios that book for the same technician live in the same file; the files run in parallel (see azure-pipelines.yml).
-    #
-    # Steps:
-    # 1. Open the HOME page
-    # 2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
-    #
-    # Expected, with the number of the step:
-    # [2] The APPOINTMENT page opens
-    # [2] See the title "Any Technician"
-    # [2] See the employees sorted correctly
-    #
-    # Part APT-2: Technician header uses the employee color
-    # The column headers of Any Technician and of an employee use the configured colors
-    #
-    # Before:
-    # - Logged in to the salon; HOME page is available
-    #
-    # Steps:
-    # 1. Open the HOME page
-    # 2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
-    #
-    # Expected, with the number of the step:
-    # [2] The APPOINTMENT page opens
-    # [2] See the color header for Any Technician displayed correctly
-    # [2] See the color header for employee 'Anna' displayed correctly
-    #
-    # Part APT-3: Open the zoom control
-    # The book has an icon that opens the zoom control
-    # Note: AI ran this on web and Android before, and it last passed on 2026-12-30.
-    #
-    # Before:
-    # - Logged in to the salon; HOME page is available
-    #
-    # Steps:
-    # 1. Open the HOME page
-    # 2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
-    # 3. Open the zoom control
-    #
-    # Expected, with the number of the step:
-    # [2] See a column for "Any Technician" and an icon to zoom
-    # [3] See a popup with the text "Zoom In / Zoom Out"
+    # Part APT-44 on Android: Appointment Log allows a 32-day range on staging.
     #
     # Part APT-4: Week view starts on the configured day of the week
     # Week view starts on the "start of week" setting
@@ -119,129 +75,6 @@ Feature: Appointments
     # [2] See the title "Any Technician"
     # [3] See the start of the week as "Tue"
     #
-    # Part APT-5: Navigate Today / Day / Week / Month views
-    # Previous and next navigation and the Today shortcut show the right date in every view
-    #
-    # Before:
-    # - Logged in to the salon; HOME page is available
-    #
-    # Steps:
-    # 1. Open the HOME page
-    # 2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
-    # 3. Go to the previous date in the appointment header
-    # 4. Select view "Today"
-    # 5. Go to the next date in the appointment header
-    # 6. Select view "Today"
-    # 7. Select view "Week"
-    # 8. Go to the previous week in the appointment header
-    # 9. Select view "Today"
-    # 10. Select view "Day"
-    # 11. Select view "Month"
-    # 12. Go to the previous month in the appointment header
-    # 13. Select view "Today"
-    # 14. Select view "Month"
-    # 15. Go to the next month in the appointment header
-    # 16. Select view "Today"
-    # 17. Select view "Week"
-    # 18. Go to the next week in the appointment header
-    #
-    # Expected, with the number of the step:
-    # [2] The APPOINTMENT page opens
-    # [2] See the title "Any Technician"
-    # [2] See the current date in the appointment header
-    # [2] See the app icon action in appointment screen visible
-    # [3] See the previous date in the appointment header
-    # [4] See the current date in the appointment header
-    # [5] See the next date in the appointment header
-    # [6] See the current date in the appointment header
-    # [6] See the app icon action in appointment screen visible
-    # [8] See the previous week in the appointment header
-    # [10] See the current date in the appointment header
-    # [10] See the app icon action in appointment screen visible
-    # [12] See the previous month in the appointment header
-    # [15] See the next month in the appointment header
-    # [18] See the next week in the appointment header
-    #
-    # Part APT-6: Current-time line matches the clock
-    # The current time indicator is drawn at the present time
-    #
-    # Before:
-    # - Logged in to the salon; HOME page is available
-    #
-    # Steps:
-    # 1. Open the HOME page
-    # 2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
-    #
-    # Expected, with the number of the step:
-    # [2] The APPOINTMENT page opens
-    # [2] See the title "Any Technician"
-    # [2] See the current time indicator match the clock
-    #
-    # Part APT-9: Unscheduled technician is hidden on the next day off
-    # The technician enabled for today only is not listed on the next date
-    #
-    # Before:
-    # - Logged in to the salon; HOME page is available
-    #
-    # Steps:
-    # 1. Open the HOME page
-    # 2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
-    # 3. Go to the next date the "Unschedule" employee is not scheduled in the appointment header
-    #
-    # Expected, with the number of the step:
-    # [2] The APPOINTMENT page opens
-    # [2] See the title "Any Technician"
-    # [2] See the title "Unschedule"
-    # [2] See the current date in the appointment header
-    # [2] See the app icon action in appointment screen visible
-    # [3] Do NOT see 'Unschedule' employee in the header
-    #
-    # Part APT-43: Search date range is limited to 30 days
-    # A From date more than 30 days back in Search Appointment is not accepted as a longer range
-    #
-    # Before:
-    # - Logged in to the salon; HOME page is available
-    #
-    # Steps:
-    # 1. Open the HOME page
-    # 2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
-    # 3. Click on the "Search" span
-    # 4. Click on the first From Day in appointment search
-    # 5. Go to previous month in appointment search calendar
-    # 6. Select a previous-month day before current day in appointment search calendar
-    #
-    # Expected, with the number of the step:
-    # [2] The APPOINTMENT page opens
-    # [2] See the title "Any Technician"
-    # [2] See the current date in the appointment header
-    # [3] See a popup dialog with title "Search Appointment"
-    # [4] See the appointment search calendar current month and year
-    # [5] See the previous month in appointment search calendar
-    # [6] See the appointment search date range is not greater than 30 days
-    #
-    # Part APT-44: Appointment Log date range is limited to 30 days
-    # A From date more than 30 days back in Appointment Log is not accepted as a longer range
-    #
-    # Before:
-    # - Logged in to the salon; HOME page is available
-    #
-    # Steps:
-    # 1. Open the HOME page
-    # 2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
-    # 3. Click on the log appointment
-    # 4. Click on the first From Day in appointment log
-    # 5. Go to previous month in appointment search calendar
-    # 6. Select a previous-month day before current day in appointment search calendar
-    #
-    # Expected, with the number of the step:
-    # [2] The APPOINTMENT page opens
-    # [2] See the title "Any Technician"
-    # [2] See the current date in the appointment header
-    # [3] See a popup dialog with title "Appointment Log"
-    # [4] See the appointment search calendar current month and year
-    # [5] See the previous month in appointment search calendar
-    # [6] See the appointment log date range is not greater than 30 days
-
   # Merged from:
   # - APT-8: Book scrolls to the appointment just saved
   # - APT-17: Customer note is shown in the booking tooltip
@@ -249,273 +82,23 @@ Feature: Appointments
   # - APT-35: Booking tooltip shows the number of services
   # - APT-54: Change the confirm status between Phone, Email and SMS
   # - APT-55: Confirm status chosen at booking is shown in the tooltip
-  @APT-8 @todo
+  @APT-8 @web @android @toggle-off:combine-services
   Scenario: Book, and see it in the tooltip
-
-    Part APT-8: Book scrolls to the appointment just saved
-    After saving, the appointment is displayed at the top of the timeline
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page
-    2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
-    3. Double click on the time slot at "11:00 AM" for "Aloha"
-    4. Add the "Manicure" service to the cart
-    5. Add the "Top" customer
-    6. Click on the "SAVE" button
-    7. Select the booked of "Top"
-    8. Click on the "Delete" button
-    9. Click on the "confirm" button in the popup dialog
-
-    Data:
-    Technician: Aloha
-    Customer: Top
-    Service / product: Manicure
-    Time: 11:00 AM
-
-    Expected, with the number of the step:
-    [2] The APPOINTMENT page opens
-    [2] See the title "Any Technician"
-    [3] See the "Create Appointment" screen
-    [4] See the service "Manicure" in the cart
-    [5] See a new customer "Top" on ticket
-    [6] See the toast message "The appointment has been added successfully!" visible
-    [6] Toast message "The appointment has been added successfully!" is shown, then disappears
-    [6] See the appointment "Top" at the top of the timeline
-    [8] See a popup dialog with title "Confirm Delete"
-    [8] See a popup dialog with content "Are you sure you want to delete?"
-    [9] Do NOT see the customer "Top" booked
-
-    Part APT-17: Customer note is shown in the booking tooltip
-    A note saved on the customer is visible in the booking tooltip
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page
-    2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
-    3. Click on the triangle open
-    4. Select to filter the "David" employee
-    5. Double click on the time slot at "01:00 PM"
-    6. Add the "Manicure" service to the cart
-    7. Add the "Tomm" customer
-    8. Click on the "Tomm" customer in the create appointment screen
-    9. Click on the "Edit" button
-    10. Fill the appointment customer note "Mark content test"
-    11. Save the appointment customer note
-    12. Click on the "SAVE" button
-    13. Select the booked of "Tomm"
-    14. Click on the "Delete" button on the right panel
-    15. Click on the "confirm" button in the popup dialog
-
-    Data:
-    Customer: Tomm
-    Service / product: Manicure
-    Time: 01:00 PM
-    Note: Mark content test, Note: Mark content test
-
-    Expected, with the number of the step:
-    [2] The APPOINTMENT page opens
-    [2] See the title "Any Technician"
-    [4] See the title "David"
-    [5] See the "Create Appointment" screen
-    [5] See the "Manicure" service
-    [6] See the service "Manicure" in the cart
-    [6] See the duration "20 minutes"
-    [7] See a new customer "Tomm" on ticket
-    [8] See a popup dialog with title "Customer: Tomm"
-    [11] See the toast message "The data item has been saved successfully!" visible
-    [11] Toast message "The data item has been saved successfully!" is shown, then disappears
-    [11] See the appointment customer note "Note: Mark content test"
-    [12] See the customer "Tomm" booked
-    [13] See the appointment note "Mark content test" in the booking tooltip
-    [14] See a popup dialog with title "Confirm Delete"
-    [14] See a popup dialog with content "Technician: David"
-    [14] See a popup dialog with content "Manicure"
-    [15] Do NOT see the customer "Tomm" booked
-
-    Part APT-28: Booking tooltip shows the service and technician
-    Selecting a booking shows its service, duration and technician in the tooltip; the booking is then deleted
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page
-    2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
-    3. Click on the triangle open
-    4. Select to filter the "Anna" employee
-    5. Double click on the time slot at "06:40 AM"
-    6. Add the "Manicure" service to the cart
-    7. Add the "Alice" customer
-    8. Click on the "SAVE" button
-    9. Click on the triangle open
-    10. Select the booked of "Alice"
-    11. Click on the "Delete" button on the right panel
-    12. Click on the "confirm" button in the popup dialog
-
-    Data:
-    Customer: Alice
-    Service / product: Manicure
-    Time: 06:40 AM
-
-    Expected, with the number of the step:
-    [2] The APPOINTMENT page opens
-    [4] See the title "Anna"
-    [5] See the "Create Appointment" screen
-    [5] See the "Manicure" service
-    [6] See the service "Manicure" in the cart
-    [6] See the duration "20 minutes"
-    [7] See a new customer "Alice" on ticket
-    [9] See the customer "Alice" booked
-    [10] See the service "Manicure (20m)" in the booking tooltip
-    [10] See the technician "Anna" in the booking tooltip
-    [11] See a popup dialog with title "Confirm Delete"
-    [11] See a popup dialog with content "Are you sure you want to delete?"
-    [12] See the toast message "Successfully deleted appointment for Alice !" visible
-    [12] Do NOT see the customer "Alice" booked
-
-    Part APT-35: Booking tooltip shows the number of services
-    A booking with 3 services shows the total number 3
-
-    Before:
-    - Logged in to the salon; HOME page is available
-    - Technician Guru is clocked in
-
-    Steps:
-    1. Open the HOME page
-    2. Clock in the timesheet with PIN "<PIN: Guru>" by UI
-    3. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
-    4. Double click on the time slot at "05:20 PM" for "Guru"
-    5. Add the "Manicure" service to the cart
-    6. Add the "Pedicure" service to the cart
-    7. Add the "Cut cuticle" service to the cart
-    8. Add the "Service Tooltip" customer
-    9. Click on the "SAVE" button
-    10. Select the booked of "Service Tooltip"
-    11. Click on the "Delete" button
-    12. Click on the "confirm" button in the popup dialog
-
-    Data:
-    Technician: Guru
-    Customer: Service Tooltip
-    Service / product: Manicure, Pedicure, Cut cuticle
-    Time: 05:20 PM
-
-    Expected, with the number of the step:
-    [3] The APPOINTMENT page opens
-    [3] See the title "Any Technician"
-    [4] See the "Create Appointment" screen
-    [4] See the "Manicure" service
-    [5] See the service "Manicure" in the cart
-    [5] See the duration "20 minutes"
-    [5] See the "Pedicure" service
-    [6] See the service "Pedicure" in the cart
-    [6] See the "Cut cuticle" service
-    [7] See the service "Cut cuticle" in the cart
-    [8] See a new customer "Service Tooltip" on ticket
-    [9] See the toast message "The appointment has been added successfully!" visible
-    [9] Toast message "The appointment has been added successfully!" is shown, then disappears
-    [10] See the total number of services "3" in the booking tooltip
-    [11] See a popup dialog with title "Confirm Delete"
-    [12] See the toast message "Successfully deleted appointment for Service Tooltip !" visible
-    [12] Toast message "Successfully deleted appointment for Service Tooltip !" is shown, then disappears
-    [12] Do NOT see the customer "Service Tooltip" booked
-
-    Part APT-54: Change the confirm status between Phone, Email and SMS
-    Each confirm status selected in Edit Appointment is displayed
-
-    Before:
-    - Logged in to the salon; HOME page is available
-    - Notes from the old test: Lane: Tony, Unschedule. Scenarios that book for the same technician live in the same file; the files run in parallel (see azure-pipelines.yml).
-
-    Steps:
-    1. Open the HOME page
-    2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
-    3. Click on the triangle open
-    4. Select to filter the "Tony" employee
-    5. Double click on the time slot at "08:20 AM"
-    6. Add the "Manicure" service to the cart
-    7. Add the "Update Appt" customer
-    8. Click on the "SAVE" button
-    9. Click on the triangle open
-    10. Select the booked of "Update Appt"
-    11. Click on the "Edit" button on the right panel
-    12. Select the confirm status "Phone"
-    13. Select the confirm status "Email"
-    14. Select the confirm status "SMS"
-    15. Click on the "CANCEL" button
-    16. Select the time slot "08:20 AM - 08:40 AM" booked
-    17. Click on the "Delete" button
-    18. Click on the "confirm" button in the popup dialog
-
-    Data:
-    Customer: Update Appt
-    Service / product: Manicure
-    Time: 08:20 AM, 08:20 AM - 08:40 AM
-
-    Expected, with the number of the step:
-    [2] The APPOINTMENT page opens
-    [2] See the title "Any Technician"
-    [4] See the title "Tony"
-    [5] See the "Create Appointment" screen
-    [5] See the "Manicure" service
-    [6] See the service "Manicure" in the cart
-    [6] See the duration "20 minutes"
-    [7] See a new customer "Update Appt" on ticket
-    [9] See the customer "Update Appt" booked
-    [11] See the "Edit Appointment" screen
-    [11] See the appointment status "None"
-    [12] See the appointment status "Phone"
-    [13] See the appointment status "Email"
-    [14] See the appointment status "SMS"
-    [17] See a popup dialog with title "Confirm Delete"
-    [17] See a popup dialog with content "Technician: Tony"
-    [17] See a popup dialog with content "08:20 AM - 08:40 AM"
-    [18] See the toast message "Successfully deleted appointment for Update Appt !" visible
-    [18] Toast message "Successfully deleted appointment for Update Appt !" is shown, then disappears
-    [18] Do NOT see the customer "Update Appt" booked
-
-    Part APT-55: Confirm status chosen at booking is shown in the tooltip
-    An appointment created with Confirm Status "Phone" shows the phone icon
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page
-    2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
-    3. Double click on the time slot at "04:20 AM" for "Tony"
-    4. Add the "Manicure" service to the cart
-    5. Add the "Status Appt" customer
-    6. Select the "Confirm Status" type with "Phone" option in the appointment
-    7. Click on the "SAVE" button
-    8. Select the booked of "Status Appt"
-    9. Click on the "Delete" button
-    10. Click on the "confirm" button in the popup dialog
-
-    Data:
-    Technician: Tony
-    Customer: Status Appt
-    Service / product: Manicure
-    Time: 04:20 AM
-
-    Expected, with the number of the step:
-    [2] The APPOINTMENT page opens
-    [2] See the title "Any Technician"
-    [3] See the "Create Appointment" screen
-    [3] See the "Manicure" service
-    [4] See the service "Manicure" in the cart
-    [4] See the duration "20 minutes"
-    [5] See a new customer "Status Appt" on ticket
-    [8] See the confirm "PhoneEnabledIcon" status in the tooltip for booking
-    [9] See a popup dialog with title "Confirm Delete"
-    [10] See the toast message "Successfully deleted appointment for Status Appt !" visible
-    [10] Toast message "Successfully deleted appointment for Status Appt !" is shown, then disappears
-    [10] Do NOT see the customer "Status Appt" booked
+    Given I work with "Bookable employee 1"
+    When I open the appointment book
+    And I go to the next day
+    And I book "Bookable employee 1" at "10:00 AM" with a new customer, note "Prefers a quiet seat", and Phone confirmation
+      | Service     |
+      | Manicure    |
+      | Pedicure    |
+      | Cut cuticle |
+    Then the new appointment is in view on the timeline
+    When I select the new appointment
+    Then its tooltip shows note "Prefers a quiet seat", "Manicure" with "Bookable employee 1", 3 services, and Phone confirmation
+    When I edit the new appointment
+    Then I can change its confirmation from Phone to Email and SMS
+    When I delete the new appointment and confirm "Confirm Delete"
+    Then the new appointment is gone from the book
 
   # Merged from:
   # - APT-10: Change the duration of a quick appointment, then delete it
@@ -782,138 +365,26 @@ Feature: Appointments
   # - APT-12: Assign an Any Technician appointment to a technician
   # - APT-13: Edit an unassigned appointment from the Unassigned tab
   # - APT-14: Delete an unassigned appointment from the Unassigned tab
-  @APT-12 @todo
-  Scenario: Unassigned appointments
-
-    Part APT-12: Assign an Any Technician appointment to a technician
-    An unassigned appointment is dropped on a technician's slot from the Unassigned tab
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page
-    2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
-    3. Double click on the time slot at "02:20 AM" for "Any Technician"
-    4. Add the "Manicure" service to the cart
-    5. Add the "Any Tech Assign" customer
-    6. Click on the "SAVE" button
-    7. Select the booked of "Any Tech Assign"
-    8. Click on the triangle open
-    9. Select "Any Tech Assign" employee to 'ASSIGN'
-    10. Click on the time slot at "02:40 AM" for "Aloha"
-    11. Select the booked of "Any Tech Assign"
-    12. Click on the "Delete" button on the right panel
-    13. Click on the "confirm" button in the popup dialog
-
-    Data:
-    Technician: Any Technician, Aloha
-    Customer: Any Tech Assign
-    Service / product: Manicure
-    Time: 02:20 AM, 02:40 AM, 02:40 AM - 03:00 AM
-
-    Expected, with the number of the step:
-    [2] The APPOINTMENT page opens
-    [2] See the title "Any Technician"
-    [3] See the "Create Appointment" screen
-    [3] See the "Manicure" service
-    [4] See the service "Manicure" in the cart
-    [5] See a new customer "Any Tech Assign" on ticket
-    [10] See the toast message "The appointment has been updated successfully!" visible
-    [10] Toast message "The appointment has been updated successfully!" is shown, then disappears
-    [10] See the time slot "02:40 AM - 03:00 AM" booked for "Any Tech Assign"
-    [12] See a popup dialog with title "Confirm Delete"
-    [13] See the toast message "Successfully deleted appointment for Any Tech Assign !" visible
-    [13] Toast message "Successfully deleted appointment for Any Tech Assign !" is shown, then disappears
-    [13] Do NOT see the customer "Any Tech Assign" booked
-
-    Part APT-13: Edit an unassigned appointment from the Unassigned tab
-    A service added there is saved and both services are listed as unassigned
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page
-    2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
-    3. Double click on the time slot at "03:20 AM" for "Any Technician"
-    4. Add the "Manicure" service to the cart
-    5. Add the "Any Tech Edit" customer
-    6. Click on the "SAVE" button
-    7. Select the booked of "Any Tech Edit"
-    8. Click on the triangle open
-    9. Select "Any Tech Edit" employee to 'EDIT'
-    10. Add the "Pedicure" service to the cart
-    11. Click on the "SAVE" button
-    12. Select the booked of "Any Tech Edit"
-    13. Click on the "Delete" button on the right panel
-    14. Click on the "confirm" button in the popup dialog
-
-    Data:
-    Technician: Any Technician
-    Customer: Any Tech Edit
-    Service / product: Manicure, Pedicure
-    Time: 03:20 AM
-
-    Expected, with the number of the step:
-    [2] The APPOINTMENT page opens
-    [2] See the title "Any Technician"
-    [3] See the "Create Appointment" screen
-    [3] See the "Manicure" service
-    [4] See the service "Manicure" in the cart
-    [5] See a new customer "Any Tech Edit" on ticket
-    [6] See the toast message "The appointment has been added successfully!" visible
-    [6] Toast message "The appointment has been added successfully!" is shown, then disappears
-    [9] See the "Edit Appointment" screen
-    [9] See the service "Manicure" in the cart
-    [9] See the "Pedicure" service
-    [10] See the service "Pedicure" in the cart
-    [11] See the toast message "The appointment has been updated successfully!" visible
-    [11] Toast message "The appointment has been updated successfully!" is shown, then disappears
-    [11] See the "Manicure (20m) " service in un-assign tab for booking
-    [11] See the "Pedicure (25m)" service in un-assign tab for booking
-    [13] See a popup dialog with title "Confirm Delete"
-    [14] See the toast message "Successfully deleted appointment for Any Tech Edit !" visible
-    [14] Toast message "Successfully deleted appointment for Any Tech Edit !" is shown, then disappears
-    [14] Do NOT see the customer "Any Tech Edit" booked
-
-    Part APT-14: Delete an unassigned appointment from the Unassigned tab
-    The appointment is removed from the book after the confirmation
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page
-    2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
-    3. Double click on the time slot at "04:00 AM" for "Any Technician"
-    4. Add the "Manicure" service to the cart
-    5. Add the "Any Tech Delete" customer
-    6. Click on the "SAVE" button
-    7. Select the booked of "Any Tech Delete"
-    8. Click on the triangle open
-    9. Select "Any Tech Delete" employee to 'DELETE'
-    10. Click on the "confirm" button in the popup dialog
-
-    Data:
-    Technician: Any Technician
-    Customer: Any Tech Delete
-    Service / product: Manicure
-    Time: 04:00 AM
-
-    Expected, with the number of the step:
-    [2] The APPOINTMENT page opens
-    [2] See the title "Any Technician"
-    [3] See the "Create Appointment" screen
-    [3] See the "Manicure" service
-    [4] See the service "Manicure" in the cart
-    [5] See a new customer "Any Tech Delete" on ticket
-    [6] See the toast message "The appointment has been added successfully!" visible
-    [6] Toast message "The appointment has been added successfully!" is shown, then disappears
-    [9] See a popup dialog with title "Confirm Delete"
-    [10] See the toast message "Successfully delete appointment for Any Tech Delete " visible
-    [10] Toast message "Successfully delete appointment for Any Tech Delete " is shown, then disappears
-    [10] Do NOT see the customer "Any Tech Delete" booked
+  @APT-12 @web @android @toggle-off:combine-services
+  Scenario: Assign, change and delete an appointment that nobody has yet
+    Given I work with "Bookable employee 1"
+    When I open the appointment book
+    And I go to the next day
+    And I clear tomorrow for "Bookable employee 1"
+    And I book "Any Technician" at "10:00 AM" with a new customer, note "Unassigned booking", and Phone confirmation
+      | Service  |
+      | Manicure |
+    Then the new appointment for "Any Technician" shows "Manicure"
+    When I select the new appointment
+    And I edit the new appointment
+    And I add "Pedicure" to the appointment and save it
+    Then the new appointment for "Any Technician" shows "Manicure"
+    And the new appointment for "Any Technician" shows "Pedicure"
+    When I select the new appointment
+    And I move the selected appointment to "Bookable employee 1" at "11:00 AM"
+    Then the new appointment for "Bookable employee 1" shows "Manicure"
+    When I delete the new appointment and confirm "Confirm Delete"
+    Then the new appointment is gone from the book
 
   # Merged from:
   # - APT-15: Move an appointment to another time on the same day
@@ -2372,113 +1843,20 @@ Feature: Appointments
   # Merged from:
   # - APT-41: Book on a slot whose block was deleted during a copy
   # - APT-42: Add and delete a blocked time slot
-  @APT-41 @todo
-  Scenario: Block an hour
-
-    Part APT-41: Book on a slot whose block was deleted during a copy
-    Deleting the slot block while Copy is active frees the slot for an appointment
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page
-    2. Navigate to "APPT BOOK" on the navigation bar (wait until the page is loaded)
-    3. Click on the "Block" span
-    4. Select the "Ariana" employee from the technician dropdown in the dialog
-    5. Fill the start time "08:00 AM"
-    6. Fill the end time "09:00 AM"
-    7. Fill the reason block "Off for an hour"
-    8. Click on the "Save" button
-    9. Select the booked of "Blocked Time"
-    10. Click on the "Copy" button
-    11. Select the booked of "Blocked Time"
-    12. Click on the "Delete" button
-    13. Click on the "confirm" button in the popup dialog
-    14. Double click on the time slot at "08:00 AM" for "Ariana"
-    15. Add the "Manicure" service to the cart
-    16. Add the "Booking At Block Time" customer
-    17. Click on the "SAVE" button
-    18. Handle the Confirm Validate Time dialog if it appears
-    19. Select the booked of "Booking At Block Time"
-    20. Click on the "Delete" button
-    21. Click on the "confirm" button in the popup dialog
-
-    Data:
-    Technician: Ariana
-    Customer: Blocked Time, Booking At Block Time
-    Service / product: Manicure
-    Time: 08:00 AM, 09:00 AM
-
-    Expected, with the number of the step:
-    [2] The APPOINTMENT page opens
-    [2] See the title "Any Technician"
-    [3] See a popup dialog containing the title "Create Blocked Time"
-    [8] See the toast message "Blocked time for Ariana has been saved successfully." visible
-    [8] Toast message "Blocked time for Ariana has been saved successfully." is shown, then disappears
-    [10] See the toast message "Appointment copied !" visible
-    [10] Toast message "Appointment copied !" is shown, then disappears
-    [12] See a popup dialog with title "Confirm Delete"
-    [12] See a popup dialog with content "Are you sure you want to delete?"
-    [12] See a popup dialog with content "Blocked Time"
-    [12] See a popup dialog with content "Technician: Ariana"
-    [12] See a popup dialog with content "08:00 AM - 09:00 AM"
-    [13] See the toast message "Blocked time for Ariana has been deleted successfully!" visible
-    [13] Toast message "Blocked time for Ariana has been deleted successfully!" is shown, then disappears
-    [13] Do NOT see the customer "Blocked Time" booked
-    [14] See the "Create Appointment" screen
-    [14] See the "Manicure" service
-    [15] See the service "Manicure" in the cart
-    [15] See the duration "20 minutes"
-    [16] See a new customer "Booking At Block Time" on ticket
-    [17] See the toast message "The appointment has been added successfully!" visible
-    [17] Toast message "The appointment has been added successfully!" is shown, then disappears
-    [18] See the customer "Booking At Block Time" booked
-    [20] See a popup dialog with title "Confirm Delete"
-    [21] See the toast message "Successfully deleted appointment for Booking At Block Time !" visible
-    [21] Toast message "Successfully deleted appointment for Booking At Block Time !" is shown, then disappears
-    [21] Do NOT see the customer "Booking At Block Time" booked
-
-    Part APT-42: Add and delete a blocked time slot
-    A one-hour block is shown in the book and can be deleted
-
-    Before:
-    - Logged in to the salon; HOME page is available
-    - Technician Bella is clocked in
-
-    Steps:
-    1. Open the HOME page
-    2. Clock in the timesheet with PIN "<PIN: Bella>" by UI
-    3. Navigate to "APPT BOOK" on the navigation bar
-    4. Click on the "Block" span
-    5. Select the "Bella" employee from the technician dropdown in the dialog
-    6. Fill the start time "08:00 AM"
-    7. Fill the end time "09:00 AM"
-    8. Fill the reason block "Off for an hour"
-    9. Click on the "Save" button
-      Note: Filter technician
-    10. Click on the triangle open
-    11. Select to filter the "Bella" employee
-    12. Select the last booking in the time slot at "Blocked Time"
-    13. Click on the "Delete" button
-    14. Click on the "confirm" button in the popup dialog
-
-    Data:
-    Customer: Blocked Time
-    Time: 08:00 AM, 09:00 AM, Blocked Time
-
-    Expected, with the number of the step:
-    [3] The APPOINTMENT page opens
-    [3] See the title "Any Technician"
-    [4] See a popup dialog containing the title "Create Blocked Time"
-    [9] See the toast message "Blocked time for Bella has been saved successfully." visible
-    [11] See the title "Bella"
-    [13] See a popup dialog with title "Confirm Delete"
-    [13] See a popup dialog with content "Are you sure you want to delete?"
-    [13] See a popup dialog with content "Blocked Time"
-    [13] See a popup dialog with content "Technician: Bella"
-    [13] See a popup dialog with content "08:00 AM - 09:00 AM"
-    [14] Do NOT see the customer "Blocked Time" booked
+  @APT-41 @web @android
+  Scenario: Block an hour, delete the block, and book there
+    Given I work with "Bookable employee 1"
+    When I open the appointment book
+    And I go to the next day
+    And I block "Bookable employee 1" from "10:00 AM" to "11:00 AM" for "Off for an hour"
+    Then the block for "Bookable employee 1" is in view
+    When I copy and delete the block for "Bookable employee 1"
+    And I book "Bookable employee 1" at "10:00 AM" with a new customer, note "Booked after a block", and Phone confirmation
+      | Service  |
+      | Manicure |
+    Then the new appointment is in view on the timeline
+    When I delete the new appointment and confirm "Confirm Delete"
+    Then the new appointment is gone from the book
 
   # Merged from:
   # - APT-45: Edit an appointment from the search result

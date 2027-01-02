@@ -13,6 +13,22 @@ export interface Employee {
   settings: Settings;
 }
 
+export interface BookEmployee {
+  name: string;
+  order: number;
+  color: string;
+  workingDays: string[];
+}
+
+export async function lookUpBookEmployees(): Promise<BookEmployee[]> {
+  const { stdout, stderr, failed } = await execa("node", [import.meta.filename, "appointment-book"], {
+    reject: false,
+  });
+  if (failed) throw new Error(`Could not look up appointment book settings in the portal. ${stderr}`);
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- printed below
+  return JSON.parse(stdout) as BookEmployee[];
+}
+
 /** What makes two people different for a test, with the names of the portal. */
 export interface Settings {
   payrollType: string;
@@ -59,7 +75,7 @@ export async function lookUpEmployees(): Promise<Employee[]> {
 }
 
 /** Reads the employees of our test store, with the login of the merchant. */
-async function readEmployees(): Promise<Employee[]> {
+async function readEmployees(appointmentBook: boolean): Promise<Employee[] | BookEmployee[]> {
   const browser = await chromium.launch();
   try {
     const context = await browser.newContext({ baseURL: env("STAGING_PORTAL_URL"), timezoneId: timeZone });
@@ -79,6 +95,17 @@ async function readEmployees(): Promise<Employee[]> {
     if (!Array.isArray(dataSource) || !Array.isArray(roleList)) {
       throw new Error("The portal sent no list of employees or roles, so its format may have changed.");
     }
+    if (appointmentBook)
+      return dataSource
+        .filter(({ isActive, employeeSalon }) => isActive && employeeSalon.isAddToApptBook)
+        .map(({ nickName, employeeSalon }) => ({
+          name: nickName,
+          order: employeeSalon.apptSortOrder,
+          color: employeeSalon.backColor,
+          workingDays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].filter(
+            (day) => employeeSalon.workHours[`is${day}`] === true,
+          ),
+        }));
     const names = new Map(roleList.map(({ id, name }) => [id, name]));
     const queues = dataSource.map(({ defaultQueueGroupId }) => defaultQueueGroupId);
     const count = (queue: string) => queues.filter((other) => other === queue).length;
@@ -113,6 +140,8 @@ interface Row {
     isDefaultOnlineAppt: boolean;
     serviceCommissions: { deptName: string; percent: number }[];
     workHours: Record<string, boolean | { hours: number; minutes: number }>;
+    apptSortOrder: number;
+    backColor: string;
   };
 }
 
@@ -167,7 +196,7 @@ export function findPin(employees: Pick<Employee, "role" | "isActive" | "pin">[]
 
 if (import.meta.main) {
   try {
-    console.log(JSON.stringify(await readEmployees()));
+    console.log(JSON.stringify(await readEmployees(process.argv[2] === "appointment-book")));
   } catch (error) {
     // Only the first line, because the others can show what was typed into the sign-in.
     console.error(String(error).split("\n")[0]);

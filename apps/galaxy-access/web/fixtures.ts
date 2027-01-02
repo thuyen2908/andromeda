@@ -9,6 +9,7 @@ import { type People, withPeople } from "../shared/people.ts";
 import { type Store, testStore } from "../shared/store.ts";
 import { changesOf, profilePath, sayDifferences } from "../shared/switches.ts";
 import { AppointmentBook } from "./appointment-book.ts";
+import { Booking } from "./booking.ts";
 import { setSwitches } from "./switches.ts";
 import { watch } from "./watch.ts";
 
@@ -24,7 +25,7 @@ export async function waitForHome(page: Page): Promise<void> {
 }
 
 export const test = base.extend<
-  { notes: Notes; book: AppointmentBook; people: People; switches: void },
+  { notes: Notes; book: AppointmentBook; booking: Booking; people: People; switches: void },
   { store: Store; signIn: SignIn; pinOf: PinOf }
 >({
   store: [
@@ -96,6 +97,18 @@ export const test = base.extend<
   ],
 
   book: ({ page }, use) => use(new AppointmentBook(page)),
+
+  booking: [
+    async ({ page, book }, use) => {
+      const booking = new Booking(page, book);
+      try {
+        await use(booking);
+      } finally {
+        await booking.cleanup();
+      }
+    },
+    { timeout: 90_000 },
+  ],
 
   baseURL: ({ store }, use) => use(store.address),
   timezoneId: ({ store }, use) => use(store.timeZone),

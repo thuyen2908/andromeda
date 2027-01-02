@@ -8,6 +8,7 @@ import { Notes } from "../shared/notes.ts";
 import { type People, withPeople } from "../shared/people.ts";
 import { changesOf } from "../shared/switches.ts";
 import { activate } from "./activate.ts";
+import { Booking } from "./booking.ts";
 import { around, boxes, drawBoxes } from "./cover.ts";
 import { readDatabase } from "./database.ts";
 import { screenshot, useEmulator } from "./emulator.ts";
@@ -17,7 +18,7 @@ import { Phone } from "./phone.ts";
 import { prepareSwitches, setSwitches } from "./switches.ts";
 
 export const test = base.extend<
-  { app: Phone; film: Film; notes: Notes; people: People; switches: void },
+  { app: Phone; booking: Booking; film: Film; notes: Notes; people: People; switches: void },
   { phone: Phone; pinOf: PinOf }
 >({
   /** Installs and activates the app once per worker. After that, the app needs no sign-in. */
@@ -91,6 +92,18 @@ export const test = base.extend<
   /** The app on its home page. `film` has started it. */
   // oxlint-disable-next-line eslint/no-unused-vars -- naming it here makes Playwright start it first
   app: ({ phone, film }, use) => use(phone),
+
+  booking: [
+    async ({ app }, use) => {
+      const booking = new Booking(app);
+      try {
+        await use(booking);
+      } finally {
+        await booking.cleanup();
+      }
+    },
+    { timeout: 90_000 },
+  ],
 
   notes: [
     // oxlint-disable-next-line eslint/no-unused-vars -- naming `switches` here takes the last picture before they stop the app

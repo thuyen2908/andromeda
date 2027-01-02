@@ -15,6 +15,7 @@ const person = (kind: string, name: string, changes: object = {}): Employee =>
 const store = (changes: object = {}): Employee[] => [
   ...Array.from({ length: 20 }, (_, index) => person("Employee", `E${index + 10}`)),
   person("Employee", "Extra", changes),
+  ...Array.from({ length: 8 }, (_, index) => person("Employee", `B${index + 1}`, { isAddToApptBook: true })),
   person("Hourly employee", "H1"),
   person("Hourly employee", "H2"),
   person("Default technician", "D"),
@@ -24,6 +25,18 @@ test("takes as many as we need, and not everybody who fits", () => {
   const pool = choosePeople(store());
   expect(pool["Employee"]).toHaveLength(20);
   expect(pool["Hourly employee"]).toEqual(["H1", "H2"]);
+});
+
+test("lends appointment book employees separately", () => {
+  const pool = choosePeople(store());
+  expect(pool["Bookable employee"]).toEqual(Array.from({ length: 8 }, (_, index) => `B${index + 1}`));
+  expect(pool["Employee"]).not.toContain("B1");
+  expect(wantedBy(['Given I work with "Bookable employee 1"'])).toEqual(["Bookable employee 1"]);
+});
+
+test.each([0, 7])("stops when only %s bookable employees fit", (count) => {
+  const all = store().filter(({ name }) => !name.startsWith("B") || Number(name.slice(1)) <= count);
+  expect(() => choosePeople(all)).toThrow(`only ${count} people for "Bookable employee", and 8 are needed`);
 });
 
 test("does not take somebody whose settings were changed, and takes another one", () => {
