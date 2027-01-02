@@ -24,39 +24,13 @@ Feature: Logs
     Then I see the page "Promotion Log"
     When I go back to the home page
     Then the home page shows the technicians
+    When I open the log "Appointment Log" with the PIN of the role "Owner"
+    Then I see the page "Appointment Log"
+    When I go back to the home page
+    Then the home page shows the technicians
+    When I open the log "Run Log" with the PIN of the role "Owner"
+    Then I see the page "Run Logs"
+    When I go back to the home page
+    Then the home page shows the technicians
     When I open the log "Activity Log" with the PIN of the role "Owner"
     Then I see the page "Activity Log"
-
-    # Not automated yet:
-    #
-    # Part LOG-4: Open the Appointment Log page
-    # The page opens from the Logging menu
-    #
-    # Before:
-    # - Logged in to the salon; HOME page is available
-    #
-    # Steps:
-    # 1. Open the HOME page
-    # 2. Click on the header menu
-    # 3. Select the "Logging" label in the menu list
-    # 4. Select the "Appointment Log" label in the expanded list
-    #
-    # Expected, with the number of the step:
-    # [4] The APPOINTMENT_LOG page opens
-    # [4] See the "Appointment Log" screen
-    #
-    # Part LOG-5: Open the Run Log
-    # The page opens from the Logging menu
-    #
-    # Before:
-    # - Logged in to the salon; HOME page is available
-    #
-    # Steps:
-    # 1. Open the HOME page
-    # 2. Click on the header menu
-    # 3. Select the "Logging" label in the menu list
-    # 4. Select the "Run Log" label in the expanded list
-    #
-    # Expected, with the number of the step:
-    # [4] The RUN_LOG page opens
-    # [4] See the "Run Logs" screen

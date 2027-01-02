@@ -179,6 +179,7 @@ The prefix and the number are for the [number of a test case](../../docs/writing
 | [The queue and its turns](features/queue.md) | Who is next, and how a ticket becomes turns |
 | [Payroll](features/payroll.md) | How the pay is made, and what changes it |
 | [Logs](features/logs.md) | The pages under Logging, and how to open them |
+| [Back office](features/back-office.md) | The pages that set up the store, what our test store can do there, and the theme |
 | [The PIN of an employee](rules/employee-pin.md) | Who may do what, where it is set up, and how a test uses it |
 | [Permissions of a role](permissions.md) | Which permission guards which action |
 | [Settings of a store](settings.md) | What each switch in the portal does, and its name inside |

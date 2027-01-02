@@ -9,7 +9,9 @@ import { type People, withPeople } from "../shared/people.ts";
 import { type Store, testStore } from "../shared/store.ts";
 import { changesOf, profilePath, sayDifferences } from "../shared/switches.ts";
 import { AppointmentBook } from "./appointment-book.ts";
+import { Records } from "./records.ts";
 import { setSwitches } from "./switches.ts";
+import { putThemeBack, usualTheme } from "./theme.ts";
 import { watch } from "./watch.ts";
 
 type SignIn = Exclude<BrowserContextOptions["storageState"], string | undefined>;
@@ -24,7 +26,14 @@ export async function waitForHome(page: Page): Promise<void> {
 }
 
 export const test = base.extend<
-  { notes: Notes; book: AppointmentBook; people: People; switches: void },
+  {
+    notes: Notes;
+    book: AppointmentBook;
+    people: People;
+    records: Records;
+    theme: { now: string };
+    switches: void;
+  },
   { store: Store; signIn: SignIn; pinOf: PinOf }
 >({
   store: [
@@ -96,6 +105,32 @@ export const test = base.extend<
   ],
 
   book: ({ page }, use) => use(new AppointmentBook(page)),
+
+  /** Its time is its own, so that it also cleans up when the time of the case is over. */
+  records: [
+    async ({ page }, use) => {
+      const records = new Records(page);
+      await use(records);
+      await records.cleanUp(async () => {
+        await page.goto("/");
+        await waitForHome(page);
+      });
+    },
+    { timeout: 90_000 },
+  ],
+
+  /** The theme that the case has chosen. It is the one of the whole store, so it goes back also after a failure. */
+  theme: [
+    async ({ page }, use) => {
+      const theme = { now: usualTheme };
+      await use(theme);
+      if (theme.now === usualTheme) return;
+      await page.goto("/");
+      await waitForHome(page);
+      await putThemeBack(page);
+    },
+    { timeout: 90_000 },
+  ],
 
   baseURL: ({ store }, use) => use(store.address),
   timezoneId: ({ store }, use) => use(store.timeZone),
