@@ -38,7 +38,7 @@ The text of a case is the same on every platform, so most cases only need a tag.
 2. **List the cases that say nothing about it.** This shows the tags and the name of every case. Leave out those with `@<platform>`, `@<platform>-ai` or `@no-<platform>`. The command leaves out the [placeholders](../../../docs/writing-tests.md#a-case-that-nobody-has-automated-yet), because they have no steps yet:
 
    ```sh
-   git grep -nE -A1 -e "^ *@" --and --not -e "@todo" -- "*.feature"
+   git grep -nE -A1 -e "^ *@" --and --not -e "@(todo|blocked)" -- "*.feature"
    ```
 
    Say how many there are, per feature.
