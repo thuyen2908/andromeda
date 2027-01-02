@@ -31,7 +31,7 @@ A row with an appointment is highlighted and has a pin with "Appt".
 
 ## Two places for its settings
 
-This comes from the code, in the [list of a developer](../settings.md#where-this-comes-from):
+This comes from the [developer's list](../settings.md#where-this-comes-from), and nobody has tried it:
 
 | How the customer checks in | Where the settings are in the portal |
 | --- | --- |

@@ -74,7 +74,8 @@ A rule page says where the rule comes from:
 | documented | A page of the app's docs, with the link | Yes |
 | source code | A file of the app at the pinned version | Yes |
 | person | Someone confirmed it, with name and date | Yes |
+| developer's list | A developer read it in the code of the production version, in a [list that is not public](../apps/galaxy-access/settings.md#where-this-comes-from) | Only after somebody tried it on staging, or a person confirms it |
 | observed | We saw the app do it | Only after a person confirms it |
 
-The last row matters.
-Without it, a bug we once saw becomes the expected result.
+The last two rows matter.
+Without them, a bug that we once saw or read becomes the expected result.

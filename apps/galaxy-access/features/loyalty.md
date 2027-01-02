@@ -30,7 +30,7 @@ When the customer of a ticket has enough points, PAY opens the window **REWARD**
 
 ## Rules from the code
 
-From the code, in the [list of a developer](../settings.md#where-this-comes-from):
+From the [developer's list](../settings.md#where-this-comes-from), and nobody has tried it:
 
 - **A weekday that is off still gives points.** The weekdays only add a factor. A day that is on with a factor of 0 gives none.
 - **Before or after a discount:** **Earn Loyalty Points Before Discount** decides, and a ticket keeps it from the moment it was created.

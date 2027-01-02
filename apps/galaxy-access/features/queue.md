@@ -69,7 +69,7 @@ A test can compare its numbers there.
 
 ## Good to know for a test
 
-This comes from the code, in the [list of a developer](../settings.md#where-this-comes-from):
+This comes from the [developer's list](../settings.md#where-this-comes-from), and nobody has tried it:
 
 - **Turn Deduction adds turns.** An employee who clocks in late gets more turns, and so comes later in the queue. With **Use Round Adjustment**, an early clock-in takes turns away, although that field is called **Turn Bonus**.
 - **Count by Ticket** counts the services of a ticket, and not the ticket as one.
