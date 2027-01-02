@@ -38,8 +38,6 @@ The addresses and logins are [encrypted](../../docs/decisions/encrypted-secrets.
 > Tests create tickets, payments and appointments, and the app can send SMS and email.
 > Run them only against the test stores listed here, and never against the store of a real salon.
 
-[Set up a test store](test-store.md) lists what a new store needs, and what to look at when a test misses something in ours.
-
 ## Galaxy Portal
 
 The internal website of XSofts, where QA and tech support set up stores for customers.
@@ -60,6 +58,7 @@ We do not test it, but tests may need it before and after:
 
 Employees, their roles and [their PINs](rules/employee-pin.md) are set up there too.
 Tests [look such data up there](../../docs/decisions/test-data-in-the-portal.md), and this repo keeps no copy.
+The portal and the app refuse every change of an employee who works longer than the store is open, also a change that has nothing to do with hours.
 
 ### Settings of a store
 

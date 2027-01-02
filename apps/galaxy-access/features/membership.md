@@ -53,16 +53,41 @@ Whether a receipt is printed is a choice of each POS profile, **Print Membership
 
 ## Our test store
 
-Membership is on in PINK TESTING NATIVE since 2027-01-02, with the five programs that the cases MEM-1 to MEM-8 expect.
-Their values, and what is still missing, are on the page about [setting up a test store](../test-store.md#membership).
+Membership is on in PINK TESTING NATIVE since 2027-01-02.
+The amounts in the cases MEM-1 to MEM-8 fit only when the programs look like this, so do not change them:
+
+| Program | Fee | Discount on services, uses in a month | Free services, uses in a month | More |
+| --- | --- | --- | --- | --- |
+| Bronze | $10 a month | 10%: Cut cuticle 2, Manicure 1 | | |
+| Silver | $20 a month, $200 a year | | Cut cuticle 1, Pedicure 1 | |
+| Gold | $30 a month | | Acrylic removal 1, Fill gel 2, Gel polish 1 | On the birthday, one free service: Acrylic removal or Gel removal |
+| Platinum | $50 a month | $5: Full set 2, Gel X 1 | Gel removal 1, French full set 2 | 10% on 2 gift cards a month |
+| Gold Birthday Discount | $35 a month | | | 20% within 3 days of the birthday |
+
+Only Silver can be sold for a year.
+The menu has one item for each program, in the category Membership.
 The customers Membership, Membership 2 and Membership 3 of the cases are there, without a card.
 
 With **Apply Mode** on **Automatically**, one card is used at once.
 With several cards, the app asks which one.
 
+> [!WARNING]
+> Save one program after the other, in one browser.
+> Each save in the portal sends the whole list, so a second open window takes back what the first one saved.
+
+### Who may sell one
+
+A person needs a tick for each item, for the five memberships and also for Shampoo: **Employees > Employee Settings > Employee List**, the person, tab **Service/Product**.
+Without it, a tap on the item opens **Pick Other Technician** with "No Technician Available".
+On 2027-01-02, none of the people that [our tests borrow](../shared/people.ts) has these ticks.
+
+> [!WARNING]
+> Before you save one of these people, look for departments that a test left behind.
+> Each save adds a commission line for every department of the store. Then the person no longer fits `kinds` in `people.ts`, and our tests stop borrowing them.
+
 ### What we tried
 
-On 2027-01-02, on the web, with a Bronze card. Tony was allowed to sell it only in our browser, because [nobody may sell one yet](../test-store.md#still-missing-in-our-store).
+On 2027-01-02, on the web, with a Bronze card. Nobody was allowed to sell one on that day, so we allowed it only in our browser.
 
 | What we did | What happened |
 | --- | --- |
