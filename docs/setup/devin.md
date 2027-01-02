@@ -78,7 +78,8 @@ The documentation of Devin names this setting only for automations that start fr
 
 > [!WARNING]
 > With this setting, Devin can also start from what happens in a public repo, such as a comment of a stranger.
-> Ours start only from a label in Linear. So do not add an automation that starts from GitHub without asking the owner.
+> Ours start only from a label in Linear.
+> So do not add an automation that starts from GitHub without asking the owner.
 
 ### Hosts that Devin may reach
 
@@ -91,6 +92,10 @@ So the three automations have the same list, which is close to the one of [Claud
 - **Tests:** `openrouter.ai` for AI, and `andromeda-pool.thylia.workers.dev` for the [people and POS profiles](../decisions/tests-at-the-same-time.md) that they borrow
 - **Google:** `identitytoolkit.googleapis.com`, `securetoken.googleapis.com` and `firestore.googleapis.com` for the sign-in and the data of the app, `www.google.com` and `connectivitycheck.gstatic.com` for the question of Android whether it is online
 - **Staging:** the hosts of the web app, and the one of the portal. They are secret, so they are not on this page
+
+Two hosts stay a risk: everyone can rent space on `*.blob.core.windows.net` and `storage.googleapis.com`, so a bad package could send our secrets there too.
+The owner allowed the second one on 2027-01-02, because without it Devin cannot download the browser for the web tests.
+It can go again when the [blueprint](../../.devin/blueprint.yaml) puts that browser on Devin's computer.
 
 A `*` stands for any text, also with dots.
 When a host is missing, Devin asks for it, and a yes counts only for that session.
