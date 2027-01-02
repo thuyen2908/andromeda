@@ -172,6 +172,7 @@ The prefix and the number are for the [number of a test case](../../docs/writing
 | [Closed tickets](features/closed-tickets.md) | The list, its filters and sums |
 | [Gift cards](features/gift-cards.md) | Sell, find and change one |
 | [Loyalty points](features/loyalty.md) | Look at them, and pay with them |
+| [Membership](features/membership.md) | What a member gets, how to set it up, and what our test store still needs |
 | [The queue and its turns](features/queue.md) | Who is next, and how a ticket becomes turns |
 | [Payroll](features/payroll.md) | How the pay is made, and what changes it |
 | [Logs](features/logs.md) | The pages under Logging, and how to open them |

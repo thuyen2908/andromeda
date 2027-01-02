@@ -38,6 +38,13 @@ In the [portal](../overview.md#galaxy-portal), for each store:
 A store chooses its own actions, so the same step can ask in one store and not in another.
 On 2026-12-29, PINK TESTING NATIVE asked for Quick Sale, Refund, Void Ticket, Cash Payment and Reopen Ticket.
 The [log pages](../features/logs.md) ask too, although that list has no switch for them.
+So do Balance, Customers, Ticket Payments, Close Out, Payroll, Quick Payroll and Timesheet, seen on the web on 2027-01-02.
+
+**Ticket Adjustment wants another password.**
+The window looks the same, but it refuses the PINs of Manager and Owner.
+It compares with the **Root Pwd** of the POS profile, in the portal under Settings > Device Profiles > POS, Edit, **Remote Help Desk**.
+Without a Root Pwd, nobody gets in.
+The owner named the field on 2027-01-02, and the comparison comes from the code of the app.
 
 ## In a test
 
