@@ -89,9 +89,20 @@ The owner told the developers on 2027-01-01.
 | --- | --- |
 | With **Online Appt OTP Verify** on, **Submit** makes no code. The website shows the customer the raw error of the server: `FailedPrecondition`, "The query requires an index". The database misses an index for the list of codes | 3 of 3 times on 2027-01-01, in our store. Other stores not tried |
 
-## Ask a person first
+These come from the code, in the [list of a developer](../settings.md#where-this-comes-from). Nobody has tried them.
 
-- **Disable Next Available:** the manual says that ON shows Any Technician. The name says the opposite.
-- **Check Employee Available** and **Allow Booking All Technicians At The Same Time** exclude each other.
+| What we read | How sure |
+| --- | --- |
+| A customer can get both the text message and the email, when one of them is on for appointments of the app and the other for online ones | Only read |
+| Refusing an online booking from the list sends nothing, when only the email for cancelled appointments is on | Only read |
+
+## Settings that are easy to get wrong
+
+From the same list:
+
+- **Disable Next Available on** takes Any Technician off the website. The text of the manual says the opposite.
+- **Check Employee Available** and **Allow Booking All Technicians At The Same Time** turn each other off in the portal. Turning the second one off does not bring the first one back. Without both, the website offers times that are taken.
+- **Business hours and online hours are two lists.** A day that is off in the first one can still be booked online.
+- **The server decides most of them**, so a [tag](../../../docs/writing-tests.md#switches-of-the-store) does nothing here.
 
 The switches are under [Appointments, Online Appointment](../settings.md#appointments--online-appointment).

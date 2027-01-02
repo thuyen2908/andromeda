@@ -29,6 +29,28 @@ It can be empty until you tap the round arrow under the list.
 A double click on a row opens its actions: Create Ticket, Edit, Delete, Print, Make Appt and Send Reminder.
 A row with an appointment is highlighted and has a pin with "Appt".
 
+## Two places for its settings
+
+This comes from the [developer's list](../settings.md#where-this-comes-from), and nobody has tried it:
+
+| How the customer checks in | Where the settings are in the portal |
+| --- | --- |
+| The link or the QR code of the store | **Check In Online**, one for the store |
+| A device in the salon, with an activation code | The **Check In** profile of that device |
+
+Both have the same fields, so a change in the wrong place does nothing.
+Three things always come from the store, also on a device: the birthday, the block after missed appointments, and **Store Customer Mode**.
+A [tag for a switch](../../../docs/writing-tests.md#switches-of-the-store) changes neither of them, because the check-in is a program of its own.
+
+## Probably bugs
+
+From the same list. Nobody has tried them, and no test relies on them.
+
+| What we read | How sure |
+| --- | --- |
+| The portal saves the pictures of **Check In Online > Customer Display** in a place that the server does not know, so they are probably lost | Only read |
+| The check-in device looks for the printer brand in the wrong place, so its slip always has the default width | Only read |
+
 ## Way of a customer
 
 ```mermaid

@@ -71,7 +71,7 @@ Correct them after the first five journeys, with their real times.
 
 - **Text of merged placeholders does not count**, because nobody has trimmed it yet.
 - **The time counts more than the clicks.** On Android, a tap with its wait takes about 1 second, and the start of the app about 10. That is an estimate from LOG-1, so 45 clicks can take 60 to 90 seconds there.
-- **Today a case with code ends after 90 seconds**, and one that AI does after 170, see `timeout` in `playwright.config.ts`. Raise it with the first journey that needs more, to 170 seconds at most, because the video of Android ends after 3 minutes.
+- **Today a case ends after 120 seconds on Android, and after 90 on the web**, or 120 when AI does it there, see `timeout` in `playwright.config.ts`. Raise it with the first journey that needs more, to 170 seconds at most, because the video of Android ends after 3 minutes.
 - **Never take out a check to stay under the limit.** Split the journey.
 
 ## Switches

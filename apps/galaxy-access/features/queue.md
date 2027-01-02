@@ -67,10 +67,28 @@ Only one of these can be on: Require Full Turn For 1st Round, Require 1 Turn For
 The receipt in **TURN DETAILS** ends with a table TICKET, TURN, REGULAR, TOTAL, LEFT, DONE.
 A test can compare its numbers there.
 
+## Good to know for a test
+
+This comes from the [developer's list](../settings.md#where-this-comes-from), and nobody has tried it:
+
+- **Turn Deduction adds turns.** An employee who clocks in late gets more turns, and so comes later in the queue. With **Use Round Adjustment**, an early clock-in takes turns away, although that field is called **Turn Bonus**.
+- **Count by Ticket** counts the services of a ticket, and not the ticket as one.
+- **Calculate Appt Turn off** does not mean that appointments give no turn. They count like every other ticket.
+- **Require Full Turn For 1st Round** is content with any part of a turn, such as 0.25. **Require 1 Turn For 1st Round** needs a whole one.
+- **With FIFO**, the three settings with "Require" do nothing.
+- **The app calculates the turns for its own queue.** The server calculates them again for the tech app.
+
 ## Ask a person first
 
 | What does not fit | Where |
 | --- | --- |
 | The example for Sum Menu Items has $73 for one turn of $40, and says that $25 are left. The difference is $33 | Text of the manual |
 | The example for Divide by Service Total says 4 turns, and the receipt in the picture says "= 5.00 turn" above a row with 4.00 | Picture of the manual |
-| Automatic Turn Adjustment adds turns for a late clock-in, and its field is called **Turn Deduction** | Text and picture |
+
+## Probably bugs
+
+Read in the code, in the [list of a developer](../settings.md#where-this-comes-from). Nobody has tried it, and no test relies on it.
+
+| What we read | How sure |
+| --- | --- |
+| The app and the server can count different turns. A service that is marked to give no turn can still help to reach one in the app, and not on the server, which counts for the tech app | Only read |

@@ -18,7 +18,7 @@ Compare it with "ready" in [the board](../../../docs/board.md#statuses):
 - **Only the decision is missing.** Say that it looks ready, and offer to move it to Todo.
 
 Move it to Todo after the person agrees, then ask whether to start now.
-If no person is there to answer, such as when Devin was assigned, write the questions in the ticket, remove your own assignment, and stop.
+If no person is there to answer, such as when a label started Devin, write the questions in the ticket, and stop.
 
 When a ticket in Todo turns out to be unclear, tell the person and offer the same.
 
@@ -27,7 +27,7 @@ When a ticket in Todo turns out to be unclear, tell the person and offer the sam
 1. **Check that it is free.** Stop and ask when someone else is assigned, a pull request is open, it is already Done, it is blocked by a ticket that is not Done, or it does not meet "ready". For a blocked one, name the ticket that has to come first and offer that one.
    **Then check that you can test it here.** In Claude's cloud, where `CLAUDE_CODE_REMOTE` is `true`, [no Android runs](../../../docs/setup/cloud.md#no-android-in-claudes-cloud). When the ticket changes a test or a step that runs on Android, say so before you start, and offer to give it to Devin, with the [agent](../../../docs/workflow.md#which-agent-in-devin) that fits. After a yes, add the label of that agent on the board, such as `devin:normal`, because this starts Devin. Then stop. When the person wants it done here anyway, go on, and mind the draft in step 8.
 2. **Start a worktree** with a new branch from the newest `main`, following [worktrees](../../../docs/workflow.md#worktrees). Put the ticket ID in the branch name.
-3. **Take it.** Assign it to the person you work for, or to yourself if you are Devin. Move it to In Progress.
+3. **Take it.** Assign it to the person you work for, and move it to In Progress. If you are Devin, that is the person who added the label. Never assign or delegate it to Devin, because that [starts a second session](../../../docs/setup/devin.md#two-sessions-for-one-ticket).
 4. **Do the work of its label**, as described below. Stay inside the scope of the ticket, and keep what it calls decided. Stop, say what you found and what you tried, and ask the person, as soon as one of these happens. In Devin, the person can answer by switching to a [stronger agent](../../../docs/workflow.md#which-agent-in-devin):
    - The same check or test fails again after you fixed it twice.
    - The app or the code behaves differently than the ticket says.
