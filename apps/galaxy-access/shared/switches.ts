@@ -59,25 +59,23 @@ export function singleTags(tag: string): string[] {
 
 /** Reads the switches from the tags of a case. */
 export function changesOf(tags: string[]): Change[] {
-  const wanted = new Map<string, boolean>();
+  const wanted = new Map<string, Change>();
   for (const tag of tags.flatMap(singleTags)) {
     const [, state, name = ""] = /^@toggle-(on|off):(.*)$/.exec(tag) ?? [];
     if (!state) continue;
-    if (!switches.has(name)) {
+    const one = switches.get(name);
+    if (!one) {
       const longer = [...switches.keys()].filter((key) => name && key.endsWith(`-${name}`));
       throw new Error(
         `${tag}: no switch has the name "${name}". ${longer.length > 0 ? `Did you mean ${longer.join(" or ")}?` : 'It is the label in default-switches.json, in small letters with "-".'}`,
       );
     }
-    const on = state === "on";
-    if (wanted.has(name) && wanted.get(name) !== on)
-      throw new Error(`"${name}" cannot be on and off in one case.`);
-    wanted.set(name, on);
+    const value = valueOf(one, state === "on");
+    const previous = wanted.get(name);
+    if (previous && previous.value !== value) throw new Error(`"${name}" cannot be on and off in one case.`);
+    wanted.set(name, { label: one.label, name: one.name, value });
   }
-  return [...wanted].flatMap(([key, on]) => {
-    const one = switches.get(key);
-    return one ? { label: one.label, name: one.name, value: valueOf(one, on) } : [];
-  });
+  return [...wanted.values()];
 }
 
 /** Where a switch is in the answer of the server, such as in `appointments`. */
