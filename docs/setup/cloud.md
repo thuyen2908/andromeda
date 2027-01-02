@@ -16,7 +16,7 @@ What this page says about its limits and prices comes from [its documentation](h
 
 | Step | Devin | Claude's cloud |
 | --- | --- | --- |
-| Start | Assign the ticket in Linear, or write in its app | [claude.ai/code](https://claude.ai/code), the app on a phone, or `claude --cloud` |
+| Start | Add a [label](../workflow.md#which-agent-in-devin) to the ticket in Linear, or write in its app | [claude.ai/code](https://claude.ai/code), the app on a phone, or `claude --cloud` |
 | Create and change tickets | It has Linear built in. It moved its ticket by itself, and has not created one yet | With the Linear connector of the person's account. It took its ticket by itself, and has not created one yet |
 | Our instructions and skills | Tried | The repo is cloned, so they are there |
 | `mise run setup` and `mise run check` | Tried | Tried. Setup takes about 10 seconds, and the check about 6. A setup script should end within 5 minutes, or it runs again for every session |

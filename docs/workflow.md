@@ -11,8 +11,8 @@ flowchart TD
   R -->|"Yes"| B["Todo"]
   R -->|"Not yet"| L["Backlog"]
   L -->|"A person claims it, and answers the open questions"| B
-  B --> C{"Who is assigned?"}
-  C -->|"Devin"| D["Cloud: Devin runs tickets-claim"]
+  B --> C{"Who does it?"}
+  C -->|"Devin, started by a label"| D["Cloud: Devin runs tickets-claim"]
   C -->|"A person"| E["Local: that person runs tickets-claim"]
   D --> F["Pull request, ticket in In Review"]
   E --> F
@@ -82,7 +82,7 @@ Devin starts within seconds.
 | For a smaller model, such as most of `tc:coded-test` | **Normal** | `devin:normal` |
 | Not for a smaller model | **Fusion**, from the start. The first ticket ran on it, and used 14% of the weekly quota or more | `devin:fusion` |
 
-- **Do not assign the ticket to Devin as well.** Assigning it starts Devin too, always with Normal, and then two sessions would do the same work.
+- **Do not assign the ticket to Devin as well.** Assigning it starts Devin too, and then [two sessions do the same work](setup/devin.md#two-sessions-for-one-ticket). This also counts for Devin itself.
 - **Lite or Normal stopped or is stuck?** A person switches to **Fusion** in the same session. A new label would start a second one.
 - **Fusion tried twice and is stuck?** A person switches to **Claude Opus 5.6** in the same session, as long as Devin has it.
 - **To start the same ticket again**, take the label off and add it again. First look whether a pull request or a session is still open.
