@@ -18,6 +18,8 @@ const privateColumns: Record<string, { from: string; until?: string }> = {
 When(
   "I open the log {string} with the PIN of the role {string}",
   async ({ app, pinOf }, log: string, role: string) => {
+    // The page of the log before is closed, so its columns need no cover any more.
+    for (const cover of app.covers) cover.to ??= Date.now();
     await openFromMenu(app, ["Logging", log]);
     const columns = privateColumns[log];
     if (columns) await hideColumns(app, pinOf(role), columns);
