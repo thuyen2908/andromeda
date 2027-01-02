@@ -273,7 +273,7 @@ This is the recommended way to keep an idea for a test, and nobody has to: you c
 ```
 
 - **All of it is description**, so the test runner reads it and never runs it. No line may start with `Given`, `When`, `Then`, `And`, `But`, `*`, `#` or `@`.
-- **It counts in the dashboard**, as a case that is still missing.
+- **It counts in the dashboard**, as a case that is still missing. With `@blocked` it does not count.
 - **It has its number already**, see [the number of a case](#the-number-of-a-case).
 - **No login, PIN or real customer.** Everyone can read this repo. Write what the value is, in angle brackets:
 
