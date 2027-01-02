@@ -1,32 +1,15 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
-/** The records that a case makes in the Back Office. Each name is unique, so that a case never touches data of another one. */
-export class Records {
+import { RecordNames } from "../shared/record-names.ts";
+
+/** The records that a case makes in the Back Office. */
+export class Records extends RecordNames {
   readonly #page: Page;
-  readonly #names = new Map<string, string>();
   readonly #left = new Map<string, () => Promise<void>>();
 
   constructor(page: Page) {
+    super();
     this.#page = page;
-  }
-
-  /** The unique name for a name in the case, such as "Auto Item Xkqzab" for "Auto Item". */
-  nameOf(name: string): string {
-    const known = this.#names.get(name);
-    if (known) return known;
-    // Only letters, because the search for customers takes many digits for a phone number. And the app itself writes the first one large.
-    const letters = Date.now()
-      .toString(26)
-      .replaceAll(/./g, (digit) => String.fromCodePoint(97 + Number.parseInt(digit, 26)))
-      .replace(/^./, (first) => first.toUpperCase());
-    const unique = `${name} ${letters}`;
-    this.#names.set(name, unique);
-    return unique;
-  }
-
-  /** Puts the unique names into a text, such as a message of the app. */
-  fill(text: string): string {
-    return [...this.#names].reduce((filled, [name, unique]) => filled.replaceAll(name, unique), text);
   }
 
   /** Call it before the record is saved. `openList` opens its page from the home page. */

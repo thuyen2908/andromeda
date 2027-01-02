@@ -6,7 +6,7 @@ Feature: Back office
   # Merged from:
   # - ADMIN-1: Open the Customers page
   # - ADMIN-22: Create, edit and delete a customer
-  @ADMIN-1 @web
+  @ADMIN-1 @web @android
   Scenario: Customers
     When I open the function "Customers" with the PIN of the role "Owner"
     Then I see the page "Customers"
@@ -19,7 +19,7 @@ Feature: Back office
     When I open the tab "Tickets"
     And I open the tab "Information"
     And I change the note of the customer to "Auto note"
-    Then the app says "The data item has been saved successfully!"
+    Then the changed customer is saved
     When I search for "Auto Customer"
     And I open the customer "Auto Customer"
     Then the note of the customer is "Auto note"
@@ -36,10 +36,8 @@ Feature: Back office
   # - ADMIN-4: Copy a department
   # - ADMIN-6: Open the Menu Categories page
   # - ADMIN-7: Add and delete a menu category
-  # - ADMIN-8: Open the Menu Items page
-  # - ADMIN-9: Add and delete a menu item
-  @ADMIN-2 @web
-  Scenario: Departments, categories and items
+  @ADMIN-2 @web @android
+  Scenario: Departments and categories
     When I open "Back Office > Departments" in the menu with the PIN of the role "Owner"
     Then I see the page "Departments"
     When I go back to the home page
@@ -53,17 +51,7 @@ Feature: Back office
     When I delete "Auto Category"
     Then the app says "The category has been deleted successfully!"
     And the list does not show "Auto Category"
-    When I go back to the home page
-    Then the home page shows the technicians
-    When I open "Back Office > Menu Items" in the menu with the PIN of the role "Owner"
-    Then I see the page "Menu Items"
-    When I add the hidden menu item "Auto Item" to the department "Nails" and the category "WAXING"
-    Then the app says "Product Auto Item saved successfully."
-    When I search for "Auto Item"
-    Then the list shows "Auto Item" with "$888.00"
-    When I delete "Auto Item"
-    Then the app says "The data item has been permanently deleted successfully"
-    And the list does not show "Auto Item"
+
     # Not automated yet:
     # Because of a bug, our test store shows no "Delete" here, so a test would leave its record there.
     # Other stores show it to the same role.
@@ -148,6 +136,31 @@ Feature: Back office
     # [16] See the toast message "The data item has been permanently deleted successfully" visible
 
   # Merged from:
+  # - ADMIN-8: Open the Menu Items page
+  # - ADMIN-9: Add and delete a menu item
+  @ADMIN-8
+  Scenario Outline: Menu items
+    When I open "Back Office > Menu Items" in the menu with the PIN of the role "Owner"
+    Then I see the page "Menu Items"
+    When I add the hidden menu item "Auto Item" to the department "Nails" and the category "WAXING"
+    Then the app says "Product Auto Item saved successfully."
+    When I search for "Auto Item"
+    Then the list shows "Auto Item" with "$888.00"
+    When I delete "Auto Item"
+    Then the app says <message>
+    And the list does not show "Auto Item"
+
+    @web
+    Examples:
+      | message                                                    |
+      | "The data item has been permanently deleted successfully" |
+
+    @android
+    Examples:
+      | message                                  |
+      | "The item has been deleted successfully!" |
+
+  # Merged from:
   # - ADMIN-5: Create a discount
   # - ADMIN-10: Open the Positions page
   # - ADMIN-11: Add and delete a position
@@ -155,7 +168,7 @@ Feature: Back office
   # - ADMIN-13: Add and delete a tax
   # - ADMIN-14: Open the Void Reasons page
   # - ADMIN-15: Add and delete a void reason
-  @ADMIN-5 @web
+  @ADMIN-5 @web @android
   Scenario: Discounts, positions, taxes and reasons
     When I open "Back Office > Discounts" in the menu with the PIN of the role "Owner"
     Then I see the page "Discounts"
@@ -282,8 +295,7 @@ Feature: Back office
   # - ADMIN-19: Open the Online Gift Card Inventory page
   # - ADMIN-20: Open the Paid Online Gift Card page
   # - ADMIN-21: Open the Synchronize popup
-  # - ADMIN-23: Change the theme of the app
-  @ADMIN-16 @web
+  @ADMIN-16 @web @android
   Scenario: Open the other pages
     When I open "Back Office > Appointment > Appointment Colors" in the menu with the PIN of the role "Owner"
     Then I see the page "Appointment Color" with "Apply"
@@ -305,6 +317,12 @@ Feature: Back office
     Then I see the page "Cash In/Out" with "Received By"
     When I go back to the home page
     Then the home page shows the technicians
+    When I open "Synchronize" in the menu
+    Then I see the window "Synchronize" with the button "Sync"
+
+  # Only on the web: the theme counts for the whole store, so two of these at the same time would disturb each other.
+  @ADMIN-23 @web
+  Scenario: Change the theme of the app
     When I open "Customize" in the menu
     And I apply the theme "Glow"
     And I go back to the home page
@@ -315,5 +333,3 @@ Feature: Back office
     And I go back to the home page
     Then the home page shows the technicians
     And the app has the theme "Pink"
-    When I open "Synchronize" in the menu
-    Then I see the window "Synchronize" with the button "Sync"

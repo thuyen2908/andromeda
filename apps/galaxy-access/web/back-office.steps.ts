@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 
+import { phoneOfNobody } from "../shared/record-names.ts";
 import { test } from "./fixtures.ts";
 import { enterPin, openFromMenu } from "./menu.ts";
 import { applyTheme, usualTheme } from "./theme.ts";
@@ -58,9 +59,7 @@ When("I add the customer {string}", async ({ page, pinOf, records }, name: strin
   await page.getByRole("button", { name: "Add New Customer" }).click();
   const dialog = page.getByRole("dialog", { name: "Create New Customer" });
   await dialog.getByRole("textbox", { name: "First Name" }).fill(records.nameOf(name));
-  // Numbers from 555-0100 to 555-0199 belong to nobody, so no message can reach a person.
-  const lastDigits = String(Date.now() % 100).padStart(2, "0");
-  await dialog.getByRole("textbox", { name: "Cell Phone" }).fill(`48055501${lastDigits}`);
+  await dialog.getByRole("textbox", { name: "Cell Phone" }).fill(phoneOfNobody());
   records.willMake(name, () => openFunction(page, "Customers", pinOf("Owner")));
   await dialog.getByRole("button", { name: "Save" }).click();
 });
@@ -87,6 +86,12 @@ When("I change the note of the customer to {string}", async ({ page }, note: str
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   await page.getByRole("textbox", { name: "Notes" }).fill(note);
   await page.getByRole("button", { name: "Save", exact: true }).click();
+});
+
+Then("the changed customer is saved", async ({ page }) => {
+  await expect(
+    page.getByRole("alert").filter({ hasText: "The data item has been saved successfully!" }),
+  ).toBeVisible();
 });
 
 Then("the note of the customer is {string}", async ({ page }, note: string) => {
