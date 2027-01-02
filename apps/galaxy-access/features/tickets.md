@@ -78,6 +78,10 @@ When a customer pays more than the total, the window **CHANGE DUE** says how muc
 | A refund above **Max Refund Allow** is refused, with that amount in the message, such as "Refunds are limited to a maximum of $200.00." | documented: [the manual](../overview.md#the-manual-of-tech-support) |
 | A combined ticket can be taken apart again only while nothing is paid, with **UNCOMBINE** | documented: [the manual](../overview.md#the-manual-of-tech-support) |
 | A ticket that another station has open can be locked: "Ticket Is Locked By Station #20." | documented: [the manual](../overview.md#the-manual-of-tech-support) |
+| **Max Refund Allow** counts tip and tax too, and 0 refuses every refund | [developer's list](../settings.md#where-this-comes-from), not tried |
+| **Cash discount adds money for cards.** Credit and debit cards pay more, and cash pays the normal price. **Surcharge** is only for credit cards | [developer's list](../settings.md#where-this-comes-from), not tried |
+| A ticket keeps the fees for cards from the moment it was created. A change in the portal counts for the next one | [developer's list](../settings.md#where-this-comes-from), not tried |
+| **Require Tender Amount For Cash Payments** is also for Cash App, Venmo, Zelle and Check | [developer's list](../settings.md#where-this-comes-from), not tried |
 
 After the payment, the ticket is in the list of [closed tickets](closed-tickets.md).
 

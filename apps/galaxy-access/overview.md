@@ -191,6 +191,13 @@ We read it on 2026-12-30, with all its 561 pictures.
 It is not public, so ask the owner for it.
 It has no text yet for Functions, Back Office, Manager, Reports and Logging in the app, and for Customers, Transactions, Reports, Scheduler, Promotions, eGift Cards and Store Management in the portal.
 
+### The list of a developer
+
+On 2026-12-30, a developer of XSofts wrote down what 1397 settings do, by reading the code.
+It is not public either, and [the settings](settings.md#where-this-comes-from) say how we use it.
+It covers the production version of the web app, the server, the portal, the signature pad and the check-in.
+The code of the new booking website and of the screens for waiting customers was not there.
+
 ## Map
 
 ```mermaid

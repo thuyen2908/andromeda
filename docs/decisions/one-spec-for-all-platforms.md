@@ -68,7 +68,7 @@ The tap itself is `adb shell input tap`.
 
 A tap of Maestro waits until the animations of all windows are over, up to 5 seconds before it and 5 after it.
 Sometimes the animation of Android's status bar never ends after the app was started.
-Then each tap takes 10 seconds, and a case with a PIN runs into its limit of 90 seconds.
+Then each tap takes 10 seconds, and a case with a PIN runs into its time limit.
 It looked as if Maestro hung.
 
 Measured on GitHub on 2026-12-31, on the phones there with Android 14:

@@ -47,7 +47,8 @@ The rest stays as Devin sets it.
 
 Set up and tried on 2027-01-02.
 Devin chooses its agent before it reads the ticket, so the line "Preferred model to implement" cannot do it.
-Assigning a ticket always starts the default agent of the workspace, which is Normal.
+Assigning a ticket starts the agent that Devin uses for Linear.
+On 2027-01-01 that was Fusion, twice.
 Only an **automation** can start another one, so there are three, and each waits for [its label](../workflow.md#which-agent-in-devin).
 
 - **In Linear:** the labels `devin:lite`, `devin:normal` and `devin:fusion` are in the group **Start Devin**, where a ticket can have only one at a time.
@@ -64,8 +65,20 @@ Only an **automation** can start another one, so there are three, and each waits
 | Advanced, Network policy | On, with [a list of hosts](#hosts-that-devin-may-reach) | The owner chose the list on 2027-01-02, and not full access |
 
 In the trial, Devin Lite started a few seconds after the label.
-It assigned the ticket to itself and moved it to In Progress, and that started no second session.
 Its last message also becomes a comment on the ticket.
+
+### Two sessions for one ticket
+
+When a label has started Devin, nobody may assign the ticket to Devin as well, and Devin may not do it itself.
+Linear calls this "delegate", and it starts a new session, also when Devin does it.
+This happened twice on 2027-01-01, because the skill [tickets-claim](../../.agents/skills/tickets-claim/SKILL.md) told Devin to assign the ticket to itself.
+In the trial, AND-53, and in AND-46, the second session started 2 seconds later.
+In AND-46, both sessions built the same tests, and both wrote data into our test store.
+
+So Devin assigns the ticket to the person who added the label, and moves it to In Progress.
+In Linear, a person is the "assignee" and an agent is the "delegate", and [only a delegate or a mention starts a session](https://linear.app/developers/agent-interaction).
+Neither Linear nor Devin has a setting that turns this off, as far as we found on 2027-01-02.
+When there are two sessions anyway, keep the one that the label started, and stop the other one.
 
 ### Git fails with 403
 
