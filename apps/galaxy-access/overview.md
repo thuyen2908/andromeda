@@ -58,6 +58,7 @@ We do not test it, but tests may need it before and after:
 
 Employees, their roles and [their PINs](rules/employee-pin.md) are set up there too.
 Tests [look such data up there](../../docs/decisions/test-data-in-the-portal.md), and this repo keeps no copy.
+The portal and the app refuse every change of an employee who works longer than the store is open, also a change that has nothing to do with hours (seen on staging on 2027-01-02).
 
 ### Settings of a store
 
@@ -108,6 +109,8 @@ We saw this while testing. It helps to write a test, but it is not a [rule](../.
 | Where | What it does |
 | --- | --- |
 | Web | A message, such as an error, disappears by itself after about 6 seconds |
+| Web | A message can come from another station. We saw "Customer deleted successfully." on an open ticket, because somebody else deleted one (2027-01-02). So never check a message alone |
+| Web | A customer with a ticket cannot be deleted, also when the ticket is void: "This customer has ticket(s). Please delete ticket(s) before deleting this customer." (2027-01-02) |
 | Web | The home page shows its menu about 2 seconds before its data. It is ready when the technicians are there, and `waitForHome()` waits for them |
 | Android | It opens on its side, like a tablet, and first asks for the activation code. That field takes only digits. After the activation it needs no sign-in |
 | Android | A code works for one device, and a device can have only one code. Both show a message: "This Activation Code already used for another device", and "This device ... has already been registered for another activation code". The device that was there first stays signed in |
