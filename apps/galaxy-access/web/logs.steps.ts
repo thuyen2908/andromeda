@@ -2,30 +2,19 @@ import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 
 import { test } from "./fixtures.ts";
+import { enterPin, openFromMenu } from "./menu.ts";
 
 const { When, Then } = createBdd(test);
 
 When(
   "I open the log {string} with the PIN of the role {string}",
   async ({ page, pinOf }, log: string, role: string) => {
-    // The Activity Log shows the login of the store in its column "User", and everyone can see our videos.
-    await page.addStyleTag({ content: `[role="gridcell"][data-field="userInfo"] { visibility: hidden }` });
-    // The button has no name for screen readers, only its icon tells what it does.
-    await page
-      .getByRole("button")
-      .filter({ has: page.getByTestId("MenuHeaderIconIcon") })
-      .click();
-    const group = page.getByText("Logging", { exact: true });
-    const entry = page.getByText(log, { exact: true });
-    await expect(group).toBeVisible();
-    // The menu stays unfolded from the log before, and another click would close it.
-    if (!(await entry.isVisible())) await group.click();
-    await entry.click();
-    const dialog = page.getByRole("dialog", { name: "Enter password" });
-    await expect(dialog).toBeVisible();
-    // With the keyboard, because the video marks every click, and that would show the PIN.
-    await page.keyboard.type(pinOf(role));
-    await dialog.getByRole("button", { name: "CONFIRM" }).click();
+    // Both columns can show the login of the store, and everyone can see our videos.
+    await page.addStyleTag({
+      content: `[role="gridcell"]:is([data-field="userInfo"], [data-field="account"]) { visibility: hidden }`,
+    });
+    await openFromMenu(page, ["Logging", log]);
+    await enterPin(page, pinOf(role));
   },
 );
 

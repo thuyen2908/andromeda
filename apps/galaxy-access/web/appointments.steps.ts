@@ -31,7 +31,8 @@ Then("the book shows tomorrow", async ({ book }) => {
 });
 
 When("I go back to the home page", async ({ page }) => {
-  await page.getByTestId("LogoSVGIcon").click();
+  // In the header, because the page "Customize" shows a second one in its preview.
+  await page.getByRole("banner").getByTestId("LogoSVGIcon").click();
 });
 
 Then("the home page shows the technicians", async ({ page }) => {
