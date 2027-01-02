@@ -124,7 +124,9 @@ The app has three roles by default: Employee, Manager and Owner.
 One person stays with a journey from its start to its end, and nobody else gets them in between.
 No case may need what another case left behind with the same person.
 
-**Bookable employee:** These technicians have the Employee role and work from 7:00 to 22:00 every day. In the portal, appointment-book visibility is on (`isAddToApptBook: true`), online booking is off (`isAddToOnlineAppt: false`), and auto clock-in is off (`isAutoClockIn: false`). Each can do every service, including Combo 1, and has all five memberships and Shampoo selected under Service/Product.
+**Bookable employee:** These technicians have the Employee role and work from 7:00 to 22:00 every day.
+In the portal, appointment-book visibility is on (`isAddToApptBook: true`), online booking is off (`isAddToOnlineAppt: false`), and auto clock-in is off (`isAutoClockIn: false`).
+Each can do every service, including Combo 1, and has all five memberships and Shampoo selected under Service/Product.
 
 **Owner and Manager:** the store has two Owners and one Manager with a PIN (2027-01-01).
 That is enough, because typing a PIN takes nobody away: seven phones typed the same one within 30 seconds on 2026-12-31, and it worked.

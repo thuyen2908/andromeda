@@ -35,4 +35,7 @@ Each page starts with the entries of today, and can be empty.
 
 | What we saw | How sure |
 | --- | --- |
-| On Android, **Appointment Log** accepted 12/01/2026–01/02/2027 (32 days). APT-44 still checks the 30-day limit on the web; the Android check is deferred. | Reproduced in the Android staging run of APT-1 |
+| On Android, **Appointment Log** accepted 12/01/2026–01/02/2027 (32 days). | Reproduced in the Android staging run of APT-1 |
+
+APT-44 still checks the 30-day limit on the web.
+The Android check is deferred.

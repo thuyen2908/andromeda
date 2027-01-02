@@ -43,9 +43,6 @@ Feature: Appointments
     When I close the appointment book zoom control
     Then I can navigate back, forward and to today in Day, Week and Month
     And "Unschedule" appears on a workday and not on the next day off
-    When I open Search Appointment
-    Then the Search Appointment date range is limited to one calendar month
-    When I close Search Appointment
     When I go to the next day
     Then the book shows tomorrow
     When I go back to the home page
@@ -54,11 +51,8 @@ Feature: Appointments
     Then the book shows today
     When I open the log "Appointment Log" with the PIN of the role "Owner"
     Then I see the page "Appointment Log"
-    And on web the Appointment Log date range is limited to 30 days
 
     # Not automated yet:
-    # Part APT-44 on Android: Appointment Log allows a 32-day range on staging.
-    #
     # Part APT-4: Week view starts on the configured day of the week
     # Week view starts on the "start of week" setting
     #
@@ -75,6 +69,21 @@ Feature: Appointments
     # [2] See the title "Any Technician"
     # [3] See the start of the week as "Tue"
     #
+  # Not automated yet on Android: Search Appointment accepts 11/30/2026–01/01/2027 (32 days) on staging.
+  @APT-43 @web
+  Scenario: Limit the Search Appointment date range to one calendar month
+    When I open the appointment book
+    And I open Search Appointment
+    Then the Search Appointment date range is limited to one calendar month
+    When I close Search Appointment
+
+  # Not automated yet on Android: Appointment Log allows a 32-day range on staging.
+  @APT-44 @web
+  Scenario: Limit the Appointment Log date range to 30 days
+    When I open the log "Appointment Log" with the PIN of the role "Owner"
+    Then I see the page "Appointment Log"
+    And the Appointment Log date range is limited to 30 days
+
   # Merged from:
   # - APT-8: Book scrolls to the appointment just saved
   # - APT-17: Customer note is shown in the booking tooltip

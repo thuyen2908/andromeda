@@ -76,7 +76,6 @@ export class Booking {
     const dialog = this.#page.getByRole("dialog", { name: /Create Blocked Time/ });
     await dialog.getByRole("combobox", { name: "Technician" }).fill(column);
     await this.#page.getByRole("option", { name: column, exact: true }).click();
-    await dialog.getByRole("combobox", { name: "Technician" }).press("Escape");
     const startTime = dialog.getByRole("textbox", { name: "Start Time" });
     const endTime = dialog.getByRole("textbox", { name: "End Time" });
     await startTime.fill(start);
@@ -86,6 +85,7 @@ export class Booking {
     await expect(endTime).toHaveValue(end);
     await dialog.getByRole("button", { name: "Save", exact: true }).click();
     await expect(dialog).toBeHidden();
+    await this.#book.refreshDay(1);
   }
 
   events(): Locator {

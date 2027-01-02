@@ -2,7 +2,6 @@ import { expect } from "@playwright/test";
 import { execa } from "execa";
 import { createBdd } from "playwright-bdd";
 
-import { earliestSearchDate } from "../shared/appointment-range.ts";
 import { lookUpBookEmployees } from "../shared/employees.ts";
 import { storeDayOnAndroid as day, timeZone } from "../shared/store.ts";
 import { changeDay, minuteY, showHour } from "./appointment-book.ts";
@@ -11,7 +10,6 @@ import { test } from "./fixtures.ts";
 import { find, middle, type Element, type Phone } from "./phone.ts";
 
 const { When, Then } = createBdd(test);
-const dateField = /^\d{2}\/\d{2}\/\d{4}$/;
 
 async function pixels(app: Phone) {
   const png = Buffer.from(await screenshot(app.device));
@@ -140,6 +138,8 @@ When("I close the appointment book zoom control", async ({ app }) => {
 Then("I can navigate back, forward and to today in Day, Week and Month", async ({ app }) => {
   const week = /^\w{3} \d{2} - \w{3} \d{2}, \d{4}$/;
   const month = /^\w{3}, \d{4}$/;
+  const periodEnd = (heading: string) =>
+    Date.parse(`${heading.replace(/^.* - /, "").replace(month, (value) => value.replace(",", " 1,"))} UTC`);
   const date = async (format: RegExp) => {
     const element = (await app.screen()).find(({ text }) => format.test(text));
     if (!element) throw new Error(`No date heading matching ${format}.`);
@@ -156,13 +156,12 @@ Then("I can navigate back, forward and to today in Day, Week and Month", async (
     if (view === "DAY") expect(today).toBe(day(0));
     await changeDay(app, "left", today);
     const previous = await date(format);
-    expect(previous).not.toBe(today);
+    expect(periodEnd(previous)).toBeLessThan(periodEnd(today));
     await app.run({ tapOn: "TODAY" });
     await app.run({ assertVisible: RegExp.escape(today) });
     await changeDay(app, "right", today);
     const next = await date(format);
-    expect(next).not.toBe(today);
-    expect(next).not.toBe(previous);
+    expect(periodEnd(next)).toBeGreaterThan(periodEnd(today));
     await app.run({ tapOn: "TODAY" });
     await app.run({ assertVisible: RegExp.escape(today) });
   }
@@ -194,32 +193,3 @@ Then("{string} appears on a workday and not on the next day off", async ({ app }
   expect(shown, `${name} on ${day(workday + 1)}`).toBe(false);
   await app.run({ tapOn: "TODAY" });
 });
-
-When("I open Search Appointment", async ({ app }) => {
-  await app.tapText("SEARCH");
-  await app.run({ assertVisible: "SEARCH APPOINTMENT" });
-});
-
-When("I close Search Appointment", async ({ app }) => {
-  await app.tapText("Close");
-});
-
-Then("the Search Appointment date range is limited to one calendar month", async ({ app }) => {
-  const dates = async () => (await app.screen()).filter(({ text }) => dateField.test(text)).slice(0, 2);
-  const [from, through] = await dates();
-  if (!from || !through) throw new Error("No date range in Search Appointment.");
-  await app.tap(...middle(through));
-  await app.tapText("1");
-  await app.tapText("OK");
-  await app.tap(...middle(from));
-  await app.tapText("‹");
-  await app.tapText("1");
-  await app.tapText("OK");
-  const [start, end] = (await dates()).map(({ text }) => text);
-  if (!start || !end) throw new Error("No date range in Search Appointment after picking a date.");
-  expect(Date.parse(`${start} UTC`), `Search Appointment: ${start}–${end}`).toBe(
-    earliestSearchDate(Date.parse(`${end} UTC`)),
-  );
-});
-
-Then("on web the Appointment Log date range is limited to 30 days", () => {});

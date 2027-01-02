@@ -2,7 +2,7 @@ import { randomInt, randomUUID } from "node:crypto";
 
 import { deleteBookingCustomer } from "../shared/customers.ts";
 import { storeDayOnAndroid as day } from "../shared/store.ts";
-import { changeDay, minuteY, tapSlot, tapVisibleSlot } from "./appointment-book.ts";
+import { changeDay, minuteY, showColumn, showHour, tapSlot, tapVisibleSlot } from "./appointment-book.ts";
 import { adb } from "./emulator.ts";
 import { find, middle, type Phone } from "./phone.ts";
 
@@ -113,7 +113,10 @@ export class Booking {
     this.#moveFrom = this.#requiredSlot();
     this.#slot = { column, time };
     await tapSlot(this.#app, column, time);
-    await this.#app.run({ assertNotVisible: "The appointment has been updated successfully!" });
+    await this.#app.run(
+      { assertVisible: "The appointment has been updated successfully!" },
+      { assertNotVisible: "The appointment has been updated successfully!" },
+    );
     await tapSlot(this.#app, column, time);
     await this.#app.run(
       { assertVisible: this.tooltipName() },
@@ -165,6 +168,7 @@ export class Booking {
     const copy = { ...original, time: original.end };
     await this.#app.tapText("Copy");
     await this.#app.run({ assertVisible: "Appointment copied !" });
+    // Paste before deleting the original: Android did not expose the copied block when pasting after deletion.
     this.#copiedBlock = copy;
     await tapSlot(this.#app, copy.column, copy.time);
     await this.#selectBlock(copy);
@@ -230,8 +234,23 @@ export class Booking {
     await tapSlot(this.#app, column, time);
     await this.#app.run({ assertVisible: "Create Appointment" });
     await this.#app.run({ pressKey: "Back" }, { assertVisible: day(1) });
+    await this.#expectNoCustomer(column, time);
+    if (this.#moveFrom) await this.#expectNoCustomer(this.#moveFrom.column, this.#moveFrom.time);
     this.#slot = undefined;
     this.#moveFrom = undefined;
+  }
+
+  async #expectNoCustomer(column: string, time: string): Promise<void> {
+    await showColumn(this.#app, column);
+    const screen = await showHour(this.#app, time);
+    const header = find(screen, column);
+    if (
+      screen.some(
+        ({ text, left, right, top }) =>
+          text.includes(this.#name) && left < header.right && right > header.left && top >= header.bottom,
+      )
+    )
+      throw new Error(`An appointment for this customer is still visible in ${column} near ${time}.`);
   }
 
   async cleanup(): Promise<void> {
@@ -259,9 +278,11 @@ export class Booking {
           await tapSlot(app, slot.column, slot.time);
           if (await this.hasTooltip()) {
             await this.delete("Confirm Delete");
-            await this.expectGone();
+            await this.#expectNoCustomer(slot.column, slot.time);
           } else {
-            await app.run({ pressKey: "Back" }, { assertVisible: day(1) });
+            if ((await app.screen()).some(({ text }) => text === "Create Appointment"))
+              await app.run({ pressKey: "Back" }, { assertVisible: day(1) });
+            await this.#expectNoCustomer(slot.column, slot.time);
           }
         }
         // oxlint-enable eslint/no-await-in-loop

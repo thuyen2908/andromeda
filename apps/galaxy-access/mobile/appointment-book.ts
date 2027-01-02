@@ -31,7 +31,7 @@ export async function showHour(app: Phone, time: string): Promise<Element[]> {
   return app.screen();
 }
 
-async function showColumn(app: Phone, column: string): Promise<void> {
+export async function showColumn(app: Phone, column: string): Promise<void> {
   if ((await app.screen()).some(({ text }) => text === column)) return;
   const direction = column === "Any Technician" ? "LEFT" : "RIGHT";
   await app.run({

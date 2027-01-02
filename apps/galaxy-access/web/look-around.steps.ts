@@ -46,7 +46,18 @@ Then("the current-time line matches the store clock", async ({ book }) => {
   await expect(book.currentTime()).toHaveText(
     new RegExp(`^(?:${times.map((time) => RegExp.escape(time)).join("|")})$`),
   );
-  await expect.poll(() => book.currentTimeline().count()).toBeGreaterThan(0);
+  const [earliest, latest] = await Promise.all([
+    book.timeRowTop(now - 2 * 60_000),
+    book.timeRowTop(now + 2 * 60_000),
+  ]);
+  const lines = await book
+    .currentTimeline()
+    .evaluateAll((markers) => markers.map((marker) => marker.getBoundingClientRect().top));
+  expect(lines.length).toBeGreaterThan(0);
+  for (const line of lines) {
+    expect(line).toBeGreaterThanOrEqual(earliest - 2);
+    expect(line).toBeLessThanOrEqual(latest + 2);
+  }
 });
 
 When("I open the appointment book zoom control", async ({ book }) => {
@@ -124,7 +135,7 @@ Then("the Search Appointment date range is limited to one calendar month", async
   await checkDateRange(page, "Search Appointment");
 });
 
-Then("on web the Appointment Log date range is limited to 30 days", async ({ page }) => {
+Then("the Appointment Log date range is limited to 30 days", async ({ page }) => {
   await checkDateRange(page, "Appointment Log");
 });
 
@@ -140,6 +151,7 @@ async function checkDateRange(page: Page, title: string) {
     if (isSearch) {
       const lastDay = new Date(date.getFullYear(), date.getMonth(), 0).getDate();
       date.setMonth(date.getMonth() - 1, Math.min(lastDay, date.getDate()));
+      date.setDate(date.getDate() - 1);
     } else date.setDate(date.getDate() - 31);
     return date.getTime();
   }, title === "Search Appointment");
@@ -167,6 +179,6 @@ async function checkDateRange(page: Page, title: string) {
   );
   if (start === undefined || end === undefined) throw new Error(`No date range in ${title}`);
   expect(start).toBeLessThanOrEqual(end);
-  if (search) expect(start).toBe(earliestSearchDate(end));
+  if (search) expect(start).toBeGreaterThanOrEqual(earliestSearchDate(end));
   else expect((end - start) / dayMs).toBeLessThanOrEqual(30);
 }

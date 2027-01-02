@@ -65,6 +65,22 @@ export class AppointmentBook {
     return this.#page.getByRole("application").locator(".e-current-timeline:visible");
   }
 
+  async timeRowTop(time: number): Promise<number> {
+    const interval = 15 * 60_000;
+    const rowStart = Math.floor(time / interval) * interval;
+    // oxlint-disable-next-line playwright/no-raw-locators -- the schedule dates are stored on the work cells
+    const row = this.#page
+      .getByRole("application")
+      .locator(`.e-work-cells[data-group-index="0"][data-date="${rowStart}"]`);
+    return row.evaluate(
+      (cell, fraction) => {
+        const bounds = cell.getBoundingClientRect();
+        return bounds.top + bounds.height * fraction;
+      },
+      (time - rowStart) / interval,
+    );
+  }
+
   async visibleDates(panel: Locator): Promise<number[]> {
     // oxlint-disable-next-line playwright/no-raw-locators -- these are Syncfusion's timestamps for the rendered view
     return panel

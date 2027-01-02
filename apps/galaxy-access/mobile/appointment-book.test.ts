@@ -24,7 +24,10 @@ test("uses the preceding hour when the following hour is outside the screen", ()
   expect(minuteY([label("10:00 AM", 280), label("11:00 AM", 516)], "11:00 AM", 15)).toBe(588);
 });
 
-test("reports a missing time or a timeline with no neighboring hour", () => {
+test("reports a missing time", () => {
   expect(() => minuteY([], "10:00 AM", 25)).toThrow('"10:00 AM" is not on the screen.');
+});
+
+test("reports a timeline with no neighboring hour", () => {
   expect(() => minuteY([label("10:00 AM", 280)], "10:00 AM", 25)).toThrow("No neighboring hour row");
 });
