@@ -51,7 +51,7 @@ interface Wait {
   notVisible?: string;
   timeout: number;
 }
-export interface Command {
+interface Command {
   extendedWaitUntil?: Wait;
   assertVisible?: string;
   assertNotVisible?: string;

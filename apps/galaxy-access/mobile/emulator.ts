@@ -42,7 +42,7 @@ export async function screenshot(device: string): Promise<Uint8Array> {
 
 /** Every emulator that is ready. Never a real phone, because tests install an app and change settings. */
 export function emulators(devices: string): string[] {
-  return [...devices.matchAll(/^(emulator-\d+)\s+device$/gm)].flatMap(([, device]) => device ?? []);
+  return Array.from(devices.matchAll(/^emulator-\d+(?=\s+device$)/gm), ([device]) => device);
 }
 
 /** Finds the emulator that we started. The others belong to somebody else, so we only ask them for their ID. */
