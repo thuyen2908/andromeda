@@ -18,7 +18,7 @@ So look at **Used by** before you write such a test:
 
 | Used by | How many | Does a tag work? |
 | --- | --- | --- |
-| POS | 206 | Yes |
+| POS | 206 | Yes, for what the app shows and allows |
 | POS, server | 69 | For what the app shows and allows. Not for what the server sends, saves or calculates. Compare the screen with the saved result before you rely on it |
 | Server | 102 | No. Most of them are about payroll, online booking, messages, receipts and the tech app |
 | Check-in | 29 | No. The check-in page and the check-in device use them |
@@ -29,6 +29,7 @@ So look at **Used by** before you write such a test:
 | Not found | 8 | Nobody knows yet |
 
 - **"POS on the web"** means that the Android app does not know the name, so a tag does nothing there. These 20 count as POS above.
+- **"POS" is no proof that the server ignores a switch.** The list names at most two places for each one, and for 141 of the 206 both are in the app, so a third one could be missing. When a case checks something that was saved, compare the saved result, and not only the screen.
 - **A question mark** means that the code of that program was not there to read.
 - **A switch that needs the real store** has to be changed in the portal, and we have [only one store](../../docs/decisions/settings-in-tests.md#when-the-short-way-does-not-work).
 
@@ -120,7 +121,7 @@ So when the app does something else, do not change the test to fit it. It may be
 | Keep Time Appointment Sync | `appointments.isKeepTimeAppointmentSync` | POS on the web, server | Code: The appointment keeps its start time when its ticket changes it. Needs "Update Appt When Ticket Changes". |
 | Retention Type For Each Item | `appointments.isRetentionTypeMode` | POS | Shows a retention type for each service item. |
 | Auto Change Item Retention Type for All Items | `appointments.autoChangeRetentionTypeForAllItems` | POS | Keeps the retention type of the appointment and of all its items the same. OFF sets each item alone. |
-| Unused Override Schedule (Only POS) | `appointments.isApptUseOverrideSchedulePOS` | POS | Code: ON ignores the override schedules, so a technician without a shift that day is not in the book. OFF shows them today. The name inside says the opposite. |
+| Unused Override Schedule (Only POS) | `appointments.isApptUseOverrideSchedulePOS` | POS | Code: ON ignores the override schedules, so a technician without a shift that day is not in the book. OFF shows them today. The name inside is misleading, but on is still `true` there. |
 | Use Mouse Drag On Android | `appointments.useMouseDragOnAndroid` | POS on the web | A mouse can drag and drop on Android. |
 | Use Right Mouse Drag Scroll | `appointments.useMouseDragScroll` | POS on the web | A connected mouse can scroll with the right button. |
 | View Appt Prior Days | `appointments.viewApptPriorDays` | POS | A number: how many past days the book can show. |
@@ -147,7 +148,7 @@ Our list of the portal shows most of these switches twice, and each has one row 
 | Block Booking Same Service On Same Day | `appointments.isBlockSameServiceSameDayOnlineBooking` | Server | A customer cannot book one service twice on one day. The picture shows "You have already booked this service for the selected date." |
 | Check Employee Available | `appointments.isCheckEmpAvailable` | Server | The booking page offers only the free times of the technician. The manual says it works against "Allow Booking All Technicians At The Same Time". Code: The server also uses it when the app saves an appointment. |
 | Allow Booking All Technicians At The Same Time | `appointments.allowAllTechSameTimeOnline` | Server | The time that you pick is set for all technicians. OFF picks a time for each one. Code: ON lets customers book a time that is already taken. |
-| Not Allow Same Tech At The Same Time For Group Appointments | `appointments.isAllowGroupBookingForSameTech` | Server | One technician cannot get overlapping times in a group booking. The page changes the time by itself. Code: The name inside says the opposite of the label. |
+| Not Allow Same Tech At The Same Time For Group Appointments | `appointments.isAllowGroupBookingForSameTech` | Server | One technician cannot get overlapping times in a group booking. The page changes the time by itself. Code: The name inside is misleading, but on is still `true` there. |
 | Restrict Any Technician When No Tech Available For Service | `appointments.isCheckAnyTechServiceAvailability` | Server | "Any Technician" shows only times when someone can do the service. |
 | Check Perform Unassign Tech | `appointments.isCheckPerformUnassignTechOnline` | Server | "Any Technician - Unassign" must be allowed to do each booked service. Set that on its "Service/Product" tab as an employee. |
 | Block No-Show | `appointments.isBlockNoShowCustomers` | Server | Refuses a customer who reached the limit of no-shows. The picture shows "Please call the store to make appointment." |
@@ -295,7 +296,7 @@ Our list of the portal shows most of these switches twice, and each has one row 
 | Show Technician Color Indicator | `miscellaneous.isShowTechnicianColor` | POS | The ticket view shows a color for each technician. |
 | Show Link Appointment | `miscellaneous.isEnableLinkApptDeposit` | POS | Picking a customer on a new ticket offers their appointments to link. |
 | Require Deposit To Link Appointment | `miscellaneous.isNotRequireDeposit` | POS | With "Show Link Appointment" on, only appointments with a deposit can be linked. |
-| Disable Skip CheckOut Process | `miscellaneous.isAllowSkipCheckOutProcess` | POS | The signature pad cannot skip any checkout step. Code: It is the cashier who cannot leave the checkout while the signature pad works. The name inside says the opposite of the label. |
+| Disable Skip CheckOut Process | `miscellaneous.isAllowSkipCheckOutProcess` | POS | The signature pad cannot skip any checkout step. Code: It is the cashier who cannot leave the checkout while the signature pad works. The name inside is misleading, but on is still `true` there. |
 | Manual Close Ticket (Only Blue Version) | `miscellaneous.isManualCloseTicket` | Blue | Blue only: a paid ticket stays open until you close it. |
 | Disable Drawer Permission On Cash | `miscellaneous.disableDrawerOnCash` | POS | The manual says the drawer opens only if the main technician has that permission, and OFF opens it without a check. The label says the opposite. Code: ON checks the permission, as the manual says. |
 | Hide Unlock Station | `miscellaneous.isHideUnlockStation` | POS | A ticket locked by another station shows "Ticket Is Locked By Station #NUMBER." and cannot be viewed. OFF greys it out, with a button to unlock it. |

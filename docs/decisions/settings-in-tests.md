@@ -31,9 +31,9 @@ On Android, tried on 2026-12-31 with APT-7, APT-11 and version 0.1.6 of the app:
 - The Android app knows almost every switch that the web app uses. We compared the names on 2027-01-02, and 20 of 275 are missing there. [The settings](../../apps/galaxy-access/settings.md#who-uses-a-switch) call them "POS on the web".
 
 **The server uses many switches too.** A developer looked into the code for us on 2026-12-30, and we compared the list with both apps on 2027-01-02.
-Of our 469 switches, the app uses 275, and the server reads 69 of these as well.
+Of our 469 switches, the app uses 275, and the server reads at least 69 of these as well.
 Another 102 are used only by the server, and the rest by the check-in, the booking site and other programs, or by nobody.
-So the short way above fits 206 switches completely, and 69 only for what the app itself shows.
+So the short way above fits 275 switches, for what the app itself shows and allows. For at least 69 of them, the server can come to another result.
 
 ## Which ones to test
 
