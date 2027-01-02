@@ -82,7 +82,8 @@ Without it, a tap on the item opens **Pick Other Technician** with "No Technicia
 Since 2027-01-02, all 23 people that [our tests borrow](../shared/people.ts) have these ticks.
 
 > [!WARNING]
-> When you save a person in the portal, more changes than the tick. We saw this on staging on 2027-01-02:
+> When you save a person in the portal, more changes than the tick.
+> We saw this on staging on 2027-01-02:
 >
 > - **The person loses all combos.** The tab does not show them, and the save removes them. Put the person back on the page of each combo: **Transactions > Menu Setup > Menu Items**, tab **Employees**.
 > - **The person gets a commission line for every department of the store.** So delete departments that a test left behind first. With another number of lines, the person no longer fits `kinds` in `people.ts`, and our tests stop borrowing them.
