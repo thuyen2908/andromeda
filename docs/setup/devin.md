@@ -47,7 +47,8 @@ The rest stays as Devin sets it.
 
 Set up and tried on 2027-01-02.
 Devin chooses its agent before it reads the ticket, so the line "Preferred model to implement" cannot do it.
-Assigning a ticket starts the agent that Devin uses for Linear. On 2027-01-01 that was Fusion, twice.
+Assigning a ticket starts the agent that Devin uses for Linear.
+On 2027-01-01 that was Fusion, twice.
 Only an **automation** can start another one, so there are three, and each waits for [its label](../workflow.md#which-agent-in-devin).
 
 - **In Linear:** the labels `devin:lite`, `devin:normal` and `devin:fusion` are in the group **Start Devin**, where a ticket can have only one at a time.
