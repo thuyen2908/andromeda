@@ -127,6 +127,10 @@ export class People {
     return name;
   }
 
+  names(): string[] {
+    return [...this.#names.values()];
+  }
+
   /** A step as the AI needs it, with the names that it sees in the app. */
   fill(step: string): string {
     let text = step;
@@ -140,6 +144,7 @@ export async function withPeople(
   steps: { textWithKeyword: string }[],
   testInfo: TestInfo,
   use: (people: People) => Promise<void>,
+  cleanUp?: (people: People) => Promise<void>,
 ): Promise<void> {
   const wanted = wantedBy(steps.map(({ textWithKeyword }) => textWithKeyword));
   if (wanted.length === 0) {
@@ -154,12 +159,17 @@ export async function withPeople(
   const { holder, loans } = await list.borrow(wanted.map(kindOf), { minutes, longestWait: 10 });
   const names = new Map(wanted.map((name, place) => [name, loans[place]?.name ?? ""]));
   for (const [name, person] of names) console.log(`"${name}" is ${person}.`);
+  const people = new People(names);
+  let isClean = false;
   try {
-    await use(new People(names));
+    await use(people);
   } finally {
-    // After a failed case, nobody knows whether they are still clocked in.
-    const isClean = testInfo.status === testInfo.expectedStatus;
-    // No reason to fail a good case, because the loan ends by itself.
-    await list.giveBack(holder, isClean).catch((error: unknown) => console.log(String(error)));
+    try {
+      await cleanUp?.(people);
+      isClean = testInfo.status === testInfo.expectedStatus;
+    } finally {
+      // No reason to fail a good case, because the loan ends by itself.
+      await list.giveBack(holder, isClean).catch((error: unknown) => console.log(String(error)));
+    }
   }
 }

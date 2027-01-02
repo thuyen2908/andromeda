@@ -51,13 +51,17 @@ interface Wait {
   notVisible?: string;
   timeout: number;
 }
-export interface Command {
+interface Action {
   extendedWaitUntil?: Wait;
   assertVisible?: string;
   assertNotVisible?: string;
   [other: string]: unknown;
 }
-function waitOf({ extendedWaitUntil, assertVisible, assertNotVisible }: Command): Wait | undefined {
+export type Command = Action | "hideKeyboard";
+
+function waitOf(command: Command): Wait | undefined {
+  if (typeof command === "string") return undefined;
+  const { extendedWaitUntil, assertVisible, assertNotVisible } = command;
   if (assertVisible !== undefined) return { visible: assertVisible, timeout: 17_000 };
   if (assertNotVisible !== undefined) return { notVisible: assertNotVisible, timeout: 17_000 };
   return extendedWaitUntil;
@@ -153,7 +157,9 @@ export class Phone {
     // JSON is also YAML, so nothing has to be escaped.
     const yaml = `appId: ${app}\n---\n${JSON.stringify(commands)}`;
     // Only the kinds of the commands, because the place of a tap can give a PIN away.
-    const kinds = commands.flatMap((command) => Object.keys(command)).join(", ");
+    const kinds = commands
+      .flatMap((command) => (typeof command === "string" ? command : Object.keys(command)))
+      .join(", ");
     await this.#tool("run", { yaml }, kinds, limitOf(commands));
   }
 

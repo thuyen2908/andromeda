@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { type Employee, findPin } from "./employees.ts";
+import { type Employee, findPin, findPinByName } from "./employees.ts";
 
 type Person = Pick<Employee, "role" | "isActive" | "pin">;
 const owner = (changes: Partial<Person> = {}): Person => ({
@@ -21,4 +21,30 @@ test.each([
 ])("skips somebody who %s", (_name, changes) => {
   expect(findPin([owner({ ...changes }), owner({ pin: "2222" })], "Owner")).toBe("2222");
   expect(() => findPin([owner(changes)], "Owner")).toThrow('no active employee with the role "Owner"');
+});
+
+test("finds an active person's PIN by their exact nickname", () => {
+  expect(
+    findPinByName(
+      [
+        { ...owner(), name: "Avery A" },
+        { ...owner({ isActive: false }), name: "Avery" },
+        { ...owner({ pin: "0210" }), name: "Avery" },
+      ],
+      "Avery",
+    ),
+  ).toBe("0210");
+});
+
+test.each(
+  [
+    [],
+    [{ ...owner({ pin: "" }), name: "Avery" }],
+    [
+      { ...owner(), name: "Avery" },
+      { ...owner(), name: "Avery" },
+    ],
+  ].map((employees) => ({ employees })),
+)("requires one unambiguous active nickname with a PIN", ({ employees }) => {
+  expect(() => findPinByName(employees, "Avery")).toThrow('exactly one active employee named "Avery"');
 });

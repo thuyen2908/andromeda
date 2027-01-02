@@ -1,10 +1,10 @@
 import { around } from "./cover.ts";
 import { middle, type Phone, tapAt } from "./phone.ts";
 
-const title = "ENTER PASSWORD";
+const title = "^(?:ENTER )?PASSWORD$";
 
 /** Taps the PIN on the number pad, and confirms it. The video does not show the pad, because a key stays grey after a tap. */
-export async function enterPin(app: Phone, pin: string): Promise<void> {
+export async function enterPin(app: Phone, pin: string, opened?: string): Promise<void> {
   await app.run({ extendedWaitUntil: { visible: title, timeout: 30_000 } });
   const screen = await app.screen();
   const keys = new Map(screen.filter(({ text }) => /^\d$/.test(text)).map((key) => [key.text, key]));
@@ -25,6 +25,8 @@ export async function enterPin(app: Phone, pin: string): Promise<void> {
     // oxlint-enable no-await-in-loop
   }
   await app.tapText("CONFIRM");
-  await app.run({ extendedWaitUntil: { notVisible: title, timeout: 30_000 } });
+  await app.run({
+    extendedWaitUntil: { ...(opened ? { visible: opened } : { notVisible: title }), timeout: 30_000 },
+  });
   showAgain();
 }

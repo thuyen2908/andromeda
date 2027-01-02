@@ -39,12 +39,12 @@ export interface Settings {
   hours: string;
 }
 
-/** Gives the PIN of somebody with this role, such as "Owner". */
-export type PinOf = (role: string) => string;
+/** Gives the PIN of somebody with this role, or of a specific person by nickname. */
+export type PinOf = (value: string, by?: "role" | "name") => string;
 
 export async function lookUpPins(): Promise<PinOf> {
   const employees = await lookUpEmployees();
-  return (role) => findPin(employees, role);
+  return (value, by) => (by === "name" ? findPinByName(employees, value) : findPin(employees, value));
 }
 
 /**
@@ -162,6 +162,18 @@ export function findPin(employees: Pick<Employee, "role" | "isActive" | "pin">[]
   if (found) return found.pin;
   throw new Error(
     `${storeName} has no active employee with the role "${role}" and a PIN. Look in the portal under Employees, Employee Settings, Employee List.`,
+  );
+}
+
+export function findPinByName(
+  employees: Pick<Employee, "name" | "isActive" | "pin">[],
+  name: string,
+): string {
+  const matching = employees.filter((one) => one.isActive && one.name === name);
+  const found = matching[0];
+  if (matching.length === 1 && found && /^\d+$/.test(found.pin)) return found.pin;
+  throw new Error(
+    `${storeName} needs exactly one active employee named "${name}" with a PIN. Look in the portal under Employees, Employee Settings, Employee List.`,
   );
 }
 

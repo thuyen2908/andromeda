@@ -59,8 +59,8 @@ export default defineConfig({
   workers: 1,
   // With one worker it runs nothing at the same time. It splits the cases of one file too, when GitHub runs them in parts.
   fullyParallel: true,
-  // The phones on GitHub are slow, and so is AI. Never more than 170 seconds, because the recorder of Android stops after 3 minutes.
-  timeout: ai || folder === "mobile" ? 120_000 : 90_000,
+  // The phones on GitHub are slow, and so is AI. The Android recorder stops after 3 minutes.
+  timeout: ai || folder === "mobile" ? 120_000 : 150_000,
   // Other runs may take the POS profile of an Android run 45 minutes after the activation, see mobile/activate.ts.
   globalTimeout: folder === "mobile" ? 40 * 60_000 : 0,
   expect: { timeout: 30_000 },

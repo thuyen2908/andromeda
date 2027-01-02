@@ -70,9 +70,12 @@ Who is taken stays as it was, because other runs are working with these people.
 | A run crashes | Every loan has an end: some minutes for an employee, 50 for a POS profile |
 | A slow run gives somebody back too late | Nothing. Only who holds a person can give them back |
 | The answer gets lost | The same case asks again, and gets the same people |
-| A case failed, or its time was over | The person may still be clocked in. So the list lends others first. Nothing clocks them out yet: that comes with the first journey that clocks somebody in |
+| A case failed, or its time was over | On web, the fixture clocks out every borrowed employee before giving them back, even if the case failed. The list still lends others first after a failure, because the case may have left something else behind |
 | Nobody is free for a long time | The case stops and says who it waited for. This time does not count as time of the case |
 | The list cannot be reached | The run stops and says so. There is no second way, because two ways would lend the same person twice |
+
+On web, the clock-in step first clocks out a borrowed employee who is already in the queue, such as after a crash.
+It leaves other employees alone.
 
 ## Why a Durable Object at Cloudflare
 
