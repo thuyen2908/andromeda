@@ -1,6 +1,6 @@
 import { join } from "node:path";
 
-import { type BrowserContextOptions, expect, type Page } from "@playwright/test";
+import { type BrowserContext, type BrowserContextOptions, expect, type Page } from "@playwright/test";
 import { createBdd, test as base } from "playwright-bdd";
 
 import { lookUpPins, type PinOf } from "../shared/employees.ts";
@@ -9,7 +9,10 @@ import { type People, withPeople } from "../shared/people.ts";
 import { type Store, testStore } from "../shared/store.ts";
 import { changesOf, profilePath, sayDifferences } from "../shared/switches.ts";
 import { AppointmentBook } from "./appointment-book.ts";
+import { clockOut, inQueue } from "./clock.ts";
+import { NewEmployee } from "./employee.ts";
 import { setSwitches } from "./switches.ts";
+import { Timesheet } from "./timesheet.ts";
 import { watch } from "./watch.ts";
 
 type SignIn = Exclude<BrowserContextOptions["storageState"], string | undefined>;
@@ -23,9 +26,41 @@ export async function waitForHome(page: Page): Promise<void> {
   await expect(page.getByRole("listitem").filter({ hasText: "#1" }).first()).toBeVisible();
 }
 
+async function clockOutBorrowed(
+  context: BrowserContext,
+  names: string[],
+  loadPins: () => Promise<PinOf>,
+): Promise<void> {
+  const errors: unknown[] = [];
+  const clockOutFromHome = async (name: string) => {
+    const page = await context.newPage();
+    try {
+      await page.goto("/", { waitUntil: "domcontentloaded" });
+      await waitForHome(page);
+      if (await inQueue(page, name).isVisible()) {
+        await clockOut(page, name, async () => (await loadPins())(name, "name"));
+      }
+    } finally {
+      await page.close();
+    }
+  };
+  for (const name of names) {
+    // oxlint-disable-next-line no-await-in-loop -- home and clock state settle before the next employee
+    await clockOutFromHome(name).catch((error: unknown) => errors.push(error));
+  }
+  if (errors.length > 0) throw new AggregateError(errors, "Could not clock out all borrowed people.");
+}
+
 export const test = base.extend<
-  { notes: Notes; book: AppointmentBook; people: People; switches: void },
-  { store: Store; signIn: SignIn; pinOf: PinOf }
+  {
+    notes: Notes;
+    book: AppointmentBook;
+    people: People;
+    switches: void;
+    timesheet: Timesheet;
+    newEmployee: NewEmployee;
+  },
+  { store: Store; signIn: SignIn; loadPins: () => Promise<PinOf>; pinOf: PinOf }
 >({
   store: [
     // oxlint-disable-next-line eslint/no-empty-pattern -- Playwright reads the names from this pattern
@@ -74,13 +109,33 @@ export const test = base.extend<
     { scope: "worker", timeout: 90_000 },
   ],
 
-  /** Only a run with a step that needs a PIN looks them up. */
-  // oxlint-disable-next-line eslint/no-empty-pattern -- Playwright reads the names from this pattern
-  pinOf: [async ({}, use) => use(await lookUpPins()), { scope: "worker", timeout: 90_000 }],
+  /** Steps and cleanup share the same look-up, and skip it until they need a PIN. */
+  loadPins: [
+    // oxlint-disable-next-line eslint/no-empty-pattern -- Playwright reads the names from this pattern
+    async ({}, use) => {
+      let pins: Promise<PinOf> | undefined;
+      await use(() => (pins ??= lookUpPins()));
+    },
+    { scope: "worker" },
+  ],
+  pinOf: [async ({ loadPins }, use) => use(await loadPins()), { scope: "worker", timeout: 90_000 }],
 
   /** Who a case has borrowed. The time to wait for somebody does not count as time of the case. */
   people: [
-    ({ $bddTestData }, use, testInfo) => withPeople($bddTestData?.steps ?? [], testInfo, use),
+    ({ $bddTestData, browser, signIn, store, loadPins }, use, testInfo) =>
+      withPeople($bddTestData?.steps ?? [], testInfo, use, async (people) => {
+        // The test may have failed on another page, and its video should end on that page.
+        const context = await browser.newContext({
+          baseURL: store.address,
+          timezoneId: store.timeZone,
+          storageState: signIn,
+        });
+        try {
+          await clockOutBorrowed(context, people.names(), loadPins);
+        } finally {
+          await context.close();
+        }
+      }),
     { timeout: 12 * 60_000 },
   ],
 
@@ -96,6 +151,32 @@ export const test = base.extend<
   ],
 
   book: ({ page }, use) => use(new AppointmentBook(page)),
+
+  timesheet: ({ page }, use) => use(new Timesheet(page)),
+
+  newEmployee: [
+    async ({ page, browser, store, pinOf }, use) => {
+      const employee = new NewEmployee(page);
+      try {
+        await use(employee);
+      } finally {
+        await employee.cleanUp(async () => {
+          const context = await browser.newContext({
+            baseURL: store.address,
+            timezoneId: store.timeZone,
+            storageState: await page.context().storageState({ indexedDB: true }),
+          });
+          try {
+            return await context.newPage();
+          } catch (error) {
+            await context.close();
+            throw error;
+          }
+        }, pinOf("Owner"));
+      }
+    },
+    { timeout: 90_000 },
+  ],
 
   baseURL: ({ store }, use) => use(store.address),
   timezoneId: ({ store }, use) => use(store.timeZone),

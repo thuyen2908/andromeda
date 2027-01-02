@@ -7,177 +7,27 @@ Feature: Payroll
   # - PAYROLL-4: Open the Timesheet tab of an employee
   # - PAYROLL-9: Payroll formulas are displayed
   # - PAYROLL-13: Quick Payroll: preview the summary and open Send Email
-  @PAYROLL-1 @todo
+  @PAYROLL-1 @web @android
   Scenario: Payroll pages
-
-    Part PAYROLL-1: Open Single Payroll of an employee
-    The date, buttons, payroll type and Employee View sections are displayed
-    Note: It was switched off in the old web tests.
-
-    Before:
-    - Logged in to the salon; HOME page is available
-    - Old test is currently marked @skip
-    - Notes from the old test: Payroll converted from data to image, so we cannot verify the content of the payroll
-
-    Steps:
-    1. Open the HOME page
-    2. Click on the header menu
-    3. Select the "Manager" label in the menu list
-    4. Select the "Payroll" label in the expanded list (wait until the page is loaded)
-    5. Search for "Anna"
-    6. Select the employee "Anna"
-    7. Select the type "Employee View"
-
-    Data:
-    Technician: Anna
-    Search value: Anna
-
-    Expected, with the number of the step:
-    [4] The PAYROLL page opens
-    [4] See the "Payroll" screen
-    [4] See both date pickers default to today
-    [4] See the "Recalculation" button disable
-    [4] See the "Save" button disable
-    [4] See the print button "Print" visible
-    [6] See the technician name "Anna"
-    [6] See the payroll type "Commission"
-    [7] See the text "Technician Pay" visible
-    [7] See the text "Daily Details" visible
-
-    Part PAYROLL-2: Open Summary Payroll
-    The summary table and Print are displayed
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page
-    2. Click on the header menu
-    3. Select the "Manager" label in the menu list
-    4. Select the "Payroll" label in the expanded list
-    5. Click on the "SUMMARY PAYROLL" tab
-
-    Expected, with the number of the step:
-    [4] The PAYROLL page opens
-    [4] See the "Payroll" screen
-    [5] See the "Print" button visible in the payroll
-    [5] See the text "Technician Name" visible
-    [5] See the text "Payroll Type" visible
-    [5] See the text "Total Sales" visible
-
-    Part PAYROLL-3: Open Payroll Details of an employee
-    The details table is displayed
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page
-    2. Click on the header menu
-    3. Select the "Manager" label in the menu list
-    4. Select the "Payroll" label in the expanded list (wait until the page is loaded)
-    5. Search for "Anna"
-    6. Select the employee "Anna"
-    7. Click on the element with id "simple-tab-2"
-
-    Data:
-    Technician: Anna
-    Search value: Anna
-
-    Expected, with the number of the step:
-    [4] The PAYROLL page opens
-    [4] See the "Payroll" screen
-    [7] See the text "Date" visible
-    [7] See the text "Ticket#" visible
-    [7] See the text "Item Name" visible
-
-    Part PAYROLL-4: Open the Timesheet tab of an employee
-    The timesheet table is displayed
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page
-    2. Click on the header menu
-    3. Select the "Manager" label in the menu list
-    4. Select the "Payroll" label in the expanded list (wait until the page is loaded)
-    5. Search for "Anna"
-    6. Select the employee "Anna"
-    7. Click on the element with id "simple-tab-3"
-
-    Data:
-    Technician: Anna
-    Search value: Anna
-
-    Expected, with the number of the step:
-    [4] The PAYROLL page opens
-    [4] See the "Payroll" screen
-    [7] See the text "Date" visible
-    [7] See the text "Hours" visible
-    [7] See the text "Maintenance Fee" visible
-
-    Part PAYROLL-9: Payroll formulas are displayed
-    Each amount of the Owner View shows the right formula
-
-    Before:
-    - Logged in to the salon; HOME page is available
-    - Technician Owner is clocked in
-
-    Steps:
-    1. Open the HOME page
-    2. Clock in the timesheet with PIN "<PIN: Owner>" by UI
-    3. Click on the header menu
-    4. Select the "Manager" label in the menu list
-    5. Select the "Payroll" label in the expanded list (wait until the page is loaded)
-    6. Search for "Addison"
-    7. Select the employee "Addison"
-
-    Data:
-    Technician: Owner, Addison
-    Search value: Addison
-
-    Expected, with the number of the step:
-    [2] See the employee "Owner" in the employee list
-    [2] See the employee "Owner" in the employee list
-    [5] The PAYROLL page opens
-    [5] See the "Payroll" screen
-    [7] See the Payroll Date default to today
-    [7] See the technician name "Addison" in the employee view
-    [7] See the payroll type "Commission" in the employee view
-    [7] See the formula "Total: Product Sale + Service Sale" in the single payroll view
-    [7] See the formula "Tax Withheld on Cash: Cash X Tax Withheld on Cash %" in the single payroll view
-    [7] See the formula "Net Total Sale: Total Sales - Service Deductions" in the single payroll view
-    [7] See the formula "Net Commission: (Product Commission + Service Commission) - Daily Maintenance Fee" in the single payroll view
-    [7] See the formula "Pay 1: Net Non-Cash Tip + Check (50.00%)" in the single payroll view
-    [7] See the formula "Pay 2: Cash (50.00%) - Tax Withheld on Cash" in the single payroll view
-    [7] See the formula "Gross Profit: Total Sales W Tip - Total Discount - Total Payout" in the single payroll view
-
-    Part PAYROLL-13: Quick Payroll: preview the summary and open Send Email
-    The page, its buttons, the preview and the email dialog are displayed
-
-    Before:
-    - Logged in to the salon; HOME page is available
-
-    Steps:
-    1. Open the HOME page
-    2. Click on the header menu
-    3. Select the "Manager" label in the menu list
-    4. Select the "Quick Payroll" label in the expanded list
-    5. Click on the "Today" button (wait until the page is loaded)
-    6. Click on the "PREVIEW SUMMARY" button
-    7. Click on the "SEND EMAIL" button
-
-    Expected, with the number of the step:
-    [4] The QUICK_PAYROLL page opens
-    [4] See the "Quick Payroll" screen
-    [4] See the default filter set to Today
-    [4] See the "SEND EMAIL" button visible on the header
-    [4] See the "PREVIEW SUMMARY" button visible on the header
-    [4] See the "PRINT SUMMARY" button visible on the header
-    [4] See the "PRINT PAYROLL" button visible on the header
-    [7] See a popup dialog with title "Send Email"
-    [7] See a popup dialog with content "Exclude employees with total = $0.00"
+    Given I work with "Employee 1"
+    And the merchant is signed in
+    When I open Payroll
+    Then the single payroll defaults to today with Print available
+    When I select "Employee 1" in Payroll
+    Then Owner View shows their Commission payroll with the formulas
+    When I open the Summary Payroll tab
+    Then the summary payroll table and Print are shown
+    When I open the Payroll Details tab
+    Then the payroll details table is shown
+    When I open the Timesheet tab in Payroll
+    Then the payroll timesheet table is shown
+    When I go back to the home page
+    And I open Quick Payroll
+    Then Quick Payroll defaults to Today and shows its actions
+    When I preview the Quick Payroll summary
+    And I open the Quick Payroll Send Email dialog
+    Then Send Email offers to exclude employees with a zero total
+    # Not automated yet: The Employee View's Technician Pay and Daily Details, and the Quick Payroll receipt text, are pictures without text.
 
   # Merged from:
   # - PAYROLL-5: Commission payroll: Employee View amounts

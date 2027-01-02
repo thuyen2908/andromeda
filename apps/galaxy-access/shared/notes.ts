@@ -11,7 +11,7 @@ const message = "message of the app";
  * Anyone can read these notes on GitHub, so they never hold an address or a login.
  */
 export class Notes {
-  readonly #lines: { what: string; text: string; line: string }[] = [];
+  readonly #lines: { what: string; text: string; seconds: string }[] = [];
   readonly #start = Date.now();
   readonly #secrets: string[];
 
@@ -20,15 +20,22 @@ export class Notes {
     this.#secrets = secrets.toSorted((a, b) => b.length - a.length);
   }
 
+  keepPrivate(secret: string): void {
+    if (!secret) return;
+    this.#secrets.push(secret);
+    this.#secrets.sort((a, b) => b.length - a.length);
+  }
+
   add(what: string, text: string): void {
     const seconds = ((Date.now() - this.#start) / 1000).toFixed(1).padStart(5);
-    const [firstLine = ""] = this.clean(text).split("\n"); // The rest is only where in the code of the app.
-    this.#lines.push({ what, text: firstLine, line: `${seconds} s  ${what}: ${firstLine}` });
+    const [firstLine = ""] = text.split("\n"); // The rest is only where in the code of the app.
+    this.#lines.push({ what, text: firstLine, seconds });
   }
 
   /** On Android, we see the same message on several looks. */
   addMessage(text: string): void {
-    if (this.#lines.at(-1)?.text !== this.clean(text)) this.add(message, text);
+    const last = this.#lines.at(-1);
+    if (!last || this.clean(last.text) !== this.clean(text)) this.add(message, text);
   }
 
   /**
@@ -41,17 +48,15 @@ export class Notes {
     if (!last || !error?.message) return;
     // The stack first, because JavaScript writes it when somebody reads it, and then with the new message.
     const { message: before, stack } = error;
-    const after = `The app says: ${last.text}\n${before}`;
+    const after = `The app says: ${this.clean(last.text)}\n${before}`;
     error.message = after;
     if (stack) error.stack = stack.replace(before, () => after);
   }
 
   save(file: string, title: string, error: string): void {
     mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(
-      file,
-      `${title}\n\n${this.#lines.map(({ line }) => line).join("\n")}\n\n${this.clean(error)}\n`,
-    );
+    const lines = this.#lines.map(({ what, text, seconds }) => `${seconds} s  ${what}: ${this.clean(text)}`);
+    writeFileSync(file, `${title}\n\n${lines.join("\n")}\n\n${this.clean(error)}\n`);
   }
 
   /** The text without addresses and logins, so that others may read it. */

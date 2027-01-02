@@ -16,6 +16,20 @@ test("hides a secret that starts with another one", () => {
   expect(readFileSync(file, "utf8")).toContain("Typed: <secret>\n");
 });
 
+test("hides a secret learned after a message, in notes and error explanations", () => {
+  const notes = new Notes([]);
+  const secret = "generated value";
+  notes.addMessage(`Unexpected: ${secret}`);
+  notes.keepPrivate("");
+  notes.keepPrivate(secret);
+  const error = new Error("not visible");
+  notes.explain(error);
+  expect(error.message).toBe("The app says: Unexpected: <secret>\nnot visible");
+  const file = join(folder, "late-secret.txt");
+  notes.save(file, "A case", error.message);
+  expect(readFileSync(file, "utf8")).not.toContain(secret);
+});
+
 test("keeps the messages, and hides addresses and logins", () => {
   const notes = new Notes(["staging.example.com", "owner@example.com", "made up"]);
   notes.add("step", "I open the appointment book");
