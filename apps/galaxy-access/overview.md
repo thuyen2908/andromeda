@@ -38,6 +38,8 @@ The addresses and logins are [encrypted](../../docs/decisions/encrypted-secrets.
 > Tests create tickets, payments and appointments, and the app can send SMS and email.
 > Run them only against the test stores listed here, and never against the store of a real salon.
 
+A new store, or something is missing in ours? [Set up a test store](test-store.md) has the list.
+
 ## Galaxy Portal
 
 The internal website of XSofts, where QA and tech support set up stores for customers.
@@ -108,6 +110,8 @@ We saw this while testing. It helps to write a test, but it is not a [rule](../.
 | Where | What it does |
 | --- | --- |
 | Web | A message, such as an error, disappears by itself after about 6 seconds |
+| Web | A message can come from another station. We saw "Customer deleted successfully." on an open ticket, because somebody else deleted one (2027-01-02). So never check a message alone |
+| Web | A customer with a ticket cannot be deleted, also when the ticket is void: "This customer has ticket(s). Please delete ticket(s) before deleting this customer." (2027-01-02) |
 | Web | The home page shows its menu about 2 seconds before its data. It is ready when the technicians are there, and `waitForHome()` waits for them |
 | Android | It opens on its side, like a tablet, and first asks for the activation code. That field takes only digits. After the activation it needs no sign-in |
 | Android | A code works for one device, and a device can have only one code. Both show a message: "This Activation Code already used for another device", and "This device ... has already been registered for another activation code". The device that was there first stays signed in |

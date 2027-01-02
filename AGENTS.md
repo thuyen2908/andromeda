@@ -32,6 +32,7 @@ The tests run on staging, with `mise run test:web` and `mise run test:android`. 
 | How do I get, add or choose an `.apk` or `.exe`? | [docs/app-files.md](docs/app-files.md) |
 | How do I write a page? | [docs/writing-pages.md](docs/writing-pages.md) |
 | How do I add, change or remove a rule? | [docs/writing-rules.md](docs/writing-rules.md) |
+| "We have a new test store", or something is missing in ours | [Set up a test store](apps/galaxy-access/test-store.md) |
 | What is Galaxy Access, and what do its words mean? | [apps/galaxy-access](apps/galaxy-access/overview.md) |
 | "Support Windows", or another new platform for the tests we have | [tickets-new](.agents/skills/tickets-new/SKILL.md#support-a-new-platform) |
 | How do I add another product? | [docs/decisions/one-product-folder.md](docs/decisions/one-product-folder.md#another-product) |
