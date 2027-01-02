@@ -14,7 +14,7 @@ Its **blueprint** is the file that prepares that computer, and ours is `.devin/b
 One account needs only one **workspace**, also for several GitHub accounts. A second workspace is billed on its own.
 
 1. **Person:** sign up at [app.devin.ai](https://app.devin.ai) and choose the Pro plan, for one person. The link with Linear needs it.
-2. **Person:** in **Settings, Connections**, connect GitHub for this repo only, and Linear for this team only. Then choose **Link user profile** on the page of Linear.
+2. **Person:** in **Settings, Connections**, connect GitHub for this repo only, and Linear for this team only. Then choose **Link user profile** on the page of Linear. On the page of GitHub, open the connection and set **Automation scope** to **All connected repos**, or the [labels](#labels-that-start-devin) cannot work.
 3. **Agent:** set the [settings](#settings).
 4. **Agent:** on the **Customize** page, create the skill `andromeda-ticket` for everyone, with one line: "Work in the repo thuyen2908/andromeda. Read its AGENTS.md, then follow the skill .agents/skills/tickets-claim/SKILL.md for this ticket." Linear cannot choose a skill from a repo, so this one points to ours.
 5. **Agent:** in **Settings, Connections, Linear**, add that skill and make it the default. Without it, Devin only writes a plan.
@@ -22,7 +22,7 @@ One account needs only one **workspace**, also for several GitHub accounts. A se
 7. **Together:** let Devin [sign its commits](#signed-commits), because `main` accepts no others.
 8. **Person:** give Devin its own private key for the secrets.
 9. **Agent:** make the [labels that start Devin](#labels-that-start-devin).
-10. **Together:** give one small ticket the label `devin:lite`. Check that it works on a branch, runs `mise run check`, opens a pull request whose commits are **Verified**, and does not merge.
+10. **Together:** give one small ticket the label `devin:lite`. Check that it works on a branch, runs `mise run check`, opens a pull request whose commits are **Verified**, and does not merge. The session must not show the warning "Pull commands failed".
 
 ## Settings
 
@@ -67,6 +67,19 @@ In the trial, Devin Lite started a few seconds after the label.
 It assigned the ticket to itself and moved it to In Progress, and that started no second session.
 Its last message also becomes a comment on the ticket.
 
+### Git fails with 403
+
+A session that a label had started could not use git: "git-manager.devin.ai ... The requested URL returned error: 403".
+Devin could still read the repo with `gh`, but not fetch.
+The reason was **Automation scope**, in Settings, Connections, GitHub, on the page of the connection.
+It is **Private repos only** by default, and our repo is public.
+The owner changed it to **All connected repos** on 2027-01-02, and `git fetch` worked in the same session a minute later.
+The documentation of Devin names this setting only for automations that start from GitHub.
+
+> [!WARNING]
+> With this setting, Devin can also start from what happens in a public repo, such as a comment of a stranger.
+> Ours start only from a label in Linear. So do not add an automation that starts from GitHub without asking the owner.
+
 ### Hosts that Devin may reach
 
 Devin can read our secrets.
@@ -74,7 +87,7 @@ With full access, a bad package or a text that tricks the agent could send them 
 So the three automations have the same list, which is close to the one of [Claude's cloud](cloud.md#hosts-to-allow):
 
 - **GitHub, with its logs and videos:** `github.com`, `*.github.com`, `*.githubusercontent.com`, `*.blob.core.windows.net`
-- **Packages and tools:** `registry.npmjs.org`, `nodejs.org`, `conda.anaconda.org`, `mise.jdx.dev`, `mise-versions.jdx.dev`, `mise-java.jdx.dev`, `cdn.playwright.dev`
+- **Packages and tools:** `registry.npmjs.org`, `nodejs.org`, `conda.anaconda.org`, `mise.jdx.dev`, `mise-versions.jdx.dev`, `mise-java.jdx.dev`, `cdn.playwright.dev`, and `storage.googleapis.com`, where Playwright sends the download of its browser
 - **Tests:** `openrouter.ai` for AI, and `andromeda-pool.thylia.workers.dev` for the [people and POS profiles](../decisions/tests-at-the-same-time.md) that they borrow
 - **Google:** `identitytoolkit.googleapis.com`, `securetoken.googleapis.com` and `firestore.googleapis.com` for the sign-in and the data of the app, `www.google.com` and `connectivitycheck.gstatic.com` for the question of Android whether it is online
 - **Staging:** the hosts of the web app, and the one of the portal. They are secret, so they are not on this page
