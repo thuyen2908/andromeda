@@ -26,6 +26,12 @@ Press and hold a card to open the window **TURN**: Add Late Turn, Remove Late Tu
 - **Go again:** the technician keeps the place, and the next ticket counts as a round and not as a turn. The name turns red.
 - **Move:** another place in the queue.
 
+**A tap on a card** opens a new ticket, but not always.
+With **Show Check In Popup** on, and as long as a customer waits without a ticket, the app shows a window with the waiting customers instead.
+That comes from the code of the app, read on 2027-01-02.
+The switch is on in our test store, and other tests have people waiting.
+So a case that opens a ticket with a tap needs `@toggle-off:show-check-in-popup`.
+
 The tab **TURN DETAILS** lists each technician with the rounds, the turns, and one cell for each ticket.
 
 ## How the order is made
