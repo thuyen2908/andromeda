@@ -9,9 +9,9 @@ const { When, Then } = createBdd(test);
 When(
   "I open the log {string} with the PIN of the role {string}",
   async ({ page, pinOf }, log: string, role: string) => {
-    // Both columns can show the login of the store, and everyone can see our videos.
+    // The first two can show the login of the store. In the Run Log, "notes" is the receiver and "message" the text. Everyone can see our videos.
     await page.addStyleTag({
-      content: `[role="gridcell"]:is([data-field="userInfo"], [data-field="account"]) { visibility: hidden }`,
+      content: `[role="gridcell"]:is([data-field="userInfo"], [data-field="account"], [data-field="notes"], [data-field="message"]) { visibility: hidden }`,
     });
     await openFromMenu(page, ["Logging", log]);
     await enterPin(page, pinOf(role));

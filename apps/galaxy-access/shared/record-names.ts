@@ -1,3 +1,5 @@
+import { randomInt } from "node:crypto";
+
 /** Gives each record of a case a unique name, so that a case never touches data of another one. */
 export class RecordNames {
   readonly #names = new Map<string, string>();
@@ -7,7 +9,8 @@ export class RecordNames {
     const known = this.#names.get(name);
     if (known) return known;
     // Only letters, because the search for customers takes many digits for a phone number. And the app itself writes the first one large.
-    const letters = Date.now()
+    // The last two are random, because two runs can ask in the same millisecond.
+    const letters = (Date.now() * 26 ** 2 + randomInt(26 ** 2))
       .toString(26)
       .replaceAll(/./g, (digit) => String.fromCodePoint(97 + Number.parseInt(digit, 26)))
       .replace(/^./, (first) => first.toUpperCase());
