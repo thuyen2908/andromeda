@@ -79,10 +79,11 @@ A test checks the numbers in `mise run check`.
 | `@web-ai:helium`, `@android-ai:helium` | The same, but AI uses the stronger and more expensive model on that platform, see [when Luna is wrong](decisions/ai-tests.md#when-luna-is-wrong). A comment above the tags says what Luna got wrong |
 | `@toggle-on:add-edit-past-appts`, `@toggle-off:show-customer,auto-reset` | The case runs with these [switches of the store](#switches-of-the-store) on or off |
 | `@todo` | [A placeholder](#a-case-that-nobody-has-automated-yet). It has a description and no steps, and never runs |
+| `@blocked` | A placeholder that nobody can automate now, because something is missing, such as a store with a tax. A comment above says what, since when, and which ticket holds it. Change it back to `@todo` when the reason is gone |
 | `@skip` | A case that ran before and is broken now. It keeps its platform tags, and a comment above says why, since when, and which ticket repairs it. The report shows it as skipped. Never use it to get a green run |
 | `@no-web`, `@no-android`, `@no-windows`, later `@no-ios` | Cannot work there. A comment above the tags says why |
 
-A scenario runs on at least one platform, unless it is a `@todo`, and never has two tags for the same one.
+A scenario runs on at least one platform, unless it is a `@todo` or `@blocked`, and never has two tags for the same one.
 When it says nothing about a platform, nobody has checked it there yet. That is fine, but do not guess: use `@no-` only when you know the reason.
 Write all tags of a scenario on one line, directly above it, and none above `Feature`. Then a search finds what is [missing for a platform](../.agents/skills/tickets-new/SKILL.md#support-a-new-platform).
 To turn an AI test into a coded one, write the code for its phrases and change the tag. Do not change the text.
@@ -272,7 +273,7 @@ This is the recommended way to keep an idea for a test, and nobody has to: you c
 ```
 
 - **All of it is description**, so the test runner reads it and never runs it. No line may start with `Given`, `When`, `Then`, `And`, `But`, `*`, `#` or `@`.
-- **It counts in the dashboard**, as a case that is still missing.
+- **It counts in the dashboard**, as a case that is still missing. With `@blocked` it does not count.
 - **It has its number already**, see [the number of a case](#the-number-of-a-case).
 - **No login, PIN or real customer.** Everyone can read this repo. Write what the value is, in angle brackets:
 
@@ -298,7 +299,7 @@ Do not read a whole one: search for the number, such as `@GC-15 `, and read unti
 1. Read its text. An old test can be wrong or out of date, so check each expected result against the app or a business rule. Its note says when it was switched off before, and why.
    Make one good flow out of it, see [automate a journey](journeys.md#automate-a-journey). That also says what you decide alone, and what you ask first.
 2. Replace its text with real steps, following the rules on this page, and move it up to the cases that run. The number stays. Do not copy the old phrases, because many name buttons and waiting.
-3. Take away `@todo`, and add the tags of the platforms. `mise run check` fails when a case has both, or when a placeholder and a case that runs share a number.
+3. Take away `@todo` or `@blocked`, and add the tags of the platforms. `mise run check` fails when a case has both, or when a placeholder and a case that runs share a number.
 
 The first 382 placeholders came on 2026-12-30 from a Google Sheet of the owner.
 It still lists every case on its own, see [the sheet with all test cases](test-case-sheet.md).

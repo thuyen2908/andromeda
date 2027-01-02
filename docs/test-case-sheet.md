@@ -24,7 +24,7 @@ Never write the link into a file, a ticket, a pull request or a chat.
 
 | In the sheet | Meaning |
 | --- | --- |
-| Green and struck through, in all columns | The case is in `specs/`, also as a placeholder with `@todo` or as a part of a journey |
+| Green and struck through, in all columns | The case is in `specs/`, also as a placeholder with `@todo` or `@blocked`, or as a part of a journey |
 | No color | The case is only in the sheet. Somebody can [move it to the repo](#from-the-sheet-to-the-repo) |
 | Red and struck through, in all columns | We took the case out on purpose, and **Skip / Note** says why. Do not add it again |
 | **Checked** | For people. Agents leave it alone |

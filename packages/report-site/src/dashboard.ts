@@ -6,7 +6,7 @@ import { type History, isOn, platforms, type Run, sum } from "./runs.ts";
 interface Feature {
   name: string;
   prefix: string;
-  /** All its cases, also those that nobody has automated yet. */
+  /** Its cases that run or can be automated now. */
   total: number;
   /** The numbers of journeys that run, but still have open parts. They are not done. */
   inPart: string[];
@@ -26,9 +26,11 @@ interface Recent {
   cases: Map<string, Case>;
 }
 
-/** The features of the table in overview.md. The total counts the numbers in the specs, also of cases that nobody has automated yet. */
+/** The features of the table in overview.md. The total counts the numbers in the specs, also with `@todo`, but not with `@blocked` or `@skip`. */
 export function readFeatures(overviewPage: string, specs: string): Feature[] {
-  const numbers = new Set(specs.match(/@[A-Z]+-\d+/g));
+  const tagLines = specs.match(/^ *@[A-Z]+-\d.*/gm) ?? [];
+  const counted = tagLines.filter((tags) => !/@(?:blocked|skip)\b/.test(tags));
+  const numbers = new Set(counted.flatMap((tags) => /@[A-Z]+-\d+/.exec(tags)?.[0] ?? []));
   const inPart = specs
     .split(/^(?= *@[A-Z]+-\d)/m)
     .filter((one) => /^ *# *Not automated yet/im.test(one))

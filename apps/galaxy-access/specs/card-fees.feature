@@ -1,6 +1,7 @@
 Feature: Card fees
 
-  @FEE-1 @todo
+  # Not now: the old test waits for the fix of a bug, and nobody has checked since (2027-01-02). See AND-90.
+  @FEE-1 @blocked
   Scenario: No card fee on the sale of a gift card
     The card fee is taken on the service only
 

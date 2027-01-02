@@ -3707,7 +3707,8 @@ Feature: Appointments
     [4] See the current date in the appointment header
     [4] See the technician "Poppy" column on the appointment book
 
-  @APT-71 @todo
+  # Not now: it needs a store with shorter opening hours. The owner decided it on 2027-01-02. See AND-90.
+  @APT-71 @blocked
   Scenario: Hide Hours Technician Not Working OFF: Day view shows store hours
     The whole store hours are displayed
 
@@ -3726,7 +3727,8 @@ Feature: Appointments
     [3] The APPOINTMENT page opens
     [5] See the appointment book from "09:00 AM" to "07:30 PM"
 
-  @APT-72 @todo
+  # Not now: it needs a store with shorter opening hours. The owner decided it on 2027-01-02. See AND-90.
+  @APT-72 @blocked
   Scenario: Hide Hours ON: going from Sunday to Monday shows Monday's hours
     Day view follows the technicians' schedule and the hours are recalculated when the date changes
 
@@ -3768,7 +3770,8 @@ Feature: Appointments
     [6] See the appointment book from "11:00 AM" to "05:00 PM"
     [7] See the appointment book from "09:20 AM" to "07:30 PM"
 
-  @APT-73 @todo
+  # Not now: it needs a store with shorter opening hours. The owner decided it on 2027-01-02. See AND-90.
+  @APT-73 @blocked
   Scenario: Hide Hours ON: switching Week, previous week and Month keeps the Day slots
     Coming back to Day view shows every time slot
 
@@ -3800,7 +3803,8 @@ Feature: Appointments
     [8] See the appointment book from "09:00 AM" to "07:30 PM"
     [10] See the appointment book from "09:20 AM" to "07:30 PM"
 
-  @APT-74 @todo
+  # Not now: it needs a store with shorter opening hours. The owner decided it on 2027-01-02. See AND-90.
+  @APT-74 @blocked
   Scenario: Hide Hours ON: technician working today only follows his own hours
     The book follows the start hour given to an unscheduled technician
 
@@ -3830,7 +3834,8 @@ Feature: Appointments
     [4] See the technician "Ariana" column on the appointment book
     [4] See the appointment book starting no later than "<book starts>" and ending at "07:30 PM"
 
-  @APT-75 @todo
+  # Not now: it needs a store with shorter opening hours. The owner decided it on 2027-01-02. See AND-90.
+  @APT-75 @blocked
   Scenario: Hide Hours ON: book stays inside the store hours
     Technician hours outside the store hours do not extend the book
 

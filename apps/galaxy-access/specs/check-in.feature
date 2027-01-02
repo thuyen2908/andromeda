@@ -695,7 +695,8 @@ Feature: Check in
     [11] See a new customer "Liana" on ticket
     [12] See the selected "SERVICE" tab on the Home page
 
-  @CHECKIN-12 @todo
+  # Not now: the old case is empty (2027-01-02). See AND-90.
+  @CHECKIN-12 @blocked
   Scenario: Keep last selected technician (empty in the old suite)
     To be defined: the old scenario only opens HOME
     Note: Some steps are missing. Ask a QA before you start.

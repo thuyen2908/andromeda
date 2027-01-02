@@ -201,6 +201,8 @@ No AI makes or renames groups by itself: they would change from week to week, an
 #### The totals of Progress
 
 The totals are the numbers in `specs/`, with the [placeholders](../writing-tests.md#a-case-that-nobody-has-automated-yet) of cases that nobody has automated yet.
+A case with `@blocked` or `@skip` does not count, because nobody can work on it or trust it now.
+The owner decided it on 2027-01-02.
 A journey counts as automated only when all its parts run.
 One that still has a comment "Not automated yet" in `specs/` counts separately, as "1 more in part".
 

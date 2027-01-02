@@ -542,7 +542,8 @@ Feature: Loyalty
     [5] Do NOT see a popup dialog with title "Reward"
     [6] See the selected "SERVICE" tab on the Home page
 
-  @LOY-13 @todo
+  # Not now: it needs a customer who was there 60 days ago, and the old test faked that (2027-01-02). See AND-90.
+  @LOY-13 @blocked
   Scenario: Reset Points By Inactivity: customer absent for 60 days
     The customer cannot pay with points
 
@@ -580,7 +581,8 @@ Feature: Loyalty
     [7] See the toast message "Customer has not visited recently - loyalty points are no longer eligible for payment." visible
     [8] See the selected "SERVICE" tab on the Home page
 
-  @LOY-14 @todo
+  # Not now: it needs a customer who was there 10 days ago, and the old test faked that (2027-01-02). See AND-90.
+  @LOY-14 @blocked
   Scenario: Reset Points By Inactivity: customer seen 10 days ago
     The customer still pays with points
     Note: Not clear in the old text. The steps only look at the option, and nobody pays with the points. Add that, or say less in the name.

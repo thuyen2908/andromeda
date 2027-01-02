@@ -7,8 +7,8 @@ Feature: Booking online
   # - ONLINE-4: First name is required
   # - ONLINE-5: Phone input keeps only valid digits
   # - ONLINE-6: 9-digit phone number cannot start a booking
-  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
-  @ONLINE-1 @todo
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01. See AND-90.
+  @ONLINE-1 @blocked
   Scenario: Booking online: the form
 
     Part ONLINE-1: Home screen default display
@@ -121,8 +121,8 @@ Feature: Booking online
     [4] See the Booking Online History link "disabled"
     [4] Should stay on the Booking Online home screen
 
-  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
-  @ONLINE-7 @todo
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01. See AND-90.
+  @ONLINE-7 @blocked
   Scenario: Customer below the no-show threshold can book
     The number of no-shows under the limit does not block the booking options
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
@@ -149,8 +149,8 @@ Feature: Booking online
     [3] Do NOT see the Booking Online notice
     [3] See the Booking Online screen "<screen>"
 
-  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
-  @ONLINE-8 @todo
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01. See AND-90.
+  @ONLINE-8 @blocked
   Scenario: Customer at the no-show threshold is blocked
     The number of no-shows at the limit blocks the booking option
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
@@ -182,8 +182,8 @@ Feature: Booking online
   # Merged from:
   # - ONLINE-9: Book with a technician, receive the SMS, approve in the POS
   # - ONLINE-10: Book with Any Technician, confirm from the SMS link
-  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
-  @ONLINE-9 @todo
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01. See AND-90.
+  @ONLINE-9 @blocked
   Scenario: Booking online: approve in the app, confirm by SMS
 
     Part ONLINE-9: Book with a technician, receive the SMS, approve in the POS
@@ -291,8 +291,8 @@ Feature: Booking online
   # Merged from:
   # - ONLINE-11: Book two services with one technician, cancel from the SMS link
   # - ONLINE-14: Close the cancel dialog, then cancel an appointment without deposit
-  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
-  @ONLINE-11 @todo
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01. See AND-90.
+  @ONLINE-11 @blocked
   Scenario: Booking online: cancel by SMS and in the history
 
     Part ONLINE-11: Book two services with one technician, cancel from the SMS link
@@ -421,8 +421,8 @@ Feature: Booking online
     [23] See the Booking Online history appointment "to cancel"
     [24] Do NOT see the Booking Online appointment cancelled by the customer in the POS
 
-  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
-  @ONLINE-12 @todo
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01. See AND-90.
+  @ONLINE-12 @blocked
   Scenario: Book with a deposit, check in, pay cash, void and delete
     End to end: the deposit is taken by card online and used on the POS ticket
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
@@ -494,8 +494,8 @@ Feature: Booking online
   # Merged from:
   # - ONLINE-13: Open Booking History with the real OTP
   # - ONLINE-30: OTP form: 6 digits, wrong code, resend
-  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
-  @ONLINE-13 @todo
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01. See AND-90.
+  @ONLINE-13 @blocked
   Scenario: Booking online: code by SMS
 
     Part ONLINE-13: Open Booking History with the real OTP
@@ -579,8 +579,8 @@ Feature: Booking online
     [12] See the "OTPBookingOnline" SMS of the phone in the portal Run Logs with the message "Your Booking Online OTP is <OTP>. It expires in 1 minute(s)."
     [15] See the Booking Online booking history with the title "Booking History"
 
-  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
-  @ONLINE-15 @todo
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01. See AND-90.
+  @ONLINE-15 @blocked
   Scenario: Any Available slot follows the salon threshold and locks the date
     The slot offered respects the threshold and the booking date becomes read-only
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
@@ -636,8 +636,8 @@ Feature: Booking online
     [16] See the Booking Online appointment in the POS appointment book
     [17] Do NOT see the Booking Online appointment in the POS appointment book
 
-  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
-  @ONLINE-16 @todo
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01. See AND-90.
+  @ONLINE-16 @blocked
   Scenario: "Call to Book" slot shows the salon hotline
     The slot shows the phone number to call and is not kept as the selected time
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
@@ -680,8 +680,8 @@ Feature: Booking online
   # - ONLINE-17: Remove services from the summary down to none
   # - ONLINE-19: Date lock, summary and a second service with another technician
   # - ONLINE-20: Change the booking date from the summary
-  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
-  @ONLINE-17 @todo
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01. See AND-90.
+  @ONLINE-17 @blocked
   Scenario: Booking online: services and dates
 
     Part ONLINE-17: Remove services from the summary down to none
@@ -855,8 +855,8 @@ Feature: Booking online
     [22] See the Booking Online modal "SELECT SLOT TIME"
     [22] See the Booking Online booking date locked in the modal
 
-  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
-  @ONLINE-18 @todo
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01. See AND-90.
+  @ONLINE-18 @blocked
   Scenario: Slot taken by another customer just before submit
     An error is shown and another time can be picked
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
@@ -907,8 +907,8 @@ Feature: Booking online
     [16] See the Booking Online appointment in the POS appointment book
     [17] Do NOT see the Booking Online appointment in the POS appointment book
 
-  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
-  @ONLINE-21 @todo
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01. See AND-90.
+  @ONLINE-21 @blocked
   Scenario: Appointment with a deposit cannot be cancelled online
     Online cancellation is not offered when a deposit was paid
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
@@ -937,8 +937,8 @@ Feature: Booking online
     [5] See the Booking Online history appointment "with deposit"
     [5] No Booking Online cancel request should be sent
 
-  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
-  @ONLINE-22 @todo
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01. See AND-90.
+  @ONLINE-22 @blocked
   Scenario: Booking History tabs, actions, search and sort
     The history of the customer is filtered, searched and sorted correctly
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
@@ -1050,8 +1050,8 @@ Feature: Booking online
     [43] Every appointment in the Booking Online history list should only offer "Rebook"
     [44] Every appointment in the Booking Online history list should only offer "Rebook"
 
-  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
-  @ONLINE-23 @todo
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01. See AND-90.
+  @ONLINE-23 @blocked
   Scenario: Edit an appointment online and check it in the POS
     Date change, added service and removed service are saved and visible in the POS
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
@@ -1167,8 +1167,8 @@ Feature: Booking online
     [44] Do NOT see the Booking Online appointment service "Pedicure" in the POS
     [45] Do NOT see the Booking Online appointment in the POS appointment book
 
-  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
-  @ONLINE-24 @todo
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01. See AND-90.
+  @ONLINE-24 @blocked
   Scenario: Rebook a cancelled visit with a new policy signature
     A cancelled visit is booked again after the policy is signed again
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
@@ -1283,8 +1283,8 @@ Feature: Booking online
   # Merged from:
   # - ONLINE-25: Group Appointment flag
   # - ONLINE-26: Book for another person with a note, change technician and slot in the review
-  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
-  @ONLINE-25 @todo
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01. See AND-90.
+  @ONLINE-25 @blocked
   Scenario: Booking online: for a group and for another person
 
     Part ONLINE-25: Group Appointment flag
@@ -1390,8 +1390,8 @@ Feature: Booking online
     [23] See the Booking Online appointment service "Pedicure" in the POS
     [24] Do NOT see the Booking Online appointment in the POS appointment book
 
-  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
-  @ONLINE-27 @todo
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01. See AND-90.
+  @ONLINE-27 @blocked
   Scenario: Change Any Technician to a technician who is busy
     The technician is busy at the slot and becomes free after a time change
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
@@ -1455,8 +1455,8 @@ Feature: Booking online
     [30] See the Booking Online appointment in the POS appointment book
     [30] See the Booking Online appointment service "Manicure" in the POS
 
-  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
-  @ONLINE-28 @todo
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01. See AND-90.
+  @ONLINE-28 @blocked
   Scenario: Refuse the policy, then add a service and sign again
     Checkout stays closed without the policy; adding a service asks for a new signature
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
@@ -1515,8 +1515,8 @@ Feature: Booking online
     [25] The Booking Online signature should be uploaded 2 times
     [25] See the Booking Online checkout screen with 2 services
 
-  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
-  @ONLINE-29 @todo
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01. See AND-90.
+  @ONLINE-29 @blocked
   Scenario: Card details, then Rebook with Any Available keeping the note
     The history card shows its details and rebooking keeps the note
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
@@ -1611,8 +1611,8 @@ Feature: Booking online
     [38] See the Booking Online appointment service "Pedicure" in the POS
     [39] Do NOT see the Booking Online appointment in the POS appointment book
 
-  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01.
-  @ONLINE-31 @todo
+  # Not now: version 2 of the booking website is not released yet. The owner decided it on 2027-01-01. See AND-90.
+  @ONLINE-31 @blocked
   Scenario: Network drops while the deposit is submitted
     An error is shown and the form keeps its data
     Note: It needs the website for online booking next to the app, so Maestro alone could not do it in the old project.
@@ -1718,7 +1718,8 @@ Feature: Booking online
   # - ONLINE-34: Ticket shows the amount due after a deposit that is not the default
   # - ONLINE-35: Nothing is due when the deposit equals the price
   # - ONLINE-36: Deposit is higher than the price of the service
-  @ONLINE-34 @todo
+  # Not now: our store takes no deposits (2027-01-02). See AND-90.
+  @ONLINE-34 @blocked
   Scenario: Booking online: other deposits
 
     Part ONLINE-34: Ticket shows the amount due after a deposit that is not the default

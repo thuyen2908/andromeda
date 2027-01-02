@@ -211,10 +211,13 @@ test("tells nobody else that somebody opened it", () => {
   expect(html).toContain("ours()");
 });
 
-test("counts each number in the specs once, also of cases that nobody has automated yet", () => {
-  const features = readFeatures(table, "@GC-1 @web\n@GC-1 @android\n@GC-20 @todo\n@GCX-3 @todo");
+test("counts each number in the specs once, also with @todo, but not with @blocked or @skip", () => {
+  const tags = ["@GC-1 @web", "@GC-1 @android", "@GC-20 @todo", "@GCX-3 @todo", "@GC-3 @blocked"];
+  // GC-4 is broken on one platform only, so it still counts.
+  const broken = ["@LOG-2 @web @android @skip", "@GC-4 @web @skip", "@GC-4 @android"];
+  const features = readFeatures(table, `  ${[...tags, ...broken].join("\n  ")}`);
   expect(features.map(({ name, total }) => [name, total])).toEqual([
-    ["Gift cards", 2],
+    ["Gift cards", 3],
     ["Logs", 0],
   ]);
 });
