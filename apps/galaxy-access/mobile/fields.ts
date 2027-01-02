@@ -24,6 +24,8 @@ export async function fill(app: Phone, label: string, text: string): Promise<voi
 export async function search(app: Phone, text: string): Promise<void> {
   const field = (await app.screen()).find(isField);
   if (!field) throw new Error("There is no field for the search.");
+  // The app keeps the search when it comes back to a list, and typing it again takes 15 seconds on GitHub.
+  if (field.text === text) return;
   await type(app, field, text);
 }
 
