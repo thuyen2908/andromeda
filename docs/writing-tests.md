@@ -104,7 +104,7 @@ Scenario: Book on a past date when the store allows it
 - **Nothing changes in the portal**, so other tests at the same time keep their own switches.
 - **Run all cases of one switch** with `--only toggle-on:add-edit-past-appts`.
 - **On Android, the phone must allow `adb root`**, see [the phone](onboarding.md#the-phone-for-android-tests). A phone with Google Play does not, and the case then says so.
-- **It works only for what the app itself decides.** Online booking, messages to customers and reports are [decided by the server](decisions/settings-in-tests.md#when-the-short-way-does-not-work).
+- **It works only for what the app itself decides.** Look at **Used by** in [the settings](../apps/galaxy-access/settings.md#who-uses-a-switch) first. Payroll, online booking and messages to customers are mostly [decided by the server](decisions/settings-in-tests.md#when-the-short-way-does-not-work), and some switches do nothing at all.
 - **A run names every switch that differs** from our list, in its log and as a warning on its page on GitHub. Look there when many cases fail at once. An Android run compares only when one of its cases has such a tag, so there no warning can also mean that nobody looked.
 
 ## Phrases
