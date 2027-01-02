@@ -3,6 +3,8 @@ import { find, middle, type Phone } from "./phone.ts";
 /** Opens an entry of the menu at the top left, such as `["Back Office", "Tax"]`. */
 export async function openFromMenu(app: Phone, path: string[]): Promise<void> {
   await openMenu(app);
+  // It is below the list, so it is there wherever the list is scrolled to.
+  await app.run({ assertVisible: "BUSINESS DATE" });
   for (const [index, name] of path.entries()) {
     const next = path[index + 1];
     // oxlint-disable no-await-in-loop -- each entry shows only after the one before
@@ -16,7 +18,6 @@ export async function openFromMenu(app: Phone, path: string[]): Promise<void> {
 
 /** Scrolls until the entry is there, and in the upper half when it unfolds, so that its own entries are there too. */
 async function scrollTo(app: Phone, name: string, unfolds: boolean): Promise<void> {
-  await app.run({ assertVisible: "Back Office|Logging" });
   let before: number | undefined;
   for (let swipes = 0; swipes < 5; swipes++) {
     // oxlint-disable no-await-in-loop -- looks again after each swipe
