@@ -41,3 +41,4 @@ Until it is fixed, the cases only open those four pages, because a test could no
 - An empty list says "No rows" on some pages, and "No results found." on others.
 - The search for customers takes many digits in a name for a phone number. So the names of test records end with letters only.
 - **Customize** shows a preview of the home page. So some things are there twice, such as the logo.
+- The web keeps a copy of the lists in the browser. A page that had been open for two hours still showed ten menu categories that were deleted on Android, and a new sign-in did not. So look for leftovers only after a new sign-in.
