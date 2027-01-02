@@ -27,3 +27,21 @@ The page shows the balance in points, their value in dollars, the first and the 
 ## Pay with points
 
 When the customer of a ticket has enough points, PAY opens the window **REWARD**, see [payment](tickets.md#payment).
+
+## Rules from the code
+
+From the code, in the [list of a developer](../settings.md#where-this-comes-from):
+
+- **A weekday that is off still gives points.** The weekdays only add a factor. A day that is on with a factor of 0 gives none.
+- **Before or after a discount:** **Earn Loyalty Points Before Discount** decides, and a ticket keeps it from the moment it was created.
+- **Auto Reset Points** takes all points as soon as the customer reaches the threshold.
+- **Auto Reset Points By Inactivity:** after that many days without a visit, the points cannot be used. They go to 0 with the next closed ticket.
+
+## Probably bugs
+
+From the same list. Nobody has tried them, and no test relies on them.
+
+| What we read | How sure |
+| --- | --- |
+| With the redemption type **Fixed**, one of the payment screens offers no points to pay with | Only read |
+| On the last day before points expire, the app still takes them, and the server already deletes them | Only read |

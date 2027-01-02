@@ -28,9 +28,12 @@ On Android, tried on 2026-12-31 with APT-7, APT-11 and version 0.1.6 of the app:
 - Changing the value in that table is not enough, because the app gets the answer again when it starts, and writes over it. The case then ran as if nothing had changed.
 - With a trigger in that database, which puts our value back after each write, it stayed. We switched **Go Back to Current Date** off, and the book kept tomorrow when we opened it again. We switched **Add / Edit Past Appts** on, and a slot on a past day opened **Create Appointment**.
 - This needs an emulator that gives us admin rights with `adb root`. The one on GitHub does, with the image `google_apis`. A phone with the Play Store does not, and Android Studio suggests one of those first. The [browser phone](../setup/cloud.md) of Claude's cloud has another way.
-- Only about half of the switches stand in the code of the Android app by name. So look there first when a switch seems to do nothing on Android.
+- The Android app knows almost every switch that the web app uses. We compared the names on 2027-01-02, and 20 of 275 are missing there. [The settings](../../apps/galaxy-access/settings.md#who-uses-a-switch) call them "POS on the web".
 
-Not known yet: whether the server checks some of them again when something is saved.
+**The server uses many switches too.** A developer looked into the code for us on 2026-12-30, and we compared the list with both apps on 2027-01-02.
+Of our 469 switches, the app uses 275, and the server reads 69 of these as well.
+Another 102 are used only by the server, and the rest by the check-in, the booking site and other programs, or by nobody.
+So the short way above fits 206 switches completely, and 69 only for what the app itself shows.
 
 ## Which ones to test
 
@@ -98,7 +101,11 @@ Four about the fee for missed appointments are no longer in the answer of the se
 
 ## When the short way does not work
 
-Some switches work on the server, such as the limits of online booking, messages to customers and reports.
-Changing the answer does nothing there.
+Our change reaches only the app, and the server still uses the real value of the store.
+[The settings](../../apps/galaxy-access/settings.md#who-uses-a-switch) say for each switch who uses it:
+
+- **Only the server**, such as most of payroll, the times of online booking, messages to customers and the tech app. Changing the answer does nothing there.
+- **The app and the server**, such as the fees for cards, turns and points. The app shows one result, and the server may save or calculate another one. A difference can come from our change alone, so it is no proof of a bug. And when both agree, the case has to compare the saved result too, not only the screen.
+
 Such a case needs the real switch in a store that no other test uses at that moment, and has to put it back afterwards.
 We have only one test store, so these come later, see [AND-16](https://linear.app/thylia/issue/AND-16).
