@@ -87,6 +87,9 @@ export class NewEmployee {
     const [button] = (await this.#app.screen()).filter(({ text }) => text === "Delete").slice(-1);
     if (!button) throw new Error("Employees did not show the Delete confirmation button.");
     await this.#app.tap(...middle(button));
+    await this.#app.run({
+      extendedWaitUntil: { notVisible: exactText("Delete Confirmation"), timeout: 30_000 },
+    });
     await this.#app.tapText("Refresh");
     await this.#find();
     await this.checkNotListed();
@@ -142,7 +145,9 @@ export class NewEmployee {
       this.#notes.keepPrivate(this.#pin);
       return showAgain;
     } catch {
-      throw new Error("Could not read the generated employee PIN.");
+      throw new Error(
+        "Could not read the generated employee PIN. Check that the employee form is visible and retry.",
+      );
     } finally {
       this.#app.onMessage = onMessage;
     }

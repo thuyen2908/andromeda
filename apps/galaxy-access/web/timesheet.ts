@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
+import { changedAttendance } from "../shared/timesheet-entries.ts";
 import { dailyTask, enterPin } from "./clock.ts";
 
 type Entry = { id: string; nickName: string; clockOutDt: string | null };
@@ -7,7 +8,7 @@ type Entry = { id: string; nickName: string; clockOutDt: string | null };
 export class Timesheet {
   readonly #page: Page;
   #entries: Entry[] = [];
-  #olderEntries = new Set<string>();
+  #olderEntries = new Map<string, string | null>();
   #openEntryId?: string;
   #closeOutRow?: Locator;
   #clockOutTime?: string;
@@ -46,13 +47,11 @@ export class Timesheet {
   }
 
   rememberEntries(): void {
-    this.#olderEntries = new Set(this.#entries.map(({ id }) => id));
+    this.#olderEntries = new Map(this.#entries.map(({ id, clockOutDt }) => [id, clockOutDt]));
   }
 
   async deleteNewEntry(): Promise<void> {
-    const newEntries = this.#entries.filter(({ id }) => !this.#olderEntries.has(id));
-    const [entry] = newEntries;
-    if (newEntries.length !== 1 || !entry?.id) throw new Error("Expected exactly one new timesheet entry.");
+    const entry = changedAttendance(this.#olderEntries, this.#entries);
     await this.#row(this.#grid("Nick Name"), entry.id).getByRole("menuitem", { name: "Delete" }).click();
     const dialog = this.#page.getByRole("dialog", { name: "Delete Confirmation" });
     await expect(dialog).toBeVisible();

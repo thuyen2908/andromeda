@@ -192,8 +192,8 @@ export class Timesheet {
     const actions = find(screen, "Actions");
     return screen.flatMap((row) => {
       const [name, , clockIn, clockOut] = row.text.split(" | ");
-      if (name !== this.#name || !clockIn || !clockOut || row.top <= actions.bottom) return [];
-      const times = [clockIn, clockOut].flatMap((cell) => time.exec(cell)?.[1] ?? []);
+      if (name !== this.#name || !clockIn || row.top <= actions.bottom) return [];
+      const times = [clockIn, clockOut ?? ""].flatMap((cell) => time.exec(cell)?.[1] ?? []);
       if (times.length === 0) return [];
       const [, y] = middle(row);
       const buttons = screen

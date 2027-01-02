@@ -74,7 +74,8 @@ Who is taken stays as it was, because other runs are working with these people.
 | Nobody is free for a long time | The case stops and says who it waited for. This time does not count as time of the case |
 | The list cannot be reached | The run stops and says so. There is no second way, because two ways would lend the same person twice |
 
-On web, the clock-in step first clocks out a borrowed employee who is already in the queue, such as after a crash. It leaves other employees alone.
+On web, the clock-in step first clocks out a borrowed employee who is already in the queue, such as after a crash.
+It leaves other employees alone.
 
 ## Why a Durable Object at Cloudflare
 

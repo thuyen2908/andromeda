@@ -36,10 +36,12 @@ export async function openProtectedPage(
 
 export async function enterProtectedPagePin(app: Phone, pin: string, opened?: string): Promise<void> {
   if (opened) {
+    const prompt = /^(?:ENTER )?PASSWORD$/;
     await app.run({
-      extendedWaitUntil: { visible: `^(?:ENTER )?PASSWORD$|${exactText(opened)}`, timeout: 30_000 },
+      extendedWaitUntil: { visible: `${prompt.source}|${exactText(opened)}`, timeout: 30_000 },
     });
-    if ((await app.screen()).some(({ text }) => text === opened)) return;
+    const screen = await app.screen();
+    if (screen.some(({ text }) => text === opened) && !screen.some(({ text }) => prompt.test(text))) return;
   }
   await enterPin(app, pin, opened ? exactText(opened) : undefined);
 }

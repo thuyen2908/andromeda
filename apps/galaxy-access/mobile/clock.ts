@@ -8,7 +8,8 @@ export async function dailyTask(app: Phone, name: string): Promise<void> {
   await app.tapText(name);
 }
 
-export async function isInQueue(app: Phone, name: string): Promise<boolean> {
+export async function isInQueue(app: Pick<Phone, "device" | "screen">, name: string): Promise<boolean> {
+  const deadline = Date.now() + 12_000;
   let screen = await app.screen();
   const queueTop = find(screen, "NAILS").bottom;
   const queueBottom = Math.max(...screen.map(({ bottom }) => bottom));
@@ -32,23 +33,26 @@ export async function isInQueue(app: Phone, name: string): Promise<boolean> {
   const cards = () => screen.filter(({ text }) => /^#\d+ /.test(text));
   const position = () => JSON.stringify(cards().map(({ text, top }) => [text, top]));
   const goToTop = async () => {
+    const visited = new Set<string>();
     while (cards().length && !cards().some(({ text, top }) => text.startsWith("#1 ") && top >= queueTop)) {
-      const before = position();
+      const current = position();
+      if (visited.has(current) || Date.now() >= deadline) break;
+      visited.add(current);
       // oxlint-disable no-await-in-loop -- each swipe depends on the list position
       await swipe(y1, y2);
       screen = await app.screen();
       // oxlint-enable no-await-in-loop
-      if (position() === before) break;
     }
   };
   await goToTop();
-  let previous = "";
+  const visited = new Set<string>();
   try {
     for (;;) {
       if (cards().some(({ text }) => text.replace(/^#\d+ /, "") === name)) return true;
       const current = position();
-      if (current === previous || cards().length === 0) return false;
-      previous = current;
+      if (visited.has(current) || cards().length === 0) return false;
+      if (Date.now() >= deadline) throw new Error("Timed out inspecting the home queue.");
+      visited.add(current);
       // oxlint-disable no-await-in-loop -- inspect each page before advancing
       await swipe(y2, y1);
       screen = await app.screen();
@@ -59,11 +63,20 @@ export async function isInQueue(app: Phone, name: string): Promise<boolean> {
   }
 }
 
-export async function verifyQueue(app: Phone, name: string, present: boolean): Promise<void> {
+export async function verifyQueue(
+  app: Pick<Phone, "device" | "screen">,
+  name: string,
+  present: boolean,
+): Promise<void> {
   const deadline = Date.now() + 12_000;
   do {
-    // oxlint-disable-next-line no-await-in-loop -- the queue may update while a scan is in progress
-    if ((await isInQueue(app, name)) === present) return;
+    try {
+      // oxlint-disable-next-line no-await-in-loop -- the queue may update while a scan is in progress
+      if ((await isInQueue(app, name)) === present) return;
+    } catch (error) {
+      if (Date.now() >= deadline) throw error;
+      continue;
+    }
   } while (Date.now() < deadline);
   throw new Error(`Expected the employee to be ${present ? "in" : "absent from"} the home queue.`);
 }
