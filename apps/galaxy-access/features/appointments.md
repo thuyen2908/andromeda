@@ -69,10 +69,8 @@ Some of our cases depend on one, see [there](../settings.md#which-of-our-cases-n
 
 We saw these, and the owner knows them. Until the developers answer, no test relies on them.
 
-On Android staging, Search Appointment accepts 11/30/2026–01/01/2027, a 32-day range.
-APT-43 checks the one-calendar-month limit on web; the Android check is deferred.
-
 | What we saw | How sure |
 | --- | --- |
 | A click on **APPT BOOK** in the first 2 seconds after the sign-in shows "Default appointment list technician not found", and the book does not open | Seen on GitHub, and repeated on a Mac on 2026-12-26 |
 | The label of the slot at 10:00 AM said 05:00 PM. That is 7 hours off, the difference between Arizona and world time | Seen once, at 7:04 PM in the store on 2026-12-25. After midnight it was right |
+| On Android staging, Search Appointment accepts 11/30/2026–01/01/2027, a 32-day range | Seen once in an Android APT-1 run on 2027-01-02; the failing assertion recorded both dates |
