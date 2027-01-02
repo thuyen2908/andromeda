@@ -38,7 +38,7 @@ The addresses and logins are [encrypted](../../docs/decisions/encrypted-secrets.
 > Tests create tickets, payments and appointments, and the app can send SMS and email.
 > Run them only against the test stores listed here, and never against the store of a real salon.
 
-A new store, or something is missing in ours? [Set up a test store](test-store.md) has the list.
+[Set up a test store](test-store.md) lists what a new store needs, and what to look at when a test misses something in ours.
 
 ## Galaxy Portal
 

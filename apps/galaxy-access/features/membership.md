@@ -21,7 +21,7 @@ Each program has a name, a badge, a fee for a month, a fee for a year, and these
 | Discount on gift cards | A percent or an amount, and for how many cards in a month |
 | Birthday reward | A free service, a discount, or a discount on a gift card |
 
-- **A service that is not in the list of the program costs the full price.** We [tried it](#what-we-tried) on 2027-01-02, and our cases expect the same. The portal says the opposite, see [probably bugs](#probably-bugs).
+- **A service that is not in the list of the program costs the full price.** The code of the app, read on 2027-01-02, makes its discounts only from the two lists, and our cases expect the same. A [trial on a ticket](#what-we-tried) shows it too. The portal says the opposite, see [probably bugs](#probably-bugs).
 - **A year has more uses.** The uses of a month count times the **Annual Uses Multiplier**, such as 12. In the code of the app, that counts for gift cards too. The fee does not change with it.
 - **The birthday reward** counts on the day itself, in the month, or some days around it. With 3 days, it begins 3 days before the birthday and ends 3 days after. It needs the birthday in the profile of the customer.
 
