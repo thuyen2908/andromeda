@@ -58,7 +58,7 @@ We do not test it, but tests may need it before and after:
 
 Employees, their roles and [their PINs](rules/employee-pin.md) are set up there too.
 Tests [look such data up there](../../docs/decisions/test-data-in-the-portal.md), and this repo keeps no copy.
-The portal and the app refuse every change of an employee who works longer than the store is open, also a change that has nothing to do with hours.
+The portal and the app refuse every change of an employee who works longer than the store is open, also a change that has nothing to do with hours (seen on staging on 2027-01-02).
 
 ### Settings of a store
 
